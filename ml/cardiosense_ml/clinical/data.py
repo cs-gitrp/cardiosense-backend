@@ -53,9 +53,9 @@ SCHEMA: tuple[Feature, ...] = (
             synonyms={"f": 0, "woman": 0, "m": 1, "man": 1}),
     Feature("cp", "chest_pain", "Chest pain type", "categorical",
             codes={1: "typical angina", 2: "atypical angina", 3: "non-anginal pain", 4: "asymptomatic"},
-            required=True, synonyms={"typical": 1, "atypical": 2, "non-anginal": 3, "non anginal pain": 3,
-                                     "no chest pain": 4},
-            note="UCI code 4 = asymptomatic (no chest pain). Codes are 1-4, not 0-3."),
+            required=True, synonyms={"typical": 1, "atypical": 2, "non-anginal": 3, "non anginal pain": 3},
+            note="UCI code 4 = asymptomatic: referred for angiography without chest pain (for another reason). "
+                 "Codes are 1-4, not 0-3."),
     Feature("trestbps", "resting_bp", "Resting systolic blood pressure", "numeric", "mmHg", limits=(60, 260),
             note="0 in the source files means 'not recorded'."),
     Feature("chol", "cholesterol", "Serum total cholesterol", "numeric", "mg/dl", limits=(70, 800),
@@ -188,6 +188,8 @@ def encode_form(form: Mapping[str, Any], uci_codes: bool = False) -> dict[str, f
             out[f.name] = _parse(f, value, uci_codes)
         except ValueError as e:
             problems.append(str(e))
+        except OverflowError:  # e.g. 10**400: no float holds it
+            problems.append(f"{f.alias}: the number is far outside the accepted range")
     for f in SCHEMA:
         out.setdefault(f.name, np.nan)
         if f.required and np.isnan(out[f.name]) and not any(p.startswith(f"{f.alias}:") for p in problems):

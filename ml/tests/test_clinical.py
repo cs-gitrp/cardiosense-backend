@@ -350,7 +350,7 @@ def test_predict_accepts_encodings_and_explains(small_run):
     assert isinstance(a["calibrated"]["applied"], bool)
     assert all(f["effect"] in ("raises risk", "lowers risk") for f in a["top_factors"])
     pts = {f["label"]: f["points"] for f in a["top_factors"]}      # points model: factors are its own points
-    assert set(pts) <= {lab for _, lab, _ in models.POINT_BINS} and "no chest pain (asymptomatic)" in pts
+    assert set(pts) <= {lab for _, lab, _ in models.POINT_BINS} and "referred without chest pain (asymptomatic)" in pts
     assert "not a medical device" in a["warnings"][-1]
     few = predict({"age": 60, "sex": "female", "chest_pain": "non-anginal pain"}, model)
     assert any("not given" in w for w in few["warnings"])

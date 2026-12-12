@@ -29,7 +29,7 @@ def test_body_limit_with_and_without_content_length():
     c = TestClient(_app())
     assert c.post("/v1/ecg/echo", files=[("files", ("a.bin", b"x" * 5_000))]).json() == {"bytes": 5_000}
     r = c.post("/v1/ecg/echo", files=[("files", ("a.bin", b"x" * 20_000))])
-    assert r.status_code == 413 and "larger than" in r.json()["detail"]
+    assert r.status_code == 413 and "larger than" in r.json()["error"]
     boundary = "b0undary"
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.bin\"\r\n"
             f"Content-Type: application/octet-stream\r\n\r\n").encode() + b"x" * 50_000 + f"\r\n--{boundary}--\r\n".encode()
@@ -44,7 +44,7 @@ def test_body_limit_with_and_without_content_length():
 
 def test_rate_limit_per_client_and_refill():
     t = [0.0]
-    app = _app(per_minute=3, clock=lambda: t[0], trust_forwarded=True)
+    app = _app(per_minute=3, clock=lambda: t[0], trusted_hops=1)
     c = TestClient(app)
     files = [("files", ("a.bin", b"x"))]
     ok = [c.post("/v1/ecg/echo", files=files, headers={"x-forwarded-for": "1.1.1.1"}).status_code for _ in range(3)]
@@ -58,6 +58,20 @@ def test_rate_limit_per_client_and_refill():
     assert c.post("/v1/ecg/echo", files=files, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 429
 
 
+def test_spoofed_forwarded_entries_do_not_buy_fresh_buckets():
+    app = _app(per_minute=2, clock=lambda: 0.0, trusted_hops=1)
+    c = TestClient(app)
+    files = [("files", ("a.bin", b"x"))]
+    codes = [c.post("/v1/ecg/echo", files=files, headers={"x-forwarded-for": f"6.6.6.{i}, 203.0.113.9"}).status_code
+             for i in range(5)]
+    assert codes == [200, 200, 429, 429, 429]  # the proxy-appended (rightmost) address is the client
+
+
+def test_zero_rate_is_a_configuration_error():
+    with pytest.raises(ValueError, match="positive"):
+        TestClient(_app(per_minute=0)).get("/v1/ecg/get")
+
+
 def test_forwarded_header_ignored_unless_trusted():
     app = _app(per_minute=1, clock=lambda: 0.0)
     c = TestClient(app)
@@ -68,7 +82,7 @@ def test_forwarded_header_ignored_unless_trusted():
 
 
 def test_client_memory_is_bounded():
-    app = _app(per_minute=5, clock=lambda: 0.0, trust_forwarded=True, max_clients=3)
+    app = _app(per_minute=5, clock=lambda: 0.0, trusted_hops=1, max_clients=3)
     c = TestClient(app)
     for i in range(10):
         c.post("/v1/ecg/echo", files=[("files", ("a.bin", b"x"))], headers={"x-forwarded-for": f"10.0.0.{i}"})

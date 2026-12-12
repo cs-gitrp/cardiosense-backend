@@ -26,7 +26,12 @@ MODEL_FILE = "clinical_model.joblib"
 SCHEMA_VERSION = 1
 DEFAULT_MODEL = Path(__file__).resolve().parents[2] / "results" / "clinical" / MODEL_FILE
 NOTICE = ("Education and research demo, not a medical device: do not use it to make decisions about anyone's health. "
-          "Trained on {n} patients referred for angiography at four hospitals in the 1980s.")
+          "Trained on {n} patients referred for angiography at four hospitals in the 1980s: it estimates the chance "
+          "of coronary disease on angiography for people who were referred for one, not the risk of a person "
+          "without symptoms, and it is not a screening tool.")
+ASYMPTOMATIC = ("'Asymptomatic' here means referred for angiography without chest pain, for another reason such as "
+                "an abnormal test; such patients often had disease. It does not mean that having no chest pain "
+                "raises anyone's risk.")
 EPS = 1e-6
 
 
@@ -109,8 +114,10 @@ def predict(form: Mapping[str, Any], model: dict | str | Path | None = None, top
         warns.append(f"Not used: {', '.join(other)} (not part of this model).")
     if p < 0.01 or p > 0.99:
         warns.append("The model is at the edge of its range here: read it as below 1% or above 99%, not exact.")
+    if "cp" in used and row["cp"] == 4:
+        warns.append(ASYMPTOMATIC)
     missing = sum(np.isnan(row[c]) for c in used)
-    if missing > len(used) // 2:
+    if missing * 2 >= len(used):
         warns.append(f"{missing} of the {len(used)} inputs this model uses are missing: treat the result as very rough.")
     warns.append(NOTICE.format(n=bundle["training_rows"]))
     return {

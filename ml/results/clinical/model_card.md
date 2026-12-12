@@ -150,7 +150,7 @@ Calibration-in-the-large is the intercept a in logit(observed) = a + logit(predi
 | age 55-64 | 3 |
 | age 65+ | 3 |
 | male | 4 |
-| no chest pain (asymptomatic) | 5 |
+| referred without chest pain (asymptomatic) | 5 |
 | angina on exercise | 3 |
 | ST depression 1-1.9 mm | 1 |
 | ST depression 2+ mm | 4 |
@@ -199,7 +199,7 @@ The web form may send the form field or the UCI name, with either the label or t
 | --- | --- | --- | --- | --- | --- |
 | `age` | `age` | Age | 18 to 100 years | yes | Adults only: the four studies enrolled ages 28-77. |
 | `sex` | `sex` | Sex | 0 = female; 1 = male | yes |  |
-| `chest_pain` | `cp` | Chest pain type | 1 = typical angina; 2 = atypical angina; 3 = non-anginal pain; 4 = asymptomatic | yes | UCI code 4 = asymptomatic (no chest pain). Codes are 1-4, not 0-3. |
+| `chest_pain` | `cp` | Chest pain type | 1 = typical angina; 2 = atypical angina; 3 = non-anginal pain; 4 = asymptomatic | yes | UCI code 4 = asymptomatic: referred for angiography without chest pain (for another reason). Codes are 1-4, not 0-3. |
 | `resting_bp` | `trestbps` | Resting systolic blood pressure | 60 to 260 mmHg | no | 0 in the source files means 'not recorded'. |
 | `cholesterol` | `chol` | Serum total cholesterol | 70 to 800 mg/dl | no | 0 in the source files means 'not recorded' (all of Switzerland). |
 | `fasting_blood_sugar_high` | `fbs` | Fasting blood sugar > 120 mg/dl | 0 = no; 1 = yes | no |  |

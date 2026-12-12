@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -168,14 +169,28 @@ def create_app() -> FastAPI:
     origins = [o for o in os.environ.get("CARDIOSENSE_ORIGINS", "http://localhost:3000").split(",") if o]
     # the last added runs first: CORS outermost so browsers can read 413/429 answers too
     app.add_middleware(GZipMiddleware, minimum_size=2048)  # signals compress about 4x
-    app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000)  # files + multipart overhead
+    app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000,  # files + multipart overhead
+                       message=f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
-                       trust_forwarded=os.environ.get("CARDIOSENSE_TRUST_PROXY", "") == "1")
+                       prefixes=("/v1/ecg/", "/v1/clinical/predict"),
+                       trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
 
+    # one error shape everywhere: {"error": message, "problems": [...] when there are several}
     @app.exception_handler(ECGInputError)
     async def _input_error(_: Request, exc: ECGInputError):
         return JSONResponse(status_code=422, content={"error": str(exc)})
+
+    @app.exception_handler(HTTPException)
+    async def _http_error(_: Request, exc: HTTPException):
+        return JSONResponse(status_code=exc.status_code, content={"error": str(exc.detail)},
+                            headers=getattr(exc, "headers", None))
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation_error(_: Request, exc: RequestValidationError):
+        problems = [f"{'.'.join(str(x) for x in e.get('loc', ()) if x != 'body') or 'request'}: {e.get('msg')}"
+                    for e in exc.errors()]
+        return JSONResponse(status_code=422, content={"error": "The request is not valid.", "problems": problems})
 
     @app.get("/health")
     def health():
@@ -231,7 +246,7 @@ def create_app() -> FastAPI:
         if m is None:
             raise HTTPException(503, "The clinical model is not loaded on this server.")
         if len(form) > 40:
-            raise HTTPException(422, "Too many fields.")
+            raise HTTPException(422, "Too many fields (at most 40).")
         try:
             return _clean(predict(form, model=m, uci_codes=uci_codes))
         except InputError as e:

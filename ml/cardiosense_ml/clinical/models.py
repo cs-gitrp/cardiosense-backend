@@ -93,7 +93,7 @@ POINT_BINS = [
     ("age", "age 55-64", lambda s: (s >= 55) & (s < 65)),
     ("age", "age 65+", lambda s: s >= 65),
     ("sex", "male", lambda s: s == 1),
-    ("cp", "no chest pain (asymptomatic)", lambda s: s == 4),
+    ("cp", "referred without chest pain (asymptomatic)", lambda s: s == 4),
     ("exang", "angina on exercise", lambda s: s == 1),
     ("oldpeak", "ST depression 1-1.9 mm", lambda s: (s >= 1) & (s < 2)),
     ("oldpeak", "ST depression 2+ mm", lambda s: s >= 2),

@@ -182,3 +182,23 @@ def test_clinical_form_predict_and_card():
     card = client.get("/v1/clinical/model").json()
     assert "held" in card["model_card_markdown"].lower() and card["training_rows"] == 918
     assert client.post("/v1/clinical/predict", json=[1, 2]).status_code == 422
+
+
+def test_one_error_shape_everywhere():
+    assert set(client.get("/v1/samples/nope").json()) == {"error"}
+    r = client.post("/v1/clinical/predict", json=[1, 2])
+    assert r.status_code == 422 and r.json()["error"] and r.json()["problems"]
+    r = client.post("/v1/ecg/inspect")  # no files at all
+    assert r.status_code == 422 and "files" in " ".join(r.json()["problems"])
+
+
+def test_clinical_asymptomatic_is_explained_and_huge_numbers_are_input_errors():
+    r = client.post("/v1/clinical/predict", json={"age": 40, "sex": "male", "chest_pain": "asymptomatic",
+                                                  "max_heart_rate": 175, "exercise_angina": "no", "st_depression": 0})
+    w = " ".join(r.json()["warnings"])
+    assert "referred for angiography without chest pain" in w and "not a screening tool" in w
+    assert client.post("/v1/clinical/predict", json={"age": 40, "sex": "male", "chest_pain": "no chest pain"}).status_code == 422
+    r = client.post("/v1/clinical/predict", json={"age": 10 ** 400, "sex": "male", "chest_pain": "typical angina"})
+    assert r.status_code == 422 and any("far outside" in p for p in r.json()["problems"])
+    few = client.post("/v1/clinical/predict", json={"age": 50, "sex": "male", "chest_pain": "typical angina"}).json()
+    assert any("very rough" in x for x in few["warnings"])  # 3 of the 6 inputs used are missing

@@ -5,6 +5,7 @@ Both are plain ASGI middleware so they act before FastAPI parses (and spools) a 
 from __future__ import annotations
 
 import json
+import math
 import time
 from collections import OrderedDict
 
@@ -12,7 +13,7 @@ from fastapi import HTTPException
 
 
 def _reply(status: int, message: str, headers: list[tuple[bytes, bytes]] | None = None):
-    body = json.dumps({"detail": message}).encode()
+    body = json.dumps({"error": message}).encode()
     start = {"type": "http.response.start", "status": status,
              "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
                          *(headers or [])]}
@@ -23,13 +24,14 @@ class BodyLimit:
     """Refuse request bodies over max_bytes with 413, counting bytes as they arrive (a missing or false
     Content-Length cannot get past it)."""
 
-    def __init__(self, app, max_bytes: int):
+    def __init__(self, app, max_bytes: int, message: str | None = None):
         self.app, self.max_bytes = app, max_bytes
+        self.message = message or f"The upload is larger than {max_bytes // 1_000_000} MB."
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        message = f"The upload is larger than {self.max_bytes // 1_000_000} MB."
+        message = self.message
         declared = dict(scope.get("headers") or []).get(b"content-length")
         if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
             for m in _reply(413, message):
@@ -72,33 +74,40 @@ class BodyLimit:
 
 
 class RateLimit:
-    """Token bucket per client address for paths under `prefix` (POST only): `per_minute` requests a minute with
-    bursts up to the same number. Remembers at most `max_clients` addresses (least recently seen forgotten first).
-    Behind a proxy, set trust_forwarded so the client's address comes from X-Forwarded-For."""
+    """Token bucket per client address for POSTs to paths starting with one of `prefixes`: `per_minute` requests a
+    minute with bursts up to the same number. Remembers at most `max_clients` addresses (least recently seen
+    forgotten first). Buckets live in this process: with several workers the limit applies per worker.
 
-    def __init__(self, app, per_minute: int, prefix: str = "/v1/ecg/", trust_forwarded: bool = False,
+    Behind proxies, set trusted_hops to how many proxies append to X-Forwarded-For; the client address is the entry
+    that many places from the right (the leftmost entries are whatever the client sent, so never trust them)."""
+
+    def __init__(self, app, per_minute: int, prefixes: tuple[str, ...] = ("/v1/ecg/",), trusted_hops: int = 0,
                  max_clients: int = 10_000, clock=time.monotonic):
-        self.app, self.rate, self.prefix = app, per_minute / 60.0, prefix
-        self.capacity, self.trust, self.max_clients, self.clock = float(per_minute), trust_forwarded, max_clients, clock
+        if per_minute <= 0:
+            raise ValueError("per_minute must be positive")
+        self.app, self.rate, self.prefixes = app, per_minute / 60.0, tuple(prefixes)
+        self.capacity, self.hops, self.max_clients, self.clock = float(per_minute), trusted_hops, max_clients, clock
         self.buckets: OrderedDict[str, tuple[float, float]] = OrderedDict()
 
     def _client(self, scope) -> str:
-        if self.trust:
+        if self.hops:
             fwd = dict(scope.get("headers") or []).get(b"x-forwarded-for")
             if fwd:
-                return fwd.decode("latin-1").split(",")[0].strip()
+                parts = [p.strip() for p in fwd.decode("latin-1").split(",") if p.strip()]
+                if len(parts) >= self.hops:
+                    return parts[-self.hops]
         client = scope.get("client")
         return client[0] if client else "unknown"
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST" or not scope["path"].startswith(self.prefix):
+        if scope["type"] != "http" or scope["method"] != "POST" or not scope["path"].startswith(self.prefixes):
             return await self.app(scope, receive, send)
         key, now = self._client(scope), self.clock()
         tokens, last = self.buckets.pop(key, (self.capacity, now))
         tokens = min(self.capacity, tokens + (now - last) * self.rate)
         if tokens < 1:
             self.buckets[key] = (tokens, now)
-            wait = max(1, int((1 - tokens) / self.rate + 0.999))
+            wait = max(1, math.ceil((1 - tokens) / self.rate))
             for m in _reply(429, f"Too many requests; try again in {wait} s.", [(b"retry-after", str(wait).encode())]):
                 await send(m)
             return
