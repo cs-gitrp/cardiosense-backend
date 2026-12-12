@@ -3,6 +3,27 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: classical measurements vs GE 12SL (PTB-XL+), fold 10, 2,198 ECGs
+
+Settings tuned on 600 records from folds 1-8 (`qrs_thr` 0.06, T end by threshold 5%), reported once on fold 10.
+`results/measurements_vs_12sl.json`, figure `results/figures/measurements/bland_altman.png`. 12SL is a commercial
+algorithm, not ground truth: this is agreement, not accuracy.
+
+| | median abs error | within tolerance |
+| --- | --- | --- |
+| Heart rate | 0.3 bpm | 94.6% within 5 bpm |
+| PR | 8 ms | 86.1% within 20 ms |
+| QRS | 6 ms | 72.8% within 10 ms |
+| QT | 28 ms | 35.5% within 20 ms (only 1,531 of 2,198 had both values) |
+| QRS axis | 5.3 deg | 86.8% within 15 deg |
+
+- **QT is the weak point:** a second cluster overshoots by 100-200 ms at long QT (the T-end search runs into the next
+  wave), and the main cluster is about 25 ms short. QRS has a smaller cluster 50-100 ms too wide (likely wide or
+  fragmented complexes). Next: a small learned boundary model trained against 12SL on folds 1-8.
+- The QRS threshold chosen (0.06) sits next to the edge of the grid (0.04 scored almost the same); widen the grid next time.
+- The first version found QRS edges by walking out from the R apex, where the slope is briefly zero, and stopped
+  early. Scanning in from the window edges fixed it.
+
 ## 12 Dec 2026: the original ECG branch, rebuilt from raw PTB-XL 1.0.1 on Kaggle
 
 - **Reproduced exactly:** AUC 0.9423 (95% CI 0.9347-0.9504), ECE 0.0340, Brier 0.0943 on the legacy test split

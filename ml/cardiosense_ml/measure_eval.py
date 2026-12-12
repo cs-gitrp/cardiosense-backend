@@ -91,6 +91,7 @@ def run(out: str, n_tune: int = 600, workers: int = 4) -> None:
         for yv in (md, md - 1.96 * sd, md + 1.96 * sd):
             ax.axhline(yv, ls="--", lw=0.8, color="C3")
         ax.set(title=k.replace("_", " "), xlabel="mean of the two", ylabel="ours - 12SL")
+    fig.subplots_adjust(wspace=0.45)
     fig.suptitle("Bland-Altman: CardioSense measurements vs GE 12SL on PTB-XL fold 10")
     plots._save(fig, fig_dir, "bland_altman")
     results.write(out, "measurements_vs_12sl", {

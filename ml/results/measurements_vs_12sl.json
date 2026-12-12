@@ -1,0 +1,264 @@
+{
+  "name": "measurements_vs_12sl",
+  "created_at": "2026-12-12T07:28:19+00:00",
+  "code_commit": "69a1324",
+  "python": "3.13.18",
+  "reference": "GE 12SL global measurements (PTB-XL+ 1.0.1)",
+  "tuned_on": "600 records, folds 1-8",
+  "reported_on": "fold 10, 2198 records",
+  "chosen_params": {
+    "qrs_thr": 0.06,
+    "t_method": "threshold",
+    "t_frac": 0.05
+  },
+  "grid": [
+    {
+      "params": {
+        "qrs_thr": 0.04,
+        "t_method": "tangent"
+      },
+      "score": 2.634340765076496,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 8.0,
+        "qrs_ms": 6.0,
+        "qt_ms": 32.7,
+        "qrs_axis_deg": 5.8
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.06,
+        "t_method": "tangent"
+      },
+      "score": 2.7171853731995816,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 8.0,
+        "qrs_ms": 6.0,
+        "qt_ms": 34.3,
+        "qrs_axis_deg": 5.3
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.08,
+        "t_method": "tangent"
+      },
+      "score": 3.3435308084082864,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 10.0,
+        "qrs_ms": 10.0,
+        "qt_ms": 36.9,
+        "qrs_axis_deg": 5.1
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.1,
+        "t_method": "tangent"
+      },
+      "score": 3.9539029282288594,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 12.0,
+        "qrs_ms": 14.0,
+        "qt_ms": 39.1,
+        "qrs_axis_deg": 5.4
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.12,
+        "t_method": "tangent"
+      },
+      "score": 4.481408354310895,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 13.0,
+        "qrs_ms": 18.0,
+        "qt_ms": 40.6,
+        "qrs_axis_deg": 5.7
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.06,
+        "t_method": "threshold",
+        "t_frac": 0.05
+      },
+      "score": 2.4,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 8.0,
+        "qrs_ms": 6.0,
+        "qt_ms": 28.0,
+        "qrs_axis_deg": 5.3
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.06,
+        "t_method": "threshold",
+        "t_frac": 0.1
+      },
+      "score": 2.4,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 8.0,
+        "qrs_ms": 6.0,
+        "qt_ms": 28.0,
+        "qrs_axis_deg": 5.3
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.06,
+        "t_method": "threshold",
+        "t_frac": 0.2
+      },
+      "score": 2.8,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 8.0,
+        "qrs_ms": 6.0,
+        "qt_ms": 36.0,
+        "qrs_axis_deg": 5.3
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.08,
+        "t_method": "threshold",
+        "t_frac": 0.05
+      },
+      "score": 3.0,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 10.0,
+        "qrs_ms": 10.0,
+        "qt_ms": 30.0,
+        "qrs_axis_deg": 5.1
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.08,
+        "t_method": "threshold",
+        "t_frac": 0.1
+      },
+      "score": 3.1,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 10.0,
+        "qrs_ms": 10.0,
+        "qt_ms": 32.0,
+        "qrs_axis_deg": 5.1
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.08,
+        "t_method": "threshold",
+        "t_frac": 0.2
+      },
+      "score": 3.5,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 10.0,
+        "qrs_ms": 10.0,
+        "qt_ms": 40.0,
+        "qrs_axis_deg": 5.1
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.1,
+        "t_method": "threshold",
+        "t_frac": 0.05
+      },
+      "score": 3.6,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 12.0,
+        "qrs_ms": 14.0,
+        "qt_ms": 32.0,
+        "qrs_axis_deg": 5.4
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.1,
+        "t_method": "threshold",
+        "t_frac": 0.1
+      },
+      "score": 3.8,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 12.0,
+        "qrs_ms": 14.0,
+        "qt_ms": 36.0,
+        "qrs_axis_deg": 5.4
+      }
+    },
+    {
+      "params": {
+        "qrs_thr": 0.1,
+        "t_method": "threshold",
+        "t_frac": 0.2
+      },
+      "score": 4.1,
+      "median_abs": {
+        "heart_rate_bpm": 0.3,
+        "pr_ms": 12.0,
+        "qrs_ms": 14.0,
+        "qt_ms": 42.0,
+        "qrs_axis_deg": 5.4
+      }
+    }
+  ],
+  "failures": 0,
+  "errors": {
+    "heart_rate_bpm": {
+      "n": 2198,
+      "median_abs_error": 0.34585236550947585,
+      "mean_error": 0.28701159491495287,
+      "sd": 4.965403032066462,
+      "within_tolerance": 0.945859872611465,
+      "tolerance": 5
+    },
+    "pr_ms": {
+      "n": 1990,
+      "median_abs_error": 8.0,
+      "mean_error": 4.0703517587939695,
+      "sd": 25.477167202113012,
+      "within_tolerance": 0.8608040201005025,
+      "tolerance": 20
+    },
+    "qrs_ms": {
+      "n": 2198,
+      "median_abs_error": 6.0,
+      "mean_error": -2.1947224749772523,
+      "sd": 21.70548782079744,
+      "within_tolerance": 0.7279344858962693,
+      "tolerance": 10
+    },
+    "qt_ms": {
+      "n": 1531,
+      "median_abs_error": 28.0,
+      "mean_error": 4.683213585891574,
+      "sd": 59.49548979769325,
+      "within_tolerance": 0.35532331809274986,
+      "tolerance": 20
+    },
+    "qrs_axis_deg": {
+      "n": 2198,
+      "median_abs_error": 5.275195085124793,
+      "mean_error": -3.2383135156092764,
+      "sd": 21.70337170739349,
+      "within_tolerance": 0.867606915377616,
+      "tolerance": 15
+    }
+  }
+}
