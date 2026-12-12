@@ -3,6 +3,23 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: browser export (ONNX), checked end to end
+
+The exported graph takes raw millivolts at 100 Hz ([1, 12, T], T from 250 to 60,000) and returns calibrated
+probabilities: per-lead scaling, 2.5 s windows every 1.25 s, ensemble mean, per-label temperature and sigmoid are all
+inside it, so the web page cannot get preprocessing wrong. torch.export-based exporter, one self-contained file.
+
+| Pilot model (superdiagnostic) | ONNX size | CPU time per 10 s ECG | Max difference vs the evaluation path |
+| --- | --- | --- | --- |
+| resnet1d_wang | 2.3 MB | 8 ms | 1.8e-7 (300 real ECGs) |
+| xresnet1d101 | 134.8 MB | 38 ms | 1.8e-7 (300 real ECGs) |
+
+- **The browser runtime agrees:** onnxruntime-web 1.31 (WASM, run in Node) matches Python to 1.2e-7 on 8 real ECGs of
+  10 s and 6.4 s.
+- **Product consequence:** resnet1d_wang is 1/60 the size of xresnet1d101 for 0.001 less AUC on the pilot (0.9307 vs
+  0.9316, inside each other's intervals). Small models (or a distilled one) are the right choice for the browser; the
+  big ones serve as teachers and as the server-side reference.
+
 ## 12 Dec 2026: first models on the PTB-XL benchmark (superdiagnostic, 5 labels, official folds)
 
 One seed each, 50 epochs on a Kaggle T4; epoch chosen on fold 9; fold 10 (2,158 ECGs) read once. `results/ptbxl_superdiagnostic_*.json`,

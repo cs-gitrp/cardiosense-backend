@@ -106,6 +106,22 @@ def cmd_run_specs(args) -> int:
     return 0
 
 
+def cmd_export(args) -> int:
+    from .export import export_onnx
+
+    temps = None
+    if args.report:
+        cal = json.loads(Path(args.report).read_text())["calibration"]
+        chosen = cal["chosen_on_validation"]
+        if chosen == "temperature":
+            temps = [cal["params"]["temperature"]] * len(json.loads(Path(args.report).read_text())["classes"])
+        elif chosen == "temperature_per_label":
+            temps = cal["params"]["temperature_per_label"]
+    meta = export_onnx(args.runs, args.out, temperatures=temps)
+    print(json.dumps({k: v for k, v in meta.items() if k != "classes"}, indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cardiosense_ml")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -150,6 +166,11 @@ def main(argv=None) -> int:
     w.add_argument("--out", required=True)
     w.add_argument("--deadline", required=True)
     w.set_defaults(fn=cmd_run_specs)
+    x = sub.add_parser("export-onnx", help="export runs (an ensemble) to one browser-ready ONNX file")
+    x.add_argument("--runs", nargs="+", required=True, help="run folders holding model.pt")
+    x.add_argument("--report", default=None, help="evaluation JSON whose chosen calibration is baked in")
+    x.add_argument("--out", required=True)
+    x.set_defaults(fn=cmd_export)
     args = ap.parse_args(argv)
     return args.fn(args)
 

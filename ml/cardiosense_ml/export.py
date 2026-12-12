@@ -1,0 +1,103 @@
+"""Export trained ECG models to ONNX for in-browser use, with the whole prediction path inside the graph.
+
+The exported graph takes the raw ECG (millivolts, 100 Hz, [1, 12, T] with T >= 250) and returns calibrated
+probabilities [1, n_classes]. Inside it: per-lead scaling with the training statistics, 2.5 s windows every 1.25 s,
+the model on every window, the mean of the logits, the per-label temperature, and the sigmoid. Putting all of it in
+the graph means the web page cannot get a preprocessing step subtly wrong (the original app's worst bug).
+
+An ensemble is exported as one graph that averages its members' logits before calibration, exactly as evaluate.py
+scores it. `check_parity` compares the ONNX output with the PyTorch path on real records.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
+    import torch
+    import torch.nn as nn
+
+    from .infer import load_run
+
+    members, cks = [], []
+    for d in run_dirs:
+        m, ck, _ = load_run(d, device="cpu")
+        members.append(m)
+        cks.append(ck)
+    classes = cks[0]["classes"]
+    for ck in cks[1:]:
+        if ck["classes"] != classes:
+            raise ValueError("ensemble members disagree on classes")
+        if ck["config"]["arch"] == "ecgfounder":
+            raise ValueError("ECGFounder (500 Hz, full record) needs its own export path")
+    win, stride = cks[0]["config"].get("window", 250), cks[0]["config"].get("stride", 125)
+
+    class Record(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.members = nn.ModuleList(members)
+            self.register_buffer("mean", torch.stack([torch.as_tensor(ck["mean"], dtype=torch.float32) for ck in cks]))
+            self.register_buffer("std", torch.stack([torch.as_tensor(ck["std"], dtype=torch.float32) for ck in cks]))
+            t = np.ones(len(classes), np.float32) if temperatures is None else np.asarray(temperatures, np.float32)
+            self.register_buffer("temperature", torch.as_tensor(t))
+
+        def forward(self, x):  # x: [1, 12, T] millivolts at 100 Hz
+            # windows starting every `stride` samples (same starts as infer.predict_logits); built from indices
+            # because ONNX cannot export unfold over a variable length
+            n = (x.shape[2] - win) // stride + 1
+            idx = torch.arange(n).unsqueeze(1) * stride + torch.arange(win).unsqueeze(0)   # [n, win]
+            windows = x[0][:, idx].permute(1, 0, 2)                                         # [n, 12, win]
+            logits = []
+            for i, m in enumerate(self.members):
+                z = (windows - self.mean[i].view(1, 12, 1)) / self.std[i].view(1, 12, 1)
+                logits.append(m(z).mean(dim=0, keepdim=True))
+            z = torch.stack(logits).mean(dim=0)
+            return torch.sigmoid(z / self.temperature)
+
+    model = Record().eval()
+    return model, classes, {"window": win, "stride": stride, "fs": 100}
+
+
+def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, opset: int = 18) -> dict:
+    import torch
+
+    run_dirs = [Path(d) for d in run_dirs]
+    model, classes, io_spec = build_record_model(run_dirs, temperatures)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    dummy = torch.zeros(1, 12, 1000)
+    # torch.export-based exporter (the TorchScript one is deprecated); one self-contained file for the browser.
+    # Length: 2.5 s to 10 min at 100 Hz, the same limits as the input layer.
+    torch.onnx.export(model, (dummy,), str(out), input_names=["ecg_mv_100hz"], output_names=["probabilities"],
+                      dynamo=True, external_data=False, opset_version=opset,
+                      dynamic_shapes={"x": {2: torch.export.Dim("samples", min=io_spec["window"], max=60000)}})
+    meta = {"classes": classes, "input": "float32 [1, 12, T], millivolts, 100 Hz, standard lead order, T >= 250",
+            "output": "float32 [1, n_classes], calibrated probabilities", "members": [d.name for d in run_dirs],
+            "temperature": None if temperatures is None else [float(t) for t in np.ravel(temperatures)],
+            "bytes": out.stat().st_size, **io_spec}
+    out.with_suffix(".json").write_text(json.dumps(meta, indent=1))
+    return meta
+
+
+def torch_reference(run_dirs: list[Path], x_mv: np.ndarray, temperatures=None) -> np.ndarray:
+    """The evaluation path (infer.predict_logits + ensemble mean + temperature), for parity checks."""
+    from .evaluate import sigmoid
+    from .infer import load_run, predict_logits
+
+    z = np.mean([predict_logits(m, ck, x_mv, dev) for m, ck, dev in (load_run(d, "cpu") for d in run_dirs)], axis=0)
+    t = 1.0 if temperatures is None else np.asarray(temperatures, np.float32)
+    return sigmoid(z / t)
+
+
+def check_parity(onnx_path: str | Path, run_dirs: list[Path], x_mv: np.ndarray, temperatures=None) -> dict:
+    """x_mv: [n, T, 12] millivolts at 100 Hz. Returns the largest absolute probability difference."""
+    import onnxruntime as ort
+
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    onnx_p = np.concatenate([sess.run(None, {"ecg_mv_100hz": r.T[None].astype(np.float32)})[0] for r in x_mv])
+    ref = torch_reference(run_dirs, x_mv, temperatures)
+    return {"n": int(len(x_mv)), "max_abs_diff": float(np.abs(onnx_p - ref).max()),
+            "mean_abs_diff": float(np.abs(onnx_p - ref).mean())}
