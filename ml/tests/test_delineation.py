@@ -232,7 +232,7 @@ def test_hybrid_thresholds_are_the_ones_chosen_on_fold_9():
 
     chosen = json.loads((RESULTS / "delineation_vs_12sl.json").read_text())["hybrid_thresholds_ms"]
     shipped = model_card()["hybrid_thresholds_ms"]
-    assert {k: float(v) for k, v in shipped.items()} == {k: float(v) for k, v in chosen.items()}
+    assert shipped == chosen and set(chosen) == {"pr_ms", "qrs_ms", "qt_ms"}
 
 
 @needs_model

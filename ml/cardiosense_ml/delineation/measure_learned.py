@@ -98,7 +98,8 @@ def combine(classical: dict, prep: dict | None, d: dict | None, mode: str = "hyb
                 # "no P waves" is the model's finding, not a doubt; any other missing value falls back
                 use_learned = (k == "pr_ms" and d["p_present"] < 0.5) or not classical_ok
             else:
-                use_learned = not (unc[k] > thr.get(k, np.inf) and classical_ok)
+                t = thr.get(k)  # None (JSON null) = never fall back
+                use_learned = not (unc[k] > (np.inf if t is None else float(t)) and classical_ok)
         if use_learned:
             out[k] = vals[k]
             info["source"][k] = "learned"

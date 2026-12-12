@@ -29,7 +29,7 @@ REF_UNIG = {"heart_rate_bpm": "HR", "pr_ms": "PR_Int_Global", "qrs_ms": "QRS_Dur
             "qrs_axis_deg": "QRS_AxisFront_Global"}
 METHODS = ("classical", "learned", "hybrid")
 DEMOS = {172: "ptbxl00172_crbbb", 1014: "ptbxl01014_ami"}
-QUANTILES = (0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98)
+QUANTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98)
 
 
 # ------------------------------------------------------------------------------------------------ per record
@@ -111,12 +111,13 @@ def choose_thresholds(recs9: list[dict], ids9, ref9: pd.DataFrame) -> tuple[dict
     grid = []
     chosen = {}
     for k in KEYS:
-        cands = sorted({float(np.nanquantile(unc[k], q)) for q in QUANTILES}) + [float("inf")]
+        # 0 = always classical, inf = always learned, in between: classical for the most uncertain share
+        cands = [0.0] + sorted({float(np.nanquantile(unc[k], q)) for q in QUANTILES}) + [float("inf")]
         best = None
         for t in cands:
             pred = frame(recs9, ids9, "hybrid", {kk: (t if kk == k else float("inf")) for kk in KEYS})
             s = score(errors(pred, ref9, REF_12SL, (k,)), k)
-            grid.append({"interval": k, "threshold_ms": t, "score": s,
+            grid.append({"interval": k, "threshold_ms": _f(t), "score": s,
                          "share_classical": float((unc[k] > t).mean())})
             if best is None or s < best[1] - 1e-12:
                 best = (t, s)
@@ -184,7 +185,9 @@ def run_ptbxl(data_dir: str | Path, out: str | Path, workers: int = 4, limit: in
     failures = {m: int(sum(1 for r in recs[10] if not method_values(r, m, thr).get("ok"))) for m in METHODS}
     payload = {"reference": "GE 12SL (training target) and Uni-G global intervals, PTB-XL+ 1.0.1",
                "protocol": "as measure_eval.py; tolerances " + json.dumps({k: TOL[k] for k in KEYS}),
-               "model": model_card().get("version"), "hybrid_thresholds_ms": thr, "hybrid_grid_fold9": grid,
+               "model": model_card().get("version"),
+               # null = never fall back (always the learned value); 0 = always the classical value
+               "hybrid_thresholds_ms": {k: _f(v) for k, v in thr.items()}, "hybrid_grid_fold9": grid,
                "n": {f"fold{f}": len(ids[f]) for f in (9, 10)}, "failures_fold10": failures,
                "demo_records": demos, **report}
     results.write(out, "delineation_vs_12sl", payload)
