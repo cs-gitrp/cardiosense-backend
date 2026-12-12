@@ -249,3 +249,41 @@ def test_shards_partition_the_sample(db):
     d0a = bench.SHARDS["d0a"]
     assert d0a[0] == bench.SEED_SUBSET["source"] and set(bench.SEED_SUBSET["variants"]) <= set(d0a[2])
     assert bench.SEED_SUBSET["records"].stop <= d0a[1].stop
+
+
+def test_report_writes_results_and_figures(tmp_path):
+    rows = [_row(t, src, v, "ok", snr, key=f"{t}{src}{v}{snr}") for t in ("open-ecg-digitizer", "oxford-ecg-digitiser")
+            for src, v in (("D0", "02"), ("D0", "06"), ("D2", "00")) for snr in (1.0, 5.0, 9.0)
+            if not (t == "oxford-ecg-digitiser" and src == "D2")]
+    run = tmp_path / "job"
+    run.mkdir()
+    (run / "metrics.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    sv = [{"tool": "open-ecg-digitizer", "key": "k", "variant": "02", "seeds": [42, 43, 44], "n_seeds_with_output": 3,
+           "mean_sd_mv": 0.0, "mean_pair_rms_mv": 0.0, "snr_range_db": 0.0, "mean_snr_seeds": 5.0}]
+    (run / "seed_variability.jsonl").write_text(json.dumps(sv[0]))
+    report.main([str(run), "--out", str(tmp_path / "res")])
+    res = json.loads((tmp_path / "res" / "digitisation_bench.json").read_text())
+    assert res["by_tool_source_variant"]["oxford-ecg-digitiser"]["D0"]["06"]["mean_snr"]["median"] == 5.0
+    assert res["seed_variability"]["all"]["share_identical"] == 1.0
+    for f in res["figures"]:
+        assert (tmp_path / "res" / "figures" / f).exists() and (tmp_path / "res" / "figures" / f).with_suffix(".pdf").exists()
+    assert len(res["figures"]) == 3
+
+
+def test_seed_analysis_joins_main_run_and_seed_job(tmp_path):
+    main, seedjob = tmp_path / "main", tmp_path / "seeds"
+    mask = dg.printed_mask("3x4", 5000, 500)
+    x = np.where(mask, np.random.default_rng(5).normal(0, 0.5, (5000, 12)), np.nan).astype(np.float32)
+    for d, seeds in ((main, (42,)), (seedjob, (42, 43, 44))):
+        (d / "signals").mkdir(parents=True)
+        rows = []
+        for s in seeds:
+            y = x + (0.02 if (d == seedjob and s == 42) else 0.0)  # the repeat run differs by 0.02 mV
+            np.savez_compressed(d / "signals" / f"open-ecg-digitizer_s{s}_g_00000.npz", D0_000001_02=y)
+            rows.append({"tool": "open-ecg-digitizer", "seed": s, "key": "D0_000001_02", "source": "D0",
+                         "record": "D0_000001", "variant": "02", "mean_snr": 10.0})
+        (d / "metrics.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    res = report.seed_analysis([main, seedjob])
+    assert len(res) == 1 and res[0]["seeds"] == [42, 43, 44]
+    assert res[0]["mean_sd_mv"] == 0.0                         # seed 42 taken from the main run, not the repeat
+    assert res[0]["seed42_matches_main_max_abs_mv"] == pytest.approx(0.02, abs=1e-6)

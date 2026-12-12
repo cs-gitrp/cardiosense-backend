@@ -169,7 +169,7 @@ def figures(rows: list[dict], seedvar: list[dict], out: Path) -> list[str]:
         if metric == "mean_snr":
             ax.axhline(0, color="#666666", lw=0.6)
         ax.legend(fontsize=7, frameon=False, loc="best")
-        made.append(str(_save(fig, out, name)))
+        made.append(_save(fig, out, name).name)
     if seedvar:
         ok = [s for s in seedvar if s.get("n_seeds_with_output") == len(s.get("seeds", []))]
         if ok:
@@ -179,8 +179,27 @@ def figures(rows: list[dict], seedvar: list[dict], out: Path) -> list[str]:
             ax.set(xlabel="SNR (dB), mean over seeds", ylabel="Between-seed SD of the signal (mV)",
                    title="Open-ECG-Digitizer: seed-to-seed variation")
             ax.set_yscale("symlog", linthresh=1e-3)
-            made.append(str(_save(fig, out, "seed_variability_vs_snr")))
+            made.append(_save(fig, out, "seed_variability_vs_snr").name)
     return made
+
+
+def seed_analysis(dirs: list[Path], tool: str = "open-ecg-digitizer") -> list[dict]:
+    """Between-seed variation from the job outputs: seeds other than 42 come from the seed job; seed 42 of the same
+    images from the main run (the seed job's own seed-42 repeats are the cross-session reproducibility reference)."""
+    from . import bench
+
+    rows = _dedupe(_read_jsonl(d / "metrics.jsonl" for d in dirs))
+    extra = [r for r in rows if r["tool"] == tool and r["seed"] != MAIN_SEED]
+    if not extra:
+        return []
+    seeds = (MAIN_SEED,) + tuple(sorted({r["seed"] for r in extra}))
+    items = list({r["key"]: {k: r[k] for k in ("key", "source", "record", "variant")} for r in extra}.values())
+    seed_dirs = [d for d in dirs if any((d / "signals").glob(f"{tool}_s{seeds[1]}_*.npz"))]
+    reference = {}
+    for d in seed_dirs:
+        reference.update(bench.load_signals(d / "signals", tool, MAIN_SEED))
+    ordered = seed_dirs + [d for d in dirs if d not in seed_dirs]  # main-run seed 42 loaded last, so it wins
+    return bench.seed_variability(ordered, tool, seeds, items, reference=reference or None)
 
 
 def main(argv=None) -> None:
@@ -191,12 +210,21 @@ def main(argv=None) -> None:
     dirs = [Path(d) for d in a.dirs]
     rows = _read_jsonl(d / "metrics.jsonl" for d in dirs)
     pages = _read_jsonl(d / "pages.jsonl" for d in dirs)
-    seedvar = _read_jsonl(d / "seed_variability.jsonl" for d in dirs)
+    seedvar = _read_jsonl(d / "seed_variability.jsonl" for d in dirs) or seed_analysis(dirs)
     runs = [json.loads(p.read_text()) for d in dirs for p in sorted(d.glob("run_*.json"))]
     payload = build(rows, pages, seedvar, runs)
     out = Path(a.out)
     payload["figures"] = figures(rows, seedvar, out / "figures")
     payload["source_dirs"] = [d.name for d in dirs]
+    import gzip
+
+    out.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out / "per_image_metrics.jsonl.gz", "wt") as f:  # every summary number rebuilds from this
+        for r in _dedupe(rows):
+            f.write(json.dumps(r) + "\n")
+    if seedvar:
+        (out / "seed_variability.jsonl").write_text("".join(json.dumps(r) + "\n" for r in seedvar))
+    payload["per_image_file"] = "per_image_metrics.jsonl.gz"
     path = results_io.write(out, "digitisation_bench", payload)
     print(path)
 
