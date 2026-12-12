@@ -11,10 +11,13 @@ from cardiosense_ml.quality_calibrate import run  # noqa: E402
 
 # plain 100 Hz scratch models only (ECGFounder reads 500 Hz, masked models are a different model), each run once
 found = {}
-for p in sorted(glob.glob("/kaggle/input/**/runs/superdiagnostic_*_s0/model.pt", recursive=True)):
+# a dataset's folders may or may not keep a "runs/" prefix on Kaggle, so search for the run folders themselves
+for p in sorted(glob.glob("/kaggle/input/**/superdiagnostic_*_s0/model.pt", recursive=True)):
     d = Path(p).parent
     if "ecgfounder" not in d.name and "masked" not in d.name:
         found.setdefault(d.name, d)
 runs = list(found.values())
+if not runs:
+    raise SystemExit("no pilot model runs attached (expected superdiagnostic_<arch>_s0/model.pt)")
 print("models:", [r.name for r in runs], flush=True)
 run(runs, "/kaggle/working/results", workers=os.cpu_count() or 4)

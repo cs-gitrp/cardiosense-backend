@@ -83,6 +83,8 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
         test = test[:n_records]
     paths = [str(ds.root / ds.meta.at[i, "filename_hr"]) for i in test]
     yt = y_all.loc[test].to_numpy()
+    if not run_dirs:
+        raise ValueError("no model runs given")
     if len({Path(d).name for d in run_dirs}) != len(run_dirs):
         raise ValueError("the same run was given twice")
     models = [load_run(d) for d in run_dirs]
