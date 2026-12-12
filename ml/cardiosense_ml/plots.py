@@ -42,7 +42,8 @@ def training_curves(history: list[dict], out: Path, title: str = "") -> Path:
     ax[1].scatter([ep[best]], [history[best]["val_macro_auc"]], color="C3", zorder=3, label=f"best {history[best]['val_macro_auc']:.4f}")
     ax[1].set(xlabel="epoch", ylabel="macro AUC", title="Validation macro AUC")
     ax[1].legend()
-    fig.suptitle(title)
+    fig.suptitle(title, y=1.03)
+    fig.tight_layout()
     return _save(fig, out, "training_curves")
 
 

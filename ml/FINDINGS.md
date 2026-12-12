@@ -3,6 +3,28 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: first models on the PTB-XL benchmark (superdiagnostic, 5 labels, official folds)
+
+One seed each, 50 epochs on a Kaggle T4; epoch chosen on fold 9; fold 10 (2,158 ECGs) read once. `results/ptbxl_superdiagnostic_*.json`,
+figures under `results/figures/` and `results/runs/*/figures/`.
+
+| Model | Test macro AUC (95% CI) | Label ECE before -> after calibration | Minutes |
+| --- | --- | --- | --- |
+| xresnet1d101 | 0.9316 (0.9245-0.9382) | 0.0375 -> 0.0256 | 13.5 |
+| resnet1d_wang | 0.9307 (0.9237-0.9370) | 0.0293 -> 0.0232 | 2.8 |
+| inception1d | 0.9298 (0.9231-0.9363) | 0.0380 -> 0.0282 | 4.1 |
+
+- **In line with the published benchmark** (best superdiagnostic 0.930, Strodthoff et al. 2021); the three are within
+  each other's intervals, as the literature says for PTB-XL.
+- **Calibration:** per-label temperature, chosen on fold 9 for all three, cut label ECE by about a quarter to a third.
+  The reliability curve sits on the diagonal (`reliability_calibrated.png`).
+- **Subgroups (xresnet1d101):** women 0.922 vs men 0.941 (n 1,048 / 1,110); age 75+ 0.906 vs under 40 0.931. The same
+  pattern holds for all three models. Worth a proper look (intervals, per-label) in the fairness report.
+- **HYP (hypertrophy) is the hardest label** (0.907-0.912); NORM the easiest (0.949-0.950).
+- Validation loss starts rising after about epoch 25 while AUC keeps creeping up: mild overfitting, handled by choosing
+  the epoch on fold 9. Candidates for later: stronger augmentation, label smoothing, shorter schedules.
+- xresnet1d101 weights are 129 MB (about 32M parameters): too big for the browser as is; the plan's distillation step matters.
+
 ## 12 Dec 2026: signal-quality gate on PTB-XL fold 10 (2,198 ECGs at 500 Hz)
 
 `results/quality_gate.json`, figure `results/figures/quality/quality_gate.png`.

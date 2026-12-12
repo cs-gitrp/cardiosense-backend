@@ -1,0 +1,30 @@
+{
+  "run": "superdiagnostic_xresnet1d101_s0",
+  "config": {
+    "task": "superdiagnostic",
+    "arch": "xresnet1d101",
+    "seed": 0,
+    "epochs": 50,
+    "batch_size": 128,
+    "lr": 0.01,
+    "weight_decay": 0.01,
+    "window": 250,
+    "stride": 125,
+    "checkpoint": null,
+    "backbone_lr_mult": 0.1,
+    "num_workers": 2,
+    "tag": "",
+    "extra": {}
+  },
+  "n_classes": 5,
+  "n": {
+    "train": 17084,
+    "val": 2146,
+    "test": 2158
+  },
+  "best_val_macro_auc": 0.9353977916365425,
+  "best_epoch": 37,
+  "test_macro_auc_point": 0.9315653866614294,
+  "minutes": 13.5,
+  "device": "cuda"
+}

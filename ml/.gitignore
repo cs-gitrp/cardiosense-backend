@@ -2,3 +2,4 @@ results/cache/
 
 __pycache__/
 cardiosense_ml/BUILD
+results/runs/*/model.pt
