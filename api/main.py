@@ -28,6 +28,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import Diagnoser
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
@@ -147,8 +148,12 @@ def create_app() -> FastAPI:
     app = FastAPI(title="CardioSense API", version=VERSION,
                   description="Research demonstration, not a medical device, not for clinical use.")
     origins = [o for o in os.environ.get("CARDIOSENSE_ORIGINS", "http://localhost:3000").split(",") if o]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+    # the last added runs first: CORS outermost so browsers can read 413/429 answers too
     app.add_middleware(GZipMiddleware, minimum_size=2048)  # signals compress about 4x
+    app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000)  # files + multipart overhead
+    app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
+                       trust_forwarded=os.environ.get("CARDIOSENSE_TRUST_PROXY", "") == "1")
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
 
     @app.exception_handler(ECGInputError)
     async def _input_error(_: Request, exc: ECGInputError):
