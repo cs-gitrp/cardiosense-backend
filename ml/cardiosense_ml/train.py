@@ -185,12 +185,16 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         val_logits = predict(idx["val"])
         if not np.isfinite(val_logits).all():
             raise RuntimeError(f"[{cfg.run_name}] validation predictions are not finite in epoch {epoch}")
-        val_auc = metrics.macro_auc(y[idx["val"]], val_logits)
+        full_auc = metrics.macro_auc(y[idx["val"]], val_logits)
+        extra = {}
         if cfg.masked:  # choose the epoch for both uses: full recordings and digitised printouts
-            val_auc = (val_auc + metrics.macro_auc(y[idx["val"]], predict(idx["val"], "print3x4"))) / 2
+            extra["val_macro_auc_print3x4"] = metrics.macro_auc(y[idx["val"]], predict(idx["val"], "print3x4"))
+            val_auc = (full_auc + extra["val_macro_auc_print3x4"]) / 2
+        else:
+            val_auc = full_auc
         val_loss = float(F.binary_cross_entropy_with_logits(torch.from_numpy(val_logits), torch.from_numpy(y[idx["val"]])))
-        history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss, "val_macro_auc": val_auc,
-                        "seconds": round(time.time() - t0, 1)})
+        history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss, "val_macro_auc": full_auc,
+                        **extra, "val_selection": val_auc, "seconds": round(time.time() - t0, 1)})
         print(f"[{cfg.run_name}] epoch {epoch}/{cfg.epochs} loss {total / n:.4f} val_loss {val_loss:.4f} "
               f"val_auc {val_auc:.4f} ({time.time() - t0:.0f}s)", flush=True)
         if val_auc > best:
@@ -220,7 +224,9 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
     summary = {
         "run": cfg.run_name, "config": asdict(cfg), "n_classes": len(classes),
         "n": {k: int(len(v)) for k, v in idx.items()},
-        "best_val_macro_auc": best, "best_epoch": int(np.argmax([h["val_macro_auc"] for h in history]) + 1),
+        "best_epoch": best_epoch, "best_val_macro_auc": history[best_epoch - 1]["val_macro_auc"],
+        "best_val_selection": best,
+        "selection": ("mean of full and print3x4 validation macro AUC" if cfg.masked else "validation macro AUC"),
         "test_macro_auc_point": metrics.macro_auc(y[idx["test"]], test_logits),
         "test_macro_auc_by_scenario": {sc: metrics.macro_auc(y[idx["test"]], scenario_logits[f"test_logits_{sc}"])
                                        for sc in masks.EVAL_SCENARIOS[1:]} if cfg.masked else None,

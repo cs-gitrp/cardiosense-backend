@@ -37,9 +37,10 @@ def training_curves(history: list[dict], out: Path, title: str = "") -> Path:
         ax[0].plot(ep, [h["val_loss"] for h in history], label="validation")
     ax[0].set(xlabel="epoch", ylabel="BCE loss", title="Loss")
     ax[0].legend()
-    ax[1].plot(ep, [h["val_macro_auc"] for h in history], color="C2")
-    best = int(np.argmax([h["val_macro_auc"] for h in history]))
-    ax[1].scatter([ep[best]], [history[best]["val_macro_auc"]], color="C3", zorder=3, label=f"best {history[best]['val_macro_auc']:.4f}")
+    key = "val_selection" if "val_selection" in history[0] else "val_macro_auc"  # masked runs select on a blend
+    ax[1].plot(ep, [h[key] for h in history], color="C2")
+    best = int(np.argmax([h[key] for h in history]))
+    ax[1].scatter([ep[best]], [history[best][key]], color="C3", zorder=3, label=f"best {history[best][key]:.4f}")
     ax[1].set(xlabel="epoch", ylabel="macro AUC", title="Validation macro AUC")
     ax[1].legend()
     fig.suptitle(title, y=1.03)

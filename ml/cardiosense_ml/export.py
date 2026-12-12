@@ -28,12 +28,14 @@ def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
         members.append(m)
         cks.append(ck)
     classes = cks[0]["classes"]
-    for ck in cks[1:]:
+    win, stride = cks[0]["config"].get("window", 250), cks[0]["config"].get("stride", 125)
+    for ck in cks:
         if ck["classes"] != classes:
             raise ValueError("ensemble members disagree on classes")
         if ck["config"]["arch"] == "ecgfounder":
             raise ValueError("ECGFounder (500 Hz, full record) needs its own export path")
-    win, stride = cks[0]["config"].get("window", 250), cks[0]["config"].get("stride", 125)
+        if (ck["config"].get("window", 250), ck["config"].get("stride", 125)) != (win, stride):
+            raise ValueError("ensemble members disagree on window/stride")
     masked = {bool(ck["config"].get("masked")) for ck in cks}
     if len(masked) != 1:
         raise ValueError("ensemble members disagree on lead-presence masking")
@@ -55,14 +57,19 @@ def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
             idx = torch.arange(n).unsqueeze(1) * stride + torch.arange(win).unsqueeze(0)   # [n, win]
             windows = x[0][:, idx].permute(1, 0, 2)                                         # [n, 12, win]
             logits = []
-            if masked:  # NaN marks samples/leads that were not recorded (digitised printouts, missing leads)
-                present = (~torch.isnan(windows)).to(windows.dtype)
+            if masked:  # NaN/inf marks samples/leads that were not recorded (digitised printouts, missing leads)
+                present = torch.isfinite(windows).to(windows.dtype)
                 windows = torch.where(present > 0, windows, torch.zeros_like(windows))
+                vote = (present.flatten(1).sum(1) > 0).to(windows.dtype).view(-1, 1)  # empty windows do not vote
             for i, m in enumerate(self.members):
                 z = (windows - self.mean[i].view(1, 12, 1)) / self.std[i].view(1, 12, 1)
                 if masked:
                     z = torch.cat([z * present, present], dim=1)
-                logits.append(m(z).mean(dim=0, keepdim=True))
+                zw = m(z)
+                if masked:  # nothing recorded anywhere -> 0/0 = NaN, which the caller must treat as a refusal
+                    logits.append((zw * vote).sum(dim=0, keepdim=True) / vote.sum())
+                else:
+                    logits.append(zw.mean(dim=0, keepdim=True))
             z = torch.stack(logits).mean(dim=0)
             return torch.sigmoid(z / self.temperature)
 
@@ -83,7 +90,11 @@ def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, 
     torch.onnx.export(model, (dummy,), str(out), input_names=["ecg_mv_100hz"], output_names=["probabilities"],
                       dynamo=True, external_data=False, opset_version=opset,
                       dynamic_shapes={"x": {2: torch.export.Dim("samples", min=io_spec["window"], max=60000)}})
-    meta = {"classes": classes, "input": "float32 [1, 12, T], millivolts, 100 Hz, standard lead order, T >= 250",
+    meta = {"classes": classes,
+            "input": ("float32 [1, 12, T], millivolts, 100 Hz, standard lead order, T >= 250; "
+                      + ("NaN marks samples not recorded; output is NaN if nothing was recorded"
+                         if io_spec["accepts_missing"] else
+                         "every sample must be a finite number (NaN in, NaN out: refuse such input before calling)")),
             "output": "float32 [1, n_classes], calibrated probabilities", "members": [d.name for d in run_dirs],
             "temperature": None if temperatures is None else [float(t) for t in np.ravel(temperatures)],
             "bytes": out.stat().st_size, **io_spec}

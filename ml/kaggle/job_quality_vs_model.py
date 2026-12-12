@@ -9,6 +9,12 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "neurokit2"], chec
 sys.path.insert(0, os.path.dirname(os.path.dirname(glob.glob("/kaggle/input/**/cardiosense_ml/__init__.py", recursive=True)[0])))
 from cardiosense_ml.quality_calibrate import run  # noqa: E402
 
-runs = sorted(Path(p).parent for p in glob.glob("/kaggle/input/**/runs/superdiagnostic_*_s0/model.pt", recursive=True))
+# plain 100 Hz scratch models only (ECGFounder reads 500 Hz, masked models are a different model), each run once
+found = {}
+for p in sorted(glob.glob("/kaggle/input/**/runs/superdiagnostic_*_s0/model.pt", recursive=True)):
+    d = Path(p).parent
+    if "ecgfounder" not in d.name and "masked" not in d.name:
+        found.setdefault(d.name, d)
+runs = list(found.values())
 print("models:", [r.name for r in runs], flush=True)
 run(runs, "/kaggle/working/results", workers=os.cpu_count() or 4)

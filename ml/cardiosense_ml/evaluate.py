@@ -55,12 +55,22 @@ def label_ece(y, p):
     return float(np.mean(vals))
 
 
+def model_key(cfg: dict) -> tuple[str, str]:
+    """(task, model name). Runs with the same key are seeds of one model and are ensembled together; a
+    lead-presence-aware ("masked") model is a different model from the plain one of the same architecture."""
+    name = cfg["arch"] + ("_masked" if cfg.get("masked") else "") + (f"_{cfg['tag']}" if cfg.get("tag") else "")
+    return cfg["task"], name
+
+
 def load_runs(run_dirs: list[Path]) -> dict:
     groups = defaultdict(list)
     for d in run_dirs:
         s = json.loads((d / "summary.json").read_text())
-        groups[(s["config"]["task"], s["config"]["arch"] + (("_" + s["config"]["tag"]) if s["config"].get("tag") else ""))].append(
-            (s, np.load(d / "predictions.npz")))
+        groups[model_key(s["config"])].append((s, np.load(d / "predictions.npz")))
+    for key, members in groups.items():
+        names = [s["run"] for s, _ in members]
+        if len(set(names)) != len(names):  # the same run attached twice would count one seed twice
+            raise ValueError(f"{key}: duplicate runs {sorted(n for n in names if names.count(n) > 1)}")
     return groups
 
 
@@ -74,6 +84,7 @@ def evaluate(runs_root: str | Path, meta_csv: str | Path, out: str | Path, n_boo
         classes = [str(c) for c in z0["classes"]]
         for _, z in members:
             assert np.array_equal(z["test_ids"], z0["test_ids"]), "runs disagree on the test records"
+            assert sorted(z.files) == sorted(z0.files), "runs disagree on what they predicted"
         vy, ty, ids = z0["val_y"], z0["test_y"], z0["test_ids"]
         vz = np.mean([z["val_logits"] for _, z in members], axis=0)
         tz = np.mean([z["test_logits"] for _, z in members], axis=0)

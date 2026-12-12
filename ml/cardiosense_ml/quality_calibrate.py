@@ -5,6 +5,11 @@ levels: the classifier's macro AUC and calibration on the damaged test fold, and
 records. A level is "harmful" if macro AUC drops by more than `harm_auc` (default 0.01) from clean. The gate
 should refuse harmful levels and pass harmless ones; the report shows where it agrees and where it does not.
 Signals are judged at 500 Hz (as uploaded) and classified at 100 Hz (as the model was trained).
+
+Levels are amplitudes added at 500 Hz. The model sees them after the same anti-aliased 500 -> 100 Hz resampling the
+API uses, which removes most energy above 50 Hz: white noise reaches it at about 0.43x, muscle-band noise mostly
+not at all, and 50 Hz mains at 0-0.5x depending on the hum's phase (random per record). So "harmless to the model"
+here means harmless after the API's own resampling, which is the path a real 500 Hz upload takes.
 """
 from __future__ import annotations
 
@@ -78,9 +83,14 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
         test = test[:n_records]
     paths = [str(ds.root / ds.meta.at[i, "filename_hr"]) for i in test]
     yt = y_all.loc[test].to_numpy()
+    if len({Path(d).name for d in run_dirs}) != len(run_dirs):
+        raise ValueError("the same run was given twice")
     models = [load_run(d) for d in run_dirs]
-    if models[0][1]["classes"] != list(classes):
-        raise ValueError("model classes differ from the superdiagnostic task")
+    for (_, ck, _), d in zip(models, run_dirs):
+        if ck["classes"] != list(classes):
+            raise ValueError(f"{d}: model classes differ from the superdiagnostic task")
+        if ck["config"]["arch"] == "ecgfounder" or ck["config"].get("masked"):
+            raise ValueError(f"{d}: only plain 12-lead 100 Hz models are calibrated here")
 
     rows = []
     cases = [("white_noise_mV", 0.0)] + [(k, l) for k, ls in DAMAGE_LEVELS.items() for l in ls if (k, l) != ("white_noise_mV", 0.0)]
@@ -121,6 +131,7 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
     fig.tight_layout()
     plots._save(fig, out / "figures" / "quality", "gate_vs_model_harm")
     report = {"model_runs": [Path(d).name for d in run_dirs], "task": "superdiagnostic", "harm_auc": harm_auc,
+              "levels": "amplitudes added at 500 Hz, before the API's 500 -> 100 Hz resampling for the model",
               "clean_macro_auc": clean, "rows": rows,
               "gate_agreement": float(np.mean([r["gate_agrees"] for r in rows]))}
     results.write(out, "quality_gate_vs_model", report)

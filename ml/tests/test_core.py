@@ -112,3 +112,27 @@ def test_metrics():
     ym = np.array([[1, 0], [0, 1], [1, 1], [0, 0]])
     pm = np.array([[0.9, 0.2], [0.1, 0.8], [0.7, 0.6], [0.2, 0.1]])
     assert metrics.macro_auc(ym, pm) == 1.0
+
+
+def test_evaluate_keeps_masked_and_plain_models_apart(tmp_path):
+    import json
+
+    from cardiosense_ml.evaluate import load_runs, model_key
+
+    assert model_key({"task": "all", "arch": "resnet1d_wang"}) == ("all", "resnet1d_wang")
+    assert model_key({"task": "all", "arch": "resnet1d_wang", "masked": True}) == ("all", "resnet1d_wang_masked")
+    dirs = []
+    for name, masked in [("a_s0", False), ("a_s1", False), ("a_masked_s0", True)]:
+        d = tmp_path / name
+        d.mkdir()
+        (d / "summary.json").write_text(json.dumps({"run": name, "config": {"task": "all", "arch": "x", "masked": masked}}))
+        np.savez(d / "predictions.npz", test_ids=np.arange(3))
+        dirs.append(d)
+    g = load_runs(dirs)
+    assert sorted((k, len(v)) for k, v in g.items()) == [(("all", "x"), 2), (("all", "x_masked"), 1)]
+    copy = tmp_path / "again" / "a_s0"
+    copy.mkdir(parents=True)
+    for f in ("summary.json", "predictions.npz"):
+        (copy / f).write_bytes((dirs[0] / f).read_bytes())
+    with pytest.raises(ValueError, match="duplicate"):
+        load_runs(dirs + [copy])
