@@ -9,6 +9,9 @@ Endpoints so far:
                                    assumption made while reading it, the quality check and the measurements
   POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
   GET  /v1/model                   the served model: its statements, cut-offs and test-set numbers
+  GET  /v1/clinical/form           Clinical Risk Lab: the fields, their accepted values, and which ones the model uses
+  POST /v1/clinical/predict        a heart-disease risk estimate from clinical details (JSON object of fields)
+  GET  /v1/clinical/model          its model card (how it was validated, what it cannot do)
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.
 """
@@ -22,7 +25,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -110,6 +113,21 @@ def analyze(ecg: ECG) -> dict:
     return {**base, "diagnosis": _clean(diagnosis), "intended_use": d.bundle["intended_use"] if d else None}
 
 
+CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
+
+
+@lru_cache(maxsize=1)
+def clinical_model() -> dict | None:
+    """Our own clinical model file (joblib runs code on load: never point this anywhere else). None if absent."""
+    from cardiosense_ml.clinical.predict import DEFAULT_MODEL, load_model
+
+    try:
+        return load_model(DEFAULT_MODEL)
+    except Exception:
+        log.exception("clinical model at %s could not be loaded", DEFAULT_MODEL)
+        return None
+
+
 @lru_cache(maxsize=32)
 def _sample_ecg(name: str) -> ECG:
     hea, dat = SAMPLES / f"{name}.hea", SAMPLES / f"{name}.dat"
@@ -191,6 +209,42 @@ def create_app() -> FastAPI:
         if d is None:
             raise HTTPException(503, "No model is loaded on this server.")
         return _clean(d.info())
+
+    @app.get("/v1/clinical/form")
+    def clinical_form():
+        from cardiosense_ml.clinical.data import encoding_table
+
+        m = clinical_model()
+        used = set(m["features_used"]) if m else set()
+        return {"fields": [{**row, "used_by_model": row["uci_name"] in used} for row in encoding_table()],
+                "model_loaded": m is not None}
+
+    @app.post("/v1/clinical/predict")
+    def clinical_predict(form: dict = Body(..., examples=[{"age": 58, "sex": "male", "chest_pain": "asymptomatic",
+                                                         "max_heart_rate": 125, "exercise_angina": "yes",
+                                                         "st_depression": 1.8}]),
+                         uci_codes: bool = False):
+        from cardiosense_ml.clinical.data import InputError
+        from cardiosense_ml.clinical.predict import predict
+
+        m = clinical_model()
+        if m is None:
+            raise HTTPException(503, "The clinical model is not loaded on this server.")
+        if len(form) > 40:
+            raise HTTPException(422, "Too many fields.")
+        try:
+            return _clean(predict(form, model=m, uci_codes=uci_codes))
+        except InputError as e:
+            return JSONResponse(status_code=422, content={"error": str(e), "problems": e.problems})
+
+    @app.get("/v1/clinical/model")
+    def clinical_card():
+        card = CLINICAL_DIR / "model_card.md"
+        m = clinical_model()
+        if m is None or not card.exists():
+            raise HTTPException(503, "The clinical model is not loaded on this server.")
+        return {"model_card_markdown": card.read_text(encoding="utf-8"), "features_used": m["features_used"],
+                "training_rows": m["training_rows"], "threshold": m.get("threshold")}
 
     @app.post("/v1/ecg/inspect")
     async def inspect_upload(request: Request, files: list[UploadFile] = File(...),

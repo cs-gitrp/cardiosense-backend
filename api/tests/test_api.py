@@ -158,3 +158,27 @@ def test_corrupted_upload_is_explained():
     body = "I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6\n" + "\n".join(",".join(f"{v:.4g}" for v in row) for row in sig)
     r = client.post("/v1/ecg/analyze", files=[("files", ("c.csv", body.encode()))], data={"fs": "500", "units": "mV"})
     assert r.status_code == 422 and "corrupted" in r.json()["error"]
+
+
+def test_clinical_form_predict_and_card():
+    f = client.get("/v1/clinical/form").json()
+    assert f["model_loaded"] and {r["form_field"] for r in f["fields"]} >= {"age", "sex", "chest_pain"}
+    assert sum(r["used_by_model"] for r in f["fields"]) == 6
+    r = client.post("/v1/clinical/predict", json={"age": 58, "sex": "male", "chest_pain": "asymptomatic",
+                                                  "max_heart_rate": 125, "exercise_angina": "yes",
+                                                  "st_depression": 1.8})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert 0.5 < body["probability"] < 1 and body["top_factors"] and any("not a medical device" in w for w in body["warnings"])
+    low = client.post("/v1/clinical/predict", json={"age": 35, "sex": "female", "chest_pain": "non-anginal pain",
+                                                    "max_heart_rate": 175, "exercise_angina": "no",
+                                                    "st_depression": 0}).json()
+    assert low["probability"] < body["probability"]
+    bad = client.post("/v1/clinical/predict", json={"age": 7, "sex": "x", "nonsense": 1})
+    assert bad.status_code == 422 and len(bad.json()["problems"]) >= 3  # every problem listed, not just the first
+    uci = client.post("/v1/clinical/predict?uci_codes=true", json={"age": 58, "sex": 1, "cp": 4, "thalach": 125,
+                                                                    "exang": 1, "oldpeak": 1.8})
+    assert uci.status_code == 200 and abs(uci.json()["probability"] - body["probability"]) < 1e-9
+    card = client.get("/v1/clinical/model").json()
+    assert "held" in card["model_card_markdown"].lower() and card["training_rows"] == 918
+    assert client.post("/v1/clinical/predict", json=[1, 2]).status_code == 422
