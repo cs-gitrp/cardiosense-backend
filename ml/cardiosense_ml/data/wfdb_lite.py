@@ -22,6 +22,8 @@ class Header:
     gains: tuple[float, ...]
     baselines: tuple[int, ...]
     formats: tuple[str, ...]
+    file: str = ""
+    byte_offset: int = 0
 
 
 def read_header(path: str | Path) -> Header:
@@ -31,9 +33,13 @@ def read_header(path: str | Path) -> Header:
     fs = float(first[2].split("/")[0]) if len(first) > 2 else 250.0
     n_samples = int(first[3]) if len(first) > 3 else 0
     leads, gains, baselines, formats = [], [], [], []
+    files, offsets = [], []
     for ln in lines[1 : 1 + n_leads]:
         parts = ln.split()
-        formats.append(parts[1].split("x")[0].split(":")[0].split("+")[0])
+        files.append(parts[0])
+        fmt = parts[1].split("x")[0].split(":")[0]
+        offsets.append(int(fmt.split("+")[1]) if "+" in fmt else 0)  # e.g. "16+24": format 16 after a 24-byte .mat header
+        formats.append(fmt.split("+")[0])
         gain_field = parts[2] if len(parts) > 2 else "200"
         g = gain_field.split("/")[0]
         base = 0
@@ -45,7 +51,8 @@ def read_header(path: str | Path) -> Header:
             base = int(parts[4])
         baselines.append(base)
         leads.append(parts[-1])
-    return Header(record, n_leads, fs, n_samples, tuple(leads), tuple(gains), tuple(baselines), tuple(formats))
+    return Header(record, n_leads, fs, n_samples, tuple(leads), tuple(gains), tuple(baselines), tuple(formats),
+                  files[0] if files else "", offsets[0] if offsets else 0)
 
 
 def read_record(base_path: str | Path) -> tuple[np.ndarray, Header]:
@@ -57,7 +64,8 @@ def read_record(base_path: str | Path) -> tuple[np.ndarray, Header]:
 
         sig, _ = wfdb.rdsamp(str(base))
         return sig.astype(np.float32), hdr
-    raw = np.fromfile(base.with_suffix(".dat"), dtype="<i2")
+    data_file = base.parent / hdr.file if hdr.file else base.with_suffix(".dat")
+    raw = np.fromfile(data_file, dtype="<i2", offset=hdr.byte_offset)
     raw = raw[: (raw.size // hdr.n_leads) * hdr.n_leads].reshape(-1, hdr.n_leads)
     sig = (raw.astype(np.float32) - np.asarray(hdr.baselines, np.float32)) / np.asarray(hdr.gains, np.float32)
     return sig, hdr

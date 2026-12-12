@@ -31,6 +31,17 @@ def test_wfdb_roundtrip(tmp_path):
     assert np.abs(out - sig).max() < 1e-3  # int16 quantisation at 1 uV
 
 
+def test_wfdb_mat_with_offset(tmp_path):
+    """Challenge-style .mat: format '16+24' means int16 samples after a 24-byte MATLAB header."""
+    sig = np.arange(24, dtype=np.float32).reshape(2, 12) / 1000.0
+    lines = ["A1 12 500 2"] + [f"A1.mat 16+24 1000/mV 16 0 0 0 0 L{i}" for i in range(12)]
+    (tmp_path / "A1.hea").write_text("\n".join(lines) + "\n")
+    (tmp_path / "A1.mat").write_bytes(b"x" * 24 + np.round(sig * 1000).astype("<i2").tobytes())
+    out, hdr = read_record(tmp_path / "A1")
+    assert hdr.byte_offset == 24 and hdr.file == "A1.mat"
+    assert np.allclose(out, sig, atol=1e-6)
+
+
 @pytest.fixture
 def tiny_ptbxl(tmp_path):
     root = tmp_path / "ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1"
