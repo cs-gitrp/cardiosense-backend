@@ -148,5 +148,8 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
         if issues:
             problems[name] = issues
     serious = [k for k, v in problems.items() if any(i in ("flat line (lead off?)", "missing samples", "implausible amplitude", "clipped") for i in v)]
-    verdict = "unreadable" if len(serious) >= 3 or len(problems) >= 6 else ("usable" if problems else "good")
+    # baseline wander is removed by filtering, so it warns but never refuses on its own
+    blocking = {k: [i for i in v if i != "baseline wander"] for k, v in problems.items()}
+    n_blocking = sum(1 for v in blocking.values() if v)
+    verdict = "unreadable" if len(serious) >= 3 or n_blocking >= 6 else ("usable" if problems else "good")
     return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems)}

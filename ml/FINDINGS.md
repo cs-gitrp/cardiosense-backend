@@ -3,6 +3,18 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: signal-quality gate on PTB-XL fold 10 (2,198 ECGs at 500 Hz)
+
+`results/quality_gate.json`, figure `results/figures/quality/quality_gate.png`.
+- **No false refusals:** 0 of 1,670 ECGs without a technician noise note were refused; 8% got a warning.
+- **Catches real damage:** 3 or 6 leads off, clipping, 0.3 mV and 1 mV noise: refused in 100% (99.9% at 0.3 mV).
+  One lead off: always warned, never refused (by design: 11 leads are still readable).
+- **Too strict, first version:** 0.1 mV noise refused in 55%, and any 1-3 mV baseline wander refused in 100%, though
+  filtering removes wander. Fixed: wander now warns only. Noise strictness must be set by whether the classifier's
+  accuracy actually drops at each noise level (to do once the models exist), not by hand.
+- **Little agreement with technicians' notes:** flagged 5% of "static noise" records, 30% "burst noise", 34%
+  "baseline drift". Their notes include mild noise a reader would ignore; not a target to copy.
+
 ## 12 Dec 2026: classical measurements vs GE 12SL (PTB-XL+), fold 10, 2,198 ECGs
 
 Settings tuned on 600 records from folds 1-8 (`qrs_thr` 0.06, T end by threshold 5%), reported once on fold 10.

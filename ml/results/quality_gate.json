@@ -1,0 +1,70 @@
+{
+  "name": "quality_gate",
+  "created_at": "2026-12-12T07:43:43+00:00",
+  "code_commit": "4ec9b4f",
+  "python": "3.13.18",
+  "n_test": 2198,
+  "n_flagged_by_technicians": 528,
+  "false_alarm_unreadable_on_unflagged": 0.0,
+  "any_problem_on_unflagged": 0.08023952095808383,
+  "by_technician_note": {
+    "electrodes_problems": {
+      "n": 3,
+      "unreadable": 0.0,
+      "any_problem": 0.3333333333333333
+    },
+    "static_noise": {
+      "n": 316,
+      "unreadable": 0.0,
+      "any_problem": 0.05063291139240506
+    },
+    "burst_noise": {
+      "n": 40,
+      "unreadable": 0.0,
+      "any_problem": 0.3
+    },
+    "baseline_drift": {
+      "n": 236,
+      "unreadable": 0.00423728813559322,
+      "any_problem": 0.3389830508474576
+    }
+  },
+  "detection_on_damage": {
+    "leads_off_1": {
+      "unreadable": 0.0,
+      "any_problem": 1.0
+    },
+    "leads_off_3": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    },
+    "leads_off_6": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    },
+    "noise_0.1mV": {
+      "unreadable": 0.5520958083832336,
+      "any_problem": 0.9778443113772455
+    },
+    "noise_0.3mV": {
+      "unreadable": 0.9988023952095808,
+      "any_problem": 1.0
+    },
+    "noise_1mV": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    },
+    "clipped_50pct": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    },
+    "wander_1mV": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    },
+    "wander_3mV": {
+      "unreadable": 1.0,
+      "any_problem": 1.0
+    }
+  }
+}
