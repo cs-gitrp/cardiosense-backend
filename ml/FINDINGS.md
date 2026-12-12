@@ -3,6 +3,28 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: "Can't tell" with a guarantee, first numbers (pilot, 5 superclasses)
+
+Class-conditional (Mondrian) split conformal prediction per statement, fitted on fold 9 after per-statement
+temperature scaling, reported on test fold 10 (2158 records); one resnet1d_wang (seed 0).
+`results/pilot/conformal_superdiagnostic.json`, `results/pilot/figures/conformal/`.
+
+| alpha | can't tell, per class | confident calls right | lowest class coverage (should be >= 1 - alpha) |
+| --- | --- | --- | --- |
+| 0.01 | 49-75% | 97-99% | 0.981 (STTC positives) |
+| 0.05 | 22-39% | 92-94% | 0.925 (CD positives) |
+| 0.10 | 6-14% | 88-90% | 0.871 (CD positives) |
+
+- **The cost of honesty is steep at strict settings**: one model, 5 classes, and already a quarter of records get
+  "can't tell" at alpha 0.05. An ensemble and the 71-statement model should narrow this; it is the number Paper 1 has
+  to move.
+- **Coverage held for 4 of 5 classes; conduction-disturbance positives fell 2-4 points short at every alpha.** The same
+  direction at every level suggests the fold-10 CD positives are a little harder than fold 9's, not chance (binomial
+  SD about 0.013 at n = 496). The guarantee assumes exchangeable folds; a real shift shows up first in exactly this
+  table. Worth a sentence in Paper 1 and a per-class check whenever a bundle is rebuilt.
+- Empty prediction sets (neither label conforms, about alpha of records even for separable classes) get the nearer
+  label; this keeps the guarantee, because filling a set only adds labels, and avoids needless "can't tell".
+
 ## 12 Dec 2026: Clinical Risk Lab, UCI Heart Disease (4 hospitals, 918 patients after 2 exact duplicates)
 
 Separate from the ECG work. Ten models (logistic regression, random forest, HistGB, each with all 13 features + missing

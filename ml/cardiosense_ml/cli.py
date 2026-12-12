@@ -151,6 +151,16 @@ def cmd_bundle(args) -> int:
     return 0
 
 
+def cmd_conformal(args) -> int:
+    from .conformal import sweep
+
+    rep = sweep(args.runs, args.out)
+    for r in rep["rows"]:
+        print(f"alpha {r['alpha']:<5} {r['statement']:<6} unsure {r['unsure_rate']:.3f}  coverage +{r['coverage_pos']} "
+              f"-{r['coverage_neg']:.3f}  decided acc {r['decided_accuracy']}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cardiosense_ml")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -211,6 +221,10 @@ def main(argv=None) -> int:
     b.add_argument("--parity", required=True, help="folder of WFDB records to check ONNX against PyTorch on")
     b.add_argument("--notes", default="")
     b.set_defaults(fn=cmd_bundle)
+    c = sub.add_parser("conformal-report", help="can't-tell rates and coverage per statement across alphas")
+    c.add_argument("--runs", nargs="+", required=True, help="run folders holding predictions.npz")
+    c.add_argument("--out", required=True)
+    c.set_defaults(fn=cmd_conformal)
     args = ap.parse_args(argv)
     return args.fn(args)
 
