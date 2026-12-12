@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -74,6 +75,30 @@ def cmd_reproduce_legacy(args) -> int:
     return 0
 
 
+def cmd_prepare(args) -> int:
+    from .data.prepare import prepare
+
+    m = prepare(args.data, args.out, with_500=not args.no_500, workers=args.workers)
+    print(json.dumps({k: v for k, v in m.items() if k != "classes"}, indent=1))
+    return 1 if m["checksum_failures"] else 0
+
+
+def cmd_train(args) -> int:
+    from .train import TrainConfig, train
+
+    cfg = TrainConfig(task=args.task, arch=args.arch, seed=args.seed, epochs=args.epochs, batch_size=args.batch_size,
+                      lr=args.lr, checkpoint=args.checkpoint, tag=args.tag or "", num_workers=args.workers)
+    train(cfg, args.cache, args.out)
+    return 0
+
+
+def cmd_evaluate(args) -> int:
+    from .evaluate import evaluate
+
+    evaluate(args.runs, args.meta, args.out, n_boot=args.bootstrap)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cardiosense_ml")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -87,6 +112,31 @@ def main(argv=None) -> int:
     r.add_argument("--cache", default=None)
     r.add_argument("--bootstrap", type=int, default=1000)
     r.set_defaults(fn=cmd_reproduce_legacy)
+    p = sub.add_parser("prepare-ptbxl", help="verify PTB-XL and write model-ready arrays")
+    p.add_argument("--data", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--no-500", action="store_true")
+    p.add_argument("--workers", type=int, default=4)
+    p.set_defaults(fn=cmd_prepare)
+    t = sub.add_parser("train", help="train one model on one task from the prepared arrays")
+    t.add_argument("--cache", required=True)
+    t.add_argument("--out", default="results")
+    t.add_argument("--task", default="superdiagnostic")
+    t.add_argument("--arch", default="xresnet1d101")
+    t.add_argument("--seed", type=int, default=0)
+    t.add_argument("--epochs", type=int, default=50)
+    t.add_argument("--batch-size", type=int, default=128)
+    t.add_argument("--lr", type=float, default=1e-2)
+    t.add_argument("--checkpoint", default=None)
+    t.add_argument("--tag", default="")
+    t.add_argument("--workers", type=int, default=2)
+    t.set_defaults(fn=cmd_train)
+    e = sub.add_parser("evaluate", help="ensembles, calibration, CIs, subgroups and figures from runs")
+    e.add_argument("--runs", required=True)
+    e.add_argument("--meta", required=True)
+    e.add_argument("--out", default="results")
+    e.add_argument("--bootstrap", type=int, default=1000)
+    e.set_defaults(fn=cmd_evaluate)
     args = ap.parse_args(argv)
     return args.fn(args)
 

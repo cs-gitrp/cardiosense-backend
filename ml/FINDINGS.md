@@ -1,0 +1,24 @@
+# Findings log
+
+Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
+was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
+
+## 12 Dec 2026: the original ECG branch, rebuilt from raw PTB-XL 1.0.1 on Kaggle
+
+- **Reproduced exactly:** AUC 0.9423 (95% CI 0.9347-0.9504), ECE 0.0340, Brier 0.0943 on the legacy test split
+  (3,207 ECGs, 1,842 abnormal). `results/legacy-cnn-v1_ptbxl-legacy-test.json`.
+- **Platt scaling made calibration worse:** ECE 0.0213 and Brier 0.0929 before it, 0.0340 and 0.0943 after. The original
+  README claimed Platt scaling "reduced" ECE to 0.034. Lesson for the new models: compare calibration methods on the
+  validation fold, and keep "no calibration" as a candidate.
+- **Preprocessing is part of the model:** fed raw millivolts instead of per-record z-scored signals, the same network
+  drops to AUC 0.749 and flags every healthy ECG (specificity 0.0). The product must apply the exact training
+  preprocessing, and a test must guard it.
+
+## 11 Dec 2026: audit of the original system (local reruns, `G:\chandan\.tools\cardiosense-audit`)
+
+- With no ECG uploaded, the old app fed a flat line that the model scores 96% abnormal; 69 of 82 healthy UCI test
+  patients came out "Disease".
+- The web form encoded chest pain 0-3 and thalassemia 1-3; the model learned 1-4 and 3/6/7. Sensitivity fell from 0.90
+  to 0.57 and AUC from 0.93 to 0.80.
+- The UCI clinical model falls from AUC 0.93 (random split) to 0.71-0.86 when a whole hospital is held out; the
+  "missing value" flags mostly identify the hospital (hospital name alone gives AUC 0.74).

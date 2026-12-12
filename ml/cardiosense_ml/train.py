@@ -1,0 +1,185 @@
+"""Train one model on one PTB-XL task from the prepared cache (run on a Kaggle GPU).
+
+Protocol (PTB-XL benchmark): train on folds 1-8, choose the epoch on fold 9 (validation macro AUC),
+predict fold 9 and fold 10 once with the chosen weights. Fold 10 is never used for any choice.
+
+Scratch models (100 Hz): random 2.5 s windows for training; at prediction, logits are averaged over
+sliding 2.5 s windows (stride 1.25 s) covering the whole record.
+ECGFounder (500 Hz): the full 10 s record, its own preprocessing (done in prepare.py).
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+@dataclass
+class TrainConfig:
+    task: str = "superdiagnostic"
+    arch: str = "xresnet1d101"
+    seed: int = 0
+    epochs: int = 50
+    batch_size: int = 128
+    lr: float = 1e-2
+    weight_decay: float = 1e-2
+    window: int = 250          # samples (100 Hz scratch models); ignored for ecgfounder
+    stride: int = 125
+    checkpoint: str | None = None   # ECGFounder pretrained weights
+    backbone_lr_mult: float = 0.1   # fine-tuning: backbone lr = lr * mult
+    num_workers: int = 2
+    tag: str = ""
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def run_name(self) -> str:
+        return f"{self.task}_{self.arch}_s{self.seed}{('_' + self.tag) if self.tag else ''}"
+
+
+def load_task(cache: Path, task: str, rate: int):
+    meta = pd.read_csv(cache / "meta.csv")
+    manifest = json.loads((cache / "manifest.json").read_text())
+    classes = manifest["classes"][task]
+    labs = meta[f"labels_{task}"].map(json.loads)
+    keep = labs.map(len) > 0
+    y = np.zeros((len(meta), len(classes)), np.float32)
+    col = {c: j for j, c in enumerate(classes)}
+    for i, ls in enumerate(labs):
+        for c in ls:
+            y[i, col[c]] = 1
+    x = np.load(cache / ("X100.npy" if rate == 100 else "X500f.npy"), mmap_mode="r")
+    folds = meta["strat_fold"].to_numpy()
+    idx = {
+        "train": np.where(keep & (folds <= 8))[0],
+        "val": np.where(keep & (folds == 9))[0],
+        "test": np.where(keep & (folds == 10))[0],
+    }
+    return x, y, meta, classes, idx
+
+
+def _channel_stats(x: np.ndarray, rows: np.ndarray, n: int = 3000, seed: int = 0):
+    rng = np.random.default_rng(seed)
+    sub = np.asarray(x[np.sort(rng.choice(rows, min(n, len(rows)), replace=False))], dtype=np.float32)
+    return sub.mean(axis=(0, 1)), sub.std(axis=(0, 1)) + 1e-6
+
+
+def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
+    import torch
+    import torch.nn.functional as F
+    from torch.utils.data import DataLoader, Dataset
+
+    from . import metrics, plots
+    from .nn.models import build
+
+    torch.manual_seed(cfg.seed)
+    np.random.seed(cfg.seed)
+    cache, out = Path(cache), Path(out)
+    run_dir = out / "runs" / cfg.run_name
+    run_dir.mkdir(parents=True, exist_ok=True)
+    founder = cfg.arch == "ecgfounder"
+    rate = 500 if founder else 100
+    x, y, meta, classes, idx = load_task(cache, cfg.task, rate)
+    if founder:
+        mean, std = np.zeros(12, np.float32), np.ones(12, np.float32)  # already z-scored per record
+    else:
+        mean, std = _channel_stats(x, idx["train"], seed=cfg.seed)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    class TrainSet(Dataset):
+        def __init__(self, rows):
+            self.rows = rows
+
+        def __len__(self):
+            return len(self.rows)
+
+        def __getitem__(self, i):
+            r = self.rows[i]
+            sig = (np.asarray(x[r], np.float32) - mean) / std
+            if not founder:
+                s = np.random.randint(0, sig.shape[0] - cfg.window + 1)
+                sig = sig[s : s + cfg.window]
+            return torch.from_numpy(np.ascontiguousarray(sig.T)), torch.from_numpy(y[r])
+
+    model = build(cfg.arch, len(classes), cfg.checkpoint).to(device)
+    if founder:
+        head = [p for n, p in model.named_parameters() if n.startswith("dense.")]
+        body = [p for n, p in model.named_parameters() if not n.startswith("dense.")]
+        groups = [{"params": body, "lr": cfg.lr * cfg.backbone_lr_mult}, {"params": head, "lr": cfg.lr}]
+    else:
+        groups = [{"params": model.parameters(), "lr": cfg.lr}]
+    opt = torch.optim.AdamW(groups, weight_decay=cfg.weight_decay)
+    loader = DataLoader(TrainSet(idx["train"]), batch_size=cfg.batch_size, shuffle=True, drop_last=True,
+                        num_workers=cfg.num_workers, pin_memory=device == "cuda")
+    sched = torch.optim.lr_scheduler.OneCycleLR(
+        opt, max_lr=[g["lr"] for g in groups], total_steps=cfg.epochs * len(loader), pct_start=0.3)
+    scaler = torch.amp.GradScaler(enabled=device == "cuda")
+
+    @torch.no_grad()
+    def predict(rows: np.ndarray) -> np.ndarray:
+        model.eval()
+        outs, bs = [], (64 if founder else 256)
+        for b in range(0, len(rows), bs):
+            sig = (np.asarray(x[rows[b : b + bs]], np.float32) - mean) / std
+            t = torch.from_numpy(np.ascontiguousarray(sig.transpose(0, 2, 1))).to(device)
+            with torch.autocast(device_type=device, enabled=device == "cuda"):
+                if founder:
+                    logits = model(t).float()
+                else:
+                    starts = list(range(0, t.shape[-1] - cfg.window + 1, cfg.stride))
+                    logits = torch.stack([model(t[..., s : s + cfg.window]).float() for s in starts]).mean(0)
+            outs.append(logits.cpu().numpy())
+        return np.concatenate(outs)
+
+    history, best, best_state = [], -1.0, None
+    t0 = time.time()
+    for epoch in range(1, cfg.epochs + 1):
+        model.train()
+        total, n = 0.0, 0
+        for xb, yb in loader:
+            xb, yb = xb.to(device, non_blocking=True), yb.to(device, non_blocking=True)
+            with torch.autocast(device_type=device, enabled=device == "cuda"):
+                loss = F.binary_cross_entropy_with_logits(model(xb).float(), yb)
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+            sched.step()
+            total += loss.item() * len(xb)
+            n += len(xb)
+        val_logits = predict(idx["val"])
+        val_auc = metrics.macro_auc(y[idx["val"]], val_logits)
+        val_loss = float(F.binary_cross_entropy_with_logits(torch.from_numpy(val_logits), torch.from_numpy(y[idx["val"]])))
+        history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss, "val_macro_auc": val_auc,
+                        "seconds": round(time.time() - t0, 1)})
+        print(f"[{cfg.run_name}] epoch {epoch}/{cfg.epochs} loss {total / n:.4f} val_loss {val_loss:.4f} "
+              f"val_auc {val_auc:.4f} ({time.time() - t0:.0f}s)", flush=True)
+        if val_auc > best:
+            best = val_auc
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+
+    model.load_state_dict(best_state)
+    val_logits, test_logits = predict(idx["val"]), predict(idx["test"])
+    np.savez_compressed(
+        run_dir / "predictions.npz", classes=np.array(classes),
+        val_ids=meta["ecg_id"].to_numpy()[idx["val"]], val_logits=val_logits, val_y=y[idx["val"]],
+        test_ids=meta["ecg_id"].to_numpy()[idx["test"]], test_logits=test_logits, test_y=y[idx["test"]],
+    )
+    torch.save({"state_dict": best_state, "classes": classes, "mean": mean, "std": std, "config": asdict(cfg)},
+               run_dir / "model.pt")
+    (run_dir / "history.json").write_text(json.dumps(history, indent=1))
+    plots.training_curves(history, run_dir / "figures", title=cfg.run_name)
+    summary = {
+        "run": cfg.run_name, "config": asdict(cfg), "n_classes": len(classes),
+        "n": {k: int(len(v)) for k, v in idx.items()},
+        "best_val_macro_auc": best, "best_epoch": int(np.argmax([h["val_macro_auc"] for h in history]) + 1),
+        "test_macro_auc_point": metrics.macro_auc(y[idx["test"]], test_logits),
+        "minutes": round((time.time() - t0) / 60, 1), "device": device,
+    }
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(f"[{cfg.run_name}] done: val {best:.4f}  test {summary['test_macro_auc_point']:.4f}  "
+          f"{summary['minutes']} min", flush=True)
+    return summary
