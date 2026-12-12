@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -103,12 +103,17 @@ def build(rows: list[dict], pages: list[dict], seedvar: list[dict], runs: list[d
             "r_rmse": "after the Challenge alignment; items with output only",
             "recovered": "share of printed samples with a finite output, before alignment",
             "main_seed": MAIN_SEED,
+            "d0_folds": "D0 records are PTB-XL ecg_ids; the D0 sample is drawn from PTB-XL fold 10 (test) only, so "
+                        "classifier results on these digitised signals are not memorised (classifiers trained on "
+                        "folds 1-8)",
             "summary": "median and interquartile range over items",
         },
         "by_tool_source_variant": table,
         "per_lead_snr": leads,
         "d2_page_failures": {k: {"no_output": a, "n": b, "rate": round(a / b, 4)} for k, (a, b) in page_fail.items()},
         "runs": runs,
+        "d0_ptbxl_folds_of_scored_items": {str(k): v for k, v in sorted(
+            Counter(r.get("ptbxl_fold") for r in main if r["source"] == "D0").items(), key=lambda kv: str(kv[0]))},
     }
     if seedvar:
         out["seed_variability"] = summarise_seeds(seedvar)

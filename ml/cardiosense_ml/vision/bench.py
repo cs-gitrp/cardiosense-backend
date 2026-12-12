@@ -34,6 +34,25 @@ D1_VARIANTS = ("04", "05", "06", "07")                                      # 01
 D2_VARIANTS = ("00", "01", "02")
 
 
+# D0 record IDs are PTB-XL ecg_ids; their PTB-XL folds decide what a digitised D0 signal may be used for: our
+# classifiers trained on folds 1-8, so diagnostic numbers on digitised D0 signals are reported on fold 10 only (fold 9
+# for any choice or tuning). Signal-level SNR does not involve the classifiers, but the D0 sample is still drawn from
+# fold 10 so the same digitised signals serve the diagnostic-fidelity study.
+PTBXL_FOLDS: dict[str, int] = json.loads((Path(__file__).with_name("d0_ptbxl_folds.json")).read_text())["strat_fold"]
+SAMPLE_FOLDS = {"D0": (10,)}
+
+
+def ptbxl_fold(record: str) -> int | None:
+    """PTB-XL strat_fold of a D0 record (None for D1/D2 or an unknown ID)."""
+    return PTBXL_FOLDS.get(record)
+
+
+def ptbxl_split(record: str) -> str | None:
+    """'train' (folds 1-8), 'val' (fold 9) or 'test' (fold 10) for a D0 record; None otherwise."""
+    f = ptbxl_fold(record)
+    return None if f is None else ("test" if f == 10 else "val" if f == 9 else "train")
+
+
 def database_root() -> str:
     hits = glob.glob("/kaggle/input/**/D0", recursive=True)
     if not hits:
@@ -45,9 +64,19 @@ def list_records(base: str, source: str) -> list[str]:
     return sorted(os.path.basename(p) for p in glob.glob(f"{base}/{source}/{source}_*") if os.path.isdir(p))
 
 
-def sample_records(base: str, source: str, n: int | None, seed: int = SAMPLE_SEED) -> list[str]:
-    """Deterministic sample (sorted IDs, numpy default_rng(seed) choice); n=None or n >= all -> all records."""
+def sample_records(base: str, source: str, n: int | None, seed: int = SAMPLE_SEED,
+                   folds: tuple[int, ...] | None = None) -> list[str]:
+    """Deterministic sample (sorted IDs, numpy default_rng(seed) choice); n=None or n >= all -> all records.
+
+    folds: keep only D0 records in these PTB-XL folds before sampling (a D0 record missing from the fold table is
+    an error, not silently dropped).
+    """
     recs = list_records(base, source)
+    if folds is not None:
+        unknown = [r for r in recs if ptbxl_fold(r) is None]
+        if unknown:
+            raise KeyError(f"no PTB-XL fold for {unknown[:3]}")
+        recs = [r for r in recs if ptbxl_fold(r) in folds]
     if n is None or n >= len(recs):
         return recs
     rng = np.random.default_rng(seed)
@@ -174,7 +203,7 @@ def _score_item(args) -> tuple[dict | None, list[dict], np.ndarray | None]:
     m = mt.score(true, est, mask, fs, LEADS)
     status = "ok" if est is not None else ("image_missing" if statuses == {"image_missing"} else "no_output")
     row = {"tool": tool_name, "seed": seed, "key": it["key"], "source": it["source"], "record": it["record"],
-           "variant": it["variant"], "status": status, "page_status": page_status,
+           "variant": it["variant"], "ptbxl_fold": ptbxl_fold(it["record"]), "status": status, "page_status": page_status,
            "chunk_seconds_per_image": secs_per_image, **m}
     return row, pages, (est.astype(np.float32) if est is not None else None)
 
@@ -347,7 +376,7 @@ def _read_rows(path: Path) -> list[dict]:
 # The sample. Sized from the probe job's timings on a Kaggle CPU (Open-ECG-Digitizer about 85 s per image or page;
 # Oxford about 4 min per scan-sized image without test-time mirroring, 13 min per phone photo) so that every job stays
 # under about 3 h; fixed before any benchmark result was seen. Records: numpy default_rng(2026) over sorted IDs.
-SAMPLE = {"D0": 20, "D1": 20, "D2": 24}
+SAMPLE = {"D0": 20, "D1": 20, "D2": 24}  # D0: from PTB-XL fold 10 only (SAMPLE_FOLDS)
 SHARDS = {  # job shard -> (source, slice of the sampled records, variants)
     "d0a": ("D0", slice(0, 10), D0_VARIANTS),   # PTB-XL: all 10 image variants (01 and 14 are PDFs)
     "d0b": ("D0", slice(10, 20), D0_VARIANTS),
@@ -363,19 +392,23 @@ SEED_SUBSET = {"source": "D0", "records": slice(0, 10), "variants": ("02", "04",
 OXFORD_SUBSET = [("D0", slice(0, 8), ("02", "04")), ("D0", slice(0, 4), ("06", "10"))]
 
 
+def sampled_records(base: str, source: str) -> list[str]:
+    """The benchmark's records of one source (SAMPLE, SAMPLE_FOLDS), sorted."""
+    return sample_records(base, source, SAMPLE[source], folds=SAMPLE_FOLDS.get(source))
+
+
 def shard_items(base: str, shard: str) -> list[dict]:
     source, sl, variants = SHARDS[shard]
-    return plan_items(base, source, sample_records(base, source, SAMPLE[source])[sl], variants)
+    return plan_items(base, source, sampled_records(base, source)[sl], variants)
 
 
 def seed_items(base: str) -> list[dict]:
     s = SEED_SUBSET
-    return plan_items(base, s["source"], sample_records(base, s["source"], SAMPLE[s["source"]])[s["records"]],
-                      s["variants"])
+    return plan_items(base, s["source"], sampled_records(base, s["source"])[s["records"]], s["variants"])
 
 
 def oxford_items(base: str) -> list[dict]:
     out = []
     for source, sl, variants in OXFORD_SUBSET:
-        out += plan_items(base, source, sample_records(base, source, SAMPLE[source])[sl], variants)
+        out += plan_items(base, source, sampled_records(base, source)[sl], variants)
     return out

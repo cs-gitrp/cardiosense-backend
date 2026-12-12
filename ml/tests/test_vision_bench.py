@@ -233,9 +233,10 @@ def test_load_truth_refuses_wrong_units_and_invalid_samples(tmp_path):
 
 def test_shards_partition_the_sample(db):
     base, _ = db
-    bench_sample = dict(bench.SAMPLE)
+    bench_sample, folds = dict(bench.SAMPLE), dict(bench.SAMPLE_FOLDS)
     try:
-        bench.SAMPLE["D0"] = 4  # the fixture has 5 D0 records
+        bench.SAMPLE["D0"] = 4  # the fixture has 5 D0 records, with made-up IDs that have no PTB-XL fold
+        bench.SAMPLE_FOLDS.clear()
         bench.SHARDS["t1"], bench.SHARDS["t2"] = ("D0", slice(0, 2), ("02",)), ("D0", slice(2, 4), ("02",))
         a, b = bench.shard_items(str(base), "t1"), bench.shard_items(str(base), "t2")
         recs = bench.sample_records(str(base), "D0", 4)
@@ -243,6 +244,7 @@ def test_shards_partition_the_sample(db):
     finally:
         bench.SAMPLE.clear()
         bench.SAMPLE.update(bench_sample)
+        bench.SAMPLE_FOLDS.update(folds)
         bench.SHARDS.pop("t1", None)
         bench.SHARDS.pop("t2", None)
     # the seed subset is a subset of shard d0a's images (seed 42 of those images comes from that shard)
@@ -287,3 +289,23 @@ def test_seed_analysis_joins_main_run_and_seed_job(tmp_path):
     assert len(res) == 1 and res[0]["seeds"] == [42, 43, 44]
     assert res[0]["mean_sd_mv"] == 0.0                         # seed 42 taken from the main run, not the repeat
     assert res[0]["seed42_matches_main_max_abs_mv"] == pytest.approx(0.02, abs=1e-6)
+
+
+def test_d0_fold_table_matches_ptbxl_and_the_sample_is_test_fold_only(tmp_path):
+    folds = bench.PTBXL_FOLDS
+    assert len(folds) == 977
+    assert sum(f <= 8 for f in folds.values()) == 779
+    assert sum(f == 9 for f in folds.values()) == 88 and sum(f == 10 for f in folds.values()) == 110
+    assert bench.ptbxl_split("D0_000022") in ("train", "val", "test") and bench.ptbxl_split("D1_000001") is None
+    assert bench.SAMPLE_FOLDS["D0"] == (10,)
+    # a fake database holding 3 fold-10 records and 3 others: only fold-10 records can be sampled
+    f10 = sorted(r for r, f in folds.items() if f == 10)[:3]
+    other = sorted(r for r, f in folds.items() if f in (1, 9))[:3]
+    for r in f10 + other:
+        (tmp_path / "D0" / r).mkdir(parents=True)
+    got = bench.sample_records(str(tmp_path), "D0", 2, folds=(10,))
+    assert len(got) == 2 and set(got) <= set(f10)
+    assert bench.sample_records(str(tmp_path), "D0", None, folds=(10,)) == f10
+    (tmp_path / "D0" / "D0_999999").mkdir()  # an ID with no fold must stop the sample, not vanish from it
+    with pytest.raises(KeyError):
+        bench.sample_records(str(tmp_path), "D0", 2, folds=(10,))
