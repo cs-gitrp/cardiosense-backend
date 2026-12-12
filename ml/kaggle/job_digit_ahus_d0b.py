@@ -17,4 +17,4 @@ base = bench.database_root()
 items = bench.shard_items(base, "d0b")
 print(len(items), "items", flush=True)
 bench.run(base, "open-ecg-digitizer", items, (42,), "/kaggle/working/digit", group="d0b", budget_s=2.8 * 3600,
-          t_start=T0)
+          chunk=12, t_start=T0)

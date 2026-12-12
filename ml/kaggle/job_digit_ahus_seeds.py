@@ -17,6 +17,6 @@ base = bench.database_root()
 items = bench.seed_items(base)
 print(len(items), "items", flush=True)
 bench.run(base, "open-ecg-digitizer", items[:8], (42,), "/kaggle/working/digit", group="repro", budget_s=2.8 * 3600,
-          t_start=T0)
+          chunk=12, t_start=T0)
 bench.run(base, "open-ecg-digitizer", items, bench.SEED_SUBSET["seeds"], "/kaggle/working/digit", group="seeds",
-          budget_s=2.8 * 3600, t_start=T0)
+          budget_s=2.8 * 3600, chunk=12, t_start=T0)

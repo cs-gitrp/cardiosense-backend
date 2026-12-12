@@ -244,8 +244,9 @@ def run(base: str, tool_name: str, items: list[dict], seeds: tuple[int, ...], ou
         for seed in seeds:
             done = _done_keys(out / "metrics.jsonl", tool_name, seed)
             todo = [it for it in items if it["key"] not in done]
+            last_chunk_s = 0.0
             for c0 in range(0, len(todo), chunk):
-                if time.time() - t_start > budget_s:
+                if time.time() - t_start + last_chunk_s > budget_s:  # do not start a chunk that would overrun
                     log["stopped_by_budget"] = True
                     print(f"time budget reached: {tool_name} seed {seed}, {c0} of {len(todo)} items", flush=True)
                     break
@@ -263,8 +264,7 @@ def run(base: str, tool_name: str, items: list[dict], seeds: tuple[int, ...], ou
                     res = tools.run_oxford(tool, images, tmp, threads=workers, disable_tta=not oxford_tta,
                                            time_budget_s=max(60.0, budget_s - (time.time() - t_start)))
                 secs = time.time() - t0
-                # Open-ECG-Digitizer exits 1 when any image failed (each failure is logged and is a result); any
-                # other code (killed, out of memory) or an uncaught traceback means the run itself broke
+                last_chunk_s = secs
                 crashed = run_broke(tool_name, res) if images else False
                 if crashed:
                     print("TOOL CRASHED\n" + res["log_tail"], flush=True)
