@@ -7,7 +7,8 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 64.8,
-  "qrs_ms": 72
+  "qrs_ms": 80,
+  "check": []
  },
  {
   "name": "ptbxl08215_afib",
@@ -17,7 +18,8 @@
   "sex": "female",
   "quality": "good",
   "heart_rate_bpm": 81.1,
-  "qrs_ms": 82
+  "qrs_ms": 90,
+  "check": []
  },
  {
   "name": "ptbxl00598_clbbb",
@@ -27,7 +29,8 @@
   "sex": "female",
   "quality": "good",
   "heart_rate_bpm": 73.2,
-  "qrs_ms": 138
+  "qrs_ms": 146,
+  "check": []
  },
  {
   "name": "ptbxl00172_crbbb",
@@ -37,7 +40,10 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 80.9,
-  "qrs_ms": 128
+  "qrs_ms": 216,
+  "check": [
+   "qrs_ms"
+  ]
  },
  {
   "name": "ptbxl01391_imi",
@@ -47,7 +53,8 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 78.1,
-  "qrs_ms": 108
+  "qrs_ms": 116,
+  "check": []
  },
  {
   "name": "ptbxl01014_ami",
@@ -57,7 +64,8 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 103.8,
-  "qrs_ms": 50
+  "qrs_ms": 62,
+  "check": []
  },
  {
   "name": "ptbxl00271_lvh",
@@ -67,7 +75,8 @@
   "sex": "male",
   "quality": "usable",
   "heart_rate_bpm": 91.9,
-  "qrs_ms": 88
+  "qrs_ms": 106,
+  "check": []
  },
  {
   "name": "ptbxl00218_1avb",
@@ -77,7 +86,8 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 86.5,
-  "qrs_ms": 72
+  "qrs_ms": 80,
+  "check": []
  },
  {
   "name": "ptbxl00452_pvc",
@@ -87,7 +97,8 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 72.6,
-  "qrs_ms": 90
+  "qrs_ms": 102,
+  "check": []
  },
  {
   "name": "ptbxl01717_pace",
@@ -97,7 +108,8 @@
   "sex": "male",
   "quality": "usable",
   "heart_rate_bpm": 55.6,
-  "qrs_ms": 134
+  "qrs_ms": 150,
+  "check": []
  },
  {
   "name": "ptbxl00318_ndt",
@@ -107,6 +119,7 @@
   "sex": "male",
   "quality": "good",
   "heart_rate_bpm": 94.3,
-  "qrs_ms": 82
+  "qrs_ms": 92,
+  "check": []
  }
 ]

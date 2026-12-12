@@ -46,7 +46,9 @@ def median_beat(sig: np.ndarray, r: np.ndarray, fs: int, pre: float = 0.35, post
     return np.median(beats, axis=0), a
 
 
-DEFAULT_PARAMS = {"qrs_thr": 0.12, "t_method": "tangent", "t_frac": 0.15}
+# Tuned on 600 PTB-XL fold 1-8 records against GE 12SL and reported once on fold 10
+# (results/measurements_vs_12sl.json, "chosen_params"); tests/test_measure.py keeps the two in sync.
+DEFAULT_PARAMS = {"qrs_thr": 0.06, "t_method": "threshold", "t_frac": 0.05}
 
 
 def measure(sig: np.ndarray, fs: int = 500, params: dict | None = None) -> dict:
@@ -101,20 +103,44 @@ def measure(sig: np.ndarray, fs: int = 500, params: dict | None = None) -> dict:
             k = pk + int(np.argmin(dy[pk:]))
             if dy[k] < 0:
                 t_end = t_lo + k + y[k] / -dy[k]
+    recorded = {LEADS[j] for j in range(12) if np.isfinite(np.asarray(sig[:, j], float)).any()}
     p_on = np.nan
-    try:
-        p_on = _p_onset_offset(x[:, LEADS.index("II")], r, fs)
-    except Exception:
-        pass
+    for name in ("II", "I"):
+        if name in recorded:
+            try:
+                p_on = _p_onset_offset(x[:, LEADS.index(name)], r, fs)
+            except Exception:
+                p_on = np.nan
+            if np.isfinite(p_on):
+                break
     ms = lambda samples: float(samples) / fs * 1000
     qt = ms(t_end - on) if np.isfinite(t_end) else np.nan
     pr = ms((on - r0) - p_on) if np.isfinite(p_on) else np.nan
     area = lambda name: float((beat[on:off, LEADS.index(name)] - beat[on, LEADS.index(name)]).sum())
-    return {
+    out = {
         "ok": True, "heart_rate_bpm": 60.0 / rr, "rr_ms": rr * 1000, "pr_ms": pr if 60 <= pr <= 400 else np.nan,
         "qrs_ms": ms(off - on), "qt_ms": qt, "qtc_bazett_ms": qt / np.sqrt(rr), "qtc_fridericia_ms": qt / np.cbrt(rr),
-        "qrs_axis_deg": float(np.degrees(np.arctan2(area("aVF"), area("I")))), "beats": int(len(r)),
+        # the frontal axis needs both I and aVF actually recorded (or derived from I and II)
+        "qrs_axis_deg": float(np.degrees(np.arctan2(area("aVF"), area("I")))) if {"I", "aVF"} <= recorded else None,
+        "beats": int(len(r)), "leads_used": sorted(recorded, key=LEADS.index),
     }
+    out["check"] = plausibility(out)
+    return out
+
+
+# Outside these ranges a value is far more likely a measurement failure than a finding; the product shows it marked
+# "check", never as a plain number. (Wide-QRS conduction blocks reach about 200 ms; the 12SL comparison showed our
+# failures cluster at 50-100 ms too wide, and below 60 ms.)
+PLAUSIBLE = {"heart_rate_bpm": (25, 250), "pr_ms": (70, 350), "qrs_ms": (60, 200), "qtc_bazett_ms": (300, 650)}
+
+
+def plausibility(m: dict) -> list[str]:
+    flags = []
+    for key, (lo, hi) in PLAUSIBLE.items():
+        v = m.get(key)
+        if v is not None and np.isfinite(v) and not (lo <= v <= hi):
+            flags.append(key)
+    return flags
 
 
 def quality(sig: np.ndarray, fs: int = 500) -> dict:
@@ -122,10 +148,14 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
     from scipy.signal import butter, filtfilt
 
     problems: dict[str, list[str]] = {}
+    not_recorded: list[str] = []
     hi_b, hi_a = butter(2, 40, btype="high", fs=fs)
     lo_b, lo_a = butter(2, 0.5, btype="low", fs=fs)
     for j, name in enumerate(LEADS):
         x = np.asarray(sig[:, j], float)
+        if not np.isfinite(x).any():  # a lead that was never recorded is not a quality problem
+            not_recorded.append(name)
+            continue
         issues = []
         if not np.isfinite(x).all():
             issues.append("missing samples")
@@ -151,5 +181,10 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
     # baseline wander is removed by filtering, so it warns but never refuses on its own
     blocking = {k: [i for i in v if i != "baseline wander"] for k, v in problems.items()}
     n_blocking = sum(1 for v in blocking.values() if v)
-    verdict = "unreadable" if len(serious) >= 3 or n_blocking >= 6 else ("usable" if problems else "good")
-    return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems)}
+    # thresholds scale with the leads present: 3 and 6 of 12 (as validated); 1 of 1 for a single-lead recording
+    n_present = 12 - len(not_recorded)
+    if n_present == 0:
+        return {"verdict": "unreadable", "problems": {}, "n_leads_with_problems": 0, "not_recorded": not_recorded}
+    unreadable = len(serious) >= max(1, int(np.ceil(0.25 * n_present))) or n_blocking >= max(1, int(np.ceil(0.5 * n_present)))
+    verdict = "unreadable" if unreadable else ("usable" if problems else "good")
+    return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems), "not_recorded": not_recorded}

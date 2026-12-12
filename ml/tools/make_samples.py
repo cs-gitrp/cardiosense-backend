@@ -45,7 +45,7 @@ def main(picked_json: str, src: str, out: str, all_formats: bool = False) -> Non
             write_extra(out_p, name, ecg, p)
         rows.append({"name": name, "label": p["label"], "description": p["description"], "age": p["age"], "sex": p["sex"],
                      "quality": q["verdict"], "heart_rate_bpm": round(m.get("heart_rate_bpm", float("nan")), 1),
-                     "qrs_ms": round(m.get("qrs_ms", float("nan")))})
+                     "qrs_ms": round(m.get("qrs_ms", float("nan"))), "check": m.get("check", [])})
         print(rows[-1], flush=True)
     write_readme(out_p, rows, all_formats)
 
@@ -68,8 +68,9 @@ def write_readme(out_p: Path, rows: list[dict], all_formats: bool) -> None:
              f"500 Hz, 10 s, millivolts. Formats: {formats}.",
              "", "| File | Cardiologist label | Age | Sex | Quality gate | Heart rate | QRS |", "| --- | --- | --- | --- | --- | --- | --- |"]
     lines += [f"| `{r['name']}` | {r['description']} | {r['age']} | {r['sex']} | {r['quality']} | {r['heart_rate_bpm']} bpm | "
-              f"{r['qrs_ms']} ms |" for r in rows]
-    lines += ["", "Heart rate and QRS are CardioSense's own measurements, shown as a check that the files read correctly.",
+              f"{r['qrs_ms']} ms{' (check)' if 'qrs_ms' in r['check'] else ''} |" for r in rows]
+    lines += ["", "Heart rate and QRS are CardioSense's own measurements, shown as a check that the files read correctly. "
+              "'(check)' marks a value outside the physiological range: a known measurement failure, not a finding.",
               "", "For research and demonstration only; not for clinical use.", "", f"Source: {ATTRIBUTION}"]
     (out_p / "README.md").write_text("\n".join(lines) + "\n")
     (out_p / "index.json").write_text(json.dumps(rows, indent=1))

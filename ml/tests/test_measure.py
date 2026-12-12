@@ -32,3 +32,44 @@ def test_quality_gate(ecg12):
     assert q["verdict"] == "unreadable" and "flat line (lead off?)" in q["problems"]["I"]
     noisy = ecg12 + np.random.default_rng(0).normal(0, 1.0, ecg12.shape)
     assert quality(noisy, 500)["n_leads_with_problems"] >= 6
+
+
+def test_single_lead_recording(ecg12):
+    """A watch ECG (lead I only): quality judged on that lead, heart rate measured, no axis invented."""
+    one = np.full_like(ecg12, np.nan)
+    one[:, 0] = ecg12[:, 0]
+    q = quality(one, 500)
+    assert q["verdict"] in ("good", "usable") and len(q["not_recorded"]) == 11 and "II" not in q["problems"]
+    m = measure(one, 500)
+    assert m["ok"] and 64 <= m["heart_rate_bpm"] <= 76 and m["qrs_axis_deg"] is None and m["leads_used"] == ["I"]
+    flat = one.copy()
+    flat[:, 0] = 0.0
+    assert quality(flat, 500)["verdict"] == "unreadable"
+
+
+def test_twelve_lead_thresholds_unchanged(ecg12):
+    """Same verdicts as the validated version: 2 leads off -> not refused, 3 leads off -> refused."""
+    two, three = ecg12.copy(), ecg12.copy()
+    two[:, :2] = 0.0
+    three[:, :3] = 0.0
+    assert quality(two, 500)["verdict"] == "usable"
+    assert quality(three, 500)["verdict"] == "unreadable"
+
+
+def test_defaults_are_the_validated_settings():
+    """The defaults the product uses must be exactly the settings validated against 12SL."""
+    import json
+    import pathlib
+
+    from cardiosense_ml.measure import DEFAULT_PARAMS
+
+    chosen = json.loads((pathlib.Path(__file__).parents[1] / "results" / "measurements_vs_12sl.json").read_text())["chosen_params"]
+    assert {k: DEFAULT_PARAMS[k] for k in chosen} == chosen
+
+
+def test_plausibility_flags():
+    from cardiosense_ml.measure import plausibility
+
+    assert plausibility({"heart_rate_bpm": 70, "pr_ms": 160, "qrs_ms": 90, "qtc_bazett_ms": 420}) == []
+    assert plausibility({"heart_rate_bpm": 70, "pr_ms": float("nan"), "qrs_ms": 216, "qtc_bazett_ms": 420}) == ["qrs_ms"]
+    assert set(plausibility({"heart_rate_bpm": 300, "qrs_ms": 40})) == {"heart_rate_bpm", "qrs_ms"}
