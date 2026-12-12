@@ -26,5 +26,12 @@ printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","ker
 echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/cardiosense-ml-src" 2>/dev/null | grep -qi ready && break; sleep 10; done
 ACC=()
 [ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
-"$K" kernels push -p "$JD" "${ACC[@]}"
-echo "pushed $OWNER/$JOB"
+# Kaggle allows 2 GPU batch sessions at a time: wait for a free slot instead of failing (up to WAIT_MIN minutes)
+for attempt in $(seq 1 $(( ${WAIT_MIN:-360} / 5 ))); do
+  OUT=$("$K" kernels push -p "$JD" "${ACC[@]}" 2>&1)
+  echo "$OUT" | grep -v -i "warning" | tail -2
+  if echo "$OUT" | grep -qi "successfully pushed"; then echo "pushed $OWNER/$JOB"; exit 0; fi
+  if echo "$OUT" | grep -qi "Maximum batch GPU session"; then echo "GPU slots full; retrying in 5 min"; sleep 300; continue; fi
+  echo "push FAILED for $OWNER/$JOB" >&2; exit 1
+done
+echo "push gave up after waiting for a GPU slot: $OWNER/$JOB" >&2; exit 1
