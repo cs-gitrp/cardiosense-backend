@@ -30,8 +30,17 @@ _ALIASES = {
 }
 
 
+def is_inverted(name: str) -> bool:
+    """True for labels like '-aVR' or '−aVR' (Cabrera display, common in Scandinavia): the trace is upside down."""
+    s = str(name).strip()
+    return s[:1] in ("-", "\u2212", "\u2013") and canonical_lead(s[1:]) is not None
+
+
 def canonical_lead(name: str) -> str | None:
-    """Map a lead label from any common convention to the standard name, or None if unknown."""
+    """Map a lead label from any common convention to the standard name, or None if unknown.
+
+    A leading minus ('-aVR') still maps to the lead; use is_inverted() to flip its sign.
+    """
     key = "".join(ch for ch in str(name).lower() if ch.isalnum())
     if key.startswith("lead") and key[4:] in _ALIASES:
         key = key[4:]
@@ -86,6 +95,9 @@ def build(columns: dict[str, np.ndarray], fs: float, source: str, units: str | N
         if lead in mapped:
             raise ECGInputError(f"Lead {lead} appears twice in the file.")
         arr = np.asarray(values, dtype=np.float64).ravel()
+        if is_inverted(raw_name):
+            arr = -arr
+            notes.append(f"Lead '{raw_name}' is shown inverted (Cabrera display); it was flipped back to {lead}.")
         mapped[lead] = arr
     if unknown:
         notes.append(f"Ignored channels that are not standard ECG leads: {', '.join(unknown[:6])}.")

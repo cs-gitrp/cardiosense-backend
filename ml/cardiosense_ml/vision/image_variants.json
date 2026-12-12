@@ -1,0 +1,23 @@
+{
+  "_source": "Labelled by eye from one example per variant (D0_000022, D1_000001, D2_000001) on 12 Dec 2026; the ECG-Image-Database paper gives no ID table. Recheck against more examples before publishing.",
+  "D0_D1": {
+    "01": "electronic document (PDF)",
+    "02": "clean rendered printout, red grid (PNG)",
+    "04": "colour scan of a red-grid printout",
+    "05": "grayscale scan",
+    "06": "phone photo of the printout (perspective, shadows)",
+    "07": "phone photo of the ECG on a computer monitor",
+    "10": "phone photo of crumpled, damaged paper",
+    "11": "stained/soaked paper",
+    "12": "colour scan of damaged paper",
+    "13": "grayscale scan of damaged paper",
+    "14": "electronic document (not an image file)",
+    "15": "rendered printout with a green grid"
+  },
+  "D2": {
+    "layout": "two pages per ECG: 'l' = limb leads (Cabrera order aVL, I, -aVR, II, aVF, III), 'p' = chest leads V1-V6; 5 s per lead at 50 mm/s, 10 mm/mV",
+    "00": "flatbed scanner",
+    "01": "iPhone 16 Pro Max photo",
+    "02": "OnePlus Nord CE 2 photo"
+  }
+}

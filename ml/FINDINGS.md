@@ -3,6 +3,21 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: the real-world image test set (PhysioNet ECG-Image-Database on Kaggle)
+
+37,191 images of 2,243 ECGs, each beside its true signal: D0 = 977 PTB-XL, D1 = 1,000 Emory, D2 = 266 Akershus
+thermal-paper ECGs. Variant IDs were labelled by eye (the paper has no ID table): `cardiosense_ml/vision/image_variants.json`.
+Contact sheet: `G:/chandan/.tools/kaggle/cardiosense/out-thumbs/sheet.jpg` (local).
+- **Design consequence:** D0/D1 use the GE 3x4 layout, so each lead shows only 2.5 s (plus a 10 s lead II strip); no
+  digitiser can recover the rest. The classifier for digitised ECGs must be trained with the same lead-time masking.
+- **D2 uses the Cabrera display** (aVL, I, -aVR, II, aVF, III; 50 mm/s). This exposed a real bug: the input layer read
+  "-aVR" as aVR, upside down. Fixed (`is_inverted`), with a test.
+- The database authors themselves note that SNR "may not fully indicate" whether QRS duration, T-wave offset or ST
+  morphology survive digitisation: the exact question of Paper 2.
+- Digitisers: Oxford ECG-Digitiser (2024 winner, BSD-2, weights in repo, expects the 3x4 + rhythm-strip layout) and
+  Akershus Open-ECG-Digitizer (CC BY-SA 4.0, weights in repo, seeded random sampling per ECG: a ready source of
+  digitisation variance for Paper 1).
+
 ## 12 Dec 2026: demo ECGs (PTB-XL fold 10) and what they exposed
 
 `ml/samples/`: 11 real held-out ECGs (normal, AF, LBBB, RBBB, inferior and anterior MI, LVH, first-degree AV block,

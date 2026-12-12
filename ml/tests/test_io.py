@@ -266,3 +266,16 @@ def test_demo_samples_read_cleanly():
         e = read_ecg({h.name: h.read_bytes(), h.with_suffix(".dat").name: h.with_suffix(".dat").read_bytes()})
         assert e.fs == 500 and e.seconds == 10 and not e.missing and not e.notes, (h.name, e.summary())
         assert 0.2 < np.percentile(np.abs(e.signal), 99) < 10  # millivolts, not normalised or microvolts
+
+
+def test_cabrera_inverted_avr_is_flipped():
+    """'-aVR' (Cabrera display) holds the negated aVR trace; it must be flipped back, never read upside down."""
+    from cardiosense_ml.io.ecg import is_inverted
+
+    assert is_inverted("-aVR") and is_inverted("\u2212aVR") and not is_inverted("aVR") and not is_inverted("-Resp")
+    x = realistic()
+    cols = {l: x[:, j] for j, l in enumerate(LEADS)}
+    cols["-aVR"] = -cols.pop("aVR")
+    e = build(cols, 500, "t")
+    assert np.allclose(e.signal[:, LEADS.index("aVR")], x[:, LEADS.index("aVR")], atol=1e-5)
+    assert any("Cabrera" in n for n in e.notes) and not any("do not agree" in n for n in e.notes)
