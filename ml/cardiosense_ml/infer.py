@@ -1,0 +1,42 @@
+"""Load a trained run and predict exactly as training evaluated it (same scaling, same window averaging)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+
+def load_run(run_dir: str | Path, device: str | None = None):
+    import torch
+
+    from .nn.models import build
+
+    ck = torch.load(Path(run_dir) / "model.pt", map_location="cpu", weights_only=False)
+    cfg = ck["config"]
+    model = build(cfg["arch"], len(ck["classes"]))
+    model.load_state_dict(ck["state_dict"])
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    return model.to(device).eval(), ck, device
+
+
+def predict_logits(model, ck, x: np.ndarray, device: str, batch: int = 256) -> np.ndarray:
+    """x: [n, time, 12] in the run's input space (mV at 100 Hz, or ECGFounder-preprocessed 500 Hz)."""
+    import torch
+
+    cfg = ck["config"]
+    mean, std = np.asarray(ck["mean"], np.float32), np.asarray(ck["std"], np.float32)
+    founder = cfg["arch"] == "ecgfounder"
+    win, stride = cfg.get("window", 250), cfg.get("stride", 125)
+    outs = []
+    with torch.no_grad():
+        for b in range(0, len(x), batch):
+            sig = (np.asarray(x[b : b + batch], np.float32) - mean) / std
+            t = torch.from_numpy(np.ascontiguousarray(sig.transpose(0, 2, 1))).to(device)
+            with torch.autocast(device_type="cuda" if device == "cuda" else "cpu", enabled=device == "cuda"):
+                if founder:
+                    z = model(t).float()
+                else:
+                    starts = list(range(0, t.shape[-1] - win + 1, stride))
+                    z = torch.stack([model(t[..., s : s + win]).float() for s in starts]).mean(0)
+            outs.append(z.cpu().numpy())
+    return np.concatenate(outs)
