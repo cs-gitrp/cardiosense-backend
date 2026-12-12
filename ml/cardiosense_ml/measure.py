@@ -1,0 +1,151 @@
+"""Classical ECG measurements and a signal-quality gate (signal processing, no deep learning).
+
+measure():  heart rate, PR, QRS, QT, QTc (Bazett, Fridericia) and frontal QRS axis.
+  R peaks and wave boundaries come from NeuroKit2 (cleaning + DWT delineation) on leads II, V5 and I; per-beat
+  intervals are taken as medians over beats, then over leads. The axis uses the net QRS area in leads I and aVF.
+quality():  per-lead checks (flat, clipped, very noisy, baseline wander, implausible amplitude) and an overall
+  verdict, so the product can say "can't read this ECG" instead of guessing.
+Validated against GE 12SL measurements from PTB-XL+ (see kaggle/job_measure_ptbxlplus.py).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+LEADS = ("I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6")
+
+
+def _bandpass(sig: np.ndarray, fs: int, lo: float = 0.5, hi: float = 40.0) -> np.ndarray:
+    from scipy.signal import butter, filtfilt
+
+    b, a = butter(2, [lo, hi], btype="bandpass", fs=fs)
+    return filtfilt(b, a, sig, axis=0)
+
+
+def _r_peaks(lead: np.ndarray, fs: int) -> np.ndarray:
+    import neurokit2 as nk
+
+    _, info = nk.ecg_peaks(nk.ecg_clean(lead, sampling_rate=fs), sampling_rate=fs)
+    return np.asarray(info["ECG_R_Peaks"], int)
+
+
+def _p_onset_offset(lead: np.ndarray, r: np.ndarray, fs: int) -> float:
+    """Median P onset relative to R (samples, negative), from NeuroKit's DWT delineation."""
+    import neurokit2 as nk
+
+    _, waves = nk.ecg_delineate(nk.ecg_clean(lead, sampling_rate=fs), r, sampling_rate=fs, method="dwt")
+    p = np.asarray(waves["ECG_P_Onsets"], float)
+    d = p - r[: len(p)]
+    d = d[np.isfinite(d) & (d < -0.04 * fs) & (d > -0.40 * fs)]
+    return float(np.median(d)) if len(d) >= 2 else np.nan
+
+
+def median_beat(sig: np.ndarray, r: np.ndarray, fs: int, pre: float = 0.35, post: float = 0.60):
+    a, b = int(pre * fs), int(post * fs)
+    keep = r[(r - a >= 0) & (r + b <= len(sig))]
+    beats = np.stack([sig[k - a : k + b] for k in keep])  # [beats, time, leads]
+    return np.median(beats, axis=0), a
+
+
+DEFAULT_PARAMS = {"qrs_thr": 0.12, "t_method": "tangent", "t_frac": 0.15}
+
+
+def measure(sig: np.ndarray, fs: int = 500, params: dict | None = None) -> dict:
+    """sig: [time, 12] in mV, standard lead order. Global (12-lead) intervals, like ECG machines report.
+
+    params (tuned on PTB-XL training folds against GE 12SL, see kaggle/job_measure_ptbxlplus.py):
+      qrs_thr  fraction of the spatial-velocity peak that marks QRS onset/offset
+      t_method "tangent" (steepest-descent tangent meets baseline) or "threshold" (|T| falls below t_frac of its peak)
+    """
+    prm = {**DEFAULT_PARAMS, **(params or {})}
+    x = _bandpass(np.nan_to_num(np.asarray(sig, float)), fs)
+    r = np.array([], int)
+    for name in ("II", "V5", "I"):
+        try:
+            r = _r_peaks(x[:, LEADS.index(name)], fs)
+        except Exception:
+            r = np.array([], int)
+        if len(r) >= 3:
+            break
+    if len(r) < 3:
+        return {"ok": False, "reason": "no reliable heartbeats found"}
+    rr = float(np.median(np.diff(r))) / fs
+    beat, r0 = median_beat(x, r, fs)
+    # spatial velocity: how fast all 12 leads change together
+    v = np.abs(np.diff(beat, axis=0)).sum(axis=1)
+    v = np.convolve(v, np.ones(max(1, int(0.008 * fs))) / max(1, int(0.008 * fs)), mode="same")
+    base = np.median(v[: int(0.10 * fs)])
+    win = slice(r0 - int(0.12 * fs), r0 + int(0.16 * fs))
+    peak = v[win].max()
+    thr = base + prm["qrs_thr"] * (peak - base)
+    on = r0
+    while on > r0 - int(0.12 * fs) and v[on - 1] > thr:
+        on -= 1
+    off = r0
+    while off < r0 + int(0.16 * fs) and v[off] > thr:
+        off += 1
+    # T end: tangent at the steepest descent after the T peak, in the lead with the largest T wave
+    t_lo, t_hi = off + int(0.08 * fs), min(len(beat) - 2, r0 + int(min(0.55, 0.7 * rr) * fs))
+    t_end = np.nan
+    if t_hi > t_lo + 10:
+        seg = beat[t_lo:t_hi] - beat[on]
+        lead = int(np.argmax(np.abs(seg).max(axis=0)))
+        y = seg[:, lead] * np.sign(seg[np.argmax(np.abs(seg[:, lead])), lead])
+        pk = int(np.argmax(y))
+        dy = np.diff(y)
+        if prm["t_method"] == "threshold":
+            below = np.where(y[pk:] < prm["t_frac"] * y[pk])[0]
+            if len(below):
+                t_end = t_lo + pk + below[0]
+        elif pk < len(dy) - 2:
+            k = pk + int(np.argmin(dy[pk:]))
+            if dy[k] < 0:
+                t_end = t_lo + k + y[k] / -dy[k]
+    p_on = np.nan
+    try:
+        p_on = _p_onset_offset(x[:, LEADS.index("II")], r, fs)
+    except Exception:
+        pass
+    ms = lambda samples: float(samples) / fs * 1000
+    qt = ms(t_end - on) if np.isfinite(t_end) else np.nan
+    pr = ms((on - r0) - p_on) if np.isfinite(p_on) else np.nan
+    area = lambda name: float((beat[on:off, LEADS.index(name)] - beat[on, LEADS.index(name)]).sum())
+    return {
+        "ok": True, "heart_rate_bpm": 60.0 / rr, "rr_ms": rr * 1000, "pr_ms": pr if 60 <= pr <= 400 else np.nan,
+        "qrs_ms": ms(off - on), "qt_ms": qt, "qtc_bazett_ms": qt / np.sqrt(rr), "qtc_fridericia_ms": qt / np.cbrt(rr),
+        "qrs_axis_deg": float(np.degrees(np.arctan2(area("aVF"), area("I")))), "beats": int(len(r)),
+    }
+
+
+def quality(sig: np.ndarray, fs: int = 500) -> dict:
+    """Return per-lead problems and an overall verdict ('good', 'usable', 'unreadable')."""
+    from scipy.signal import butter, filtfilt
+
+    problems: dict[str, list[str]] = {}
+    hi_b, hi_a = butter(2, 40, btype="high", fs=fs)
+    lo_b, lo_a = butter(2, 0.5, btype="low", fs=fs)
+    for j, name in enumerate(LEADS):
+        x = np.asarray(sig[:, j], float)
+        issues = []
+        if not np.isfinite(x).all():
+            issues.append("missing samples")
+            x = np.nan_to_num(x)
+        span = np.ptp(x)
+        if np.std(x) < 0.01 or span < 0.05:
+            issues.append("flat line (lead off?)")
+        else:
+            at_edge = np.mean((x >= x.max() - 1e-3 * span) | (x <= x.min() + 1e-3 * span))
+            if at_edge > 0.05:
+                issues.append("clipped")
+            if span > 10:
+                issues.append("implausible amplitude")
+            noise = np.std(filtfilt(hi_b, hi_a, x)) / (np.std(x) + 1e-9)
+            if noise > 0.5:
+                issues.append("very noisy")
+            wander = np.ptp(filtfilt(lo_b, lo_a, x))
+            if wander > 1.5:
+                issues.append("baseline wander")
+        if issues:
+            problems[name] = issues
+    serious = [k for k, v in problems.items() if any(i in ("flat line (lead off?)", "missing samples", "implausible amplitude", "clipped") for i in v)]
+    verdict = "unreadable" if len(serious) >= 3 or len(problems) >= 6 else ("usable" if problems else "good")
+    return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems)}
