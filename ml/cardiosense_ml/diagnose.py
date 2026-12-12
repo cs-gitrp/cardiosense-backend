@@ -372,6 +372,10 @@ class Diagnoser:
         cautions = list(ecg.cautions)
         if q["verdict"] == "usable":
             cautions.append("Some leads have quality problems in the analysed part.")
+        wander = [l for l, issues in q["problems"].items() if "baseline wander" in issues]
+        if wander:  # the most harmful damage in gate-vs-harm tests (FINDINGS, 12 Dec 2026), never refused on its own
+            cautions.append(f"Baseline wander in {', '.join(wander)}: in our tests wander shifted this kind of "
+                            "model's readings more than any other recording problem.")
         if q["noise_check"] != "full":
             cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise"
                             + (" (below 100 Hz it cannot check noise at all)." if q["noise_check"] == "none" else "."))

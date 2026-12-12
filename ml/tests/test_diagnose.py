@@ -383,3 +383,14 @@ def test_a_broken_model_file_fails_at_load(bundle, tmp_path):
 
 def test_calls_claim_no_more_than_the_guarantee():
     assert set(CALL_NAMES.values()) == {"likely", "unlikely", "can't tell"}
+
+
+def test_baseline_wander_is_named(bundle):
+    from cardiosense_ml.diagnose import Diagnoser
+
+    tmp, _, _ = bundle
+    x = _real(10)
+    t = np.arange(len(x)) / 500
+    x[:, 6] += 1.5 * np.sin(2 * np.pi * 0.2 * t)  # 3 mV peak-to-peak wander in V1
+    r = Diagnoser(tmp / "out")(_ecg(x))
+    assert r["status"] == "caution" and any("Baseline wander in V1" in n for n in r["notes"]), r["quality"]
