@@ -1,0 +1,127 @@
+"""Set the quality gate's strictness from what actually hurts the model (PTB-XL fold 10).
+
+For graded damage (white noise, mains hum, muscle-like high-frequency noise, baseline wander, leads off) at several
+levels: the classifier's macro AUC and calibration on the damaged test fold, and the gate's verdicts on the same
+records. A level is "harmful" if macro AUC drops by more than `harm_auc` (default 0.01) from clean. The gate
+should refuse harmful levels and pass harmless ones; the report shows where it agrees and where it does not.
+Signals are judged at 500 Hz (as uploaded) and classified at 100 Hz (as the model was trained).
+"""
+from __future__ import annotations
+
+import glob
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from . import metrics, plots, results
+from .data.ptbxl import PTBXL
+from .data.wfdb_lite import read_record
+from .measure import quality
+
+FS = 500
+DAMAGE_LEVELS = {
+    "white_noise_mV": [0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5],
+    "mains_50hz_mV": [0.05, 0.1, 0.3, 0.6],
+    "emg_burst_mV": [0.05, 0.1, 0.2, 0.4],
+    "wander_mV": [0.5, 1.0, 2.0, 4.0],
+    "leads_off": [1, 2, 3, 6],
+}
+
+
+def damage(x: np.ndarray, kind: str, level: float, rng: np.random.Generator) -> np.ndarray:
+    n = len(x)
+    t = np.arange(n) / FS
+    y = x.copy()
+    if kind == "white_noise_mV":
+        y = y + rng.normal(0, level, y.shape)
+    elif kind == "mains_50hz_mV":
+        y = y + level * np.sin(2 * np.pi * 50 * t + rng.uniform(0, 2 * np.pi))[:, None]
+    elif kind == "emg_burst_mV":  # 20-150 Hz bursts over ~40% of the record
+        from scipy.signal import butter, filtfilt
+
+        b, a = butter(2, [20, 150], btype="band", fs=FS)
+        burst = filtfilt(b, a, rng.normal(0, 1, y.shape), axis=0)
+        burst = burst / (burst.std() + 1e-9) * level
+        gate = (np.sin(2 * np.pi * 0.3 * t + rng.uniform(0, 6.28)) > 0.2).astype(float)[:, None]
+        y = y + burst * gate
+    elif kind == "wander_mV":
+        y = y + level * np.sin(2 * np.pi * rng.uniform(0.15, 0.4) * t + rng.uniform(0, 6.28))[:, None]
+    elif kind == "leads_off":
+        y[:, rng.choice(12, int(level), replace=False)] = 0.0
+    else:
+        raise ValueError(kind)
+    return y
+
+
+def _case(args):
+    path, kind, level, seed = args
+    rng = np.random.default_rng(seed)
+    x = read_record(path)[0][:5000].astype(np.float64)
+    y = damage(x, kind, level, rng) if (kind, level) != ("white_noise_mV", 0.0) else x
+    v = quality(y, FS)["verdict"]
+    from scipy.signal import resample_poly
+
+    x100 = resample_poly(y, 1, 5, axis=0)  # anti-aliased 500 -> 100 Hz
+    return v, x100.astype(np.float32)
+
+
+def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: float = 0.01, workers: int = 4) -> dict:
+    from .evaluate import sigmoid
+    from .infer import load_run, predict_logits
+
+    out = Path(out)
+    ds = PTBXL.load(Path(glob.glob("/kaggle/input/**/ptbxl_database.csv", recursive=True)[0]).parent)
+    y_all, classes = ds.labels("superdiagnostic")
+    test = y_all.index[ds.meta.loc[y_all.index, "strat_fold"].eq(10).values]
+    if n_records:
+        test = test[:n_records]
+    paths = [str(ds.root / ds.meta.at[i, "filename_hr"]) for i in test]
+    yt = y_all.loc[test].to_numpy()
+    models = [load_run(d) for d in run_dirs]
+    if models[0][1]["classes"] != list(classes):
+        raise ValueError("model classes differ from the superdiagnostic task")
+
+    rows = []
+    cases = [("white_noise_mV", 0.0)] + [(k, l) for k, ls in DAMAGE_LEVELS.items() for l in ls if (k, l) != ("white_noise_mV", 0.0)]
+    with ProcessPoolExecutor(workers) as pool:
+        for kind, level in cases:
+            res = list(pool.map(_case, [(p, kind, level, i) for i, p in enumerate(paths)], chunksize=16))
+            verdicts = np.array([v for v, _ in res])
+            x = np.stack([s for _, s in res])
+            z = np.mean([predict_logits(m, ck, x, dev) for m, ck, dev in models], axis=0)
+            p = sigmoid(z)
+            row = {"damage": kind, "level": level, "n": int(len(yt)),
+                   "macro_auc": metrics.macro_auc(yt, p),
+                   "label_ece": float(np.mean([metrics.ece(yt[:, j], p[:, j]) for j in range(yt.shape[1])])),
+                   "gate_refused": float((verdicts == "unreadable").mean()),
+                   "gate_warned": float((verdicts == "usable").mean())}
+            rows.append(row)
+            print(row, flush=True)
+    clean = rows[0]["macro_auc"]
+    for r in rows:
+        r["auc_drop"] = clean - r["macro_auc"]
+        r["harmful"] = r["auc_drop"] > harm_auc
+        # agreement: harmful levels should be refused, harmless ones should pass
+        r["gate_agrees"] = (r["gate_refused"] >= 0.5) == r["harmful"]
+
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, len(DAMAGE_LEVELS), figsize=(4 * len(DAMAGE_LEVELS), 3.2))
+    for ax, kind in zip(axes, DAMAGE_LEVELS):
+        rs = [rows[0]] + [r for r in rows if r["damage"] == kind and r is not rows[0]]
+        lv = [0 if r is rows[0] else r["level"] for r in rs]
+        ax.plot(lv, [r["auc_drop"] for r in rs], "o-", label="AUC drop")
+        ax.axhline(harm_auc, ls="--", color="C3", lw=0.8)
+        ax2 = ax.twinx()
+        ax2.plot(lv, [r["gate_refused"] for r in rs], "s--", color="C2", label="gate refuses")
+        ax2.set_ylim(-0.05, 1.05)
+        ax.set(title=kind.replace("_", " "), xlabel="level", ylabel="macro AUC drop")
+    fig.suptitle("What damage actually hurts the model, and what the quality gate refuses (PTB-XL fold 10)", y=1.04)
+    fig.tight_layout()
+    plots._save(fig, out / "figures" / "quality", "gate_vs_model_harm")
+    report = {"model_runs": [Path(d).name for d in run_dirs], "task": "superdiagnostic", "harm_auc": harm_auc,
+              "clean_macro_auc": clean, "rows": rows,
+              "gate_agreement": float(np.mean([r["gate_agrees"] for r in rows]))}
+    results.write(out, "quality_gate_vs_model", report)
+    return report
