@@ -31,6 +31,11 @@ def _features(cache: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     return sl[KEEP_12SL], ug[KEEP_UNIG]
 
 
+def ge_source(fold: int, ecg_id: int, cache: Path) -> str | None:
+    """Where the 12SL median beat for a record is cached; None for fold 10 (never labelled, never downloaded)."""
+    return str(Path(cache) / median_path(ecg_id)) if int(fold) <= 9 else None
+
+
 def _work(args):
     path, ecg_id, ge_dir, row = args
     out = {"ecg_id": ecg_id, "ok": False, "lag": 0, "corr": np.nan, "scale": np.nan,
@@ -81,7 +86,7 @@ def build(out: str | Path, cache: str | Path = "/kaggle/temp/plus", workers: int
     print(f"download failures: {failed}", flush=True)
     jobs = []
     for i, f in zip(ids, folds):
-        ge = str(cache / median_path(i)) if f <= 9 else None
+        ge = ge_source(f, i, cache)
         jobs.append((str(ds.root / ds.meta.at[i, "filename_hr"]), int(i), ge, sl.loc[i].to_dict()))
     with ProcessPoolExecutor(workers) as pool:
         res = list(pool.map(_work, jobs, chunksize=32))
