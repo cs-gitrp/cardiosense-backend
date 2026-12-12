@@ -20,4 +20,5 @@ runs = list(found.values())
 if not runs:
     raise SystemExit("no pilot model runs attached (expected superdiagnostic_<arch>_s0/model.pt)")
 print("models:", [r.name for r in runs], flush=True)
-run(runs, "/kaggle/working/results", workers=os.cpu_count() or 4)
+# second arm: does removing baseline wander before the model undo its harm, and what does it cost when clean?
+run(runs, "/kaggle/working/results", workers=os.cpu_count() or 4, name="quality_gate_vs_model_highpass", with_highpass=True)

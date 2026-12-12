@@ -3,6 +3,31 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: The quality gate guards against the wrong things (gate vs real model harm)
+
+PTB-XL fold 10 (2158 records), damage added at 500 Hz, quality gate judged at 500 Hz, two pilot superdiagnostic
+models (resnet1d_wang, inception1d; ensemble mean) read the same records after the API's 500 -> 100 Hz resampling.
+"Harmful" = macro AUC drop > 0.01 from clean (0.9334). `results/quality_gate_vs_model.json`,
+`results/figures/quality/gate_vs_model_harm.png`. The gate agrees with harm on 13 of 23 damage levels (56.5%).
+
+| Damage | Where the model is hurt (AUC drop > 0.01) | What the gate does |
+| --- | --- | --- |
+| White noise | 0.3 mV (0.017); at 0.1 mV only 0.0015 | refuses 53% at 0.1 mV, 97% at 0.2 mV |
+| Mains 50 Hz | 0.6 mV (0.010); at 0.3 mV 0.0018 | refuses 91% at 0.3 mV |
+| Muscle (20-150 Hz) | never (0.0012 at 0.4 mV) | refuses 79% at 0.2 mV, 99% at 0.4 mV |
+| Baseline wander | **already at 0.5 mV (0.018); 1 mV 0.060; 2 mV 0.116; 4 mV 0.197** | **refuses 0-0.1% up to 2 mV**, 26% at 4 mV |
+| Leads off | 2 leads (0.016) | warns; refuses from 3 leads |
+
+- **The gate is too strict on high-frequency noise and blind to the damage that matters most.** Muscle-band and
+  mains noise mostly vanish in the 100 Hz resampling the model reads, yet the gate refuses on them; baseline wander,
+  which the gate was designed never to refuse on its own, is the most harmful damage tested.
+- Why wander hurts: the models were trained on unfiltered PTB-XL signals and see wander as signal. Open question
+  (job queued): does a 0.5 Hz high-pass before the model undo the harm, and what does it cost on clean records? That
+  decides whether the fix is preprocessing or the gate.
+- Caveat: levels are averages over records; the gate decides per record, so "agreement" here compares a gate share
+  with a population-level harm. A per-record harm analysis would sharpen this.
+- For Paper 2 (does signal quality predict diagnostic fidelity?): a first, direct "no" for a hand-set gate.
+
 ## 12 Dec 2026: "Can't tell" with a guarantee, first numbers (pilot, 5 superclasses)
 
 Class-conditional (Mondrian) split conformal prediction per statement, fitted on fold 9 after per-statement

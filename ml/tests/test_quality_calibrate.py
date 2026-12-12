@@ -47,3 +47,15 @@ def test_emg_bursts_band_and_size(clean):
 def test_unknown_damage(clean):
     with pytest.raises(ValueError):
         damage(clean, "nope", 1, np.random.default_rng(0))
+
+
+def test_highpass_removes_wander_and_keeps_the_ecg():
+    from cardiosense_ml.quality_calibrate import highpass
+
+    t = np.arange(1000) / 100
+    ecg = np.zeros((1, 1000, 12), np.float32)
+    ecg[0, ::80, :] = 1.0  # spikes, like R peaks
+    wander = (1.0 * np.sin(2 * np.pi * 0.15 * t))[None, :, None].astype(np.float32)
+    out = highpass(ecg + wander)
+    assert np.abs(out - highpass(ecg)).max() < 0.25  # most of a 1 mV, 0.15 Hz wander is gone
+    assert out.shape == ecg.shape and out.dtype == np.float32

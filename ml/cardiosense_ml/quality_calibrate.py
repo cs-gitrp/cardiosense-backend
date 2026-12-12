@@ -71,7 +71,18 @@ def _case(args):
     return v, x100.astype(np.float32)
 
 
-def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: float = 0.01, workers: int = 4) -> dict:
+def highpass(x100: np.ndarray, cutoff: float = 0.5) -> np.ndarray:
+    """Baseline-wander removal at 100 Hz (2nd-order Butterworth, zero phase) over the time axis of [n, T, 12]."""
+    from scipy.signal import butter, filtfilt
+
+    b, a = butter(2, cutoff, btype="high", fs=100)
+    return filtfilt(b, a, x100, axis=1).astype(np.float32)
+
+
+def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: float = 0.01, workers: int = 4,
+        name: str = "quality_gate_vs_model", with_highpass: bool = False) -> dict:
+    """with_highpass: also score each damage level with a 0.5 Hz high-pass before the model, to see whether
+    removing baseline wander undoes its harm, and what it costs on clean records."""
     from .evaluate import sigmoid
     from .infer import load_run, predict_logits
 
@@ -108,11 +119,16 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
                    "label_ece": float(np.mean([metrics.ece(yt[:, j], p[:, j]) for j in range(yt.shape[1])])),
                    "gate_refused": float((verdicts == "unreadable").mean()),
                    "gate_warned": float((verdicts == "usable").mean())}
+            if with_highpass:
+                ph = sigmoid(np.mean([predict_logits(m, ck, highpass(x), dev) for m, ck, dev in models], axis=0))
+                row["macro_auc_highpass"] = metrics.macro_auc(yt, ph)
             rows.append(row)
             print(row, flush=True)
     clean = rows[0]["macro_auc"]
     for r in rows:
         r["auc_drop"] = clean - r["macro_auc"]
+        if with_highpass:  # measured from the same clean, unfiltered baseline
+            r["auc_drop_highpass"] = clean - r["macro_auc_highpass"]
         r["harmful"] = r["auc_drop"] > harm_auc
         # agreement: harmful levels should be refused, harmless ones should pass
         r["gate_agrees"] = (r["gate_refused"] >= 0.5) == r["harmful"]
@@ -124,6 +140,8 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
         rs = [rows[0]] + [r for r in rows if r["damage"] == kind and r is not rows[0]]
         lv = [0 if r is rows[0] else r["level"] for r in rs]
         ax.plot(lv, [r["auc_drop"] for r in rs], "o-", label="AUC drop")
+        if with_highpass:
+            ax.plot(lv, [r["auc_drop_highpass"] for r in rs], "^:", color="C1", label="AUC drop, 0.5 Hz high-pass first")
         ax.axhline(harm_auc, ls="--", color="C3", lw=0.8)
         ax2 = ax.twinx()
         ax2.plot(lv, [r["gate_refused"] for r in rs], "s--", color="C2", label="gate refuses")
@@ -131,10 +149,11 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
         ax.set(title=kind.replace("_", " "), xlabel="level", ylabel="macro AUC drop")
     fig.suptitle("What damage actually hurts the model, and what the quality gate refuses (PTB-XL fold 10)", y=1.04)
     fig.tight_layout()
-    plots._save(fig, out / "figures" / "quality", "gate_vs_model_harm")
+    axes[0].legend(fontsize=7)
+    plots._save(fig, out / "figures" / "quality", name.replace("quality_", ""))
     report = {"model_runs": [Path(d).name for d in run_dirs], "task": "superdiagnostic", "harm_auc": harm_auc,
               "levels": "amplitudes added at 500 Hz, before the API's 500 -> 100 Hz resampling for the model",
               "clean_macro_auc": clean, "rows": rows,
               "gate_agreement": float(np.mean([r["gate_agrees"] for r in rows]))}
-    results.write(out, "quality_gate_vs_model", report)
+    results.write(out, name, report)
     return report
