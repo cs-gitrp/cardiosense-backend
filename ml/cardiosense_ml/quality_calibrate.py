@@ -25,6 +25,8 @@ from .data.wfdb_lite import read_record
 from .measure import quality
 
 FS = 500
+RECORD_HARM = 0.10  # a record's reading is "changed" if any statement's probability moves by more than this
+GATE_SCORE = {"good": 0, "usable": 1, "unreadable": 2}
 DAMAGE_LEVELS = {
     "white_noise_mV": [0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5],
     "mains_50hz_mV": [0.05, 0.1, 0.3, 0.6],
@@ -105,7 +107,7 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
         if ck["config"]["arch"] == "ecgfounder" or ck["config"].get("masked"):
             raise ValueError(f"{d}: only plain 12-lead 100 Hz models are calibrated here")
 
-    rows = []
+    rows, per_record, p_clean = [], [], None
     cases = [("white_noise_mV", 0.0)] + [(k, l) for k, ls in DAMAGE_LEVELS.items() for l in ls if (k, l) != ("white_noise_mV", 0.0)]
     with ProcessPoolExecutor(workers) as pool:
         for kind, level in cases:
@@ -114,7 +116,15 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
             x = np.stack([s for _, s in res])
             z = np.mean([predict_logits(m, ck, x, dev) for m, ck, dev in models], axis=0)
             p = sigmoid(z)
+            if p_clean is None:
+                p_clean = p
+            harm = np.abs(p - p_clean).max(axis=1)  # per record: the largest change in any statement's probability
+            harmed, refused, flagged = harm > RECORD_HARM, verdicts == "unreadable", verdicts != "good"
+            frac = lambda a, m: float(a[m].mean()) if m.any() else None
             row = {"damage": kind, "level": level, "n": int(len(yt)),
+                   "records_changed": float(harmed.mean()),
+                   "refused_when_changed": frac(refused, harmed), "refused_when_unchanged": frac(refused, ~harmed),
+                   "flagged_when_changed": frac(flagged, harmed), "flagged_when_unchanged": frac(flagged, ~harmed),
                    "macro_auc": metrics.macro_auc(yt, p),
                    "label_ece": float(np.mean([metrics.ece(yt[:, j], p[:, j]) for j in range(yt.shape[1])])),
                    "gate_refused": float((verdicts == "unreadable").mean()),
@@ -123,6 +133,8 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
                 ph = sigmoid(np.mean([predict_logits(m, ck, highpass(x), dev) for m, ck, dev in models], axis=0))
                 row["macro_auc_highpass"] = metrics.macro_auc(yt, ph)
             rows.append(row)
+            if (kind, level) != cases[0]:
+                per_record += [(kind, level, i, v, float(h)) for i, (v, h) in enumerate(zip(verdicts, harm))]
             print(row, flush=True)
     clean = rows[0]["macro_auc"]
     for r in rows:
@@ -151,7 +163,23 @@ def run(run_dirs: list[Path], out: str, n_records: int | None = None, harm_auc: 
     fig.tight_layout()
     axes[0].legend(fontsize=7)
     plots._save(fig, out / "figures" / "quality", name.replace("quality_", ""))
+    import pandas as pd
+    from sklearn.metrics import roc_auc_score
+
+    pr = pd.DataFrame(per_record, columns=["damage", "level", "record", "verdict", "harm"])
+    out.mkdir(parents=True, exist_ok=True)
+    pr.to_csv(out / f"{name}_per_record.csv", index=False)
+    changed = (pr["harm"] > RECORD_HARM).to_numpy()
+    gate = pr["verdict"].map(GATE_SCORE).to_numpy()
+    per_record_summary = {
+        "definition": f"a damaged record's reading changed: some statement's probability moved by > {RECORD_HARM}",
+        "n": int(len(pr)), "changed": float(changed.mean()),
+        "refused_when_changed": float((gate[changed] == 2).mean()) if changed.any() else None,
+        "refused_when_unchanged": float((gate[~changed] == 2).mean()) if (~changed).any() else None,
+        "gate_auc_for_change": float(roc_auc_score(changed, gate)) if 0 < changed.sum() < len(changed) else None,
+    }
     report = {"model_runs": [Path(d).name for d in run_dirs], "task": "superdiagnostic", "harm_auc": harm_auc,
+              "per_record": per_record_summary,
               "levels": "amplitudes added at 500 Hz, before the API's 500 -> 100 Hz resampling for the model",
               "clean_macro_auc": clean, "rows": rows,
               "gate_agreement": float(np.mean([r["gate_agrees"] for r in rows]))}
