@@ -99,6 +99,13 @@ def cmd_evaluate(args) -> int:
     return 0
 
 
+def cmd_run_specs(args) -> int:
+    from .runner import run_specs
+
+    run_specs(json.loads(Path(args.specs).read_text()), Path(args.cache), Path(args.out), float(args.deadline))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cardiosense_ml")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -137,6 +144,12 @@ def main(argv=None) -> int:
     e.add_argument("--out", default="results")
     e.add_argument("--bootstrap", type=int, default=1000)
     e.set_defaults(fn=cmd_evaluate)
+    w = sub.add_parser("run-specs", help="(internal) train a list of specs on one GPU")
+    w.add_argument("--specs", required=True)
+    w.add_argument("--cache", required=True)
+    w.add_argument("--out", required=True)
+    w.add_argument("--deadline", required=True)
+    w.set_defaults(fn=cmd_run_specs)
     args = ap.parse_args(argv)
     return args.fn(args)
 

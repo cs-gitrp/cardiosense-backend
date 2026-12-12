@@ -69,3 +69,84 @@ def test_prepare_train_evaluate(tmp_path):
     assert r["seeds"] == 2 and 0 <= r["test_macro_auc"] <= 1
     assert (tmp_path / "res" / "figures" / "ptbxl_superdiagnostic_resnet1d_wang_ens2" / "reliability_calibrated.png").exists()
     assert json.loads((tmp_path / "res" / "ptbxl_superdiagnostic_resnet1d_wang_ens2.json").read_text())["seeds"] == 2
+
+
+def test_divergence_is_caught(tmp_path, monkeypatch):
+    """A run whose numbers blow up must stop with a clear error, never write results."""
+    import cardiosense_ml.train as tr
+
+    cache = tmp_path / "cache"
+    n = 60
+    (cache).mkdir()
+    np.save(cache / "X100.npy", np.random.default_rng(0).normal(0, 1, (n, 1000, 12)).astype(np.float16))
+    import pandas as pd
+    pd.DataFrame({"ecg_id": range(1, n + 1), "strat_fold": [1] * 40 + [9] * 10 + [10] * 10, "age": 50, "sex": 0,
+                  "labels_superdiagnostic": ['["MI"]', '["NORM"]'] * (n // 2)}).to_csv(cache / "meta.csv", index=False)
+    (cache / "manifest.json").write_text(json.dumps({"classes": {"superdiagnostic": ["MI", "NORM"]}}))
+
+    from cardiosense_ml.nn import models
+
+    original = models.build
+
+    def poisoned(arch, n_classes, checkpoint=None):
+        m = original(arch, n_classes, checkpoint)
+        torch.nn.init.constant_(next(m.parameters()), float("nan"))
+        return m
+
+    monkeypatch.setattr(models, "build", poisoned, raising=True)
+    with pytest.raises(RuntimeError, match="diverged|not finite"):
+        tr.train(tr.TrainConfig(task="superdiagnostic", arch="resnet1d_wang", epochs=1, batch_size=8, num_workers=0),
+                 cache, tmp_path / "out")
+    assert not (tmp_path / "out" / "runs" / "superdiagnostic_resnet1d_wang_s0" / "summary.json").exists()
+
+
+def test_split_plan_balances_gpus():
+    from cardiosense_ml.runner import split_plan
+
+    plan = [{"task": t, "arch": a, "epochs": 50} for t in ("all", "form") for a in ("xresnet1d101", "inception1d", "resnet1d_wang")]
+    groups = split_plan(plan, 2)
+    assert len(groups) == 2 and sorted(len(g) for g in groups) == [3, 3]
+    assert sum(len(g) for g in groups) == len(plan)
+    assert split_plan(plan[:1], 2) == [plan[:1]]
+
+
+def test_early_stopping(tmp_path):
+    from cardiosense_ml.train import TrainConfig, train
+
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    n = 60
+    np.save(cache / "X100.npy", np.random.default_rng(0).normal(0, 1, (n, 1000, 12)).astype(np.float16))
+    import pandas as pd
+    pd.DataFrame({"ecg_id": range(1, n + 1), "strat_fold": [1] * 40 + [9] * 10 + [10] * 10, "age": 50, "sex": 0,
+                  "labels_superdiagnostic": ['["MI"]', '["NORM"]'] * (n // 2)}).to_csv(cache / "meta.csv", index=False)
+    (cache / "manifest.json").write_text(json.dumps({"classes": {"superdiagnostic": ["MI", "NORM"]}}))
+    s = train(TrainConfig(task="superdiagnostic", arch="resnet1d_wang", epochs=30, patience=2, batch_size=8,
+                          lr=1e-4, num_workers=0), cache, tmp_path / "out")  # pure noise: no real improvement
+    assert s["stopped_early"] and s["epochs_run"] < 30
+
+
+def test_run_specs_worker_cli(tmp_path):
+    """The per-GPU worker is a separate process; check its command line end to end (CPU)."""
+    import subprocess
+    import sys
+    import time
+
+    import pandas as pd
+
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    n = 40
+    np.save(cache / "X100.npy", np.random.default_rng(0).normal(0, 1, (n, 1000, 12)).astype(np.float16))
+    pd.DataFrame({"ecg_id": range(1, n + 1), "strat_fold": [1] * 24 + [9] * 8 + [10] * 8, "age": 50, "sex": 0,
+                  "labels_superdiagnostic": ['["MI"]', '["NORM"]'] * (n // 2)}).to_csv(cache / "meta.csv", index=False)
+    (cache / "manifest.json").write_text(json.dumps({"classes": {"superdiagnostic": ["MI", "NORM"]}}))
+    specs = tmp_path / "specs.json"
+    specs.write_text(json.dumps([{"task": "superdiagnostic", "arch": "resnet1d_wang", "epochs": 1, "batch_size": 8,
+                                  "num_workers": 0}]))
+    root = str(__import__("pathlib").Path(__file__).parents[1])
+    r = subprocess.run([sys.executable, "-m", "cardiosense_ml", "run-specs", "--specs", str(specs), "--cache", str(cache),
+                        "--out", str(tmp_path / "out"), "--deadline", str(time.time() + 600)],
+                       cwd=root, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert (tmp_path / "out" / "runs" / "superdiagnostic_resnet1d_wang_s0" / "summary.json").exists()

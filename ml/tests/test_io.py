@@ -221,7 +221,8 @@ def test_edf_against_pyedflib(tmp_path):
     w.setSignalHeaders(heads)
     w.writeSamples([x[:, j].astype(np.float64) * 1000 for j in range(12)] + [np.zeros(len(x))])
     w.close()
-    e = read_ecg({"rec.edf": open(path, "rb").read()})
+    with open(path, "rb") as fh:
+        e = read_ecg({"rec.edf": fh.read()})
     assert e.source == "edf" and e.fs == 500
     assert np.allclose(e.signal, x, atol=1e-3)
     assert any("not standard ECG leads: Resp" in n for n in e.notes)

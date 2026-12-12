@@ -25,8 +25,10 @@ class TrainConfig:
     seed: int = 0
     epochs: int = 50
     batch_size: int = 128
-    lr: float = 1e-2
+    lr: float = 3e-3   # 1e-2 diverged on the 71-label task under fp16 (12 Dec); 3e-3 + gradient clipping
     weight_decay: float = 1e-2
+    clip_grad: float = 1.0
+    patience: int = 10   # stop after this many epochs without a better validation macro AUC (saves GPU quota)
     window: int = 250          # samples (100 Hz scratch models); ignored for ecgfounder
     stride: int = 125
     checkpoint: str | None = None   # ECGFounder pretrained weights
@@ -135,23 +137,37 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
             outs.append(logits.cpu().numpy())
         return np.concatenate(outs)
 
-    history, best, best_state = [], -1.0, None
+    history, best, best_state, best_epoch = [], -1.0, None, 0
     t0 = time.time()
     for epoch in range(1, cfg.epochs + 1):
         model.train()
         total, n = 0.0, 0
+        bad_steps = 0
         for xb, yb in loader:
             xb, yb = xb.to(device, non_blocking=True), yb.to(device, non_blocking=True)
             with torch.autocast(device_type=device, enabled=device == "cuda"):
                 loss = F.binary_cross_entropy_with_logits(model(xb).float(), yb)
             opt.zero_grad(set_to_none=True)
+            if not torch.isfinite(loss):
+                bad_steps += 1
+                if bad_steps > 20:
+                    raise RuntimeError(f"[{cfg.run_name}] training diverged in epoch {epoch}: loss is not finite")
+                continue  # skip the batch; the schedule only advances with real optimiser steps
             scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.clip_grad)
             scaler.step(opt)
             scaler.update()
             sched.step()
             total += loss.item() * len(xb)
             n += len(xb)
+        # fp16 overflow can corrupt BatchNorm running statistics while the training loss still looks fine
+        broken = [k for k, v in model.state_dict().items() if v.is_floating_point() and not torch.isfinite(v).all()]
+        if broken or n == 0:
+            raise RuntimeError(f"[{cfg.run_name}] training diverged in epoch {epoch}: non-finite {broken[:3] or 'loss'}")
         val_logits = predict(idx["val"])
+        if not np.isfinite(val_logits).all():
+            raise RuntimeError(f"[{cfg.run_name}] validation predictions are not finite in epoch {epoch}")
         val_auc = metrics.macro_auc(y[idx["val"]], val_logits)
         val_loss = float(F.binary_cross_entropy_with_logits(torch.from_numpy(val_logits), torch.from_numpy(y[idx["val"]])))
         history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss, "val_macro_auc": val_auc,
@@ -159,8 +175,11 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         print(f"[{cfg.run_name}] epoch {epoch}/{cfg.epochs} loss {total / n:.4f} val_loss {val_loss:.4f} "
               f"val_auc {val_auc:.4f} ({time.time() - t0:.0f}s)", flush=True)
         if val_auc > best:
-            best = val_auc
+            best, best_epoch = val_auc, epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        elif cfg.patience and epoch - best_epoch >= cfg.patience:
+            print(f"[{cfg.run_name}] early stop: no improvement for {cfg.patience} epochs", flush=True)
+            break
 
     model.load_state_dict(best_state)
     val_logits, test_logits = predict(idx["val"]), predict(idx["test"])
@@ -178,6 +197,7 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         "n": {k: int(len(v)) for k, v in idx.items()},
         "best_val_macro_auc": best, "best_epoch": int(np.argmax([h["val_macro_auc"] for h in history]) + 1),
         "test_macro_auc_point": metrics.macro_auc(y[idx["test"]], test_logits),
+        "epochs_run": len(history), "stopped_early": len(history) < cfg.epochs,
         "minutes": round((time.time() - t0) / 60, 1), "device": device,
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
