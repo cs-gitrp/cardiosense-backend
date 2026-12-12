@@ -8,22 +8,23 @@ K=${KAGGLE:-/g/chandan/.tools/trainenv/Scripts/kaggle.exe}
 OWNER=${KAGGLE_OWNER:-chandan294}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=${CS_KAGGLE_WORK:-/g/chandan/.tools/kaggle/cardiosense}
-SRC=$WORK/cardiosense-ml-src
+BUNDLE=${CS_BUNDLE:-cardiosense-ml-src}  # separate bundles keep GPU jobs independent of frequent CPU pushes
+SRC=$WORK/$BUNDLE
 rm -rf "$SRC"; mkdir -p "$SRC/ml" "$SRC/ml_artifacts/cardiosense_pipeline"
 cp -r "$REPO/ml/cardiosense_ml" "$REPO/ml/registry" "$REPO/ml/pyproject.toml" "$SRC/ml/"
 git -C "$REPO" rev-parse --short HEAD > "$SRC/ml/cardiosense_ml/BUILD"
 find "$SRC" -name __pycache__ -prune -exec rm -rf {} +
 cp "$REPO/ml_artifacts/cardiosense_pipeline/ecg_model.keras" "$SRC/ml_artifacts/cardiosense_pipeline/"
-printf '{"title":"cardiosense-ml-src","id":"%s/cardiosense-ml-src","licenses":[{"name":"other"}]}' "$OWNER" > "$SRC/dataset-metadata.json"
-if "$K" datasets status "$OWNER/cardiosense-ml-src" >/dev/null 2>&1; then
+printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"other"}]}' "$BUNDLE" "$OWNER" "$BUNDLE" > "$SRC/dataset-metadata.json"
+if "$K" datasets status "$OWNER/$BUNDLE" >/dev/null 2>&1; then
   "$K" datasets version -p "$SRC" -m "$(git -C "$REPO" rev-parse --short HEAD)" -r zip -q
 else
   "$K" datasets create -p "$SRC" -r zip -q
 fi
 JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
 printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
-  "$OWNER" "$JOB" "$JOB" "$GPU" "$NET" "$(json_list "$OWNER/cardiosense-ml-src,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
-echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/cardiosense-ml-src" 2>/dev/null | grep -qi ready && break; sleep 10; done
+  "$OWNER" "$JOB" "$JOB" "$GPU" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
+echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/$BUNDLE" 2>/dev/null | grep -qi ready && break; sleep 10; done
 ACC=()
 [ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
 # Kaggle allows 2 GPU batch sessions at a time: wait for a free slot instead of failing (up to WAIT_MIN minutes)
