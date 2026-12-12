@@ -24,5 +24,7 @@ JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
 printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
   "$OWNER" "$JOB" "$JOB" "$GPU" "$NET" "$(json_list "$OWNER/cardiosense-ml-src,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
 echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/cardiosense-ml-src" 2>/dev/null | grep -qi ready && break; sleep 10; done
-"$K" kernels push -p "$JD"
+ACC=()
+[ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
+"$K" kernels push -p "$JD" "${ACC[@]}"
 echo "pushed $OWNER/$JOB"
