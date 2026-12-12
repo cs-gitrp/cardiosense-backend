@@ -51,7 +51,8 @@ def load_task(cache: Path, task: str, rate: int):
     for i, ls in enumerate(labs):
         for c in ls:
             y[i, col[c]] = 1
-    x = np.load(cache / ("X100.npy" if rate == 100 else "X500f.npy"), mmap_mode="r")
+    # fits in Kaggle RAM (0.5 GB / 2.6 GB as float16); random access from the input disk is much slower
+    x = np.load(cache / ("X100.npy" if rate == 100 else "X500f.npy"))
     folds = meta["strat_fold"].to_numpy()
     idx = {
         "train": np.where(keep & (folds <= 8))[0],
