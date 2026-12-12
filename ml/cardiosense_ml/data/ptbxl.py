@@ -73,10 +73,11 @@ class PTBXL:
         )
         per_record = per_record[per_record.map(len) > 0]
         classes = sorted({lab for labs in per_record for lab in labs})
-        y = pd.DataFrame(0, index=per_record.index, columns=classes, dtype=np.int8)
-        for ecg_id, labs in per_record.items():
-            y.loc[ecg_id, labs] = 1
-        return y, classes
+        col = {c: j for j, c in enumerate(classes)}
+        arr = np.zeros((len(per_record), len(classes)), dtype=np.int8)
+        for i, labs in enumerate(per_record):
+            arr[i, [col[c] for c in labs]] = 1
+        return pd.DataFrame(arr, index=per_record.index, columns=classes), classes
 
     def legacy_binary(self) -> pd.Series:
         """Original CardioSense target: 0 if the only diagnostic superclass is NORM, else 1."""

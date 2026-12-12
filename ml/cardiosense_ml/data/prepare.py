@@ -87,9 +87,11 @@ def prepare(data: str | Path, out: str | Path, with_500: bool = True, workers: i
 
     meta = ds.meta.loc[ids, ["patient_id", "strat_fold", "age", "sex", "height", "weight", "site", "device"]
                        + [c for c in QUALITY_COLS if c in ds.meta]].copy()
+    classes_by_task = {}
     for task in TASKS:
-        y, _ = ds.labels(task)
-        lab = {e: [c for c in y.columns if y.at[e, c]] for e in y.index}
+        y, classes_by_task[task] = ds.labels(task)
+        cols = np.asarray(y.columns)
+        lab = {e: cols[row.astype(bool)].tolist() for e, row in zip(y.index, y.to_numpy())}
         meta[f"labels_{task}"] = [json.dumps(lab.get(e, [])) for e in ids]
     meta["legacy_binary"] = ds.legacy_binary().reindex(ids).fillna(-1).astype(int).values
     meta.reset_index().to_csv(out / "meta.csv", index=False)
@@ -97,7 +99,7 @@ def prepare(data: str | Path, out: str | Path, with_500: bool = True, workers: i
     manifest = {
         "dataset": "PTB-XL", "version": ds.version, "records": len(ids), "patients": int(ds.meta.patient_id.nunique()),
         "checksums_available": bool(sha), "checksum_failures": bad,
-        "classes": {t: ds.labels(t)[1] for t in TASKS},
+        "classes": classes_by_task,
         "x500": "ECGFounder preprocessing" if with_500 else None,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
