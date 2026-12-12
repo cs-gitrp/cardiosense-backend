@@ -36,7 +36,15 @@ def run_plan(plan: list[dict], out: str = "/kaggle/working/results", budget_hour
     from .train import TrainConfig, train
 
     t0 = time.time()
-    cache = find("ptbxl/manifest.json").parent
+    try:
+        cache = find("ptbxl/manifest.json").parent
+    except FileNotFoundError:  # no prepared cache attached: build the 100 Hz one here (about 10 minutes)
+        from .data.prepare import prepare
+
+        cache = Path("/kaggle/temp/ptbxl")
+        needs_500 = any(spec.get("arch") == "ecgfounder" for spec in plan)
+        prepare(find("ptbxl_database.csv").parent, cache, with_500=needs_500, workers=os.cpu_count() or 4)
+        print(f"prepared cache in {(time.time() - t0) / 60:.1f} min", flush=True)
     out_p = Path(out)
     # carry over finished runs from earlier sessions of the same plan
     for prev in glob.glob("/kaggle/input/**/results/runs/*/summary.json", recursive=True):
