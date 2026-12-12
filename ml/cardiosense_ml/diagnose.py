@@ -87,8 +87,12 @@ def _scenario_numbers(preds, calibrate, test_y) -> dict:
 def lead_scenario(ecg: ECG) -> str:
     """Which evaluated situation an ECG's recorded leads match (masks.EVAL_SCENARIOS), or "other"."""
     present = set(ecg.present)
-    if len(present) == 12:
+    cover = np.isfinite(ecg.signal).mean(axis=0)
+    if len(present) == 12 and (cover > 0.98).all():
         return "full"
+    if len(present) == 12 and cover[LEADS.index("II")] > 0.9 and all(
+            0.15 <= c <= 0.40 for j, c in enumerate(cover) if LEADS[j] != "II"):
+        return "print3x4"  # each lead for about a quarter of the strip, lead II throughout (rhythm strip)
     if present == {"I", "II", "III", "aVR", "aVL", "aVF"}:
         return "limb6"
     if present == {"I"}:

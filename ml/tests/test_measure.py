@@ -73,3 +73,31 @@ def test_plausibility_flags():
     assert plausibility({"heart_rate_bpm": 70, "pr_ms": 160, "qrs_ms": 90, "qtc_bazett_ms": 420}) == []
     assert plausibility({"heart_rate_bpm": 70, "pr_ms": float("nan"), "qrs_ms": 216, "qtc_bazett_ms": 420}) == ["qrs_ms"]
     assert set(plausibility({"heart_rate_bpm": 300, "qrs_ms": 40})) == {"heart_rate_bpm", "qrs_ms"}
+
+
+def test_quality_judges_printout_leads_on_their_stretches():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_io import realistic
+
+    from cardiosense_ml.measure import quality
+
+    x = realistic(fs=500, seconds=10).astype(float)
+    printout = np.full_like(x, np.nan)
+    for j in range(12):
+        q = j // 3
+        printout[q * 1250:(q + 1) * 1250, j] = x[q * 1250:(q + 1) * 1250, j]
+    printout[:, 1] = x[:, 1]
+    r = quality(printout, 500)
+    assert r["verdict"] == "good" and len(r["partly_recorded"]) == 11 and r["not_recorded"] == []
+    flat = printout.copy()
+    flat[2500:3750, 6] = 0.0  # V1's stretch is flat: the lead is off
+    assert "flat line (lead off?)" in quality(flat, 500)["problems"]["V1"]
+    drop = x.copy()
+    drop[1000:1010, 2] = np.nan  # a brief dropout inside a lead is still missing samples
+    assert quality(drop, 500)["problems"]["III"] == ["missing samples"]
+    frag = printout.copy()
+    frag[4000:4100, 0] = x[4000:4100, 0]  # a 0.2 s fragment beside lead I's stretch
+    assert "missing samples" in quality(frag, 500)["problems"]["I"]

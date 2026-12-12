@@ -143,38 +143,64 @@ def plausibility(m: dict) -> list[str]:
     return flags
 
 
+def _lead_issues(x: np.ndarray, fs: int, hi, lo) -> list[str]:
+    """Problems in one fully recorded stretch of a lead (thresholds validated on PTB-XL, see quality_eval.py)."""
+    from scipy.signal import filtfilt
+
+    issues = []
+    span = np.ptp(x)
+    if np.std(x) < 0.01 or span < 0.05:
+        issues.append("flat line (lead off?)")
+    else:
+        at_edge = np.mean((x >= x.max() - 1e-3 * span) | (x <= x.min() + 1e-3 * span))
+        if at_edge > 0.05:
+            issues.append("clipped")
+        if span > 10:
+            issues.append("implausible amplitude")
+        noise = np.std(filtfilt(*hi, x)) / (np.std(x) + 1e-9)
+        if noise > 0.5:
+            issues.append("very noisy")
+        wander = np.ptp(filtfilt(*lo, x))
+        if wander > 1.5:
+            issues.append("baseline wander")
+    return issues
+
+
+MIN_STRETCH_SECONDS = 1.0  # a partly recorded lead is judged on its recorded stretches at least this long
+
+
 def quality(sig: np.ndarray, fs: int = 500) -> dict:
-    """Return per-lead problems and an overall verdict ('good', 'usable', 'unreadable')."""
-    from scipy.signal import butter, filtfilt
+    """Return per-lead problems and an overall verdict ('good', 'usable', 'unreadable').
+
+    A lead recorded only in part (a digitised 3x4 printout shows each lead for 2.5 s) is judged on each recorded
+    stretch of at least MIN_STRETCH_SECONDS, worst stretch counting; shorter fragments, or gaps shorter than that
+    between stretches, are dropouts: "missing samples". Fully recorded leads are judged exactly as before.
+    """
+    from scipy.signal import butter
 
     problems: dict[str, list[str]] = {}
     not_recorded: list[str] = []
-    hi_b, hi_a = butter(2, 40, btype="high", fs=fs)
-    lo_b, lo_a = butter(2, 0.5, btype="low", fs=fs)
+    partly: list[str] = []
+    hi = butter(2, 40, btype="high", fs=fs)
+    lo = butter(2, 0.5, btype="low", fs=fs)
     for j, name in enumerate(LEADS):
         x = np.asarray(sig[:, j], float)
-        if not np.isfinite(x).any():  # a lead that was never recorded is not a quality problem
+        finite = np.isfinite(x)
+        if not finite.any():  # a lead that was never recorded is not a quality problem
             not_recorded.append(name)
             continue
-        issues = []
-        if not np.isfinite(x).all():
-            issues.append("missing samples")
-            x = np.nan_to_num(x)
-        span = np.ptp(x)
-        if np.std(x) < 0.01 or span < 0.05:
-            issues.append("flat line (lead off?)")
+        if finite.all():
+            issues = _lead_issues(x, fs, hi, lo)
         else:
-            at_edge = np.mean((x >= x.max() - 1e-3 * span) | (x <= x.min() + 1e-3 * span))
-            if at_edge > 0.05:
-                issues.append("clipped")
-            if span > 10:
-                issues.append("implausible amplitude")
-            noise = np.std(filtfilt(hi_b, hi_a, x)) / (np.std(x) + 1e-9)
-            if noise > 0.5:
-                issues.append("very noisy")
-            wander = np.ptp(filtfilt(lo_b, lo_a, x))
-            if wander > 1.5:
-                issues.append("baseline wander")
+            partly.append(name)
+            edges = np.flatnonzero(np.diff(np.r_[0, finite.astype(np.int8), 0]))
+            runs = list(zip(edges[::2], edges[1::2]))
+            long = [(a, b) for a, b in runs if b - a >= MIN_STRETCH_SECONDS * fs]
+            short_gap = any(c - b_ < MIN_STRETCH_SECONDS * fs for (_, b_), (c, _) in zip(runs, runs[1:]))
+            # fragments or brief gaps are dropouts; long gaps between long stretches are a printout's layout
+            issues = ["missing samples"] if len(long) < len(runs) or not long or short_gap else []
+            for a, b in long:
+                issues += [i for i in _lead_issues(x[a:b], fs, hi, lo) if i not in issues]
         if issues:
             problems[name] = issues
     serious = [k for k, v in problems.items() if any(i in ("flat line (lead off?)", "missing samples", "implausible amplitude", "clipped") for i in v)]
@@ -187,8 +213,8 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
     noise_check = "full" if fs >= 250 else "limited"
     if n_present == 0:
         return {"verdict": "unreadable", "problems": {}, "n_leads_with_problems": 0, "not_recorded": not_recorded,
-                "noise_check": noise_check}
+                "partly_recorded": partly, "noise_check": noise_check}
     unreadable = len(serious) >= max(1, int(np.ceil(0.25 * n_present))) or n_blocking >= max(1, int(np.ceil(0.5 * n_present)))
     verdict = "unreadable" if unreadable else ("usable" if problems else "good")
     return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems), "not_recorded": not_recorded,
-            "noise_check": noise_check}
+            "partly_recorded": partly, "noise_check": noise_check}

@@ -276,3 +276,25 @@ def test_registry_routes_partial_ecgs_to_the_lead_presence_aware_model(bundle, t
     assert any("Read from 6 of 12 leads" in n for n in r["notes"])
     alone = Registry([tmp / "out"])(_ecg(limb))  # without a lead-presence-aware model: declined, with the reason
     assert alone["status"] == "refused" and "needs all 12 leads" in alone["reason"]
+
+
+def test_lead_scenarios():
+    from cardiosense_ml.diagnose import lead_scenario
+
+    x = _real(10)
+    assert lead_scenario(_ecg(x)) == "full"
+    p = np.full_like(x, np.nan)
+    for j in range(12):
+        q = j // 3
+        p[q * 1250:(q + 1) * 1250, j] = x[q * 1250:(q + 1) * 1250, j]
+    p[:, 1] = x[:, 1]
+    assert lead_scenario(_ecg(p)) == "print3x4"
+    limb = x.copy()
+    limb[:, 6:] = np.nan
+    assert lead_scenario(_ecg(limb)) == "limb6"
+    one = np.full_like(x, np.nan)
+    one[:, 0] = x[:, 0]
+    assert lead_scenario(_ecg(one)) == "lead1"
+    odd = x.copy()
+    odd[:, 9] = np.nan
+    assert lead_scenario(_ecg(odd)) == "other"
