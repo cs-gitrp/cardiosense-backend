@@ -23,9 +23,12 @@ else
   "$K" datasets create -p "$SRC" -r zip -q
 fi
 JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
+# every job runs as a notebook (Chandan, 12 Dec 2026): code, outputs and plots visible cell by cell on kaggle.com
+PY=${CS_PY:-/g/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe}
+"$PY" "$REPO/ml/tools/script_to_notebook.py" "$JD/job.py" "$JD/job.ipynb" || { echo "notebook conversion failed" >&2; exit 1; }
 case "$GPU" in true) EG=true; ET=false ;; tpu) EG=false; ET=true ;; false) EG=false; ET=false ;;
   *) echo "gpu must be true, false or tpu (got $GPU)" >&2; exit 1 ;; esac
-printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_tpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
+printf '{"id":"%s/%s","title":"%s","code_file":"job.ipynb","language":"python","kernel_type":"notebook","is_private":true,"enable_gpu":%s,"enable_tpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
   "$OWNER" "$JOB" "$JOB" "$EG" "$ET" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
 echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/$BUNDLE" 2>/dev/null | grep -qi ready && break; sleep 10; done
 ACC=()
