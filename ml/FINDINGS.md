@@ -3,6 +3,53 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: digitiser benchmark harness (Paper 2), first probe numbers; the full runs are still on Kaggle
+
+`cardiosense_ml/vision/` (`metrics.py`, `digitisers.py`, `bench.py`, `tools.py`, `oxford_driver.py`, `report.py`), jobs
+`kaggle/job_digit_*.py`. Two open digitisers, pinned to a commit with their weights checked by SHA-256: Open-ECG-Digitizer
+(Akershus, 345f44e) and ECG-Digitiser (Oxford, 2024 winner, e6f62aa). Probe numbers: `results/digitisation/digitisation_probe.json`.
+- **The Challenge SNR, reproduced exactly:** a port of the official `helper_code.py`/`evaluate_model.py`, matched to the
+  official code on 250 random cases (independent reviewer) and pinned by golden values in the tests. Each lead is
+  scored only over the time it is printed on the page (GE 3x4: 2.5 s per lead, lead II 10 s).
+- **The official scoring code has a bug today.** An edit to `evaluation-2024` on 17 Oct 2025 (1a51354, "Clarify shift")
+  keeps only the first k samples of an estimate that has to be shifted later (negative offset). The 2024 Challenge was
+  scored before that edit. On the probe, the same Open-ECG-Digitizer output of a clean D0 page scores 17.4 dB with the
+  2024 code and 0.01 dB with today's: its output sits 1-3 samples early in every lead. Anyone scoring with the
+  current repository gets numbers like that. Both versions are reported (`snr`, `snr_head`).
+- **Probe, n = 1 ECG per row (not the benchmark):**
+
+  | Image | Open-ECG-Digitizer | Oxford |
+  | --- | --- | --- |
+  | D0 clean printout (02) | 17.4 dB | 17.0 dB with test-time mirroring, 16.9 without |
+  | D0 phone photo (06) | 1.1 dB | -7.7 dB (only 36% of the printed window found) |
+  | D0 crumpled paper (10) | 7.9 dB | not run |
+  | D1 colour scan (04) | 6.0 dB | no output ("Signal is empty") |
+  | D2 scanner / iPhone (both pages) | 15.6 / 7.1 dB | not run (layout not supported) |
+
+  The SNR moves a lot with alignment: the D1 scan scores 6.0 dB aligned and -0.2 dB without shifting.
+- **Seeds:** Open-ECG-Digitizer with seeds 42 and 43 gave bit-identical outputs on both probe images (clean page and
+  phone photo). Its randomness (Hough subsampling, 1e-6 tie-break jitter) may give no digitisation uncertainty at
+  all; the seed job will say how often.
+- **Cabrera pages work:** Open-ECG-Digitizer flips '-aVR' back itself. Digitised aVR correlates 0.996 with the true
+  aVR on the D2 scan, so the adapter must not flip it again (tested).
+- **Cost on a Kaggle CPU:**
+  - Open-ECG-Digitizer: about 85 s per image, 110 s per D2 page.
+  - Oxford (nnU-Net, made for GPUs): 15 min per image with test-time mirroring; 4 min without (13 min for a phone
+    photo).
+
+  The benchmark sample was sized from these timings:
+  - D0: 20 PTB-XL fold-10 records x 10 variants
+  - D1: 20 x 4
+  - D2: 24 ECGs x 3 captures
+  - seeds: 10 D0 records x 4 variants x seeds 43/44
+  - Oxford: 24 D0 images, no mirroring
+- **Fairness and leakage rules built in:**
+  - D0 IDs are PTB-XL ecg_ids, so the D0 sample comes from fold 10 only, and the digitised signals can test our
+    classifiers without memorisation (`vision/d0_ptbxl_folds.json`: 779 train, 88 val, 110 test).
+  - Oxford's short leads are placed in their printed columns. The tool's own output would put them all at 0-2.5 s
+    and score about 0 dB, so this favours the tool.
+  - A D2 page missing from the database is not counted against the tool.
+
 ## 12 Dec 2026: Clinical Risk Lab, UCI Heart Disease (4 hospitals, 918 patients after 2 exact duplicates)
 
 Separate from the ECG work. Ten models (logistic regression, random forest, HistGB, each with all 13 features + missing
