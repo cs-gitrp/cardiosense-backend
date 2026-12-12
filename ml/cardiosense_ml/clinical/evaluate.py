@@ -227,7 +227,7 @@ def summarize(y, prob, pred, n_boot=1000, calib=True) -> dict:
         except ValueError:
             out[k] = None
     P = _cols(prob)
-    if P.shape[1] > 1:
+    if P.shape[1] > 1 and out["auc"] is not None:
         per = [fast_auc(y, P[:, r]) for r in range(P.shape[1])]
         out["auc"]["repeat_min"], out["auc"]["repeat_max"] = float(min(per)), float(max(per))
     out["mean_predicted"] = float(P.mean())
@@ -335,10 +335,9 @@ def hospital_proxies(df: pd.DataFrame, seed=SEED) -> dict:
     hosp = df.hospital.to_numpy()
     out = {}
     for c in FEATURES:
-        x = df[[c]]
-        Z = np.column_stack([SimpleImputer(strategy="median").fit_transform(x).ravel(), x[c].isna().to_numpy(float)])
-        pred = cross_val_predict(DecisionTreeClassifier(max_depth=3, random_state=seed), Z, hosp,
-                                 cv=StratifiedKFold(5, shuffle=True, random_state=seed))
+        model = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True)),
+                          ("tree", DecisionTreeClassifier(max_depth=3, random_state=seed))])
+        pred = cross_val_predict(model, df[[c]], hosp, cv=StratifiedKFold(5, shuffle=True, random_state=seed))
         miss = {h: float(df.loc[df.hospital == h, c].isna().mean()) for h in HOSPITALS}
         spread = max(miss.values()) - min(miss.values())
         bacc = float(balanced_accuracy_score(hosp, pred))

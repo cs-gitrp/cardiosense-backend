@@ -21,6 +21,7 @@ import pandas as pd
 import sklearn
 
 from .data import BY_NAME, FEATURES, encode_form
+from .models import CORE
 MODEL_FILE = "clinical_model.joblib"
 SCHEMA_VERSION = 1
 DEFAULT_MODEL = Path(__file__).resolve().parents[2] / "results" / "clinical" / MODEL_FILE
@@ -52,9 +53,11 @@ def _logodds(est, X: pd.DataFrame) -> np.ndarray:
     return np.log(p / (1 - p))
 
 
-def predict(form: Mapping[str, Any], model: dict | str | Path | None = None, top_k: int = 5) -> dict:
+def predict(form: Mapping[str, Any], model: dict | str | Path | None = None, top_k: int = 5,
+            uci_codes: bool = False) -> dict:
+    """uci_codes=True: multi-level fields may be given as original UCI codes (cp 1-4, thal 3/6/7, ...)."""
     bundle = model if isinstance(model, dict) else load_model(model or DEFAULT_MODEL)
-    row = encode_form(form)  # raises InputError
+    row = encode_form(form, uci_codes=uci_codes)  # raises InputError
     used = bundle["features_used"]
     X = pd.DataFrame([row], columns=FEATURES)
     p = float(bundle["model"].predict_proba(X)[0, 1])
@@ -86,9 +89,15 @@ def predict(form: Mapping[str, Any], model: dict | str | Path | None = None, top
             if not lo <= row[c] <= hi:
                 warns.append(f"{f.label} {_show(c, row[c])} is outside the range seen in training "
                              f"({lo:g}-{hi:g}): the estimate is an extrapolation.")
-    ignored = [BY_NAME[c].alias for c in FEATURES if c not in used and not np.isnan(row[c])]
-    if ignored:
-        warns.append(f"Not used by this model (recorded at too few of the four hospitals): {', '.join(ignored)}.")
+    ignored = [c for c in FEATURES if c not in used and not np.isnan(row[c])]
+    rare = [BY_NAME[c].alias for c in ignored if c not in CORE]
+    other = [BY_NAME[c].alias for c in ignored if c in CORE]
+    if rare:
+        warns.append(f"Not used: {', '.join(rare)} (recorded at too few of the four hospitals to learn from).")
+    if other:
+        warns.append(f"Not used: {', '.join(other)} (not part of this model).")
+    if p < 0.01 or p > 0.99:
+        warns.append("The model is at the edge of its range here: read it as below 1% or above 99%, not exact.")
     missing = sum(np.isnan(row[c]) for c in used)
     if missing > len(used) // 2:
         warns.append(f"{missing} of the {len(used)} inputs this model uses are missing: treat the result as very rough.")

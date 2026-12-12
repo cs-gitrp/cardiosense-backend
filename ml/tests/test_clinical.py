@@ -117,18 +117,21 @@ def test_download_only_missing_files(tmp_path):
 # ---------------------------------------------------------------- encodings and form validation
 
 def test_form_labels_and_original_codes_agree():
-    a, b = encode_form(GOOD_FORM), encode_form(GOOD_CODES)
+    a, b = encode_form(GOOD_FORM), encode_form(GOOD_CODES, uci_codes=True)
     assert a == b
     assert a["cp"] == 4 and a["thal"] == 7 and a["slope"] == 2 and a["sex"] == 1
     assert encode_form({"age": 50, "sex": "F", "chest_pain": "Typical Angina"})["cp"] == 1
-    assert encode_form({"age": 50, "sex": 0, "cp": 3, "thal": "fixed defect", "restecg": "LVH"})["restecg"] == 2
-    assert encode_form({"age": 50, "sex": 0, "cp": "2", "exang": True})["exang"] == 1
-    row = encode_form({"age": 50, "sex": 0, "cp": 2, "cholesterol": None, "st_slope": "unknown"})
+    assert encode_form({"age": 50, "sex": 0, "cp": "non-anginal pain", "thal": "fixed defect", "restecg": "LVH"})[
+        "restecg"] == 2
+    assert encode_form({"age": 50, "sex": 0, "cp": "2", "exang": True}, uci_codes=True)["exang"] == 1
+    row = encode_form({"age": 50, "sex": 0, "cp": "atypical angina", "cholesterol": None, "st_slope": "unknown"})
     assert np.isnan(row["chol"]) and np.isnan(row["slope"]) and np.isnan(row["thal"])
 
 
 @pytest.mark.parametrize("bad, field", [
     ({"chest_pain": 0}, "chest_pain"),                 # the old 0-based web form code
+    ({"chest_pain": 3}, "chest_pain"),                 # old "asymptomatic" = UCI "non-anginal": numbers need opt-in
+    ({"chest_pain": "none"}, "chest_pain"),            # str(None) must not mean "asymptomatic"
     ({"thallium_scan": 2}, "thallium_scan"),           # the old 1/2/3 thal code
     ({"st_slope": 0}, "st_slope"),
     ({"age": 150}, "age"), ({"age": 12}, "age"), ({"age": "abc"}, "age"), ({"age": True}, "age"),
@@ -142,6 +145,17 @@ def test_form_rejects_bad_values(bad, field):
     with pytest.raises(InputError) as e:
         encode_form({**GOOD_FORM, **bad})
     assert any(field in p for p in e.value.problems), e.value.problems
+
+
+def test_legacy_payload_is_refused_unless_uci_codes_declared():
+    legacy = {"age": 50, "sex": 1, "cp": 3, "thal": 3}  # old form: asymptomatic + reversible defect
+    with pytest.raises(InputError) as e:
+        encode_form(legacy)
+    assert len(e.value.problems) == 2 and all("uci_codes=True" in p for p in e.value.problems)
+    row = encode_form(legacy, uci_codes=True)            # caller states these are UCI codes
+    assert row["cp"] == 3 and row["thal"] == 3
+    with pytest.raises(InputError):
+        encode_form({**legacy, "cp": 0}, uci_codes=True)
 
 
 def test_form_reports_every_problem_and_required_fields():
@@ -247,7 +261,7 @@ def test_calibrator_sees_the_scores_we_threshold_on(frame):
     """Our calibrated Youden threshold maps inner OOF scores through the calibrator; check the score type matches."""
     df, _ = frame
     X, y = df[FEATURES], df.y.to_numpy()
-    for name in ("lr_core", "points"):
+    for name in ("lr_core", "points"):                   # decision_function and predict_proba paths
         fold = ev.fit_fold(name, X, y, 0)
         for m in ("sigmoid", "isotonic"):
             cc = fold["models"][m].calibrated_classifiers_[0]
@@ -258,7 +272,7 @@ def test_calibrator_sees_the_scores_we_threshold_on(frame):
 def test_fast_metrics_match_reference():
     rng = np.random.default_rng(1)
     y = rng.integers(0, 2, 400)
-    P = np.round(rng.random((400, 3)), 1)                # ties and exact bin edges (0.3, 1.0)
+    P = np.round(rng.random((400, 3)), 1)                # ties, values on bin edges (0.1, 0.2, 0.5) and 1.0
     P[:5, 0] = 1.0
     assert ev.fast_auc(y, P) == pytest.approx(np.mean([roc_auc_score(y, P[:, j]) for j in range(3)]))
     assert ev.ece(y, P[:, 0]) == pytest.approx(metrics.ece(y, P[:, 0]))
@@ -287,8 +301,8 @@ def test_choose_skips_flags_and_prefers_simple():
 def test_results_are_deterministic(frame):
     df, _ = frame
     X, y, hosp = df[FEATURES], df.y.to_numpy(), df.hospital.to_numpy()
-    a = ev.run_loho(X, y, hosp, ["lr_flags"], seed=3)
-    b = ev.run_loho(X, y, hosp, ["lr_flags"], seed=3)
+    a = ev.run_loho(X, y, hosp, ["points"], seed=3)     # seeded inner folds inside CalibratedClassifierCV
+    b = ev.run_loho(X, y, hosp, ["points"], seed=3)
     for n in a:
         for m in ev.METHODS:
             assert np.array_equal(a[n]["prob"][m], b[n]["prob"][m])
@@ -303,20 +317,24 @@ def test_results_are_deterministic(frame):
 @pytest.fixture(scope="module")
 def small_run(uci_dir, tmp_path_factory):
     out = tmp_path_factory.mktemp("lab")
-    rec = lab.run(uci_dir, out, repeats=1, n_boot=20, names=["lr_flags", "points"], perm_repeats=2)
+    rec = lab.run(uci_dir, out, repeats=1, n_boot=20, names=["points"], perm_repeats=2)
     return out, rec
 
 
 def test_lab_writes_results_model_and_card(small_run):
     out, rec = small_run
     assert (out / "clinical_lab.json").exists() and (out / lab.MODEL_FILE).exists()
-    assert rec["choice"]["config"] == "points"                           # never a *_flags model
-    for n, r in [("lr_flags", rec["cv"]), ("points", rec["cv"])]:
-        assert not np.isnan(r[n]["isotonic"]["overall"]["brier"]["value"])
+    assert rec["choice"]["config"] == "points"
+    assert not np.isnan(rec["cv"]["points"]["isotonic"]["overall"]["brier"]["value"])
+    assert rec["shortcut"]["flags_identify_hospital"]["accuracy"]["value"] > 0.5
     for h in HOSPITALS:
         assert rec["loho"]["points"]["none"]["by_hospital"][h]["n"] == 70
     card = (out / "model_card.md").read_text(encoding="utf-8")
     assert "not a medical device" in card.lower() and "| `chest_pain` | `cp` |" in card
+    from cardiosense_ml.clinical.report import ci
+    m = rec["choice"]["calibration"]
+    assert ci(rec["loho"]["points"]["none"]["mean_auc"]) in card         # card numbers come from the record
+    assert ci(rec["loho"]["points"][m]["by_hospital"]["va"]["auc"]) in card
     assert all((out / "figures" / f"{n}.pdf").exists() for n in ("auc_cv_vs_loho", "loho_auc_by_hospital",
                                                                   "hospital_shortcut", "missingness_by_hospital"))
     preds = pd.read_csv(out / "loho_predictions.csv")
@@ -326,7 +344,7 @@ def test_lab_writes_results_model_and_card(small_run):
 def test_predict_accepts_encodings_and_explains(small_run):
     out, _ = small_run
     model = str(out / lab.MODEL_FILE)
-    a, b = predict(GOOD_FORM, model), predict(GOOD_CODES, model)
+    a, b = predict(GOOD_FORM, model), predict(GOOD_CODES, model, uci_codes=True)
     assert a["probability"] == b["probability"] and 0 < a["probability"] < 1
     assert set(a) >= {"probability", "calibrated", "top_factors", "warnings"}
     assert isinstance(a["calibrated"]["applied"], bool)
@@ -334,6 +352,9 @@ def test_predict_accepts_encodings_and_explains(small_run):
     assert "not a medical device" in a["warnings"][-1]
     few = predict({"age": 60, "sex": "female", "chest_pain": "non-anginal pain"}, model)
     assert any("not given" in w for w in few["warnings"])
+    ws = " ".join(a["warnings"])                        # points score: 6 features
+    assert "cholesterol" in ws and "too few of the four hospitals" in ws
+    assert "resting_bp" in ws and "not part of this model" in ws
 
 
 def test_predict_refuses_bad_input(small_run):

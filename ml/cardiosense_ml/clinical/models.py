@@ -25,8 +25,9 @@ from sklearn.utils.validation import check_is_fitted
 
 from .data import BINARY, CATEGORICAL, FEATURES, NUMERIC
 
-# Recorded in every hospital (missing rate <= 30% in each; see data report). chol (100% missing in Switzerland),
-# fbs (61% Switzerland), slope, ca and thal (mostly Cleveland-only) are left out.
+# Recorded in every hospital (missing rate <= 30% in each; see data report). Left out: chol (100% missing in
+# Switzerland), fbs (61% Switzerland), slope (65% Hungary, 51% VA), ca (>= 96% outside Cleveland), thal (83-90% in
+# Hungary and VA).
 CORE = ["age", "sex", "cp", "trestbps", "restecg", "thalach", "exang", "oldpeak"]
 FEATURE_SETS = {"all": FEATURES, "core": CORE}
 

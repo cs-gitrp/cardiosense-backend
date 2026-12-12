@@ -124,6 +124,11 @@ def run(data: str | Path, out: str | Path, repeats: int = 10, n_boot: int = 1000
     explain["shap_final_model"] = shap_info
     if CONFIGS[choice["config"]]["family"] == "points":
         explain["points_table"] = final["base"].table()
+        if choice["calibration"] != "none":  # show what predict() will actually return for each total
+            cal = final["model"].calibrated_classifiers_[0].calibrators[0]
+            raw = np.array([r["probability"] for r in explain["points_table"]["risk"]])
+            for r, q in zip(explain["points_table"]["risk"], cal.predict(raw)):
+                r["shipped_probability"] = float(q)
         # the points table explains the shipped model; SHAP goes to the best-AUC model, refitted on all rows
         best = choice["best_by_auc"]
         shap_info, shap_ex = ev.shap_summary(make_model(best, seed).fit(X, y), X)

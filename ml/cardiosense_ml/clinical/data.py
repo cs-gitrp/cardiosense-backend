@@ -54,7 +54,7 @@ SCHEMA: tuple[Feature, ...] = (
     Feature("cp", "chest_pain", "Chest pain type", "categorical",
             codes={1: "typical angina", 2: "atypical angina", 3: "non-anginal pain", 4: "asymptomatic"},
             required=True, synonyms={"typical": 1, "atypical": 2, "non-anginal": 3, "non anginal pain": 3,
-                                     "none": 4, "no chest pain": 4},
+                                     "no chest pain": 4},
             note="UCI code 4 = asymptomatic (no chest pain). Codes are 1-4, not 0-3."),
     Feature("trestbps", "resting_bp", "Resting systolic blood pressure", "numeric", "mmHg", limits=(60, 260),
             note="0 in the source files means 'not recorded'."),
@@ -107,8 +107,13 @@ def _labels(f: Feature) -> dict[str, int]:
     return out
 
 
-def _parse(f: Feature, value: Any) -> float:
-    """One value -> model code. NaN means 'not given'. Raises ValueError with a readable message."""
+def _parse(f: Feature, value: Any, uci_codes: bool = False) -> float:
+    """One value -> model code. NaN means 'not given'. Raises ValueError with a readable message.
+
+    Multi-level fields (chest pain, resting ECG, ST slope, thallium) take numeric codes only when uci_codes=True:
+    the old CardioSense form sent the same keys with different codes (cp 0-3, thal 1-3), and cp 3 or thal 3 are
+    valid in both schemes, so a bare number can't be trusted to mean the UCI code.
+    """
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return np.nan
     if isinstance(value, str) and _norm(value) in _MISSING_WORDS:
@@ -128,6 +133,10 @@ def _parse(f: Feature, value: Any) -> float:
             except ValueError:
                 allowed = ", ".join(f"'{v}'" for v in f.codes.values())
                 raise ValueError(f"{f.alias}: '{value}' is not one of {allowed}") from None
+        if f.kind == "categorical" and not uci_codes:
+            allowed = ", ".join(f"'{v}'" for v in f.codes.values())
+            raise ValueError(f"{f.alias}: give the label ({allowed}), not the number {value!r}; numeric codes are "
+                             "accepted only with uci_codes=True (original UCI coding)")
         if not isinstance(value, (int, float, np.integer, np.floating)) or not math.isfinite(value):
             raise ValueError(f"{f.alias}: {value!r} is not a valid value")
         if float(value) != int(value) or int(value) not in f.codes:
@@ -154,8 +163,11 @@ def _parse(f: Feature, value: Any) -> float:
     return value
 
 
-def encode_form(form: Mapping[str, Any]) -> dict[str, float]:
-    """Human-friendly form (aliases or UCI names; labels or original codes) -> {UCI name: code or NaN}.
+def encode_form(form: Mapping[str, Any], uci_codes: bool = False) -> dict[str, float]:
+    """Human-friendly form (aliases or UCI names) -> {UCI name: code or NaN}.
+
+    Multi-level fields take their labels ('asymptomatic', 'reversible defect'); the original UCI numeric codes are
+    accepted only with uci_codes=True. Yes/no fields and sex also take 0/1 (the same in every scheme).
 
     Unknown keys, a field given twice (alias and UCI name), out-of-range numbers, unknown labels/codes and missing
     required fields (age, sex, chest_pain) are all refused together in one InputError.
@@ -173,7 +185,7 @@ def encode_form(form: Mapping[str, Any]) -> dict[str, float]:
             continue
         seen[f.name] = key
         try:
-            out[f.name] = _parse(f, value)
+            out[f.name] = _parse(f, value, uci_codes)
         except ValueError as e:
             problems.append(str(e))
     for f in SCHEMA:

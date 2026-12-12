@@ -66,7 +66,7 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
     out = Path(out)
     made = []
     names = [n for n in CONFIGS if n in rec["cv"]]
-    chosen, method = rec["choice"]["config"], rec["choice"]["calibration"]
+    chosen = rec["choice"]["config"]
 
     # 1. missingness by hospital
     miss = np.array([[rec["data"]["missing_rate_by_hospital"][h][c] for h in HOSPITALS] for c in FEATURES])
@@ -119,7 +119,7 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
     made.append(plots.forest([(r, *v) for r, v in rows], out, "hospital_shortcut", xlabel="AUC (95% CI)"))
 
     # 5. reliability of the chosen model on held-out hospitals (pooled), per calibration method
-    for m in dict.fromkeys(["none", method]):
+    for m in ("none", "sigmoid", "isotonic"):
         made.append(plots.reliability(y, loho_res[chosen]["prob"][m], out, name=f"reliability_loho_{m}",
                                       label=f"({config_label(chosen)}, {METHOD_LABEL[m]}, held-out hospitals)"))
 
@@ -129,7 +129,7 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
     for ax, h in zip(axes, HOSPITALS):
         msk = hosp == h
         ax.plot([0, 1], [0, 1], color=GREY, lw=0.8, ls="--")
-        for m, color, marker in zip(ev_methods(method), (C1, C2), ("o", "s")):
+        for m, color, marker in zip(("none", "sigmoid", "isotonic"), (C1, C2, C3), ("o", "s", "D")):
             p = loho_res[chosen]["prob"][m][msk]
             b = np.clip(np.digitize(p, edges[1:-1]), 0, 4)
             xs = [p[b == k].mean() for k in range(5) if (b == k).sum() >= 5]
@@ -178,10 +178,6 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
     return [str(Path(p).as_posix()) for p in made]
 
 
-def ev_methods(method):
-    return list(dict.fromkeys(["none", method]))
-
-
 # ---------------------------------------------------------------- model card
 
 def model_card(rec: dict) -> str:
@@ -209,9 +205,15 @@ def model_card(rec: dict) -> str:
     w(f"- {d['rows_read']} rows read; exact duplicates dropped: {dup}. Ages {d['age_range'][0]:.0f}-"
       f"{d['age_range'][1]:.0f}. Cholesterol 0 recoded as missing in {d['zero_recoded_as_missing']['chol']} rows "
       f"(resting blood pressure 0: {d['zero_recoded_as_missing']['trestbps']}).")
-    w("- Collected 1981-1988, angiography-referred patients. Missingness differs sharply by hospital "
-      "(figure `missingness_by_hospital`): e.g. cholesterol is never recorded in Switzerland; vessel count (ca) "
-      "and thallium scan (thal) are recorded almost only at Cleveland.\n")
+    mr = d["missing_rate_by_hospital"]
+    gaps = []
+    for c in FEATURES:
+        bad = [f"{HOSP_LABEL[h]} {mr[h][c]:.0%}" for h in HOSPITALS if mr[h][c] >= 0.5]
+        if bad:
+            gaps.append(f"{c} ({', '.join(bad)})")
+    w("- Patients referred for angiography in the 1980s. Missingness differs sharply by hospital (figure "
+      "`missingness_by_hospital`); not recorded for half or more of a hospital's patients: "
+      + ("; ".join(gaps) or "none") + ".\n")
     w("## How it was tested\n")
     for k, v in rec["protocols"].items():
         w(f"- **{k}**: {v}")
@@ -253,8 +255,12 @@ def model_card(rec: dict) -> str:
     w(f"\nRandom CV, same model and calibration, all patients: AUC {ci(cvb['auc'])}, sensitivity "
       f"{ci(cvb['sensitivity'])}, specificity {ci(cvb['specificity'])}, Brier {ci(cvb['brier'])}, "
       f"ECE {ci(cvb['ece'])}.\n")
-    w("ECE intervals sit mostly above the point value: resampling noise can only add miscalibration, so the ECE "
-      "bootstrap is biased upward. Treat ECE as a rough guide and read the reliability figures.\n")
+    eces = [b["ece"] for c in rec["loho"] for k in rec["loho"][c] for b in rec["loho"][c][k]["by_hospital"].values()
+            if b.get("ece") and "low" in b["ece"]]
+    above = sum(e["low"] >= e["value"] for e in eces)
+    w(f"ECE bootstrap intervals: in {above} of {len(eces)} held-out-hospital results the whole interval sits at or "
+      "above the point value. Resampling noise adds apparent miscalibration, so the ECE bootstrap is biased upward; "
+      "treat ECE as a rough guide and read the reliability figures.\n")
     w("Calibration-in-the-large is the intercept a in logit(observed) = a + logit(predicted): 0 is right on "
       "average, positive means the model predicts too little risk for that hospital.\n")
     w("### Calibration methods compared (leave one hospital out, mean of 4 hospitals)\n")
@@ -306,21 +312,30 @@ def model_card(rec: dict) -> str:
         w("\n### Points table\n\n| Finding | Points |\n| --- | --- |")
         for r in rec["explain"]["points_table"]["points"]:
             w(f"| {r['bin']} | {r['points']} |")
-        w("\n| Total | Probability |\n| --- | --- |")
-        for r in rec["explain"]["points_table"]["risk"]:
-            w(f"| {r['total']} | {r['probability']:.2f} |")
+        risk = rec["explain"]["points_table"]["risk"]
+        if "shipped_probability" in risk[0]:
+            w(f"\n| Total | Probability (shipped, {METHOD_LABEL[m]}) | Before calibration |\n| --- | --- | --- |")
+            for r in risk:
+                w(f"| {r['total']} | {r['shipped_probability']:.2f} | {r['probability']:.2f} |")
+        else:
+            w("\n| Total | Probability (what predict() returns) |\n| --- | --- |")
+            for r in risk:
+                w(f"| {r['total']} | {r['probability']:.2f} |")
     w("")
     w("## Known failure modes\n")
     worst = min(HOSPITALS, key=lambda h: rec["loho"][n][m]["by_hospital"][h]["auc"]["value"])
     wb = rec["loho"][n][m]["by_hospital"][worst]
-    w(f"- **New hospitals:** discrimination drops from {cvb['auc']['value']:.3f} (random CV) to "
-      f"{rec['loho'][n][m]['mean_auc']['value']:.3f} (mean held-out hospital); worst on {HOSP_LABEL[worst]} "
-      f"({ci(wb['auc'])}).")
-    big = max(HOSPITALS, key=lambda h: abs(rec["loho"][n][m]["by_hospital"][h]["citl"]["value"]))
-    bb = rec["loho"][n][m]["by_hospital"][big]
-    w(f"- **Wrong average risk where the case mix differs:** at {HOSP_LABEL[big]} the model predicted "
-      f"{bb['mean_predicted']:.0%} on average against {bb['observed_rate']:.0%} observed (calibration-in-the-large "
-      f"{ci(bb['citl'], 2)}). Calibration fitted on other hospitals does not fix a different base rate.")
+    a_cv, a_lo = cvb["auc"]["value"], rec["loho"][n][m]["mean_auc"]["value"]
+    verb = "drops" if a_lo < a_cv else "does not drop"
+    w(f"- **New hospitals:** discrimination {verb} from {a_cv:.3f} (random CV) to {a_lo:.3f} (mean held-out "
+      f"hospital); lowest on {HOSP_LABEL[worst]} ({ci(wb['auc'])}).")
+    with_citl = [h for h in HOSPITALS if rec["loho"][n][m]["by_hospital"][h].get("citl")]
+    if with_citl:
+        big = max(with_citl, key=lambda h: abs(rec["loho"][n][m]["by_hospital"][h]["citl"]["value"]))
+        bb = rec["loho"][n][m]["by_hospital"][big]
+        w(f"- **Average risk off where the case mix differs:** largest at {HOSP_LABEL[big]}: predicted "
+          f"{bb['mean_predicted']:.0%} on average against {bb['observed_rate']:.0%} observed (calibration-in-the-large "
+          f"{ci(bb['citl'], 2)}). Calibration fitted on other hospitals cannot know a new hospital's base rate.")
     w("- **Referral population, 1980s:** every patient was sent for angiography because a doctor suspected heart "
       "disease. Risks are far higher than in the general population and do not apply to people without symptoms.")
     w(f"- **Mostly men** ({d['male_rate']:.0%}); ages {d['age_range'][0]:.0f}-{d['age_range'][1]:.0f}. "
