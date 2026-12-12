@@ -1,0 +1,14 @@
+# CardioSense API v2 runtime (the live site's app/ keeps its own requirements.txt). No PyTorch or TensorFlow:
+# models are served from ONNX bundles. Versions are the ones the tests run on.
+fastapi==0.115.0
+starlette==0.38.6
+python-multipart==0.0.9
+uvicorn==0.56.0
+numpy==2.2.6
+scipy==1.13.1
+pandas==3.1.2
+scikit-learn==1.6.1   # must match the saved clinical model (ml/results/clinical/clinical_model.joblib)
+joblib==1.4.2
+onnxruntime==1.32.0
+neurokit2==0.3.0
+pyEDFlib==0.1.42
