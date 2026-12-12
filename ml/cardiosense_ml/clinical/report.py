@@ -93,7 +93,7 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
         ("hospital held out (mean of 4)", C2, "s", [_t(rec["loho"][n]["none"]["mean_auc"]) for n in names]),
     ], "AUC (95% CI)", ref=0.5)
     ax.legend(loc="lower left", fontsize=7, frameon=False)
-    ax.set_title("Same models, two ways of testing")
+    ax.set_title("Same models, measured three ways")
     made.append(plots._save(fig, out, "auc_cv_vs_loho"))
 
     # 3. leave-one-hospital-out AUC per held-out hospital
@@ -164,8 +164,8 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
         proxies = rec["shortcut"]["hospital_proxies"]
         ax.set_yticks(range(len(order)), [c + (" *" if proxies[c]["proxy"] else "") for c in order])
         ax.axvline(0, color=GREY, lw=0.8)
-        ax.set(xlabel="drop in AUC when shuffled (mean of 4 held-out hospitals)", title=config_label(n))
-    fig.text(0.01, -0.02, "* hospital proxy: missing-rate spread across hospitals >= 50 points, or the feature alone "
+        ax.set(xlabel="drop in AUC when shuffled", title=config_label(n))
+    fig.text(0.01, -0.02, "Mean over the 4 held-out hospitals. * hospital proxy: missing-rate spread across hospitals >= 50 points, or the feature alone "
              "names the hospital (balanced accuracy >= 0.5)", fontsize=7)
     made.append(plots._save(fig, out, "permutation_importance"))
 
@@ -176,7 +176,8 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
         f = plt.gcf()
         f.set_size_inches(6, 5)
         who = rec["explain"].get("shap_best_auc_model", {}).get("config", chosen)
-        plt.title(f"SHAP, {config_label(who)}, refitted on all {len(y)} patients", fontsize=9)
+        plt.title(f"SHAP, {config_label(who)}, refitted on all {len(y)} patients\n(cp_4.0 = asymptomatic; "
+                  "values on the probability scale for random forests, log-odds otherwise)", fontsize=8)
         made.append(plots._save(f, out, "shap_beeswarm"))
     return [str(Path(p).as_posix()) for p in made]
 
