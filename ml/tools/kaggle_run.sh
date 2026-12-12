@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: ml/tools/kaggle_run.sh <job-name> <job-script> <datasets,comma,separated> [gpu] [kernel-sources,comma] [internet]
+#   gpu: false (CPU), true (GPU, accelerator $ACCEL, default NvidiaTeslaT4) or tpu (TPU v5e-8)
 # Bundles ml/ (+ legacy model) as a private Kaggle dataset version, runs the job, pulls results.
 set -euo pipefail
 JOB=$1; SCRIPT=$2; DATA=$3; GPU=${4:-false}; KSRC=${5:-}; NET=${6:-false}
@@ -22,17 +23,20 @@ else
   "$K" datasets create -p "$SRC" -r zip -q
 fi
 JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
-printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
-  "$OWNER" "$JOB" "$JOB" "$GPU" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
+case "$GPU" in true) EG=true; ET=false ;; tpu) EG=false; ET=true ;; false) EG=false; ET=false ;;
+  *) echo "gpu must be true, false or tpu (got $GPU)" >&2; exit 1 ;; esac
+printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_tpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
+  "$OWNER" "$JOB" "$JOB" "$EG" "$ET" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
 echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/$BUNDLE" 2>/dev/null | grep -qi ready && break; sleep 10; done
 ACC=()
 [ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
+[ "$GPU" = "tpu" ] && ACC=(--accelerator TpuV5E8)
 # Kaggle allows 2 GPU and 5 CPU batch sessions at a time: wait for a free slot instead of failing (up to WAIT_MIN minutes)
 for attempt in $(seq 1 $(( ${WAIT_MIN:-360} / 5 ))); do
   OUT=$("$K" kernels push -p "$JD" "${ACC[@]}" 2>&1)
   echo "$OUT" | grep -v -i "warning" | tail -2
   if echo "$OUT" | grep -qi "successfully pushed"; then echo "pushed $OWNER/$JOB"; exit 0; fi
-  if echo "$OUT" | grep -qiE "Maximum batch (GPU|CPU) session"; then echo "session slots full; retrying in 5 min"; sleep 300; continue; fi
+  if echo "$OUT" | grep -qiE "Maximum batch (GPU|CPU|TPU) session"; then echo "session slots full; retrying in 5 min"; sleep 300; continue; fi
   echo "push FAILED for $OWNER/$JOB" >&2; exit 1
 done
 echo "push gave up after waiting for a session slot: $OWNER/$JOB" >&2; exit 1
