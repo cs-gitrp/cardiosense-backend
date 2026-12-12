@@ -1,0 +1,11 @@
+{
+  "id": "legacy-cnn-v1",
+  "model_file": "../../../ml_artifacts/cardiosense_pipeline/ecg_model.keras",
+  "model_sha256_prefix": "ff3d9f43ecfdb598",
+  "input": "PTB-XL 100 Hz, 1000 x 12, each lead z-scored per record",
+  "output": "P(any non-NORM diagnostic superclass)",
+  "calibration": "Platt scaling fitted on the legacy validation split (Notebook 09)",
+  "coef": 5.7572818942521256,
+  "intercept": -2.5207236549920897,
+  "source": "read from ml_artifacts/cardiosense_pipeline/cardiosense_pipeline.pkl on 12 Dec 2026"
+}

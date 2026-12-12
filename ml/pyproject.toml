@@ -1,0 +1,16 @@
+[project]
+name = "cardiosense-ml"
+version = "0.1.0"
+description = "CardioSense ECG models: data, training, evaluation, export"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn"]
+
+[project.optional-dependencies]
+tf = ["tensorflow>=2.16"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["cardiosense_ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
