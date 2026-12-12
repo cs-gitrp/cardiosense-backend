@@ -33,7 +33,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from api.limits import BodyLimit, RateLimit
-from cardiosense_ml.diagnose import Diagnoser
+from cardiosense_ml.diagnose import Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
 from cardiosense_ml.measure import measure, quality
@@ -44,6 +44,8 @@ DISPLAY_MAX_FS = 500.0
 DISPLAY_MAX_SECONDS = 60.0
 MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL",
                                 Path(__file__).resolve().parents[1] / "ml" / "registry" / "superdiag-pilot-v0"))
+# more bundles (e.g. a lead-presence-aware one for ECGs with missing leads), comma-separated, after the primary
+EXTRA_MODEL_DIRS = [Path(d) for d in os.environ.get("CARDIOSENSE_EXTRA_MODELS", "").split(",") if d.strip()]
 
 
 def _clean(v):
@@ -90,17 +92,18 @@ log = logging.getLogger("cardiosense.api")
 
 
 @lru_cache(maxsize=1)
-def diagnoser() -> Diagnoser | None:
-    """The served model, loaded once. None (and a logged error) when it is absent or does not match its bundle,
-    e.g. a git LFS pointer instead of the file: the API then says no model is loaded instead of failing."""
-    if not (MODEL_DIR / "bundle.json").exists():
-        log.error("no model bundle at %s", MODEL_DIR)
-        return None
-    try:
-        return Diagnoser(MODEL_DIR)
-    except Exception:
-        log.exception("model bundle at %s could not be loaded", MODEL_DIR)
-        return None
+def diagnoser() -> Registry | None:
+    """The served models, loaded once. A bundle that is absent or does not match its files (e.g. a git LFS pointer
+    instead of the model) is skipped with a logged error; with no primary model the API says none is loaded."""
+    loaded = []
+    for d in [MODEL_DIR, *EXTRA_MODEL_DIRS]:
+        try:
+            loaded.append(Diagnoser(d))
+        except Exception:
+            log.exception("model bundle at %s could not be loaded", d)
+            if d == MODEL_DIR:
+                return None
+    return Registry(loaded)
 
 
 def analyze(ecg: ECG) -> dict:
@@ -223,7 +226,15 @@ def create_app() -> FastAPI:
         d = diagnoser()
         if d is None:
             raise HTTPException(503, "No model is loaded on this server.")
-        return _clean(d.info())
+        return _clean(d.primary.info())
+
+    @app.get("/v1/models")
+    def models():
+        d = diagnoser()
+        if d is None:
+            raise HTTPException(503, "No model is loaded on this server.")
+        return _clean([{**m.info(), "role": "primary" if i == 0 else "missing leads"
+                        if m.bundle["input"]["accepts_missing"] else "extra"} for i, m in enumerate(d.models)])
 
     @app.get("/v1/clinical/form")
     def clinical_form():

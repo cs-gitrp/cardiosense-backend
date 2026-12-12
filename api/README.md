@@ -23,7 +23,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/samples/{name}/analyze` | a demo ECG, inspected and read by the model |
 | `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
 | `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (present / absent / can't tell, class-conditional conformal), the best-F1 flag, test AUC; or the reason it declines |
-| `GET /v1/model` | the served model bundle: statements, cut-offs, conformal fits, test numbers, limitations |
+| `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
 | `GET /v1/clinical/form`, `POST /v1/clinical/predict`, `GET /v1/clinical/model` | Clinical Risk Lab (UCI, four hospitals, 1980s angiography referrals) |
 
 Every error has the same shape: `{"error": "...", "problems": [...]}` (`problems` when there are several).
@@ -34,6 +34,7 @@ Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or l
 | | default | |
 | --- | --- | --- |
 | `CARDIOSENSE_MODEL` | `ml/registry/superdiag-pilot-v0` | model bundle folder (`bundle.json` + `model.onnx`, checked by SHA-256 on load) |
+| `CARDIOSENSE_EXTRA_MODELS` | (none) | more bundles, comma-separated; ECGs with missing leads go to the first that accepts them, and the reading reports that model's test AUC for such recordings |
 | `CARDIOSENSE_ORIGINS` | `http://localhost:3000` | allowed browser origins, comma-separated |
 | `CARDIOSENSE_RATE_PER_MINUTE` | 30 | POSTs per client per minute on `/v1/ecg/` and `/v1/clinical/predict` (per worker process) |
 | `CARDIOSENSE_PROXY_HOPS` | 0 | proxies in front that append to X-Forwarded-For; 0 = use the socket address |

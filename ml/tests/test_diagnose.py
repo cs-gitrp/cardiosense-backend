@@ -235,3 +235,44 @@ def test_shipped_pilot_reads_the_demo_ecgs_sensibly():
         flagged = {s["code"] for s in r["statements"] if s["flagged"]}
         assert r["status"] == "ok" and code in flagged, (name, r)
     assert "NORM" not in flagged  # a bundle branch block is not a normal ECG
+
+
+def _masked_bundle(tmp):
+    from cardiosense_ml.diagnose import make_bundle
+    from cardiosense_ml.nn.models import build
+
+    d = _fake_run(tmp, 7)
+    ck = torch.load(d / "model.pt", weights_only=False)
+    torch.manual_seed(7)
+    ck["state_dict"] = build("resnet1d_wang", 3, c_in=24).state_dict()
+    ck["config"]["masked"] = True
+    torch.save(ck, d / "model.pt")
+    z = dict(np.load(d / "predictions.npz"))
+    rng = np.random.default_rng(1)
+    for sc, noise in (("print3x4", 1.6), ("limb6", 2.0), ("lead1", 3.0)):  # fewer leads: worse separation
+        z[f"test_logits_{sc}"] = (z["test_y"] * 2.0 + rng.normal(0, noise, z["test_y"].shape)).astype(np.float32)
+    np.savez(d / "predictions.npz", **z)
+    b = make_bundle([d], tmp / "masked_out", name="m", version="0", n_boot=20)
+    return tmp / "masked_out", b
+
+
+def test_registry_routes_partial_ecgs_to_the_lead_presence_aware_model(bundle, tmp_path):
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, plain = bundle
+    mdir, masked = _masked_bundle(tmp_path)
+    assert masked["input"]["accepts_missing"] and set(masked["test"]["by_scenario"]) == {"print3x4", "limb6", "lead1"}
+    assert masked["test"]["by_scenario"]["lead1"]["macro_auc"] < masked["test"]["by_scenario"]["limb6"]["macro_auc"]
+    assert plain["test"]["by_scenario"] is None
+    reg = Registry([tmp / "out", mdir])
+    full = reg(_ecg(_real(10)))
+    assert full["model"]["name"] == "t" and full["leads"]["scenario"] == "full"
+    limb = _real(10)
+    limb[:, 6:] = np.nan  # chest leads not recorded
+    r = reg(_ecg(limb))
+    assert r["model"]["name"] == "m" and r["status"] == "caution", r
+    assert r["leads"]["scenario"] == "limb6"
+    assert r["leads"]["test_macro_auc"] == pytest.approx(masked["test"]["by_scenario"]["limb6"]["macro_auc"])
+    assert any("Read from 6 of 12 leads" in n for n in r["notes"])
+    alone = Registry([tmp / "out"])(_ecg(limb))  # without a lead-presence-aware model: declined, with the reason
+    assert alone["status"] == "refused" and "needs all 12 leads" in alone["reason"]

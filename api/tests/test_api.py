@@ -202,3 +202,8 @@ def test_clinical_asymptomatic_is_explained_and_huge_numbers_are_input_errors():
     assert r.status_code == 422 and any("far outside" in p for p in r.json()["problems"])
     few = client.post("/v1/clinical/predict", json={"age": 50, "sex": "male", "chest_pain": "typical angina"}).json()
     assert any("very rough" in x for x in few["warnings"])  # 3 of the 6 inputs used are missing
+
+
+def test_models_list():
+    r = client.get("/v1/models")
+    assert r.status_code == 200 and r.json()[0]["role"] == "primary" and r.json()[0]["name"] == "superdiag-pilot"

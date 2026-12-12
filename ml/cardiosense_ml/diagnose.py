@@ -71,6 +71,31 @@ def _at(y: np.ndarray, p: np.ndarray, t: float) -> dict:
             "ppv": tp / (tp + fp) if tp + fp else None}
 
 
+def _scenario_numbers(preds, calibrate, test_y) -> dict:
+    """Lead-presence-aware runs also predicted the test fold with leads hidden (masks.EVAL_SCENARIOS): their
+    calibrated macro AUC per scenario, so a reading from a partial ECG can say how good such readings are."""
+    from . import metrics
+
+    keys = set.intersection(*[{k for k in z.files if k.startswith("test_logits_")} for z in preds])
+    out = {}
+    for k in sorted(keys):
+        p = calibrate(np.mean([z[k] for z in preds], axis=0))
+        out[k[len("test_logits_"):]] = {"macro_auc": float(metrics.macro_auc(test_y, p))}
+    return out
+
+
+def lead_scenario(ecg: ECG) -> str:
+    """Which evaluated situation an ECG's recorded leads match (masks.EVAL_SCENARIOS), or "other"."""
+    present = set(ecg.present)
+    if len(present) == 12:
+        return "full"
+    if present == {"I", "II", "III", "aVR", "aVL", "aVF"}:
+        return "limb6"
+    if present == {"I"}:
+        return "lead1"
+    return "other"
+
+
 def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, version: str,
                 names: dict[str, str] | None = None, calibration: str = "temperature_per_label",
                 parity_x: np.ndarray | None = None, n_boot: int = 500, notes: str = "",
@@ -154,7 +179,8 @@ def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, v
         "threshold_rule": f"max F1 on PTB-XL fold 9; none if fewer than {MIN_VAL_POSITIVES} positives there",
         "test": {"dataset": "PTB-XL fold 10", "macro_auc": float(metrics.macro_auc(test_y, test_p)),
                  "ece": float(np.mean([metrics.ece(test_y[:, j], test_p[:, j])
-                                       for j in range(len(classes)) if test_y[:, j].sum() > 0]))},
+                                       for j in range(len(classes)) if test_y[:, j].sum() > 0])),
+                 "by_scenario": _scenario_numbers(preds, cal[calibration], test_y) or None},
         "statements": statements, "parity": parity,
         "conformal": {
             "method": "class-conditional split conformal per statement (see conformal.py), fit on PTB-XL fold 9",
@@ -273,8 +299,39 @@ class Diagnoser:
             cautions.append("Some leads have quality problems in the analysed part.")
         if q["noise_check"] == "limited":
             cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise.")
+        scenario = lead_scenario(ecg)
+        by_sc = (b["test"].get("by_scenario") or {})
+        expected = by_sc.get(scenario, {}).get("macro_auc") if scenario != "full" else b["test"]["macro_auc"]
+        if scenario != "full":
+            cautions.append(f"Read from {len(ecg.present)} of 12 leads"
+                            + (f"; on such recordings this model's test macro AUC is {expected:.2f}"
+                               f" (all 12 leads: {b['test']['macro_auc']:.2f})." if expected is not None else
+                               "; this combination of leads was not evaluated."))
         if cautions:
             notes = [*notes, *cautions, "Read these results with extra care."]
         return {"status": "caution" if cautions else "ok", "model": model, "statements": out, "notes": notes,
-                "quality": quality, "limitations": limits,
-                "conformal_alpha": self.alpha}
+                "quality": quality, "limitations": limits, "conformal_alpha": self.alpha,
+                "leads": {"scenario": scenario, "present": list(ecg.present), "test_macro_auc": expected}}
+
+
+class Registry:
+    """Several bundles served together: complete 12-lead ECGs go to the first bundle (the primary), ECGs with
+    missing leads to the first bundle that accepts them (lead-presence-aware), else to the primary, which declines."""
+
+    def __init__(self, bundles: list):
+        """bundles: bundle folders or already loaded Diagnosers, primary first."""
+        if not bundles:
+            raise ValueError("no model bundles given")
+        self.models = [b if isinstance(b, Diagnoser) else Diagnoser(b) for b in bundles]
+        self.primary = self.models[0]
+        self.bundle = self.primary.bundle
+
+    def pick(self, ecg: ECG) -> Diagnoser:
+        if ecg.missing:
+            for m in self.models:
+                if m.bundle["input"]["accepts_missing"]:
+                    return m
+        return self.primary
+
+    def __call__(self, ecg: ECG) -> dict:
+        return self.pick(ecg)(ecg)
