@@ -86,8 +86,11 @@ def figures(rec: dict, y: np.ndarray, hosp: np.ndarray, loho_res: dict, shap_ex,
     # 2. random split vs leave-one-hospital-out
     fig, ax = plt.subplots(figsize=(6, 0.42 * len(names) + 1.2))
     _dots(ax, [config_label(n) for n in names], [
-        ("random 5-fold CV (10 repeats)", C1, "o", [_t(rec["cv"][n]["none"]["overall"]["auc"]) for n in names]),
-        ("leave one hospital out (mean of 4)", C2, "s", [_t(rec["loho"][n]["none"]["mean_auc"]) for n in names]),
+        ("random CV, AUC over all patients pooled", C1, "o",
+         [_t(rec["cv"][n]["none"]["overall"]["auc"]) for n in names]),
+        ("random CV, AUC within each hospital (mean of 4)", C3, "D",
+         [_t(rec["cv"][n]["none"]["mean_auc_over_hospitals"]) for n in names]),
+        ("hospital held out (mean of 4)", C2, "s", [_t(rec["loho"][n]["none"]["mean_auc"]) for n in names]),
     ], "AUC (95% CI)", ref=0.5)
     ax.legend(loc="lower left", fontsize=7, frameon=False)
     ax.set_title("Same models, two ways of testing")
@@ -220,13 +223,18 @@ def model_card(rec: dict) -> str:
     w("- All preprocessing (imputation, scaling, one-hot encoding, missing flags) is fitted inside each training "
       "set only. Hyperparameters were fixed in advance, not tuned.\n")
     w("## Performance by protocol (uncalibrated AUC, 95% CI)\n")
-    w("| Model | Random 5-fold CV | Leave one hospital out (mean of 4) | CV minus LOHO |\n| --- | --- | --- | --- |")
+    w("| Model | Random CV, pooled | Random CV, within hospital (mean of 4) | Hospital held out (mean of 4) | "
+      "Cost of a new hospital |\n| --- | --- | --- | --- | --- |")
     for c in rec["cv"]:
-        a, b = rec["cv"][c]["none"]["overall"]["auc"], rec["loho"][c]["none"]["mean_auc"]
+        a, w_, b = (rec["cv"][c]["none"]["overall"]["auc"], rec["cv"][c]["none"]["mean_auc_over_hospitals"],
+                    rec["loho"][c]["none"]["mean_auc"])
         mark = " **(shipped)**" if c == n else ""
-        w(f"| {config_label(c)}{mark} | {ci(a)} | {ci(b)} | {a['value'] - b['value']:+.3f} |")
-    w("\nThe random-split number is what the original CardioSense model was judged by; the leave-one-hospital-out "
-      "number is the honest estimate for a new setting.\n")
+        w(f"| {config_label(c)}{mark} | {ci(a)} | {ci(w_)} | {ci(b)} | {b['value'] - w_['value']:+.3f} |")
+    w("\nThe pooled random-split number is what the original CardioSense model was judged by. It is inflated: over "
+      "several hospitals pooled, a model also scores by telling the hospitals apart, and their disease rates range "
+      "from " + f"{min(d['disease_rate_by_hospital'].values()):.0%} to {max(d['disease_rate_by_hospital'].values()):.0%}"
+      ". Measured the same way (AUC within each hospital, mean of 4), the cost of meeting a hospital the model has "
+      "never seen is the last column. The held-out number is the honest estimate for a new setting.\n")
     w("## Which model ships, and why\n")
     w("```\n" + inspect.cleandoc(ch["rule"]) + "\n```\n")
     w(f"- Best mean leave-one-hospital-out AUC among models without flags: **{ch['best_by_auc']}** "
@@ -257,10 +265,10 @@ def model_card(rec: dict) -> str:
       f"ECE {ci(cvb['ece'])}.\n")
     eces = [b["ece"] for c in rec["loho"] for k in rec["loho"][c] for b in rec["loho"][c][k]["by_hospital"].values()
             if b.get("ece") and "low" in b["ece"]]
-    above = sum(e["low"] >= e["value"] for e in eces)
-    w(f"ECE bootstrap intervals: in {above} of {len(eces)} held-out-hospital results the whole interval sits at or "
-      "above the point value. Resampling noise adds apparent miscalibration, so the ECE bootstrap is biased upward; "
-      "treat ECE as a rough guide and read the reliability figures.\n")
+    skew = sum(e["high"] - e["value"] > e["value"] - e["low"] for e in eces)
+    w(f"ECE intervals: {skew} of {len(eces)} held-out-hospital intervals reach further above the point value than "
+      "below it. Resampling noise adds apparent miscalibration, so treat ECE intervals as rough and read the "
+      "reliability figures.\n")
     w("Calibration-in-the-large is the intercept a in logit(observed) = a + logit(predicted): 0 is right on "
       "average, positive means the model predicts too little risk for that hospital.\n")
     w("### Calibration methods compared (leave one hospital out, mean of 4 hospitals)\n")
@@ -325,10 +333,10 @@ def model_card(rec: dict) -> str:
     w("## Known failure modes\n")
     worst = min(HOSPITALS, key=lambda h: rec["loho"][n][m]["by_hospital"][h]["auc"]["value"])
     wb = rec["loho"][n][m]["by_hospital"][worst]
-    a_cv, a_lo = cvb["auc"]["value"], rec["loho"][n][m]["mean_auc"]["value"]
-    verb = "drops" if a_lo < a_cv else "does not drop"
-    w(f"- **New hospitals:** discrimination {verb} from {a_cv:.3f} (random CV) to {a_lo:.3f} (mean held-out "
-      f"hospital); lowest on {HOSP_LABEL[worst]} ({ci(wb['auc'])}).")
+    a_cv, a_lo = rec["cv"][n][m]["mean_auc_over_hospitals"]["value"], rec["loho"][n][m]["mean_auc"]["value"]
+    w(f"- **Some hospitals are simply harder:** within-hospital AUC is {a_cv:.3f} on random CV and {a_lo:.3f} with "
+      f"the hospital held out (mean of 4); lowest on {HOSP_LABEL[worst]} ({ci(wb['auc'])} held out). The pooled "
+      f"random-CV AUC ({cvb['auc']['value']:.3f}) overstates what a single new hospital should expect.")
     with_citl = [h for h in HOSPITALS if rec["loho"][n][m]["by_hospital"][h].get("citl")]
     if with_citl:
         big = max(with_citl, key=lambda h: abs(rec["loho"][n][m]["by_hospital"][h]["citl"]["value"]))

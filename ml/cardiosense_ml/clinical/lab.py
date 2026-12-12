@@ -37,7 +37,9 @@ def _cv_one(y, hosp, r, n_boot):
         P, B = r["prob"][m], r["pred"][m]
         out[m] = {"overall": ev.summarize(y, P, B, n_boot),
                   "by_hospital": {h: ev.summarize(y[hosp == h], P[hosp == h], B[hosp == h], n_boot)
-                                  for h in HOSPITALS}}
+                                  for h in HOSPITALS},
+                  # like-for-like with leave-one-hospital-out: AUC within each hospital, then the mean of 4
+                  "mean_auc_over_hospitals": ev.hospital_mean_ci(ev.fast_auc, y, P, hosp, n_boot)}
     return out
 
 
@@ -143,6 +145,9 @@ def run(data: str | Path, out: str | Path, repeats: int = 10, n_boot: int = 1000
             "cv": f"repeated stratified 5-fold CV, {repeats} repeats, all rows; metrics = mean over repeats of "
                   "metrics on pooled out-of-fold predictions",
             "loho": "train on 3 hospitals, test on the 4th; mean_* = mean of the 4 per-hospital values",
+            "pooled_vs_within": "a pooled AUC over several hospitals also rewards telling the hospitals apart (their "
+                                "disease rates differ from 36% to 93%); compare LOHO mean_auc with the CV "
+                                "mean_auc_over_hospitals, which is measured the same way",
             "ci": f"95% percentile bootstrap over patients, {n_boot} resamples (test-sample uncertainty only)",
             "threshold": "Youden on inner 5-fold out-of-fold predictions within the training data",
             "calibration": "CalibratedClassifierCV(method, cv=inner 5-fold, ensemble=False) within the training data",
