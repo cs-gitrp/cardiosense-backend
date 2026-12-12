@@ -8,8 +8,13 @@ electrocardiographic recording"):
   left/right arm swapped:   lead I inverted: negative P wave and negative QRS (often with aVR positive)
   right arm/left leg swapped: lead II inverted: negative P wave and negative QRS
 In sinus rhythm a negative P wave in I or II is otherwise rare (ectopic atrial rhythm, dextrocardia), which is what
-makes these checks usable. Without P waves (atrial fibrillation) they cannot fire. The left arm/left leg swap is
-nearly invisible on the ECG and is not checked.
+makes these checks usable. Without P waves (atrial fibrillation) they have nothing real to go on and can fire on
+fibrillatory waves, so validation reports catches on sinus rhythm only. The left arm/left leg swap is nearly
+invisible on the ECG and is not checked.
+
+The QRS onset comes from the chest leads alone (unchanged by any limb swap, and with small P waves), found by walking
+back from the steepest QRS point until the activity stays low for 10 ms: the first quiet stretch before the QRS is the
+PR segment, so the onset cannot land inside the P wave.
 
 `swap` makes the reversed recordings for validation (kaggle/job_reversal.py).
 """
@@ -54,19 +59,30 @@ def features(sig: np.ndarray, fs: int = 500) -> dict | None:
             break
     if len(r) < 3:
         return None
-    beat, r0 = median_beat(x, r, fs)
-    # QRS onset from the spatial velocity, as in measure()
-    v = np.abs(np.diff(beat, axis=0)).sum(axis=1)
+    try:
+        beat, r0 = median_beat(x, r, fs)
+    except ValueError:  # no beat far enough from both ends of the recording
+        return None
+    rr = float(np.median(np.diff(r))) / fs
+    # QRS onset from the chest leads' spatial velocity
+    v = np.abs(np.diff(beat[:, 6:], axis=0)).sum(axis=1)
     k = max(1, int(0.008 * fs))
     v = np.convolve(v, np.ones(k) / k, mode="same")
-    lo, hi = r0 - int(0.12 * fs), r0 + int(0.16 * fs)
+    peak = r0 - int(0.06 * fs) + int(np.argmax(v[r0 - int(0.06 * fs) : r0 + int(0.06 * fs)]))
     base_v = np.median(v[: int(0.10 * fs)])
-    above = np.where(v[lo:hi] > base_v + 0.06 * (v[lo:hi].max() - base_v))[0]
-    if not len(above):
+    thr = base_v + 0.10 * (v[peak] - base_v)
+    quiet, need, on = 0, max(1, int(0.010 * fs)), None
+    for i in range(peak, max(0, peak - int(0.20 * fs)), -1):
+        quiet = quiet + 1 if v[i] < thr else 0
+        if quiet >= need:
+            on = i + need
+            break
+    if on is None:
         return None
-    on = lo + int(above[0])
-    p_lo, p_hi, b_lo = on - int(0.24 * fs), on - int(0.03 * fs), on - int(0.02 * fs)
-    if p_lo < 0:
+    # P wave: before the PR segment, at most 0.20 s back and never into the previous beat's T wave
+    p_lo = on - int(min(0.20, 0.35 * rr) * fs)
+    p_hi, b_lo = on - int(0.02 * fs), on - int(0.02 * fs)
+    if p_lo < 0 or p_hi - p_lo < int(0.04 * fs):
         return None
     out = {}
     for lead in ("I", "II", "III", "aVR", "aVL", "aVF"):

@@ -9,4 +9,4 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(glob.glob("/kaggle/input/**/c
 from cardiosense_ml.reversal_eval import run  # noqa: E402
 
 rep = run("/kaggle/working/results", workers=os.cpu_count() or 4)
-print({k: rep[k] for k in ("chosen", "test", "test_by_rhythm")}, flush=True)
+print({k: rep[k] for k in ("chosen", "test", "test_by_group")}, flush=True)

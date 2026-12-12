@@ -1,8 +1,10 @@
 """Validate the limb-electrode reversal checks on PTB-XL (500 Hz).
 
-Rule: among P-wave thresholds x (with / without the aVR condition), the one catching the most simulated swaps
-(mean of the two checked kinds) with at most 0.5% false alarms on the recordings as they are, on 1000 records from
-training folds 1-8. Reported once on test fold 10: false alarms (by rhythm), and the share
+Rule: among P-wave thresholds x (with / without the aVR condition), the one catching the most simulated swaps in
+sinus rhythm (mean of the two checked kinds) with at most 0.5% false alarms on all recordings as they are, on 1000
+records from training folds 1-8; ties go to fewer false alarms, then the larger threshold. Picking the most
+permissive setting at the limit is optimistic, so the test report gives the false-alarm rate with a 95% upper bound;
+do not quote 0.5% as a property of the rule. Reported once on test fold 10: false alarms (by rhythm), and the share
 of simulated swaps caught. The recordings themselves may hold real, unlabelled swaps, so "false alarms" is an upper
 bound on the true false-alarm rate.
 """
@@ -24,27 +26,44 @@ MAX_FALSE_ALARMS = 0.005
 KINDS = ("LA-RA", "RA-LL", "LA-LL")
 
 
+SINUS = ("SR", "STACH", "SBRAD", "SARRH")
+
+
 def _feats(path: str):
-    x = read_record(path)[0][:5000].astype(np.float64)
-    out = {"orig": features(x)}
-    for k in KINDS:
-        out[k] = features(swap(x, k))
-    return out
+    try:
+        x = read_record(path)[0][:5000].astype(np.float64)
+        out = {"orig": features(x)}
+        for k in KINDS:
+            out[k] = features(swap(x, k))
+        return out
+    except Exception as e:  # one unreadable record must not lose the run: count it as not measured
+        return {"orig": None, **{k: None for k in KINDS}, "error": repr(e)}
 
 
-def _rates(rows: list[dict], t: float, avr: bool, mask=None) -> dict:
-    rows = [r for i, r in enumerate(rows) if mask is None or mask[i]]
-    ok = [r for r in rows if r["orig"] is not None]
+def _wilson_upper(k: int, n: int, z: float = 1.96) -> float | None:
+    if n == 0:
+        return None
+    p = k / n
+    return float((p + z * z / (2 * n) + z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n))
+
+
+def _rates(rows: list[dict], t: float, avr: bool, mask=None, catch_mask=None) -> dict:
+    """False alarms over the records in mask; catches over those also in catch_mask (sinus rhythm)."""
+    idx = [i for i in range(len(rows)) if mask is None or mask[i]]
+    ok = [rows[i] for i in idx if rows[i]["orig"] is not None]
+    ok_c = [rows[i] for i in idx if rows[i]["orig"] is not None and (catch_mask is None or catch_mask[i])]
 
     def frac(key, which):
-        v = [rules(r[key], t, avr)[which] for r in ok if r[key] is not None]
+        v = [rules(r[key], t, avr)[which] for r in ok_c if r[key] is not None]
         return float(np.mean(v)) if v else None
 
     fa = [any(rules(r["orig"], t, avr)) for r in ok]
-    return {"n": len(rows), "n_measured": len(ok), "false_alarms": float(np.mean(fa)) if fa else None,
+    return {"n": len(idx), "n_measured": len(ok), "n_for_catches": len(ok_c),
+            "false_alarms": float(np.mean(fa)) if fa else None,
+            "false_alarms_upper95": _wilson_upper(int(np.sum(fa)), len(fa)),
             "caught_LA-RA": frac("LA-RA", 0), "caught_RA-LL": frac("RA-LL", 1),
-            "flagged_LA-LL": float(np.mean([any(rules(r["LA-LL"], t, avr)) for r in ok if r["LA-LL"] is not None]))
-            if ok else None}
+            "flagged_LA-LL": float(np.mean([any(rules(r["LA-LL"], t, avr)) for r in ok_c if r["LA-LL"] is not None]))
+            if ok_c else None}
 
 
 def run(out: str, n_train: int = 1000, workers: int = 4) -> dict:
@@ -57,28 +76,35 @@ def run(out: str, n_train: int = 1000, workers: int = 4) -> dict:
     with ProcessPoolExecutor(workers) as pool:
         tr = list(pool.map(_feats, [path(i) for i in train_ids], chunksize=8))
         te = list(pool.map(_feats, [path(i) for i in test_ids], chunksize=8))
-    sweep = [{"p_mv": t, "require_avr": avr, **_rates(tr, t, avr)} for avr in (False, True) for t in GRID]
+    sinus = lambda ids: meta.loc[ids, "scp_codes"].apply(lambda c: any(k in c for k in SINUS)).to_numpy()
+    tr_sinus, te_sinus = sinus(train_ids), sinus(test_ids)
+    sweep = [{"p_mv": t, "require_avr": avr, **_rates(tr, t, avr, catch_mask=tr_sinus)}
+             for avr in (False, True) for t in GRID]
     allowed = [s for s in sweep if s["false_alarms"] is not None and s["false_alarms"] <= MAX_FALSE_ALARMS]
-    if not allowed:
-        raise RuntimeError("no setting keeps false alarms within the limit; the rule needs rethinking")
+    base = {"dataset": "PTB-XL, 500 Hz records, first 10 s", "rule": "reversal.rules", "train_sweep": sweep,
+            "train_errors": sorted({r["error"] for r in tr if "error" in r})[:20]}
+    if not allowed:  # keep the evidence, then stop: the rule needs rethinking, not a looser limit
+        results.write(Path(out), "lead_reversal", {**base, "chosen": None,
+                                                    "verdict": "no setting met the false-alarm limit"})
+        raise SystemExit("no setting kept false alarms within the limit; sweep written to lead_reversal.json")
     catch = lambda s: np.mean([s["caught_LA-RA"] or 0, s["caught_RA-LL"] or 0])
-    best = max(allowed, key=lambda s: (catch(s), -s["p_mv"]))
+    best = max(allowed, key=lambda s: (catch(s), -s["false_alarms"], s["p_mv"]))
     t, avr = best["p_mv"], best["require_avr"]
     codes = meta.loc[test_ids, "scp_codes"]
-    groups = {"sinus (SR)": codes.apply(lambda c: "SR" in c).to_numpy(),
+    groups = {"sinus rhythm (SR, STACH, SBRAD, SARRH)": te_sinus,
               "atrial fibrillation (AFIB)": codes.apply(lambda c: "AFIB" in c).to_numpy()}
-    groups["other rhythm"] = ~(groups["sinus (SR)"] | groups["atrial fibrillation (AFIB)"])
+    groups["other rhythm"] = ~(groups["sinus rhythm (SR, STACH, SBRAD, SARRH)"] | groups["atrial fibrillation (AFIB)"])
     axis = meta.loc[test_ids, "heart_axis"].fillna("not stated")
     for a in sorted(axis.unique()):
         groups[f"heart axis {a}"] = axis.eq(a).to_numpy()
     flagged = [int(i) for i, r in zip(test_ids, te) if r["orig"] is not None and any(rules(r["orig"], t, avr))]
     report = {
-        "dataset": "PTB-XL 1.0.3, 500 Hz, first 10 s", "rule": "reversal.rules",
-        "chosen": {"p_mv": t, "require_avr": avr},
-        "selection": (f"most swaps caught with false alarms <= {MAX_FALSE_ALARMS:.1%} on {n_train} fold 1-8 records "
-                      "(ties: smaller threshold)"),
-        "train_sweep": sweep, "test": _rates(te, t, avr),
-        "test_by_group": {k: _rates(te, t, avr, m) for k, m in groups.items()},
+        **base, "chosen": {"p_mv": t, "require_avr": avr},
+        "selection": (f"most sinus-rhythm swaps caught with false alarms <= {MAX_FALSE_ALARMS:.1%} on {n_train} fold 1-8 "
+                      "records (ties: fewer false alarms, then larger threshold)"),
+        "test": _rates(te, t, avr, catch_mask=te_sinus),
+        "test_errors": sorted({r["error"] for r in te if "error" in r})[:20],
+        "test_by_group": {k: _rates(te, t, avr, m, m) for k, m in groups.items()},
         "test_flagged_records": flagged,
         "test_flagged_scp_codes": {str(i): meta.at[i, "scp_codes"] for i in flagged},
         "test_flagged_electrode_notes": {str(i): str(meta.at[i, "electrodes_problems"]) for i in flagged

@@ -59,3 +59,34 @@ def test_thresholds_match_the_validation_report():
     if not rep.exists():
         pytest.skip("validation report not produced yet")
     assert json.loads(rep.read_text())["chosen"] == reversal.DEFAULT_THRESHOLDS
+
+
+def _demo(name):
+    from pathlib import Path
+
+    from cardiosense_ml.io.readers import read_ecg
+
+    hea = Path(__file__).resolve().parents[1] / "samples" / f"{name}.hea"
+    e = read_ecg({hea.name: hea.read_bytes(), hea.with_suffix(".dat").name: hea.with_suffix(".dat").read_bytes()})
+    return e.signal.astype(float)
+
+
+def test_real_demo_ecgs_raise_no_false_alarm_and_arm_swaps_are_caught():
+    """Real PTB-XL records with correct electrodes. ptbxl00172 (RBBB + LAFB) once put the QRS onset inside the P wave
+    and raised a false arm-swap warning."""
+    import json
+    from pathlib import Path
+
+    index = json.loads((Path(__file__).resolve().parents[1] / "samples" / "index.json").read_text())
+    for s in index:
+        x = _demo(s["name"])
+        assert reversal.check(x) == [], s["name"]
+    for name in ("ptbxl00057_norm", "ptbxl00172_crbbb", "ptbxl01391_imi"):  # sinus rhythm
+        assert any("left and right arm" in m for m in reversal.check(reversal.swap(_demo(name), "LA-RA"))), name
+
+
+def test_beats_too_close_to_the_ends_give_no_answer(monkeypatch):
+    import cardiosense_ml.reversal as rv
+
+    monkeypatch.setattr(rv, "_r_peaks", lambda lead, fs: np.array([20, 100, 4990]))
+    assert rv.features(realistic(fs=500, seconds=10).astype(float)) is None
