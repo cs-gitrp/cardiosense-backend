@@ -3,6 +3,38 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: Clinical Risk Lab, UCI Heart Disease (4 hospitals, 918 patients after 2 exact duplicates)
+
+Separate from the ECG work. Ten models (logistic regression, random forest, HistGB, each with all 13 features + missing
+flags / all 13 / the 8 recorded at every hospital, plus a 6-item points score); all preprocessing fitted inside each
+training set; hyperparameters fixed in advance. `results/clinical/clinical_lab.json`, `model_card.md`, `figures/`.
+Uncalibrated AUC, 95% bootstrap CI:
+
+| Model | Random CV, pooled | Random CV, within hospital (mean of 4) | Hospital held out (mean of 4) |
+| --- | --- | --- | --- |
+| Random forest + missing flags (the original approach) | 0.895 (0.873-0.914) | 0.815 (0.749-0.871) | 0.812 (0.742-0.865) |
+| Logistic regression + missing flags | 0.900 (0.878-0.918) | 0.815 (0.759-0.870) | 0.811 (0.745-0.869) |
+| Random forest, 8 core features (best held out) | 0.866 (0.841-0.889) | 0.810 (0.748-0.861) | 0.812 (0.747-0.865) |
+| **Points score, 6 items (shipped)** | 0.871 (0.846-0.892) | 0.814 (0.742-0.869) | 0.808 (0.729-0.868) |
+
+- **The 0.90 was mostly the hospital, not the patient.** Pooled over four hospitals whose disease rates run from 36% to
+  93%, AUC also rewards telling the hospitals apart. Hospital name alone scores 0.705 (0.672-0.734); the missing-value
+  flags alone 0.746 (0.716-0.775), and they name the hospital for 84.5% of patients (chance 33%). Measured within each
+  hospital, every model sits near 0.80-0.82, and holding the hospital out costs only 0.00-0.03 more.
+- **The flags add AUC on random CV only** (random forest +0.013, CI 0.007-0.018); held out, +0.004 on average and
+  inconsistent by hospital. Proxies by missingness: chol, fbs, slope, ca, thal.
+- **Shipped: the points score.** Rule fixed in advance: no flag models (on a web form "missing" means "not typed", not
+  "this hospital"), best mean held-out AUC, simplest within 0.01. It is within 0.004 of the best, needs 6 answers, and
+  is a table a person can check. Calibration: none (lowest held-out Brier; sigmoid and isotonic did not help).
+- **Held out, by hospital (points):** Cleveland 0.886, Hungary 0.861, Switzerland 0.743 (only 8 without disease; CI
+  0.473-0.954), VA 0.740.
+- **The real cost of a new hospital is the average risk, not the ranking.** Calibration-in-the-large: Switzerland +2.53
+  (predicted 66% vs 93% observed), Hungary -0.87 (49% vs 36%), Cleveland -0.44. Recalibration inside the other three
+  hospitals cannot fix a different base rate.
+- Bug caught by a test while building: the calibration-in-the-large Newton solver diverged for constant predictions;
+  replaced by a bracketed root finder. A reviewer agent caught that bare numeric codes still let the old form's
+  `cp=3` (asymptomatic) pass as UCI non-anginal pain; numeric codes for multi-level fields now need `uci_codes=True`.
+
 ## 12 Dec 2026: demo ECGs (PTB-XL fold 10) and what they exposed
 
 `ml/samples/`: 11 real held-out ECGs (normal, AF, LBBB, RBBB, inferior and anterior MI, LVH, first-degree AV block,
