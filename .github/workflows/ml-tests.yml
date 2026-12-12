@@ -1,20 +1,21 @@
-name: ml-tests
+name: tests
 on:
   push:
-    paths: ["ml/**", ".github/workflows/ml-tests.yml"]
+    paths: ["ml/**", "api/**", ".github/workflows/ml-tests.yml"]
   pull_request:
-    paths: ["ml/**"]
+    paths: ["ml/**", "api/**"]
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ml
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e ".[test]"
-      - run: pytest -q
+      - run: pip install -e "ml[test]" torch --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install neurokit2 onnx onnxruntime onnxscript pyedflib fastapi python-multipart httpx matplotlib scipy
+      - run: cd ml && pytest -q
+      - run: pytest -q api/tests

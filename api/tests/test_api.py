@@ -1,0 +1,90 @@
+"""API v2: real demo ECGs, every upload path, and the failures a person can hit."""
+from __future__ import annotations
+
+import io
+import json
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import SAMPLES, app
+
+client = TestClient(app)
+
+
+def _sample_files(name="ptbxl00057_norm"):
+    return [("files", (f"{name}.hea", (SAMPLES / f"{name}.hea").read_bytes())),
+            ("files", (f"{name}.dat", (SAMPLES / f"{name}.dat").read_bytes()))]
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def test_samples_list_and_get():
+    r = client.get("/v1/samples")
+    assert r.status_code == 200
+    names = [s["name"] for s in r.json()]
+    assert "ptbxl00057_norm" in names and len(names) >= 10
+    s = client.get("/v1/samples/ptbxl00598_clbbb").json()
+    assert s["display"]["fs"] == 500 and len(s["display"]["signal"]) == 5000 and len(s["display"]["signal"][0]) == 12
+    assert s["quality"]["verdict"] in ("good", "usable")
+    assert 120 <= s["measurements"]["qrs_ms"] <= 200  # left bundle branch block: wide QRS
+    assert client.get("/v1/samples/nope").status_code == 404
+    assert client.get("/v1/samples/..%2F..%2Fetc").status_code == 404
+
+
+def test_inspect_wfdb_upload_matches_sample():
+    r = client.post("/v1/ecg/inspect", files=_sample_files())
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["summary"]["source"] == "wfdb" and body["summary"]["leads_missing"] == []
+    assert body["measurements"]["ok"] and 55 <= body["measurements"]["heart_rate_bpm"] <= 75
+    json.dumps(body)  # strictly JSON (no NaN)
+    assert body == client.get("/v1/samples/ptbxl00057_norm").json()
+
+
+def test_inspect_csv_needs_rate_and_reports_assumptions():
+    sig = np.array(client.get("/v1/samples/ptbxl00057_norm").json()["display"]["signal"], dtype=float)
+    odd = "\n".join(",".join(f"{v:.3f}" for v in row) for row in sig[:4321])
+    r = client.post("/v1/ecg/inspect", files=[("files", ("a.csv", odd.encode()))])
+    assert r.status_code == 422 and "sampling rate" in r.json()["error"]
+    r = client.post("/v1/ecg/inspect", files=[("files", ("a.csv", odd.encode()))], data={"fs": "500"})
+    assert r.status_code == 200 and any("standard order" in n for n in r.json()["summary"]["notes"])
+
+
+def test_single_lead_watch_upload():
+    lead_i = np.array(client.get("/v1/samples/ptbxl00057_norm").json()["display"]["signal"], dtype=float)[:, 0]
+    lines = ["Name,Someone", "Sample Rate,500 hertz", "Lead,Lead I", "Unit,µV", ""] + [f"{v * 1000:.1f}" for v in lead_i]
+    r = client.post("/v1/ecg/inspect", files=[("files", ("ecg.csv", "\n".join(lines).encode()))])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["summary"]["leads_present"] == ["I"] and body["measurements"]["qrs_axis_deg"] is None
+    assert "Someone" not in r.text
+    assert all(row[1] is None for row in body["display"]["signal"][:10])  # missing leads are null, not zero
+
+
+def test_rejections():
+    z = np.random.default_rng(0).normal(0, 1, (5000, 12))
+    z = (z - z.mean(0)) / z.std(0)
+    buf = io.BytesIO()
+    np.save(buf, z)
+    r = client.post("/v1/ecg/inspect", files=[("files", ("z.npy", buf.getvalue()))])
+    assert r.status_code == 422 and "normalised" in r.json()["error"]
+    r = client.post("/v1/ecg/inspect", files=[("files", ("x.txt", b"hello"))])
+    assert r.status_code == 422
+    r = client.post("/v1/ecg/inspect", files=_sample_files(), data={"fs": "-5"})
+    assert r.status_code == 422
+    big = b"0," * (13 * 1024 * 1024)
+    r = client.post("/v1/ecg/inspect", files=[("files", ("big.csv", big))])
+    assert r.status_code == 413
+    r = client.post("/v1/ecg/inspect")
+    assert r.status_code == 422
+
+
+def test_responses_are_compressed():
+    r = client.get("/v1/samples/ptbxl00057_norm", headers={"Accept-Encoding": "gzip"})
+    assert r.headers.get("content-encoding") == "gzip"
+    assert int(r.headers["content-length"]) < 200_000  # ~370 KB of numbers before compression
