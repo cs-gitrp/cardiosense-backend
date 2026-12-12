@@ -194,7 +194,8 @@ class Diagnoser:
                     "reason": (f"This model needs all 12 leads; {', '.join(ecg.missing)} "
                                f"{'is' if len(ecg.missing) == 1 else 'are'} missing."), "statements": []}
         try:
-            x, notes = model_window(ecg, fs=b["input"]["fs"], max_seconds=b["input"]["max_seconds"])
+            x, notes = model_window(ecg, fs=b["input"]["fs"], max_seconds=b["input"]["max_seconds"],
+                                    allow_missing=b["input"]["accepts_missing"])
         except ECGInputError as e:
             return {"status": "refused", "model": model, "reason": str(e), "statements": []}
         if len(x) < b["input"]["min_samples"]:

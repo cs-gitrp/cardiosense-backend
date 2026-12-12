@@ -127,6 +127,33 @@ def test_resample_and_model_window():
         model_window(one)
 
 
+def test_resample_keeps_partly_recorded_leads_in_place():
+    from cardiosense_ml.io.ecg import ECG
+
+    x = realistic(fs=500)  # 10 s
+    full = resample(ECG(signal=x.copy(), fs=500.0, source="t"), 100)
+    printout = np.full_like(x, np.nan)
+    for j in range(12):  # 3x4 layout: lead j shown in quarter j // 3; lead II also as the rhythm strip
+        q = j // 3
+        printout[q * 1250:(q + 1) * 1250, j] = x[q * 1250:(q + 1) * 1250, j]
+    printout[:, 1] = x[:, 1]
+    printout[1000:1050, 11] = x[1000:1050, 11]  # a 0.1 s scrap outside its quarter: too short to resample, dropped
+    r = resample(ECG(signal=printout, fs=500.0, source="t"), 100)
+    assert r.shape == (1000, 12)
+    assert np.isfinite(r[:, 1]).all() and np.allclose(r[:, 1], full[:, 1], atol=1e-5)
+    for j in (0, 4, 8, 11):
+        q = j // 3
+        have = np.flatnonzero(np.isfinite(r[:, j]))
+        assert have.min() == q * 250 and have.max() == (q + 1) * 250 - 1 and len(have) == 250, j
+        inner = slice(q * 250 + 25, (q + 1) * 250 - 25)  # away from the stretch edges, same as resampling it whole
+        assert np.allclose(r[inner, j], full[inner, j], atol=0.02), j
+    assert not np.isfinite(r[200:210, 11]).any()  # the scrap was dropped (len(have) == 250 above also checks it)
+    w, _ = model_window(ECG(signal=printout, fs=500.0, source="t"), 100, allow_missing=True)
+    assert w.shape == (1000, 12) and np.isnan(w).any()
+    with pytest.raises(ECGInputError, match="No lead"):
+        model_window(ECG(signal=np.full_like(x, np.nan), fs=500.0, source="t"), allow_missing=True)
+
+
 # ----------------------------------------------------------------------------------------------- readers
 
 def _wfdb_bytes(x, fs, name="rec", ext=".dat", offset=0, comments=(), gain=1000.0, unit="mV"):

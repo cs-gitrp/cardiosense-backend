@@ -208,32 +208,56 @@ def _limb_consistency(sig: np.ndarray, derived: list[str]) -> list[str]:
     return []
 
 
+MIN_SEGMENT_SECONDS = 0.25  # shorter recorded stretches are too short to resample cleanly and are dropped
+
+
+def _runs(finite: np.ndarray) -> list[tuple[int, int]]:
+    """[start, stop) of each stretch of consecutive True values."""
+    edges = np.flatnonzero(np.diff(np.r_[0, finite.astype(np.int8), 0]))
+    return list(zip(edges[::2].tolist(), edges[1::2].tolist()))
+
+
 def resample(ecg: ECG, fs_out: float) -> np.ndarray:
-    """Return the signal at fs_out (polyphase, anti-aliased). NaN leads stay NaN."""
+    """Return the signal at fs_out (polyphase, anti-aliased). Missing samples stay missing.
+
+    A lead recorded only in part (a 3x4 printout shows each lead for 2.5 s) is resampled one recorded stretch at a
+    time, so the stretches stay where they were in time and no filter smears across a gap. Stretches shorter than
+    MIN_SEGMENT_SECONDS are dropped.
+    """
     from fractions import Fraction
 
     from scipy.signal import resample_poly
 
     if abs(ecg.fs - fs_out) < 1e-6:
         return ecg.signal.copy()
-    frac = Fraction(fs_out / ecg.fs).limit_denominator(1000)
-    out = np.full((int(round(ecg.signal.shape[0] * fs_out / ecg.fs)), 12), np.nan, np.float32)
+    ratio = fs_out / ecg.fs
+    frac = Fraction(ratio).limit_denominator(1000)
+    out = np.full((int(round(ecg.signal.shape[0] * ratio)), 12), np.nan, np.float32)
     for j in range(12):
         col = ecg.signal[:, j]
-        if np.isfinite(col).all():
-            r = resample_poly(col.astype(np.float64), frac.numerator, frac.denominator)
-            out[: min(len(r), len(out)), j] = r[: len(out)]
+        finite = np.isfinite(col)
+        for a, b in ([(0, len(col))] if finite.all() else _runs(finite)):
+            if b - a < MIN_SEGMENT_SECONDS * ecg.fs:
+                continue
+            r = resample_poly(col[a:b].astype(np.float64), frac.numerator, frac.denominator)
+            lo = int(round(a * ratio))
+            hi = min(lo + len(r), int(round(b * ratio)), len(out))
+            out[lo:hi, j] = r[: hi - lo]
     return out
 
 
-def model_window(ecg: ECG, fs: float = 100.0, max_seconds: float = 10.0) -> tuple[np.ndarray, list[str]]:
+def model_window(ecg: ECG, fs: float = 100.0, max_seconds: float = 10.0,
+                 allow_missing: bool = False) -> tuple[np.ndarray, list[str]]:
     """Signal for the 12-lead models: resampled to fs, at most `max_seconds` long, never padded.
 
     The models average over 2.5 s windows, so any length from 2.5 s works without padding (padding adds flat
     signal, which a model can mistake for disease). All 12 leads must be present (I and II are enough for the
     other limb leads); a missing lead would reach the model as a flat line it never saw in training.
+    allow_missing: for lead-presence-aware models, which take NaN for what was not recorded.
     """
-    if ecg.missing:
+    if not ecg.present:
+        raise ECGInputError("No lead has any recorded signal.")
+    if ecg.missing and not allow_missing:
         raise ECGInputError(
             f"A 12-lead analysis needs all 12 leads; {', '.join(ecg.missing)} are missing. "
             "The tracing, measurements and quality check still work.")
