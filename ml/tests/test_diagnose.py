@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from cardiosense_ml.diagnose import MIN_VAL_POSITIVES, f1_threshold
+from cardiosense_ml.diagnose import CALL_NAMES, MIN_VAL_POSITIVES, f1_threshold
 
 ML = Path(__file__).resolve().parents[1]
 PILOT = ML / "registry" / "superdiag-pilot-v0"
@@ -144,7 +144,7 @@ def test_diagnoser_matches_the_evaluation_path(bundle):
         assert got[c]["probability"] == pytest.approx(float(ref[j]), abs=1e-5)
         t = b["statements"][j]["threshold"]
         assert got[c]["flagged"] == (t is not None and ref[j] >= t)
-        assert got[c]["call"] == {1: "present", 0: "absent", -1: "can't tell"}[int(calls[j])]
+        assert got[c]["call"] == CALL_NAMES[int(calls[j])]
     assert not got["STTC"]["flagged"]  # no cut-off: never flagged
     probs = [s["probability"] for s in r["statements"]]
     assert probs == sorted(probs, reverse=True)
@@ -332,7 +332,7 @@ def test_printouts_reach_the_lead_presence_aware_model_with_its_own_numbers(bund
         assert s_["threshold"] == sc["statements"][j]["threshold"] and s_["test_auc"] == sc["statements"][j]["test"]["auc"]
     calls = conformal.predict(probs[None], sc["conformal"]["fits"]["0.1"])[0]
     assert [s_["call"] for s_ in sorted(r["statements"], key=lambda s_: [x["code"] for x in masked["statements"]].index(s_["code"]))] == \
-        [{1: "present", 0: "absent", -1: "can't tell"}[int(c)] for c in calls]
+        [CALL_NAMES[int(c)] for c in calls]
     plain = Diagnoser(tmp / "out")(pr)  # the plain model declines and says why
     assert plain["status"] == "refused" and "only partly recorded" in plain["reason"]
 
@@ -379,3 +379,7 @@ def test_a_broken_model_file_fails_at_load(bundle, tmp_path):
     (tmp_path / "b" / "bundle.json").write_text(json.dumps(bj))
     with pytest.raises(Exception):
         Diagnoser(tmp_path / "b")
+
+
+def test_calls_claim_no_more_than_the_guarantee():
+    assert set(CALL_NAMES.values()) == {"likely", "unlikely", "can't tell"}

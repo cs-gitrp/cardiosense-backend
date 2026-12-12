@@ -244,7 +244,8 @@ def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, v
     return bundle
 
 
-CALL_NAMES = {1: "present", 0: "absent", -1: "can't tell"}
+# what each conformal call may honestly claim: wrong for at most alpha of the true class, so "likely", not "present"
+CALL_NAMES = {1: "likely", 0: "unlikely", -1: "can't tell"}
 
 
 def window_quality(ecg: ECG) -> dict:
