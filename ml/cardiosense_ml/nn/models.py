@@ -157,15 +157,18 @@ def ecgfounder(n_classes: int, checkpoint: str | None = None) -> nn.Module:
     return model
 
 
-def build(arch: str, n_classes: int, checkpoint: str | None = None) -> nn.Module:
+def build(arch: str, n_classes: int, checkpoint: str | None = None, c_in: int = 12) -> nn.Module:
+    """c_in = 24 for lead-presence-aware models: 12 signal channels + 12 channels marking where each lead has data."""
     if arch == "xresnet1d101":
-        return XResNet1d((3, 4, 23, 3), n_classes)
+        return XResNet1d((3, 4, 23, 3), n_classes, c_in=c_in)
     if arch == "xresnet1d50":
-        return XResNet1d((3, 4, 6, 3), n_classes)
+        return XResNet1d((3, 4, 6, 3), n_classes, c_in=c_in)
     if arch == "inception1d":
-        return Inception1d(n_classes)
+        return Inception1d(n_classes, c_in=c_in)
     if arch == "resnet1d_wang":
-        return ResNet1dWang(n_classes)
+        return ResNet1dWang(n_classes, c_in=c_in)
     if arch == "ecgfounder":
+        if c_in != 12:
+            raise ValueError("ECGFounder takes exactly 12 leads")
         return ecgfounder(n_classes, checkpoint)
     raise ValueError(f"unknown arch {arch}")

@@ -34,12 +34,13 @@ class TrainConfig:
     checkpoint: str | None = None   # ECGFounder pretrained weights
     backbone_lr_mult: float = 0.1   # fine-tuning: backbone lr = lr * mult
     num_workers: int = 2
+    masked: bool = False   # lead-presence-aware (24 input channels; trained on missing-lead / printout patterns)
     tag: str = ""
     extra: dict = field(default_factory=dict)
 
     @property
     def run_name(self) -> str:
-        return f"{self.task}_{self.arch}_s{self.seed}{('_' + self.tag) if self.tag else ''}"
+        return f"{self.task}_{self.arch}{'_masked' if self.masked else ''}_s{self.seed}{('_' + self.tag) if self.tag else ''}"
 
 
 def load_task(cache: Path, task: str, rate: int):
@@ -70,12 +71,20 @@ def _channel_stats(x: np.ndarray, rows: np.ndarray, n: int = 3000, seed: int = 0
     return sub.mean(axis=(0, 1)), sub.std(axis=(0, 1)) + 1e-6
 
 
+def _seed_worker(worker_id: int) -> None:
+    """DataLoader workers start with copies of NumPy's global state, so random crops/masks would repeat across
+    workers. torch gives each worker (and each epoch) a distinct seed; pass it on to NumPy."""
+    import torch
+
+    np.random.seed((torch.initial_seed() + worker_id) % 2**32)
+
+
 def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
     import torch
     import torch.nn.functional as F
     from torch.utils.data import DataLoader, Dataset
 
-    from . import metrics, plots
+    from . import masks, metrics, plots
     from .nn.models import build
 
     torch.manual_seed(cfg.seed)
@@ -102,12 +111,17 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         def __getitem__(self, i):
             r = self.rows[i]
             sig = (np.asarray(x[r], np.float32) - mean) / std
+            if cfg.masked:  # new rng per item from the (worker-seeded) global state
+                rng = np.random.default_rng(np.random.randint(0, 2**31 - 1))
+                sig = masks.apply(sig, masks.training_mask(sig.shape[0], rng))
             if not founder:
                 s = np.random.randint(0, sig.shape[0] - cfg.window + 1)
                 sig = sig[s : s + cfg.window]
             return torch.from_numpy(np.ascontiguousarray(sig.T)), torch.from_numpy(y[r])
 
-    model = build(cfg.arch, len(classes), cfg.checkpoint).to(device)
+    if cfg.masked and founder:
+        raise ValueError("masked training is for the 100 Hz scratch models")
+    model = build(cfg.arch, len(classes), cfg.checkpoint, c_in=24 if cfg.masked else 12).to(device)
     if founder:
         head = [p for n, p in model.named_parameters() if n.startswith("dense.")]
         body = [p for n, p in model.named_parameters() if not n.startswith("dense.")]
@@ -116,17 +130,20 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         groups = [{"params": model.parameters(), "lr": cfg.lr}]
     opt = torch.optim.AdamW(groups, weight_decay=cfg.weight_decay)
     loader = DataLoader(TrainSet(idx["train"]), batch_size=cfg.batch_size, shuffle=True, drop_last=True,
-                        num_workers=cfg.num_workers, pin_memory=device == "cuda")
+                        num_workers=cfg.num_workers, pin_memory=device == "cuda", worker_init_fn=_seed_worker)
     sched = torch.optim.lr_scheduler.OneCycleLR(
         opt, max_lr=[g["lr"] for g in groups], total_steps=cfg.epochs * len(loader), pct_start=0.3)
     scaler = torch.amp.GradScaler(enabled=device == "cuda")
 
     @torch.no_grad()
-    def predict(rows: np.ndarray) -> np.ndarray:
+    def predict(rows: np.ndarray, scenario: str = "full") -> np.ndarray:
         model.eval()
         outs, bs = [], (64 if founder else 256)
         for b in range(0, len(rows), bs):
             sig = (np.asarray(x[rows[b : b + bs]], np.float32) - mean) / std
+            if cfg.masked:
+                m = masks.scenario_mask(scenario, sig.shape[1])
+                sig = np.stack([masks.apply(s_, m) for s_ in sig])
             t = torch.from_numpy(np.ascontiguousarray(sig.transpose(0, 2, 1))).to(device)
             with torch.autocast(device_type=device, enabled=device == "cuda"):
                 if founder:
@@ -169,6 +186,8 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         if not np.isfinite(val_logits).all():
             raise RuntimeError(f"[{cfg.run_name}] validation predictions are not finite in epoch {epoch}")
         val_auc = metrics.macro_auc(y[idx["val"]], val_logits)
+        if cfg.masked:  # choose the epoch for both uses: full recordings and digitised printouts
+            val_auc = (val_auc + metrics.macro_auc(y[idx["val"]], predict(idx["val"], "print3x4"))) / 2
         val_loss = float(F.binary_cross_entropy_with_logits(torch.from_numpy(val_logits), torch.from_numpy(y[idx["val"]])))
         history.append({"epoch": epoch, "train_loss": total / n, "val_loss": val_loss, "val_macro_auc": val_auc,
                         "seconds": round(time.time() - t0, 1)})
@@ -183,10 +202,16 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
 
     model.load_state_dict(best_state)
     val_logits, test_logits = predict(idx["val"]), predict(idx["test"])
+    scenario_logits = {}
+    if cfg.masked:
+        for sc in masks.EVAL_SCENARIOS[1:]:
+            scenario_logits[f"val_logits_{sc}"] = predict(idx["val"], sc)
+            scenario_logits[f"test_logits_{sc}"] = predict(idx["test"], sc)
     np.savez_compressed(
         run_dir / "predictions.npz", classes=np.array(classes),
         val_ids=meta["ecg_id"].to_numpy()[idx["val"]], val_logits=val_logits, val_y=y[idx["val"]],
         test_ids=meta["ecg_id"].to_numpy()[idx["test"]], test_logits=test_logits, test_y=y[idx["test"]],
+        **scenario_logits,
     )
     torch.save({"state_dict": best_state, "classes": classes, "mean": mean, "std": std, "config": asdict(cfg)},
                run_dir / "model.pt")
@@ -197,6 +222,8 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
         "n": {k: int(len(v)) for k, v in idx.items()},
         "best_val_macro_auc": best, "best_epoch": int(np.argmax([h["val_macro_auc"] for h in history]) + 1),
         "test_macro_auc_point": metrics.macro_auc(y[idx["test"]], test_logits),
+        "test_macro_auc_by_scenario": {sc: metrics.macro_auc(y[idx["test"]], scenario_logits[f"test_logits_{sc}"])
+                                       for sc in masks.EVAL_SCENARIOS[1:]} if cfg.masked else None,
         "epochs_run": len(history), "stopped_early": len(history) < cfg.epochs,
         "minutes": round((time.time() - t0) / 60, 1), "device": device,
     }

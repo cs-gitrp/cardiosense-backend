@@ -114,8 +114,17 @@ def evaluate(runs_root: str | Path, meta_csv: str | Path, out: str | Path, n_boo
         plots.forest([(k, v["macro_auc"], v["ci95"]["low"], v["ci95"]["high"]) for k, v in sub.items()], fig_dir,
                      "subgroups_macro_auc", xlabel="macro AUC")
 
+        scenarios = {}
+        for key in z0.files:
+            if key.startswith("test_logits_"):
+                sc = key[len("test_logits_"):]
+                pz = cal[chosen](np.mean([z[key] for _, z in members], axis=0))
+                scenarios[sc] = {"test_macro_auc": metrics.macro_auc(ty, pz),
+                                 "test_macro_auc_ci95": metrics.bootstrap_ci(metrics.macro_auc, ty, pz, n=300),
+                                 "test_label_ece": label_ece(ty, pz)}
         report = {
             "task": task, "arch": arch, "seeds": len(members), "classes": classes,
+            "missing_lead_scenarios": scenarios or None,
             "dataset": {"name": "PTB-XL", "split": "official folds: train 1-8, val 9, test 10",
                         "n_test": int(len(ty)), "n_val": int(len(vy))},
             "test_macro_auc": auc, "test_macro_auc_ci95": ci,

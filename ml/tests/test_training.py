@@ -88,8 +88,8 @@ def test_divergence_is_caught(tmp_path, monkeypatch):
 
     original = models.build
 
-    def poisoned(arch, n_classes, checkpoint=None):
-        m = original(arch, n_classes, checkpoint)
+    def poisoned(arch, n_classes, checkpoint=None, c_in=12):
+        m = original(arch, n_classes, checkpoint, c_in=c_in)
         torch.nn.init.constant_(next(m.parameters()), float("nan"))
         return m
 

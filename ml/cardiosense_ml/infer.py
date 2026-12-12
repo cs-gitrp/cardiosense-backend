@@ -13,15 +13,20 @@ def load_run(run_dir: str | Path, device: str | None = None):
 
     ck = torch.load(Path(run_dir) / "model.pt", map_location="cpu", weights_only=False)
     cfg = ck["config"]
-    model = build(cfg["arch"], len(ck["classes"]))
+    model = build(cfg["arch"], len(ck["classes"]), c_in=24 if cfg.get("masked") else 12)
     model.load_state_dict(ck["state_dict"])
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     return model.to(device).eval(), ck, device
 
 
 def predict_logits(model, ck, x: np.ndarray, device: str, batch: int = 256) -> np.ndarray:
-    """x: [n, time, 12] in the run's input space (mV at 100 Hz, or ECGFounder-preprocessed 500 Hz)."""
+    """x: [n, time, 12] in the run's input space (mV at 100 Hz, or ECGFounder-preprocessed 500 Hz).
+
+    Lead-presence-aware ("masked") models accept NaN for samples or leads that were not recorded.
+    """
     import torch
+
+    from . import masks
 
     cfg = ck["config"]
     mean, std = np.asarray(ck["mean"], np.float32), np.asarray(ck["std"], np.float32)
@@ -30,7 +35,14 @@ def predict_logits(model, ck, x: np.ndarray, device: str, batch: int = 256) -> n
     outs = []
     with torch.no_grad():
         for b in range(0, len(x), batch):
-            sig = (np.asarray(x[b : b + batch], np.float32) - mean) / std
+            raw = np.asarray(x[b : b + batch], np.float32)
+            if cfg.get("masked"):
+                m = masks.mask_from_nan(raw)
+                sig = np.concatenate([np.nan_to_num((raw - mean) / std) * m, m], axis=2)
+            else:
+                if not np.isfinite(raw).all():
+                    raise ValueError("this model needs all 12 leads complete; use a lead-presence-aware model")
+                sig = (raw - mean) / std
             t = torch.from_numpy(np.ascontiguousarray(sig.transpose(0, 2, 1))).to(device)
             with torch.autocast(device_type="cuda" if device == "cuda" else "cpu", enabled=device == "cuda"):
                 if founder:

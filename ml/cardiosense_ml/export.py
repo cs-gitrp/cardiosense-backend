@@ -34,6 +34,10 @@ def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
         if ck["config"]["arch"] == "ecgfounder":
             raise ValueError("ECGFounder (500 Hz, full record) needs its own export path")
     win, stride = cks[0]["config"].get("window", 250), cks[0]["config"].get("stride", 125)
+    masked = {bool(ck["config"].get("masked")) for ck in cks}
+    if len(masked) != 1:
+        raise ValueError("ensemble members disagree on lead-presence masking")
+    masked = masked.pop()
 
     class Record(nn.Module):
         def __init__(self):
@@ -51,14 +55,19 @@ def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
             idx = torch.arange(n).unsqueeze(1) * stride + torch.arange(win).unsqueeze(0)   # [n, win]
             windows = x[0][:, idx].permute(1, 0, 2)                                         # [n, 12, win]
             logits = []
+            if masked:  # NaN marks samples/leads that were not recorded (digitised printouts, missing leads)
+                present = (~torch.isnan(windows)).to(windows.dtype)
+                windows = torch.where(present > 0, windows, torch.zeros_like(windows))
             for i, m in enumerate(self.members):
                 z = (windows - self.mean[i].view(1, 12, 1)) / self.std[i].view(1, 12, 1)
+                if masked:
+                    z = torch.cat([z * present, present], dim=1)
                 logits.append(m(z).mean(dim=0, keepdim=True))
             z = torch.stack(logits).mean(dim=0)
             return torch.sigmoid(z / self.temperature)
 
     model = Record().eval()
-    return model, classes, {"window": win, "stride": stride, "fs": 100}
+    return model, classes, {"window": win, "stride": stride, "fs": 100, "accepts_missing": masked}
 
 
 def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, opset: int = 18) -> dict:
