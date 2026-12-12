@@ -21,7 +21,7 @@ import pandas as pd
 import sklearn
 
 from .data import BY_NAME, FEATURES, encode_form
-from .models import CORE
+from .models import CORE, POINT_BINS, PointsScore
 MODEL_FILE = "clinical_model.joblib"
 SCHEMA_VERSION = 1
 DEFAULT_MODEL = Path(__file__).resolve().parents[2] / "results" / "clinical" / MODEL_FILE
@@ -63,11 +63,22 @@ def predict(form: Mapping[str, Any], model: dict | str | Path | None = None, top
     p = float(bundle["model"].predict_proba(X)[0, 1])
     p_raw = float(bundle["base"].predict_proba(X)[0, 1])
 
-    # top factors: change in the (uncalibrated) model's log-odds when this value is replaced by the typical value
-    base_lo = _logodds(bundle["base"], X)[0]
     given = [c for c in used if not np.isnan(row[c])]
     factors = []
+    if isinstance(bundle["base"], PointsScore):
+        # the points themselves: exact, and what a person checking the table would see
+        score = bundle["base"]
+        Xf = score._filled(X)
+        slope = float(score.map_.coef_[0, 0])
+        for (c, lab, fn), pts in zip(POINT_BINS, score.points_):
+            if pts and c in given and bool(fn(Xf[c]).iloc[0]):
+                factors.append({"field": BY_NAME[c].alias, "label": lab, "value": _show(c, row[c]), "points": int(pts),
+                                "effect": "raises risk" if pts > 0 else "lowers risk", "log_odds": slope * int(pts)})
+        factors.sort(key=lambda f: -abs(f["log_odds"]))
+        given = []
+    # other models: change in the (uncalibrated) log-odds when this value is replaced by the typical training value
     if given:
+        base_lo = _logodds(bundle["base"], X)[0]
         Xr = pd.concat([X] * len(given), ignore_index=True)
         for i, c in enumerate(given):
             Xr.loc[i, c] = bundle["reference"][c]
