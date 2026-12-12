@@ -1,0 +1,13 @@
+ptbxl01014_ami 12 500 5000
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -20 5469 0 I
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -130 50611 0 II
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -110 45079 0 III
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 75 4865 0 AVR
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 45 13322 0 AVL
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -120 48047 0 AVF
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 60 7825 0 V1
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -90 2093 0 V2
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -195 51671 0 V3
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -105 2959 0 V4
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -70 46608 0 V5
+ptbxl01014_ami.dat 16 1000.0(0)/mV 16 0 -75 51001 0 V6

@@ -3,6 +3,16 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: demo ECGs (PTB-XL fold 10) and what they exposed
+
+`ml/samples/`: 11 real held-out ECGs (normal, AF, LBBB, RBBB, inferior and anterior MI, LVH, first-degree AV block,
+PVCs, pacemaker, non-diagnostic T changes), cardiologist-validated, 500 Hz, mV, built by `tools/make_samples.py`
+through the product's own input layer. CSV/JSON copies round-trip to the WFDB originals exactly (3 decimals = 1 uV).
+- **Measurement failure found:** the anterior MI record (`ptbxl01014_ami`) gives QRS 50 ms, implausibly short; the
+  wide-QRS records read correctly (LBBB 138, RBBB 128, paced 134 ms). Add it to the boundary-model test set.
+- **Quality gate:** the record PTB-XL's technicians marked with static and burst noise passed as "good"; it was dropped
+  from the demos (it would show nothing) and confirms the gate's weak agreement with those notes.
+
 ## 12 Dec 2026: browser export (ONNX), checked end to end
 
 The exported graph takes raw millivolts at 100 Hz ([1, 12, T], T from 250 to 60,000) and returns calibrated

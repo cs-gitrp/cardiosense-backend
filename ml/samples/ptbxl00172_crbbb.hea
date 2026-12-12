@@ -1,0 +1,13 @@
+ptbxl00172_crbbb 12 500 5000
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -85 30099 0 I
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -55 50709 0 II
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 30 20591 0 III
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 70 24988 0 AVR
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -57 37540 0 AVL
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -12 2568 0 AVF
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -250 5284 0 V1
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -135 9542 0 V2
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -95 60226 0 V3
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -205 55285 0 V4
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -185 1689 0 V5
+ptbxl00172_crbbb.dat 16 1000.0(0)/mV 16 0 -180 8057 0 V6

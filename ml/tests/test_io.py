@@ -253,3 +253,16 @@ def test_upload_limits():
         read_ecg({"bomb.zip": buf.getvalue()})
     with pytest.raises(ECGInputError, match="damaged"):
         read_ecg({"x.zip": b"PK\x03\x04garbage"})
+
+
+def test_demo_samples_read_cleanly():
+    """Every committed demo ECG must read as a full 12-lead, 500 Hz, 10 s recording in millivolts."""
+    import pathlib
+
+    folder = pathlib.Path(__file__).parents[1] / "samples"
+    heads = sorted(folder.glob("*.hea"))
+    assert len(heads) >= 10
+    for h in heads:
+        e = read_ecg({h.name: h.read_bytes(), h.with_suffix(".dat").name: h.with_suffix(".dat").read_bytes()})
+        assert e.fs == 500 and e.seconds == 10 and not e.missing and not e.notes, (h.name, e.summary())
+        assert 0.2 < np.percentile(np.abs(e.signal), 99) < 10  # millivolts, not normalised or microvolts

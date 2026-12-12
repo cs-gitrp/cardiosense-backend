@@ -1,0 +1,13 @@
+ptbxl01391_imi 12 500 5000
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 0 59696 0 I
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 70 8239 0 II
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 70 14092 0 III
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -35 63491 0 AVR
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -35 54948 0 AVL
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 70 10474 0 AVF
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -20 64223 0 V1
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -235 50608 0 V2
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -60 50942 0 V3
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -30 65003 0 V4
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 -80 10428 0 V5
+ptbxl01391_imi.dat 16 1000.0(0)/mV 16 0 105 37388 0 V6

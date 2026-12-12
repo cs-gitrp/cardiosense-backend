@@ -1,0 +1,112 @@
+[
+ {
+  "name": "ptbxl00057_norm",
+  "label": "NORM",
+  "description": "normal ECG",
+  "age": "26.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 64.8,
+  "qrs_ms": 72
+ },
+ {
+  "name": "ptbxl08215_afib",
+  "label": "AFIB",
+  "description": "atrial fibrillation",
+  "age": "71.0",
+  "sex": "female",
+  "quality": "good",
+  "heart_rate_bpm": 81.1,
+  "qrs_ms": 82
+ },
+ {
+  "name": "ptbxl00598_clbbb",
+  "label": "CLBBB",
+  "description": "complete left bundle branch block",
+  "age": "73.0",
+  "sex": "female",
+  "quality": "good",
+  "heart_rate_bpm": 73.2,
+  "qrs_ms": 138
+ },
+ {
+  "name": "ptbxl00172_crbbb",
+  "label": "CRBBB",
+  "description": "complete right bundle branch block",
+  "age": "62.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 80.9,
+  "qrs_ms": 128
+ },
+ {
+  "name": "ptbxl01391_imi",
+  "label": "IMI",
+  "description": "inferior myocardial infarction",
+  "age": "59.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 78.1,
+  "qrs_ms": 108
+ },
+ {
+  "name": "ptbxl01014_ami",
+  "label": "AMI",
+  "description": "anterior myocardial infarction",
+  "age": "78.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 103.8,
+  "qrs_ms": 50
+ },
+ {
+  "name": "ptbxl00271_lvh",
+  "label": "LVH",
+  "description": "left ventricular hypertrophy",
+  "age": "75.0",
+  "sex": "male",
+  "quality": "usable",
+  "heart_rate_bpm": 91.9,
+  "qrs_ms": 88
+ },
+ {
+  "name": "ptbxl00218_1avb",
+  "label": "1AVB",
+  "description": "first-degree AV block",
+  "age": "60.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 86.5,
+  "qrs_ms": 72
+ },
+ {
+  "name": "ptbxl00452_pvc",
+  "label": "PVC",
+  "description": "premature ventricular complexes",
+  "age": "78.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 72.6,
+  "qrs_ms": 90
+ },
+ {
+  "name": "ptbxl01717_pace",
+  "label": "PACE",
+  "description": "pacemaker",
+  "age": "71.0",
+  "sex": "male",
+  "quality": "usable",
+  "heart_rate_bpm": 55.6,
+  "qrs_ms": 134
+ },
+ {
+  "name": "ptbxl00318_ndt",
+  "label": "NDT",
+  "description": "non-diagnostic T-wave abnormality",
+  "age": "56.0",
+  "sex": "male",
+  "quality": "good",
+  "heart_rate_bpm": 94.3,
+  "qrs_ms": 82
+ }
+]
