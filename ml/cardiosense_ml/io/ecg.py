@@ -16,6 +16,15 @@ LIMB = ("I", "II", "III", "aVR", "aVL", "aVF")
 MIN_SECONDS = 2.5        # shortest window the models read
 MAX_SECONDS = 600.0      # longer recordings are cut to the first 10 minutes
 MIN_FS, MAX_FS = 50.0, 10000.0
+MAX_ABS_MV = 1000.0      # beyond 1 V no electrode signal is physical: the file is corrupted
+
+# Notes that record a guess which, if wrong, changes what a model reads (time scale, lead identity, invented samples).
+# A unit guess is not here: the accepted mV/uV/V amplitude ranges are far apart, so it cannot be silently wrong.
+CAUTION_NOTES = (
+    "The sampling rate was not stated",
+    "Channels had no names",
+    "The limb leads do not agree",
+)
 
 
 class ECGInputError(ValueError):
@@ -66,6 +75,11 @@ class ECG:
     @property
     def present(self) -> tuple[str, ...]:
         return tuple(l for j, l in enumerate(LEADS) if np.isfinite(self.signal[:, j]).any())
+
+    @property
+    def cautions(self) -> list[str]:
+        """The notes that are guesses a reading depends on (see CAUTION_NOTES), plus filled-in gaps."""
+        return [n for n in self.notes if n.startswith(CAUTION_NOTES) or "filled by interpolation" in n]
 
     @property
     def missing(self) -> tuple[str, ...]:
@@ -136,6 +150,9 @@ def build(columns: dict[str, np.ndarray], fs: float, source: str, units: str | N
             "millivolts. Upload the original recording so amplitudes can be measured.")
     scale, unit_note = _to_millivolts(sig, units)
     sig *= scale
+    if np.nanmax(np.abs(sig)) > MAX_ABS_MV:
+        raise ECGInputError(f"Some samples are beyond {MAX_ABS_MV / 1000:g} V, which no ECG reaches; "
+                            "the file looks corrupted.")
     if unit_note:
         notes.append(unit_note)
 
@@ -222,7 +239,11 @@ def resample(ecg: ECG, fs_out: float) -> np.ndarray:
 
     A lead recorded only in part (a 3x4 printout shows each lead for 2.5 s) is resampled one recorded stretch at a
     time, so the stretches stay where they were in time and no filter smears across a gap. Stretches shorter than
-    MIN_SEGMENT_SECONDS are dropped.
+    MIN_SEGMENT_SECONDS are dropped, and each stretch starts on the nearest output sample (at most half an output
+    sample, 5 ms at 100 Hz, off).
+
+    The rate change is the rational up/down nearest fs_out / fs (denominator <= 1000), and the output grid is that
+    exact ratio, so a full lead always fills it (an odd rate like 999.9 Hz comes out at fs_out within 0.1%).
     """
     from fractions import Fraction
 
@@ -230,8 +251,8 @@ def resample(ecg: ECG, fs_out: float) -> np.ndarray:
 
     if abs(ecg.fs - fs_out) < 1e-6:
         return ecg.signal.copy()
-    ratio = fs_out / ecg.fs
-    frac = Fraction(ratio).limit_denominator(1000)
+    frac = Fraction(fs_out / ecg.fs).limit_denominator(1000)
+    ratio = frac.numerator / frac.denominator
     out = np.full((int(round(ecg.signal.shape[0] * ratio)), 12), np.nan, np.float32)
     for j in range(12):
         col = ecg.signal[:, j]

@@ -183,8 +183,12 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
     n_blocking = sum(1 for v in blocking.values() if v)
     # thresholds scale with the leads present: 3 and 6 of 12 (as validated); 1 of 1 for a single-lead recording
     n_present = 12 - len(not_recorded)
+    # the noise check looks above 40 Hz; below 250 Hz sampling that band is thin or gone, so noise can go unseen
+    noise_check = "full" if fs >= 250 else "limited"
     if n_present == 0:
-        return {"verdict": "unreadable", "problems": {}, "n_leads_with_problems": 0, "not_recorded": not_recorded}
+        return {"verdict": "unreadable", "problems": {}, "n_leads_with_problems": 0, "not_recorded": not_recorded,
+                "noise_check": noise_check}
     unreadable = len(serious) >= max(1, int(np.ceil(0.25 * n_present))) or n_blocking >= max(1, int(np.ceil(0.5 * n_present)))
     verdict = "unreadable" if unreadable else ("usable" if problems else "good")
-    return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems), "not_recorded": not_recorded}
+    return {"verdict": verdict, "problems": problems, "n_leads_with_problems": len(problems), "not_recorded": not_recorded,
+            "noise_check": noise_check}

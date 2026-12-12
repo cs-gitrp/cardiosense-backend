@@ -132,3 +132,29 @@ def test_without_a_model(monkeypatch, tmp_path):
         assert r.status_code == 200 and r.json()["diagnosis"]["status"] == "unavailable"
     finally:
         m.diagnoser.cache_clear()
+
+
+def test_lfs_pointer_instead_of_model_is_unavailable_not_500(monkeypatch, tmp_path):
+    import shutil
+
+    import api.main as m
+
+    shutil.copy(m.MODEL_DIR / "bundle.json", tmp_path / "bundle.json")
+    (tmp_path / "model.onnx").write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 2263319\n")
+    monkeypatch.setattr(m, "MODEL_DIR", tmp_path)
+    m.diagnoser.cache_clear()
+    try:
+        assert client.get("/v1/model").status_code == 503
+        r = client.get("/v1/samples/ptbxl00172_crbbb/analyze")
+        assert r.status_code == 200 and r.json()["diagnosis"]["status"] == "unavailable"
+    finally:
+        m.diagnoser.cache_clear()
+        m._sample_analysis.cache_clear()
+
+
+def test_corrupted_upload_is_explained():
+    sig = np.array(client.get("/v1/samples/ptbxl00057_norm").json()["display"]["signal"], dtype=float)
+    sig[100:120, 7] = 1e39
+    body = "I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6\n" + "\n".join(",".join(f"{v:.4g}" for v in row) for row in sig)
+    r = client.post("/v1/ecg/analyze", files=[("files", ("c.csv", body.encode()))], data={"fs": "500", "units": "mV"})
+    assert r.status_code == 422 and "corrupted" in r.json()["error"]

@@ -15,6 +15,7 @@ Nothing uploaded is stored or logged. Errors a person can fix come back as 422 w
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 from functools import lru_cache
@@ -80,12 +81,21 @@ def inspect(ecg: ECG) -> dict:
     })
 
 
+log = logging.getLogger("cardiosense.api")
+
+
 @lru_cache(maxsize=1)
 def diagnoser() -> Diagnoser | None:
-    """The served model, loaded once; None when its files are absent (e.g. git LFS not pulled)."""
+    """The served model, loaded once. None (and a logged error) when it is absent or does not match its bundle,
+    e.g. a git LFS pointer instead of the file: the API then says no model is loaded instead of failing."""
     if not (MODEL_DIR / "bundle.json").exists():
+        log.error("no model bundle at %s", MODEL_DIR)
         return None
-    return Diagnoser(MODEL_DIR)
+    try:
+        return Diagnoser(MODEL_DIR)
+    except Exception:
+        log.exception("model bundle at %s could not be loaded", MODEL_DIR)
+        return None
 
 
 def analyze(ecg: ECG) -> dict:
@@ -95,7 +105,7 @@ def analyze(ecg: ECG) -> dict:
     if d is None:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
     else:
-        diagnosis = d(ecg, base["quality"])
+        diagnosis = d(ecg)
     return {**base, "diagnosis": _clean(diagnosis), "intended_use": d.bundle["intended_use"] if d else None}
 
 
@@ -157,9 +167,10 @@ def create_app() -> FastAPI:
         if not name.replace("_", "").isalnum():
             raise HTTPException(404, "No such sample.")
         try:
-            return fn(name)
+            _sample_ecg(name)
         except KeyError:
             raise HTTPException(404, "No such sample.") from None
+        return fn(name)
 
     @app.get("/v1/samples/{name}")
     def sample(name: str):

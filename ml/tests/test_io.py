@@ -306,3 +306,37 @@ def test_cabrera_inverted_avr_is_flipped():
     e = build(cols, 500, "t")
     assert np.allclose(e.signal[:, LEADS.index("aVR")], x[:, LEADS.index("aVR")], atol=1e-5)
     assert any("Cabrera" in n for n in e.notes) and not any("do not agree" in n for n in e.notes)
+
+
+def test_odd_sampling_rates_fill_the_whole_output():
+    from cardiosense_ml.io.ecg import ECG
+
+    for fs, seconds in ((999.9, 60), (499.988, 60), (2047.0, 600), (257.0, 10), (512.0, 10)):
+        n = int(round(fs * seconds))
+        e = ECG(signal=np.zeros((n, 12), np.float32) + 0.1, fs=fs, source="t")
+        for out in (500.0, 100.0):
+            r = resample(e, out)
+            assert np.isfinite(r).all(), (fs, out)
+            assert abs(len(r) - seconds * out) <= 0.001 * seconds * out + 1, (fs, out, len(r))
+
+
+def test_corrupted_values_are_refused():
+    x = realistic(fs=500).astype(np.float64)
+    x[100:120, 7] = 1e39
+    with pytest.raises(ECGInputError, match="corrupted"):
+        build({l: x[:, j] for j, l in enumerate(LEADS)}, 500, "t", units="mV")
+
+
+def test_reader_guesses_are_cautions():
+    x = realistic(fs=500)
+    body = "\n".join(",".join(f"{v:.4f}" for v in row) for row in x).encode()  # no header, no rate
+    e = read_ecg({"a.csv": body})
+    assert any("sampling rate was not stated" in c for c in e.cautions)
+    assert any("Channels had no names" in c for c in e.cautions)
+    named = "I,II,III,aVR,aVL,aVF,V1,V2,V3,V4,V5,V6\n" + body.decode()
+    clean = read_ecg({"b.csv": named.encode()}, fs=500, units="mV")
+    assert clean.cautions == []
+    swapped = x.copy()
+    swapped[:, [0, 1]] = swapped[:, [1, 0]]  # I and II swapped: the limb leads no longer agree
+    e = build({l: swapped[:, j] for j, l in enumerate(LEADS)}, 500, "t", units="mV")
+    assert any("limb leads do not agree" in c for c in e.cautions)

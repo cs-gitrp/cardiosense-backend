@@ -1,6 +1,6 @@
 {
  "name": "superdiag-pilot",
- "version": "0.1.0",
+ "version": "0.2.0",
  "task": "superdiagnostic",
  "arch": [
   "resnet1d_wang"
@@ -104,7 +104,7 @@
   },
   {
    "code": "NORM",
-   "name": "Normal ECG",
+   "name": "No diagnostic abnormality (rhythm not assessed)",
    "threshold": 0.4645117910734479,
    "test": {
     "auc": 0.9499446030318434,
@@ -144,8 +144,218 @@
   "max_abs_diff": 1.1920928955078125e-07,
   "mean_abs_diff": 3.156336703113993e-08
  },
- "model_sha256": "cd838ee279977a234946bd9cb3a38b7c520b72ba19c2dd1d62b2e8c0a6e5b33b",
- "model_bytes": 2263319,
+ "conformal": {
+  "method": "class-conditional split conformal per statement (see conformal.py), fit on PTB-XL fold 9",
+  "default_alpha": 0.1,
+  "fits": {
+   "0.05": {
+    "alpha": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     0.05
+    ],
+    "q_pos": [
+     0.9390566437033504,
+     0.9725342669302904,
+     0.9189956212627408,
+     0.6604823036908263,
+     0.8814281928197328
+    ],
+    "q_neg": [
+     0.3997312622974929,
+     0.30602310445658754,
+     0.48170017858475983,
+     0.833562830097951,
+     0.6368597959809794
+    ],
+    "n_pos": [
+     495,
+     268,
+     540,
+     955,
+     528
+    ],
+    "n_neg": [
+     1651,
+     1878,
+     1606,
+     1191,
+     1618
+    ]
+   },
+   "0.1": {
+    "alpha": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "q_pos": [
+     0.8720167507974618,
+     0.925792207281694,
+     0.8530575018095644,
+     0.504279376357026,
+     0.8007995761136146
+    ],
+    "q_neg": [
+     0.2309787765582506,
+     0.1899678345032887,
+     0.3022853260990773,
+     0.6607045194192624,
+     0.3864545457646375
+    ],
+    "n_pos": [
+     495,
+     268,
+     540,
+     955,
+     528
+    ],
+    "n_neg": [
+     1651,
+     1878,
+     1606,
+     1191,
+     1618
+    ]
+   }
+  },
+  "test": {
+   "0.05": [
+    {
+     "positives": 496,
+     "negatives": 1662,
+     "coverage_pos": 0.9254032258064516,
+     "coverage_neg": 0.9614921780986763,
+     "empty_sets": 0,
+     "unsure_rate": 0.2743280815569972,
+     "unsure_rate_pos": 0.2318548387096774,
+     "decided_accuracy": 0.9355044699872286,
+     "present_calls": 408,
+     "absent_calls": 1158
+    },
+    {
+     "positives": 262,
+     "negatives": 1896,
+     "coverage_pos": 0.9427480916030534,
+     "coverage_neg": 0.9498945147679325,
+     "empty_sets": 0,
+     "unsure_rate": 0.38832252085264135,
+     "unsure_rate_pos": 0.33969465648854963,
+     "decided_accuracy": 0.9166666666666666,
+     "present_calls": 253,
+     "absent_calls": 1067
+    },
+    {
+     "positives": 550,
+     "negatives": 1608,
+     "coverage_pos": 0.9454545454545454,
+     "coverage_neg": 0.9502487562189055,
+     "empty_sets": 0,
+     "unsure_rate": 0.26506024096385544,
+     "unsure_rate_pos": 0.2963636363636364,
+     "decided_accuracy": 0.9306431273644389,
+     "present_calls": 437,
+     "absent_calls": 1149
+    },
+    {
+     "positives": 963,
+     "negatives": 1195,
+     "coverage_pos": 0.9626168224299065,
+     "coverage_neg": 0.9447698744769875,
+     "empty_sets": 0,
+     "unsure_rate": 0.2196478220574606,
+     "unsure_rate_pos": 0.2751817237798546,
+     "decided_accuracy": 0.9394299287410927,
+     "present_calls": 728,
+     "absent_calls": 956
+    },
+    {
+     "positives": 521,
+     "negatives": 1637,
+     "coverage_pos": 0.9309021113243762,
+     "coverage_neg": 0.9602932193036041,
+     "empty_sets": 0,
+     "unsure_rate": 0.23308619091751623,
+     "unsure_rate_pos": 0.29558541266794625,
+     "decided_accuracy": 0.9389728096676737,
+     "present_calls": 396,
+     "absent_calls": 1259
+    }
+   ],
+   "0.1": [
+    {
+     "positives": 496,
+     "negatives": 1662,
+     "coverage_pos": 0.8709677419354839,
+     "coverage_neg": 0.9115523465703971,
+     "empty_sets": 0,
+     "unsure_rate": 0.07877664504170528,
+     "unsure_rate_pos": 0.07459677419354839,
+     "decided_accuracy": 0.8938631790744467,
+     "present_calls": 542,
+     "absent_calls": 1446
+    },
+    {
+     "positives": 262,
+     "negatives": 1896,
+     "coverage_pos": 0.8816793893129771,
+     "coverage_neg": 0.8992616033755274,
+     "empty_sets": 0,
+     "unsure_rate": 0.14087117701575533,
+     "unsure_rate_pos": 0.1450381679389313,
+     "decided_accuracy": 0.8802588996763754,
+     "present_calls": 384,
+     "absent_calls": 1470
+    },
+    {
+     "positives": 550,
+     "negatives": 1608,
+     "coverage_pos": 0.9018181818181819,
+     "coverage_neg": 0.8986318407960199,
+     "empty_sets": 0,
+     "unsure_rate": 0.10379981464318813,
+     "unsure_rate_pos": 0.12363636363636364,
+     "decided_accuracy": 0.8877973112719751,
+     "present_calls": 591,
+     "absent_calls": 1343
+    },
+    {
+     "positives": 963,
+     "negatives": 1195,
+     "coverage_pos": 0.9262720664589823,
+     "coverage_neg": 0.8887029288702929,
+     "empty_sets": 0,
+     "unsure_rate": 0.06209453197405004,
+     "unsure_rate_pos": 0.07684319833852545,
+     "decided_accuracy": 0.8992094861660079,
+     "present_calls": 951,
+     "absent_calls": 1073
+    },
+    {
+     "positives": 521,
+     "negatives": 1637,
+     "coverage_pos": 0.9040307101727447,
+     "coverage_neg": 0.9083689676237019,
+     "empty_sets": 0,
+     "unsure_rate": 0.08989805375347544,
+     "unsure_rate_pos": 0.08637236084452975,
+     "decided_accuracy": 0.8981670061099797,
+     "present_calls": 576,
+     "absent_calls": 1388
+    }
+   ]
+  }
+ },
+ "limitations": [
+  "Heart rhythm is not assessed: atrial fibrillation, for example, can be read as no diagnostic abnormality.",
+  "Trained and tested only on PTB-XL (German recordings from 1984-2001, Schiller devices); other populations and devices are untested."
+ ],
+ "model_sha256": "08921cfb389c09096b95a048d9db8984748d24a53f7f451523a4e631d25d383b",
+ "model_bytes": 2262093,
  "intended_use": "Research demonstration. Not a medical device and not for diagnosis or treatment decisions; every result must be read by a qualified clinician.",
- "notes": "Pilot: one resnet1d_wang (seed 0) on the 5 PTB-XL diagnostic superclasses. It does not read heart rhythm (atrial fibrillation, for example, is outside its classes) and it misses some conduction findings such as first-degree AV block. To be replaced by the 71-statement ensemble."
+ "notes": "Pilot: one resnet1d_wang (seed 0) on the 5 PTB-XL diagnostic superclasses. To be replaced by the 71-statement ensemble."
 }

@@ -73,12 +73,6 @@ def _fake_run(tmp_path, seed, classes=("MI", "NORM", "STTC"), n_val=300, n_test=
     return d
 
 
-def _ecg(signal, fs=100.0):
-    from cardiosense_ml.io.ecg import ECG
-
-    return ECG(signal=np.asarray(signal, np.float32), fs=fs, source="test")
-
-
 @pytest.fixture(scope="module")
 def bundle(tmp_path_factory):
     from cardiosense_ml.diagnose import make_bundle
@@ -117,25 +111,77 @@ def test_make_bundle_rejects_runs_on_different_records(tmp_path):
         make_bundle([a, b], tmp_path / "o", name="t", version="0")
 
 
+def _real(seconds=15, fs=500, seed=8):
+    from test_io import realistic
+
+    return realistic(fs=fs, seconds=seconds, seed=seed).astype(np.float64)
+
+
+def _ecg(signal, fs=500.0, notes=None):
+    from cardiosense_ml.io.ecg import ECG
+
+    return ECG(signal=np.asarray(signal, np.float32), fs=fs, source="test", notes=list(notes or []))
+
+
 def test_diagnoser_matches_the_evaluation_path(bundle):
+    from cardiosense_ml import conformal
     from cardiosense_ml.diagnose import Diagnoser
     from cardiosense_ml.export import torch_reference
 
     tmp, runs, b = bundle
     d = Diagnoser(tmp / "out")
-    sig = np.random.default_rng(8).normal(0, 0.3, (1500, 12))  # 15 s: only the first 10 s are read
-    r = d(_ecg(sig), {"verdict": "good"})
-    assert r["status"] == "ok" and r["notes"] == ["The first 10 s of 15 s were analysed."]
-    ref = torch_reference(runs, sig[None, :1000].astype(np.float32), np.array(b["calibration"]["temperatures"]))[0]
+    sig = _real()  # 15 s: only the first 10 s are read
+    r = d(_ecg(sig))
+    assert r["status"] == "ok", r
+    assert r["notes"] == ["The first 10 s of 15 s were analysed."] and r["quality"]["seconds"] == 10
+    from cardiosense_ml.io.ecg import resample
+
+    x100 = resample(_ecg(sig), 100)[:1000]
+    ref = torch_reference(runs, x100[None].astype(np.float32), np.array(b["calibration"]["temperatures"]))[0]
+    calls = conformal.predict(ref[None], b["conformal"]["fits"]["0.1"])[0]
     got = {s["code"]: s for s in r["statements"]}
     for j, c in enumerate(("MI", "NORM", "STTC")):
         assert got[c]["probability"] == pytest.approx(float(ref[j]), abs=1e-5)
         t = b["statements"][j]["threshold"]
         assert got[c]["flagged"] == (t is not None and ref[j] >= t)
+        assert got[c]["call"] == {1: "present", 0: "absent", -1: "can't tell"}[int(calls[j])]
     assert not got["STTC"]["flagged"]  # no cut-off: never flagged
     probs = [s["probability"] for s in r["statements"]]
     assert probs == sorted(probs, reverse=True)
-    assert d(_ecg(sig), {"verdict": "usable"})["status"] == "caution"
+    json.dumps(b, allow_nan=False)  # the bundle is strict JSON (an infinite conformal q is stored as null)
+
+
+def test_quality_is_judged_on_the_part_the_model_reads(bundle):
+    from cardiosense_ml.diagnose import Diagnoser
+
+    tmp, _, _ = bundle
+    d = Diagnoser(tmp / "out")
+    bad_start = _real(seconds=30)
+    bad_start[:5000, 6:] = 0.0  # chest leads off for the first 10 s only
+    r = d(_ecg(bad_start))
+    assert r["status"] == "refused" and "quality" in r["reason"] and r["quality"]["verdict"] == "unreadable"
+    bad_end = _real(seconds=30)
+    bad_end[7500:, 6:] = 0.0  # problems after the analysed part do not matter
+    assert d(_ecg(bad_end))["status"] == "ok"
+
+
+def test_reader_guesses_and_noisy_leads_give_caution(bundle):
+    from cardiosense_ml.diagnose import Diagnoser
+    from cardiosense_ml.io.ecg import ECG
+
+    tmp, _, _ = bundle
+    d = Diagnoser(tmp / "out")
+    r = d(_ecg(_real(10), notes=["The sampling rate was not stated; 5000 samples were taken as a 10-second "
+                                 "recording at 500 Hz."]))
+    assert r["status"] == "caution" and any("sampling rate was not stated" in n for n in r["notes"])
+    noisy = _real(10)
+    noisy[:, 7] += np.random.default_rng(0).normal(0, 0.5, 5000)  # one very noisy lead
+    r = d(_ecg(noisy))
+    assert r["status"] == "caution" and r["quality"]["verdict"] == "usable", r["quality"]
+    low = _real(10, fs=100)  # at 100 Hz the noise check is limited, and the reading says so
+    r = d(_ecg(low, fs=100.0))
+    assert r["status"] == "caution" and r["quality"]["noise_check"] == "limited"
+    assert any("100 Hz" in n for n in r["notes"])
 
 
 def test_diagnoser_refuses_what_it_cannot_read(bundle):
@@ -143,17 +189,21 @@ def test_diagnoser_refuses_what_it_cannot_read(bundle):
 
     tmp, _, _ = bundle
     d = Diagnoser(tmp / "out")
-    sig = np.random.default_rng(1).normal(0, 0.3, (1000, 12))
-    r = d(_ecg(sig), {"verdict": "unreadable"})
-    assert r["status"] == "refused" and r["statements"] == [] and "quality" in r["reason"]
+    sig = _real(10)
     gap = sig.copy()
     gap[:, 7] = np.nan
-    r = d(_ecg(gap), {"verdict": "good"})
+    r = d(_ecg(gap))
     assert r["status"] == "refused" and "V2 is missing" in r["reason"]
     gap[:, 8] = np.nan
-    assert "V2, V3 are missing" in d(_ecg(gap), {"verdict": "good"})["reason"]
-    r = d(_ecg(sig[:200]), {"verdict": "good"})  # 2 s, below the 2.5 s window
+    assert "V2, V3 are missing" in d(_ecg(gap))["reason"]
+    holes = sig.copy()
+    holes[2000:2100, 2] = np.nan  # a few invalid samples inside the analysed part
+    r = d(_ecg(holes))
+    assert r["status"] == "refused" and r["statements"] == []
+    r = d(_ecg(sig[:1000]))  # 2 s, below the 2.5 s window
     assert r["status"] == "refused" and "2.5 s" in r["reason"]
+    for r in (d(_ecg(gap)), d(_ecg(sig[:1000]))):
+        json.dumps(r, allow_nan=False)
 
 
 def test_diagnoser_refuses_a_tampered_model(bundle, tmp_path):
@@ -173,9 +223,7 @@ def test_diagnoser_refuses_a_tampered_model(bundle, tmp_path):
                     reason="pilot bundle not checked out (git LFS)")
 def test_shipped_pilot_reads_the_demo_ecgs_sensibly():
     from cardiosense_ml.diagnose import Diagnoser
-    from cardiosense_ml.io.ecg import resample
     from cardiosense_ml.io.readers import read_ecg
-    from cardiosense_ml.measure import quality
 
     d = Diagnoser(PILOT)
     assert [s["code"] for s in d.bundle["statements"]] == ["CD", "HYP", "MI", "NORM", "STTC"]
@@ -183,7 +231,7 @@ def test_shipped_pilot_reads_the_demo_ecgs_sensibly():
     for name, code in expect.items():
         hea = ML / "samples" / f"{name}.hea"
         ecg = read_ecg({hea.name: hea.read_bytes(), hea.with_suffix(".dat").name: hea.with_suffix(".dat").read_bytes()})
-        r = d(ecg, quality(resample(ecg, 500), 500))
+        r = d(ecg)
         flagged = {s["code"] for s in r["statements"] if s["flagged"]}
         assert r["status"] == "ok" and code in flagged, (name, r)
     assert "NORM" not in flagged  # a bundle branch block is not a normal ECG

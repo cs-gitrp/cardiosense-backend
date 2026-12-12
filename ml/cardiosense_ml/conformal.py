@@ -47,10 +47,20 @@ def fit(p_val: np.ndarray, y_val: np.ndarray, alpha: float | np.ndarray) -> dict
             "n_pos": y_val.sum(0).astype(int).tolist(), "n_neg": (~y_val).sum(0).astype(int).tolist()}
 
 
+def _q(values) -> np.ndarray:
+    """q values as floats; None (how JSON stores an infinite q) means infinity."""
+    return np.array([math.inf if v is None else v for v in values], float)
+
+
+def to_json(cal: dict) -> dict:
+    """The fit with infinite q stored as None, so the file stays strict JSON."""
+    return {**cal, **{k: [None if math.isinf(v) else v for v in cal[k]] for k in ("q_pos", "q_neg")}}
+
+
 def sets(p: np.ndarray, cal: dict) -> tuple[np.ndarray, np.ndarray]:
     """Whether each record's prediction set holds "present" and whether it holds "absent"."""
     p = np.asarray(p, float)
-    return (1 - p) <= np.asarray(cal["q_pos"], float), p <= np.asarray(cal["q_neg"], float)
+    return (1 - p) <= _q(cal["q_pos"]), p <= _q(cal["q_neg"])
 
 
 def predict(p: np.ndarray, cal: dict) -> np.ndarray:
@@ -62,8 +72,8 @@ def predict(p: np.ndarray, cal: dict) -> np.ndarray:
     out[keep_neg & ~keep_pos] = ABSENT
     empty = ~keep_pos & ~keep_neg  # q is finite for both labels here, else that label would have been kept
     with np.errstate(invalid="ignore"):
-        miss_pos = (1 - p) - np.asarray(cal["q_pos"], float)
-        miss_neg = p - np.asarray(cal["q_neg"], float)
+        miss_pos = (1 - p) - _q(cal["q_pos"])
+        miss_neg = p - _q(cal["q_neg"])
     out[empty & (miss_pos < miss_neg)] = PRESENT
     out[empty & (miss_neg < miss_pos)] = ABSENT
     return out

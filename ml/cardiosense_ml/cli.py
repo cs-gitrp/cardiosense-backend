@@ -146,7 +146,8 @@ def cmd_bundle(args) -> int:
 
         names.update(pd.read_csv(args.statements, index_col=0)["description"].astype(str).to_dict())
     b = make_bundle(args.runs, args.out, name=args.name, version=args.version, names=names,
-                    calibration=args.calibration, parity_x=_sample_windows(Path(args.parity)), notes=args.notes)
+                    calibration=args.calibration, parity_x=_sample_windows(Path(args.parity)), notes=args.notes,
+                    limitations=args.limitation)
     print(json.dumps({k: b[k] for k in ("name", "version", "task", "test", "parity", "model_bytes")}, indent=1))
     return 0
 
@@ -220,6 +221,7 @@ def main(argv=None) -> int:
     b.add_argument("--statements", default=None, help="PTB-XL scp_statements.csv, for plain statement names")
     b.add_argument("--parity", required=True, help="folder of WFDB records to check ONNX against PyTorch on")
     b.add_argument("--notes", default="")
+    b.add_argument("--limitation", action="append", default=[], help="shown with every reading; repeatable")
     b.set_defaults(fn=cmd_bundle)
     c = sub.add_parser("conformal-report", help="can't-tell rates and coverage per statement across alphas")
     c.add_argument("--runs", nargs="+", required=True, help="run folders holding predictions.npz")

@@ -28,7 +28,7 @@ INTENDED_USE = ("Research demonstration. Not a medical device and not for diagno
 
 # PTB-XL diagnostic superclasses (Wagner et al., Sci Data 2020)
 SUPERCLASS_NAMES = {
-    "NORM": "Normal ECG",
+    "NORM": "No diagnostic abnormality (rhythm not assessed)",
     "MI": "Myocardial infarction",
     "STTC": "ST/T change",
     "CD": "Conduction disturbance",
@@ -73,12 +73,20 @@ def _at(y: np.ndarray, p: np.ndarray, t: float) -> dict:
 
 def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, version: str,
                 names: dict[str, str] | None = None, calibration: str = "temperature_per_label",
-                parity_x: np.ndarray | None = None, n_boot: int = 500, notes: str = "") -> dict:
+                parity_x: np.ndarray | None = None, n_boot: int = 500, notes: str = "",
+                limitations: list[str] | None = None, conformal_alphas=(0.05, 0.1),
+                default_alpha: float | None = 0.1) -> dict:
     """Export an ensemble of trained runs as a served bundle.
 
     run_dirs: runs of one task (each with model.pt and predictions.npz from train.py).
     names: class code -> plain name. parity_x: [n, T, 12] mV at 100 Hz, records to check ONNX against PyTorch.
+    limitations: plain sentences shown with every reading (what the model does not assess).
+    conformal_alphas: class-conditional conformal fits stored (fold 9) with their fold-10 report; default_alpha is
+    the one served (None: no calls, probabilities only).
     """
+    from . import conformal
+    if default_alpha is not None and default_alpha not in conformal_alphas:
+        raise ValueError("default_alpha must be one of conformal_alphas")
     from sklearn.metrics import roc_auc_score
 
     from . import metrics
@@ -148,70 +156,125 @@ def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, v
                  "ece": float(np.mean([metrics.ece(test_y[:, j], test_p[:, j])
                                        for j in range(len(classes)) if test_y[:, j].sum() > 0]))},
         "statements": statements, "parity": parity,
+        "conformal": {
+            "method": "class-conditional split conformal per statement (see conformal.py), fit on PTB-XL fold 9",
+            "default_alpha": default_alpha,
+            "fits": {str(a): conformal.to_json(conformal.fit(val_p, val_y, a)) for a in conformal_alphas},
+            "test": {str(a): conformal.report(test_p, test_y, conformal.fit(val_p, val_y, a))
+                     for a in conformal_alphas},
+        },
+        "limitations": list(limitations or []),
         "model_sha256": _sha256(onnx_path), "model_bytes": onnx_path.stat().st_size,
         "intended_use": INTENDED_USE, "notes": notes,
     }
-    (out_dir / BUNDLE_FILE).write_text(json.dumps(bundle, indent=1))
+    (out_dir / BUNDLE_FILE).write_text(json.dumps(bundle, indent=1, allow_nan=False))
     return bundle
 
 
+CALL_NAMES = {1: "present", 0: "absent", -1: "can't tell"}
+
+
+def window_quality(ecg: ECG) -> dict:
+    """measure.quality() on an ECG at the rate the product judges quality (500 Hz, or as recorded if slower)."""
+    from .io.ecg import resample
+    from .measure import quality
+
+    fs = 500.0 if ecg.fs >= 250 else ecg.fs
+    return quality(resample(ecg, fs) if fs != ecg.fs else ecg.signal, int(round(fs)))
+
+
 class Diagnoser:
-    """Loads a bundle once and diagnoses ECGs with it (onnxruntime, CPU)."""
+    """Loads a bundle once and diagnoses ECGs with it (onnxruntime, CPU). Thread-safe."""
 
     def __init__(self, bundle_dir: str | Path):
+        import threading
+
         self.dir = Path(bundle_dir)
         self.bundle = json.loads((self.dir / BUNDLE_FILE).read_text())
         model = self.dir / MODEL_FILE
         if _sha256(model) != self.bundle["model_sha256"]:
-            raise RuntimeError(f"{model} does not match its bundle.json (wrong or corrupted file)")
+            raise RuntimeError(f"{model} does not match its bundle.json (wrong or corrupted file, or a git LFS pointer)")
+        if len(self.bundle["statements"]) != len(self.bundle["calibration"]["temperatures"]):
+            raise RuntimeError("bundle.json is inconsistent: statements and calibration differ in length")
+        self.alpha = self.bundle.get("conformal", {}).get("default_alpha")
         self._model = model
         self._session = None
+        self._lock = threading.Lock()
 
     @property
     def session(self):
-        if self._session is None:
-            import onnxruntime as ort
+        with self._lock:
+            if self._session is None:
+                import onnxruntime as ort
 
-            opts = ort.SessionOptions()
-            opts.intra_op_num_threads = 2
-            self._session = ort.InferenceSession(str(self._model), opts, providers=["CPUExecutionProvider"])
+                opts = ort.SessionOptions()
+                opts.intra_op_num_threads = 2
+                self._session = ort.InferenceSession(str(self._model), opts, providers=["CPUExecutionProvider"])
         return self._session
 
     def info(self) -> dict:
         b = self.bundle
-        return {k: b[k] for k in ("name", "version", "task", "arch", "input", "calibration", "threshold_rule", "test",
-                                  "statements", "intended_use", "notes")}
+        keys = ("name", "version", "task", "arch", "input", "calibration", "threshold_rule", "test", "statements",
+                "conformal", "limitations", "intended_use", "notes")
+        return {k: b.get(k) for k in keys}
 
-    def __call__(self, ecg: ECG, quality: dict) -> dict:
-        """quality: measure.quality() for this ECG. Returns a status and, when it can read the ECG, the statements."""
+    def __call__(self, ecg: ECG) -> dict:
+        """Read one ECG. The quality check runs on exactly the part the model reads (the first max_seconds)."""
+        from dataclasses import replace
+
         b = self.bundle
         model = {"name": b["name"], "version": b["version"]}
-        if quality.get("verdict") == "unreadable":
-            return {"status": "refused", "model": model,
-                    "reason": "The recording quality is too poor for a reliable reading.", "statements": []}
+        limits = list(b.get("limitations", []))
+
+        def refuse(reason: str, quality: dict | None = None) -> dict:
+            return {"status": "refused", "model": model, "reason": reason, "statements": [], "quality": quality,
+                    "limitations": limits}
+
+        n = int(round(b["input"]["max_seconds"] * ecg.fs))
+        part = replace(ecg, signal=ecg.signal[:n]) if len(ecg.signal) > n else ecg
         if ecg.missing and not b["input"]["accepts_missing"]:
-            return {"status": "refused", "model": model,
-                    "reason": (f"This model needs all 12 leads; {', '.join(ecg.missing)} "
-                               f"{'is' if len(ecg.missing) == 1 else 'are'} missing."), "statements": []}
+            return refuse(f"This model needs all 12 leads; {', '.join(ecg.missing)} "
+                          f"{'is' if len(ecg.missing) == 1 else 'are'} missing.")
+        q = window_quality(part)
+        quality = {"verdict": q["verdict"], "problems": q["problems"], "seconds": round(part.seconds, 2),
+                   "noise_check": q["noise_check"]}
+        if q["verdict"] == "unreadable":
+            return refuse("The recording quality is too poor for a reliable reading.", quality)
         try:
             x, notes = model_window(ecg, fs=b["input"]["fs"], max_seconds=b["input"]["max_seconds"],
                                     allow_missing=b["input"]["accepts_missing"])
         except ECGInputError as e:
-            return {"status": "refused", "model": model, "reason": str(e), "statements": []}
+            return refuse(str(e), quality)
         if len(x) < b["input"]["min_samples"]:
-            return {"status": "refused", "model": model, "statements": [],
-                    "reason": f"The recording is shorter than the {b['input']['min_samples'] / b['input']['fs']:g} s "
-                              "the model needs."}
+            return refuse(f"The recording is shorter than the {b['input']['min_samples'] / b['input']['fs']:g} s "
+                          "the model needs.", quality)
+        finite = np.isfinite(x)
+        if not finite.any() or (not b["input"]["accepts_missing"] and not finite.all()):
+            return refuse("Part of the analysed signal is not valid numbers.", quality)
         p = self.session.run(None, {self.session.get_inputs()[0].name: x.T[None].astype(np.float32)})[0][0]
+        if len(p) != len(b["statements"]):
+            raise RuntimeError(f"the model gives {len(p)} outputs for {len(b['statements'])} statements")
         if not np.isfinite(p).all():
-            raise RuntimeError("the model returned a non-finite probability")
+            return refuse("The model could not produce a reading for this recording.", quality)
+        calls = None
+        if self.alpha is not None:
+            from . import conformal
+
+            calls = conformal.predict(p[None], b["conformal"]["fits"][str(self.alpha)])[0]
         out = []
-        for s, prob in zip(b["statements"], p):
+        for j, (s, prob) in enumerate(zip(b["statements"], p)):
             t = s["threshold"]
-            out.append({"code": s["code"], "name": s["name"], "probability": float(prob), "threshold": t,
-                        "flagged": bool(t is not None and prob >= t), "test_auc": s["test"]["auc"]})
+            out.append({"code": s["code"], "name": s["name"], "probability": float(prob),
+                        "call": CALL_NAMES[int(calls[j])] if calls is not None else None,
+                        "threshold": t, "flagged": bool(t is not None and prob >= t), "test_auc": s["test"]["auc"]})
         out.sort(key=lambda r: -r["probability"])
-        caution = quality.get("verdict") == "usable"
-        if caution:
-            notes = [*notes, "Some leads have quality problems; read these results with extra care."]
-        return {"status": "caution" if caution else "ok", "model": model, "statements": out, "notes": notes}
+        cautions = list(ecg.cautions)
+        if q["verdict"] == "usable":
+            cautions.append("Some leads have quality problems in the analysed part.")
+        if q["noise_check"] == "limited":
+            cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise.")
+        if cautions:
+            notes = [*notes, *cautions, "Read these results with extra care."]
+        return {"status": "caution" if cautions else "ok", "model": model, "statements": out, "notes": notes,
+                "quality": quality, "limitations": limits,
+                "conformal_alpha": self.alpha}
