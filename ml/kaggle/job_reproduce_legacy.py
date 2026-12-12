@@ -14,6 +14,6 @@ ptbxl = os.path.dirname(glob.glob("/kaggle/input/**/ptbxl_database.csv", recursi
 print("code:", ml_root, "| data:", ptbxl, flush=True)
 sys.exit(subprocess.call(
     [sys.executable, "-m", "cardiosense_ml", "reproduce-legacy", "--data", ptbxl,
-     "--out", "/kaggle/working/results", "--cache", "/kaggle/working/cache"],
+     "--out", "/kaggle/working/results", "--cache", "/tmp/cache"],
     cwd=ml_root,
 ))

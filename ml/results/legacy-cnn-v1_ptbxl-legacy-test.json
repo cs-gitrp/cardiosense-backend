@@ -1,0 +1,69 @@
+{
+  "name": "legacy-cnn-v1_ptbxl-legacy-test",
+  "created_at": "2026-12-12T06:47:09+00:00",
+  "code_commit": "8c96198",
+  "python": "3.13.18",
+  "task": "legacy binary: NORM-only vs any other diagnostic superclass",
+  "model": {
+    "id": "legacy-cnn-v1",
+    "calibration": "Platt (Notebook 09)"
+  },
+  "dataset": {
+    "name": "PTB-XL",
+    "version": "1.0.1",
+    "split": "legacy GroupShuffleSplit seed 42, test",
+    "n": 3207,
+    "positives": 1842
+  },
+  "metrics_calibrated": {
+    "auc": 0.9422872097139198,
+    "average_precision": 0.9626476504856593,
+    "accuracy": 0.872778297474275,
+    "sensitivity": 0.8756786102062974,
+    "specificity": 0.8688644688644689,
+    "precision": 0.9001116071428571,
+    "f1": 0.8877270225646671,
+    "brier": 0.09428448248265205,
+    "ece": 0.034046475038206535
+  },
+  "ci95_calibrated": {
+    "auc": {
+      "low": 0.9347307339479347,
+      "high": 0.9504343781615764,
+      "n_resamples": 1000
+    },
+    "ece": {
+      "low": 0.02778100553821014,
+      "high": 0.04643022710388329,
+      "n_resamples": 1000
+    },
+    "brier": {
+      "low": 0.08653200156222743,
+      "high": 0.10151501665308893,
+      "n_resamples": 1000
+    }
+  },
+  "metrics_raw_sigmoid": {
+    "auc": 0.9422864142733849,
+    "average_precision": 0.9626480169817047,
+    "accuracy": 0.8681010289990645,
+    "sensitivity": 0.8528773072747015,
+    "specificity": 0.8886446886446886,
+    "precision": 0.9117817759721416,
+    "f1": 0.8813464235624123,
+    "brier": 0.09290699804488262,
+    "ece": 0.021251585867937215
+  },
+  "auc_if_not_normalised": 0.7490200172610595,
+  "specificity_if_not_normalised": 0.0,
+  "claimed": {
+    "auc": 0.9424,
+    "auc_ci": [
+      0.9347,
+      0.9504
+    ],
+    "brier": 0.0943,
+    "ece": 0.034
+  },
+  "seconds": 72.9
+}
