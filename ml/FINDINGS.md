@@ -3,6 +3,19 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 12 Dec 2026: ECG-Image-Database D0 images are PTB-XL records from every fold
+
+D0's record IDs are PTB-XL ecg_ids: D0_000022's signal equals PTB-XL 00022_hr sample for sample (max difference 0).
+Of D0's 977 records, 779 are in PTB-XL training folds 1-8, 88 in fold 9 and 110 in fold 10 (listed from the Kaggle
+copy of the database, folds from ptbxl_database.csv).
+
+- Any diagnostic number on D0 images from a PTB-XL-trained model must use only the 110 fold-10 records (fold 9's 88
+  for choices), or it partly measures memorised training signals. Digitiser signal-quality numbers (SNR) on all 977
+  are fine but should say so. Worth checking how published image-ECG work on D0 handled this.
+- 110 records x 12 image variants is small: confidence intervals on fold-10-only results will be wide; D1 (Emory)
+  and D2 (Akershus) have no PTB-XL overlap and give external checks.
+- The digitiser benchmark (`feat/digitiser-bench`) samples D0 from fold 10 only and records each row's fold.
+
 ## 12 Dec 2026: The quality gate guards against the wrong things (gate vs real model harm)
 
 PTB-XL fold 10 (2158 records), damage added at 500 Hz, quality gate judged at 500 Hz, two pilot superdiagnostic
