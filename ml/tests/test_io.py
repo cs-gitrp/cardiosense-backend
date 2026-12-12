@@ -340,3 +340,25 @@ def test_reader_guesses_are_cautions():
     swapped[:, [0, 1]] = swapped[:, [1, 0]]  # I and II swapped: the limb leads no longer agree
     e = build({l: swapped[:, j] for j, l in enumerate(LEADS)}, 500, "t", units="mV")
     assert any("limb leads do not agree" in c for c in e.cautions)
+
+
+
+def test_only_brief_dropouts_are_filled():
+    x = realistic(fs=500).astype(np.float64)
+    y = x.copy()
+    y[1000:1020, 2] = np.nan      # 0.04 s dropout inside III: filled
+    y[600:, 0] = np.nan           # lead I stops after 1.2 s: left empty, not a flat line
+    e = build({l: y[:, j] for j, l in enumerate(LEADS)}, 500, "t", units="mV", derive_limb=False)
+    assert np.isfinite(e.signal[:, 2]).all()
+    assert np.isnan(e.signal[600:, 0]).all() and np.isfinite(e.signal[:600, 0]).all()
+    assert any("brief dropouts" in n for n in e.notes) and any("only partly recorded" in n for n in e.cautions)
+
+
+def test_wfdb_format_212_upload(tmp_path):
+    wfdb = pytest.importorskip("wfdb")
+    x = realistic(fs=500).astype(np.float64)
+    wfdb.wrsamp("rec212", fs=500, units=["mV"] * 12, sig_name=list(LEADS), p_signal=x, fmt=["212"] * 12,
+                adc_gain=[200.0] * 12, baseline=[0] * 12, write_dir=str(tmp_path))
+    e = read_ecg({"rec212.hea": (tmp_path / "rec212.hea").read_bytes(),
+                  "rec212.dat": (tmp_path / "rec212.dat").read_bytes()})
+    assert e.signal.shape == (5000, 12) and np.abs(e.signal - x).max() < 0.01  # 212 keeps 12 bits: 5 uV steps

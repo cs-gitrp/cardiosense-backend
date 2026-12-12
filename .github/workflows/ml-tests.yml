@@ -3,7 +3,7 @@ on:
   push:
     paths: ["ml/**", "api/**", ".github/workflows/ml-tests.yml"]
   pull_request:
-    paths: ["ml/**", "api/**"]
+    paths: ["ml/**", "api/**", ".github/workflows/ml-tests.yml"]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,7 +16,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -e "ml[test]" torch --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: pip install neurokit2 onnx onnxruntime onnxscript pyedflib fastapi python-multipart httpx matplotlib scipy
+      - run: pip install neurokit2 onnx onnxruntime onnxscript pyedflib wfdb fastapi python-multipart httpx matplotlib scipy
       - run: cd ml && pytest -q
       - run: pytest -q api/tests
   api-lean:

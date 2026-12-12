@@ -157,31 +157,33 @@ def _lead_issues(x: np.ndarray, fs: int, hi, lo) -> list[str]:
             issues.append("clipped")
         if span > 10:
             issues.append("implausible amplitude")
-        noise = np.std(filtfilt(*hi, x)) / (np.std(x) + 1e-9)
-        if noise > 0.5:
-            issues.append("very noisy")
+        if hi is not None:  # None below 100 Hz sampling: no band above 40 Hz to look at
+            noise = np.std(filtfilt(*hi, x)) / (np.std(x) + 1e-9)
+            if noise > 0.5:
+                issues.append("very noisy")
         wander = np.ptp(filtfilt(*lo, x))
         if wander > 1.5:
             issues.append("baseline wander")
     return issues
 
 
-MIN_STRETCH_SECONDS = 1.0  # a partly recorded lead is judged on its recorded stretches at least this long
+MIN_STRETCH_SECONDS = 2.0  # a partly recorded lead must be one recorded stretch at least this long (a printout: 2.5 s)
 
 
 def quality(sig: np.ndarray, fs: int = 500) -> dict:
     """Return per-lead problems and an overall verdict ('good', 'usable', 'unreadable').
 
-    A lead recorded only in part (a digitised 3x4 printout shows each lead for 2.5 s) is judged on each recorded
-    stretch of at least MIN_STRETCH_SECONDS, worst stretch counting; shorter fragments, or gaps shorter than that
-    between stretches, are dropouts: "missing samples". Fully recorded leads are judged exactly as before.
+    A lead recorded only in part (a digitised 3x4 printout shows each lead for 2.5 s) is judged on its recorded
+    stretch when it is one stretch of at least MIN_STRETCH_SECONDS; anything else (fragments, holes, too little) is
+    "missing samples". Fully recorded leads are judged exactly as before. Below 100 Hz sampling there is no band
+    above 40 Hz, so the noise check is skipped ("noise_check": "none").
     """
     from scipy.signal import butter
 
     problems: dict[str, list[str]] = {}
     not_recorded: list[str] = []
     partly: list[str] = []
-    hi = butter(2, 40, btype="high", fs=fs)
+    hi = butter(2, 40, btype="high", fs=fs) if fs >= 100 else None
     lo = butter(2, 0.5, btype="low", fs=fs)
     for j, name in enumerate(LEADS):
         x = np.asarray(sig[:, j], float)
@@ -195,12 +197,11 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
             partly.append(name)
             edges = np.flatnonzero(np.diff(np.r_[0, finite.astype(np.int8), 0]))
             runs = list(zip(edges[::2], edges[1::2]))
-            long = [(a, b) for a, b in runs if b - a >= MIN_STRETCH_SECONDS * fs]
-            short_gap = any(c - b_ < MIN_STRETCH_SECONDS * fs for (_, b_), (c, _) in zip(runs, runs[1:]))
-            # fragments or brief gaps are dropouts; long gaps between long stretches are a printout's layout
-            issues = ["missing samples"] if len(long) < len(runs) or not long or short_gap else []
-            for a, b in long:
-                issues += [i for i in _lead_issues(x[a:b], fs, hi, lo) if i not in issues]
+            if len(runs) == 1 and runs[0][1] - runs[0][0] >= MIN_STRETCH_SECONDS * fs:
+                a, b = runs[0]  # one stretch, as on a printout: judge what was recorded
+                issues = _lead_issues(x[a:b], fs, hi, lo)
+            else:  # fragments, holes or too little: the lead was not properly recorded
+                issues = ["missing samples"]
         if issues:
             problems[name] = issues
     serious = [k for k, v in problems.items() if any(i in ("flat line (lead off?)", "missing samples", "implausible amplitude", "clipped") for i in v)]
@@ -210,7 +211,7 @@ def quality(sig: np.ndarray, fs: int = 500) -> dict:
     # thresholds scale with the leads present: 3 and 6 of 12 (as validated); 1 of 1 for a single-lead recording
     n_present = 12 - len(not_recorded)
     # the noise check looks above 40 Hz; below 250 Hz sampling that band is thin or gone, so noise can go unseen
-    noise_check = "full" if fs >= 250 else "limited"
+    noise_check = "full" if fs >= 250 else ("limited" if fs >= 100 else "none")
     if n_present == 0:
         return {"verdict": "unreadable", "problems": {}, "n_leads_with_problems": 0, "not_recorded": not_recorded,
                 "partly_recorded": partly, "noise_check": noise_check}

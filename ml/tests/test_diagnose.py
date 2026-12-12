@@ -193,9 +193,9 @@ def test_diagnoser_refuses_what_it_cannot_read(bundle):
     gap = sig.copy()
     gap[:, 7] = np.nan
     r = d(_ecg(gap))
-    assert r["status"] == "refused" and "V2 is missing" in r["reason"]
+    assert r["status"] == "refused" and "V2 is not recorded" in r["reason"]
     gap[:, 8] = np.nan
-    assert "V2, V3 are missing" in d(_ecg(gap))["reason"]
+    assert "V2, V3 are not recorded" in d(_ecg(gap))["reason"]
     holes = sig.copy()
     holes[2000:2100, 2] = np.nan  # a few invalid samples inside the analysed part
     r = d(_ecg(holes))
@@ -237,7 +237,7 @@ def test_shipped_pilot_reads_the_demo_ecgs_sensibly():
     assert "NORM" not in flagged  # a bundle branch block is not a normal ECG
 
 
-def _masked_bundle(tmp):
+def _masked_bundle(tmp, with_val=True):
     from cardiosense_ml.diagnose import make_bundle
     from cardiosense_ml.nn.models import build
 
@@ -251,9 +251,11 @@ def _masked_bundle(tmp):
     rng = np.random.default_rng(1)
     for sc, noise in (("print3x4", 1.6), ("limb6", 2.0), ("lead1", 3.0)):  # fewer leads: worse separation
         z[f"test_logits_{sc}"] = (z["test_y"] * 2.0 + rng.normal(0, noise, z["test_y"].shape)).astype(np.float32)
+        if with_val:
+            z[f"val_logits_{sc}"] = (z["val_y"] * 2.0 + rng.normal(0, noise, z["val_y"].shape)).astype(np.float32)
     np.savez(d / "predictions.npz", **z)
-    b = make_bundle([d], tmp / "masked_out", name="m", version="0", n_boot=20)
-    return tmp / "masked_out", b
+    b = make_bundle([d], tmp / f"masked_out{int(with_val)}", name="m", version="0", n_boot=20)
+    return tmp / f"masked_out{int(with_val)}", b
 
 
 def test_registry_routes_partial_ecgs_to_the_lead_presence_aware_model(bundle, tmp_path):
@@ -298,3 +300,82 @@ def test_lead_scenarios():
     odd = x.copy()
     odd[:, 9] = np.nan
     assert lead_scenario(_ecg(odd)) == "other"
+
+
+
+def _printout(x):
+    p = np.full_like(x, np.nan)
+    n = len(x)
+    for j in range(12):
+        q = j // 3
+        p[q * n // 4:(q + 1) * n // 4, j] = x[q * n // 4:(q + 1) * n // 4, j]
+    p[:, 1] = x[:, 1]
+    return p
+
+
+def test_printouts_reach_the_lead_presence_aware_model_with_its_own_numbers(bundle, tmp_path):
+    from cardiosense_ml import conformal
+    from cardiosense_ml.diagnose import Diagnoser, Registry
+
+    tmp, _, _ = bundle
+    mdir, masked = _masked_bundle(tmp_path)
+    sc = masked["test"]["by_scenario"]["print3x4"]
+    assert len(sc["statements"]) == 3 and "0.1" in sc["conformal"]["fits"]
+    pr = _ecg(_printout(_real(10)))
+    r = Registry([tmp / "out", mdir])(pr)
+    assert r["model"]["name"] == "m" and r["leads"]["scenario"] == "print3x4", r
+    assert any("printout layout" in n for n in r["notes"])
+    probs = np.array([0.0] * 3)
+    for s_ in r["statements"]:
+        j = [x["code"] for x in masked["statements"]].index(s_["code"])
+        probs[j] = s_["probability"]
+        assert s_["threshold"] == sc["statements"][j]["threshold"] and s_["test_auc"] == sc["statements"][j]["test"]["auc"]
+    calls = conformal.predict(probs[None], sc["conformal"]["fits"]["0.1"])[0]
+    assert [s_["call"] for s_ in sorted(r["statements"], key=lambda s_: [x["code"] for x in masked["statements"]].index(s_["code"]))] == \
+        [{1: "present", 0: "absent", -1: "can't tell"}[int(c)] for c in calls]
+    plain = Diagnoser(tmp / "out")(pr)  # the plain model declines and says why
+    assert plain["status"] == "refused" and "only partly recorded" in plain["reason"]
+
+
+def test_without_scenario_fits_only_probabilities_are_shown(bundle, tmp_path):
+    from cardiosense_ml.diagnose import Diagnoser
+
+    mdir, masked = _masked_bundle(tmp_path, with_val=False)
+    assert masked["test"]["by_scenario"] is None
+    limb = _real(10)
+    limb[:, 6:] = np.nan
+    r = Diagnoser(mdir)(_ecg(limb))
+    assert r["leads"]["scenario"] == "limb6" and r["leads"]["test_macro_auc"] is None
+    assert all(s_["call"] is None and s_["threshold"] is None and not s_["flagged"] for s_ in r["statements"])
+    assert any("only probabilities are shown" in n for n in r["notes"])
+
+
+def test_scenario_needs_the_printout_positions_not_just_coverage():
+    from cardiosense_ml.diagnose import lead_scenario
+
+    x = _real(10)
+    sim = np.full_like(x, np.nan)
+    sim[:1250] = x[:1250]  # every lead in the first quarter, then lead II alone: not the staggered 3x4
+    sim[:, 1] = x[:, 1]
+    assert lead_scenario(_ecg(sim)) == "other"
+    assert lead_scenario(_ecg(_printout(x))) == "print3x4"
+    short = x.copy()
+    short[600:, 0] = np.nan  # lead I stops after 1.2 s: not "limb6" or "full"
+    short[:, 6:] = np.nan
+    assert lead_scenario(_ecg(short)) == "other"
+
+
+def test_a_broken_model_file_fails_at_load(bundle, tmp_path):
+    import hashlib
+    import shutil
+
+    from cardiosense_ml.diagnose import Diagnoser
+
+    src, _, _ = bundle
+    shutil.copytree(src / "out", tmp_path / "b")
+    (tmp_path / "b" / "model.onnx").write_bytes(b"not an onnx model")
+    bj = json.loads((tmp_path / "b" / "bundle.json").read_text())
+    bj["model_sha256"] = hashlib.sha256(b"not an onnx model").hexdigest()  # the hash matches, the model is junk
+    (tmp_path / "b" / "bundle.json").write_text(json.dumps(bj))
+    with pytest.raises(Exception):
+        Diagnoser(tmp_path / "b")

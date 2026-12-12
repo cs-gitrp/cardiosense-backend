@@ -101,3 +101,23 @@ def test_quality_judges_printout_leads_on_their_stretches():
     frag = printout.copy()
     frag[4000:4100, 0] = x[4000:4100, 0]  # a 0.2 s fragment beside lead I's stretch
     assert "missing samples" in quality(frag, 500)["problems"]["I"]
+    hole = x.copy()
+    hole[2000:2750, 4] = np.nan  # a 1.5 s hole in a lead recorded on both sides: not a layout
+    assert quality(hole, 500)["problems"]["aVL"] == ["missing samples"]
+    little = x.copy()
+    little[600:, 0] = np.nan  # only 1.2 s recorded
+    assert quality(little, 500)["problems"]["I"] == ["missing samples"]
+
+
+def test_quality_at_very_low_sampling_rates():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_io import realistic
+
+    from cardiosense_ml.measure import quality
+
+    for fs in (50, 60, 80, 100):
+        r = quality(realistic(fs=fs, seconds=10).astype(float), fs)
+        assert r["verdict"] in ("good", "usable") and r["noise_check"] == ("none" if fs < 100 else "limited"), (fs, r)

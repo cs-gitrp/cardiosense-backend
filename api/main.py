@@ -45,7 +45,7 @@ DISPLAY_MAX_SECONDS = 60.0
 MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL",
                                 Path(__file__).resolve().parents[1] / "ml" / "registry" / "superdiag-pilot-v0"))
 # more bundles (e.g. a lead-presence-aware one for ECGs with missing leads), comma-separated, after the primary
-EXTRA_MODEL_DIRS = [Path(d) for d in os.environ.get("CARDIOSENSE_EXTRA_MODELS", "").split(",") if d.strip()]
+EXTRA_MODEL_DIRS = [Path(d.strip()) for d in os.environ.get("CARDIOSENSE_EXTRA_MODELS", "").split(",") if d.strip()]
 
 
 def _clean(v):

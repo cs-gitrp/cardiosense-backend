@@ -16,6 +16,7 @@ LIMB = ("I", "II", "III", "aVR", "aVL", "aVF")
 MIN_SECONDS = 2.5        # shortest window the models read
 MAX_SECONDS = 600.0      # longer recordings are cut to the first 10 minutes
 MIN_FS, MAX_FS = 50.0, 10000.0
+MAX_FILL_SECONDS = 0.1   # dropouts up to this long, inside a lead, are interpolated; longer gaps stay not recorded
 MAX_ABS_MV = 1000.0      # beyond 1 V no electrode signal is physical: the file is corrupted
 
 # Notes that record a guess which, if wrong, changes what a model reads (time scale, lead identity, invented samples).
@@ -79,7 +80,8 @@ class ECG:
     @property
     def cautions(self) -> list[str]:
         """The notes that are guesses a reading depends on (see CAUTION_NOTES), plus filled-in gaps."""
-        return [n for n in self.notes if n.startswith(CAUTION_NOTES) or "filled by interpolation" in n]
+        return [n for n in self.notes if n.startswith(CAUTION_NOTES) or "filled by interpolation" in n
+                or "only partly recorded" in n]
 
     @property
     def missing(self) -> tuple[str, ...]:
@@ -134,13 +136,16 @@ def build(columns: dict[str, np.ndarray], fs: float, source: str, units: str | N
     if gaps > 0.2:
         raise ECGInputError(f"{gaps:.0%} of the samples are missing or not numbers.")
     if gaps > 0:
-        notes.append(f"{gaps:.1%} of samples were missing and were filled by interpolation.")
-        for j in range(12):
-            col = sig[:, j]
-            ok = np.isfinite(col)
-            if ok.any() and not ok.all():
-                idx = np.arange(n)
-                sig[:, j] = np.interp(idx, idx[ok], col[ok])
+        filled = _fill_dropouts(sig, int(MAX_FILL_SECONDS * fs))
+        if filled:
+            notes.append(f"{filled / sig[:, [LEADS.index(l) for l in mapped]].size:.1%} of samples were brief "
+                         f"dropouts (up to {MAX_FILL_SECONDS:g} s) and were filled by interpolation.")
+        left = (~np.isfinite(sig[:, [LEADS.index(l) for l in mapped]])).any(axis=0)
+        if left.any():
+            partial = [l for l, k in zip(mapped, left) if k]
+            notes.append(f"Lead{'s' if len(partial) > 1 else ''} {', '.join(partial)} "
+                         f"{'are' if len(partial) > 1 else 'is'} only partly recorded; the gaps are left empty, "
+                         "not filled in.")
 
     present = [j for j in range(12) if np.isfinite(sig[:, j]).all()]
     means, sds = np.nanmean(sig[:, present], axis=0), np.nanstd(sig[:, present], axis=0)
@@ -195,6 +200,23 @@ def _to_millivolts(sig: np.ndarray, units: str | None) -> tuple[float, str | Non
     raise ECGInputError(
         f"The signal amplitude ({amp:.3g}) does not look like an ECG in mV, uV or V. "
         "If the file holds normalised or scaled values, export it in millivolts.")
+
+
+def _fill_dropouts(sig: np.ndarray, max_len: int) -> int:
+    """Interpolate gaps of at most max_len samples that lie inside a lead (recorded on both sides). In place.
+    Returns the number of samples filled. Gaps at either end, or longer ones, are left as NaN: filling them would
+    invent signal (a lead that stops early would become a flat line)."""
+    filled = 0
+    for j in range(sig.shape[1]):
+        ok = np.isfinite(sig[:, j])
+        if ok.all() or not ok.any():
+            continue
+        edges = np.flatnonzero(np.diff(np.r_[1, ok.astype(np.int8), 1]))
+        for a, b in zip(edges[::2], edges[1::2]):  # [a, b) is a gap
+            if a > 0 and b < len(ok) and b - a <= max_len:
+                sig[a:b, j] = np.interp(np.arange(a, b), [a - 1, b], [sig[a - 1, j], sig[b, j]])
+                filled += b - a
+    return filled
 
 
 def _derive_limb_leads(sig: np.ndarray) -> tuple[np.ndarray, list[str]]:
