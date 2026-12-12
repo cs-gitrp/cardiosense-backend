@@ -19,3 +19,17 @@ jobs:
       - run: pip install neurokit2 onnx onnxruntime onnxscript pyedflib fastapi python-multipart httpx matplotlib scipy
       - run: cd ml && pytest -q
       - run: pytest -q api/tests
+  api-lean:
+    # the API must run on its own lean requirements (no PyTorch): catches a heavy import sneaking into serving
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r api/requirements-dev.txt
+      - run: python -c "import importlib.util as u; assert u.find_spec('torch') is None"
+      - run: pytest -q api/tests
