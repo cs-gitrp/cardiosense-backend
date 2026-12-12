@@ -33,7 +33,8 @@ CONFIG = {"width": 16, "kernel": 7, "epochs": 30, "batch": 64, "lr": 2e-3, "weig
 
 def intervals_ms(pos: dict, p_present: float) -> dict:
     """Intervals (ms) from boundary positions (samples at 500 Hz)."""
-    return {"pr_ms": 2.0 * (pos["qrs_on"] - pos["p_on"]) if p_present >= 0.5 else np.nan,
+    pr = 2.0 * (pos["qrs_on"] - pos["p_on"])
+    return {"pr_ms": pr if p_present >= 0.5 and 60 <= pr <= 400 else np.nan,  # same rule as the product
             "qrs_ms": 2.0 * (pos["qrs_off"] - pos["qrs_on"]), "qt_ms": 2.0 * (pos["t_off"] - pos["qrs_on"])}
 
 
@@ -225,7 +226,7 @@ def run(data_dir: str | Path, out: str | Path, cfg: dict | None = None, threads:
     _curves(history, out / "figures")
     payload = {"reference": "GE 12SL global fiducials and intervals (PTB-XL+ 1.0.1); training target is 12SL itself",
                "train": f"{len(tri)} records, PTB-XL folds 1-8 (alignment corr >= {CORR_MIN})",
-               "validation": f"{len(vai)} records, fold 9 (epoch choice)", "fold_10": "not loaded",
+               "validation": f"{len(vai)} records, fold 9 (epoch choice)", "fold_10": "beats loaded, never used (no labels, no choices)",
                "config": cfg, "parameters": n_params(model), "best_epoch": best["epoch"],
                "fold9_errors": val_err, "history": history}
     results.write(out, "delin_train", payload)

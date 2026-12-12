@@ -94,12 +94,12 @@ def combine(classical: dict, prep: dict | None, d: dict | None, mode: str = "hyb
         use_learned = mode == "learned"
         if mode == "hybrid":
             classical_ok = classical.get(k) is not None and np.isfinite(classical.get(k, np.nan))
-            if not np.isfinite(vals[k]):
-                # "no P waves" is the model's finding, not a doubt; any other missing value falls back
-                use_learned = (k == "pr_ms" and d["p_present"] < 0.5) or not classical_ok
-            else:
-                t = thr.get(k)  # None (JSON null) = never fall back
-                use_learned = not (unc[k] > (np.inf if t is None else float(t)) and classical_ok)
+            t = thr.get(k)  # None (JSON null) = never fall back; 0 = always the classical value
+            # a missing learned value (e.g. "no P waves") counts as the most uncertain, so the threshold decides
+            u = unc[k] if np.isfinite(vals[k]) else np.inf
+            use_learned = not (u > (np.inf if t is None else float(t)) and classical_ok)
+            if t is not None and float(t) == 0.0 and classical_ok:
+                use_learned = False
         if use_learned:
             out[k] = vals[k]
             info["source"][k] = "learned"

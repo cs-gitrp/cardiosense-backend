@@ -1,0 +1,23 @@
+{
+ "input": "float32 [1, 12, 640]: 12-lead median beat at 500 Hz, R at sample 250, per-lead median removed, divided by the beat's largest absolute value (delineation/beat.py)",
+ "outputs": "float32 [1, 7, 640]: logits for P on, QRS on, QRS off, T off (softmax over time), then P, QRS, T masks (sigmoid); p_logit [1, 1]: P waves present (sigmoid)",
+ "config": {
+  "width": 16,
+  "kernel": 7,
+  "epochs": 30,
+  "batch": 64,
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "sigma": 2.0,
+  "w_l1": 0.05,
+  "w_int": 0.05,
+  "w_seg": 0.5,
+  "w_p": 0.2,
+  "shift": 12,
+  "seed": 0
+ },
+ "bytes": 2223443,
+ "version": "delinnet-v1",
+ "trained_on": "PTB-XL folds 1-8 against GE 12SL global fiducials (PTB-XL+ 1.0.1); epoch chosen on fold 9",
+ "hybrid_thresholds_ms": {}
+}

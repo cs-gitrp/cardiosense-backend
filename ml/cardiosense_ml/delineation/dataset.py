@@ -1,7 +1,8 @@
 """Build the delineation training set on Kaggle: our median beat for every PTB-XL record, 12SL labels in its frame.
 
 Fold discipline: 12SL median beats (needed only to move the fiducials into our frame) are downloaded for folds 1-9
-only. Fold 10 gets no boundary labels at all; it is scored later on 12SL's *intervals*, exactly like measure_eval.py.
+only. Fold 10 gets no boundary labels (its 12SL fiducials sit in 12sl_global.csv but nothing reads them for
+training or any choice); it is scored later on 12SL's *intervals*, exactly like measure_eval.py.
 """
 from __future__ import annotations
 

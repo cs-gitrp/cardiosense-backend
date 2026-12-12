@@ -11,3 +11,4 @@
 *.mat binary
 *.edf binary
 *.hea text eol=lf
+*.pt filter=lfs diff=lfs merge=lfs -text

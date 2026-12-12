@@ -39,11 +39,14 @@ def run_record(sig: np.ndarray, fs: int = 500, model_path: str | None = None) ->
     out = {"classical": classical, "prep": None, "d": None}
     if not classical.get("ok"):
         return out
-    prep = prepare(sig, fs)
-    if prep["ok"]:
-        d = delineate(prep["beat"], onnx_runner(model_path or MODEL))
-        d.pop("seg", None)
-        out.update(prep={"beat": prep["beat"].astype(np.float16)}, d=d)
+    try:  # as in the product: if the model fails, the classical values stand
+        prep = prepare(sig, fs)
+        if prep["ok"]:
+            d = delineate(prep["beat"], onnx_runner(model_path or MODEL))
+            d.pop("seg", None)
+            out.update(prep={"beat": prep["beat"].astype(np.float16)}, d=d)
+    except Exception as e:
+        out["model_error"] = repr(e)[:120]
     return out
 
 
@@ -87,6 +90,37 @@ def errors(pred: pd.DataFrame, ref: pd.DataFrame, cols: dict, keys=KEYS, boot: i
             idx = rng.integers(0, len(a), (boot, len(a)))
             row["median_abs_error_ci95"] = [float(x) for x in np.percentile(np.median(a[idx], axis=1), [2.5, 97.5])]
             row["within_tolerance_ci95"] = [float(x) for x in np.percentile((a[idx] <= TOL[k]).mean(axis=1), [2.5, 97.5])]
+        out[k] = row
+    return out
+
+
+def paired(preds: dict, ref: pd.DataFrame, cols: dict, keys=KEYS, boot: int = 2000, seed: int = 0) -> dict:
+    """Every method on the same records (reference and all methods have a value), with paired bootstrap
+    differences, so a method that skips hard records cannot look better for it."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for k in keys:
+        err = {m: (preds[m][k].astype(float) - ref[cols[k]].astype(float)) for m in preds}
+        if k == "qrs_axis_deg":
+            err = {m: (e + 180) % 360 - 180 for m, e in err.items()}
+        common = pd.concat(err, axis=1).dropna()
+        row = {"n_common": int(len(common)), "n_reference": int(ref[cols[k]].notna().sum()), "tolerance": TOL[k]}
+        a = {m: common[m].abs().to_numpy() for m in preds}
+        for m in preds:
+            row[m] = {"median_abs_error": float(np.median(a[m])) if len(common) else None,
+                      "within_tolerance": float((a[m] <= TOL[k]).mean()) if len(common) else None}
+        if boot and len(common):
+            idx = rng.integers(0, len(common), (boot, len(common)))
+            diffs = {}
+            ms = list(preds)
+            for i, m1 in enumerate(ms):
+                for m2 in ms[i + 1:]:
+                    dm = np.median(a[m2][idx], axis=1) - np.median(a[m1][idx], axis=1)
+                    dw = (a[m2][idx] <= TOL[k]).mean(axis=1) - (a[m1][idx] <= TOL[k]).mean(axis=1)
+                    diffs[f"{m2}_minus_{m1}"] = {
+                        "median_abs_error_ci95": [float(x) for x in np.percentile(dm, [2.5, 97.5])],
+                        "within_tolerance_ci95": [float(x) for x in np.percentile(dw, [2.5, 97.5])]}
+            row["paired_differences"] = diffs
         out[k] = row
     return out
 
@@ -164,6 +198,19 @@ def run_ptbxl(data_dir: str | Path, out: str | Path, workers: int = 4, limit: in
         unc = pd.DataFrame([_unc(r) if r["d"] else {k: np.nan for k in KEYS} for r in recs[f]], index=ids[f])
         src = pd.DataFrame([(method_values(r, "hybrid", thr).get("delineation") or {}).get("source", {}) for r in recs[f]], index=ids[f])
         report[f"fold{f}"]["hybrid_share_classical"] = {k: float((src.get(k) == "classical").mean()) for k in KEYS}
+        # the targets are read here: same records for every method, plus within-tolerance over all records above
+        report[f"fold{f}"]["paired_12SL"] = paired(preds, sl.loc[ids[f]].reindex(ids[f]), REF_12SL,
+                                                   (*KEYS, "heart_rate_bpm", "qrs_axis_deg"), 2000 if f == 10 else 0)
+        report[f"fold{f}"]["model_errors"] = int(sum(1 for r in recs[f] if "model_error" in r))
+        if "P_Found_Global" in sl.columns:  # the "P waves present" output against 12SL's own P detection
+            pp = pd.Series([r["d"]["p_present"] if r["d"] else np.nan for r in recs[f]], index=ids[f])
+            ref_p = sl.loc[ids[f], "P_Found_Global"].reindex(ids[f])
+            ok = pp.notna() & ref_p.notna()
+            said, truth = (pp[ok] >= 0.5), (ref_p[ok] > 0)
+            report[f"fold{f}"]["p_waves_vs_12sl"] = {
+                "n": int(ok.sum()), "agreement": float((said == truth).mean()) if ok.any() else None,
+                "model_no_p_when_12sl_found_p": int((~said & truth).sum()),
+                "model_p_when_12sl_found_none": int((said & ~truth).sum())}
         for i in ids[f]:
             row = {"ecg_id": int(i), "fold": f}
             for m in METHODS:
