@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..data.wfdb_lite import read_record
+from ..data.wfdb_lite import read_header
 from ..io.ecg import LEADS, canonical_lead
 from . import digitisers as dg
 from . import metrics as mt
@@ -62,9 +62,23 @@ def image_path(base: str, source: str, record: str, suffix: str) -> str | None:
 
 
 def load_truth(base: str, source: str, record: str) -> tuple[np.ndarray, float]:
-    """True signal, [n, 12] float32 mV in LEADS order, and its sampling rate."""
-    sig, hdr = read_record(f"{base}/{source}/{record}/{record}")
-    out = np.full((sig.shape[0], 12), np.nan, np.float32)
+    """True signal, [n, 12] float64 mV in LEADS order, and its sampling rate.
+
+    Read directly from the format-16 .dat in float64 (as wfdb.rdsamp gives the Challenge code). Refuses units other
+    than mV and the WFDB invalid-sample value -32768, either of which would silently corrupt the reference.
+    """
+    head = Path(f"{base}/{source}/{record}/{record}.hea")
+    hdr = read_header(head)
+    lines = [ln.split() for ln in head.read_text().splitlines()[1: 1 + hdr.n_leads]]
+    units = {(ln[2].split("/", 1)[1] if "/" in ln[2] else "mV").lower() for ln in lines}
+    if units != {"mv"} or set(hdr.formats) != {"16"}:
+        raise ValueError(f"{record}: units {units}, formats {set(hdr.formats)}; expected mV, format 16")
+    raw = np.fromfile(head.with_name(hdr.file or f"{record}.dat"), dtype="<i2", offset=hdr.byte_offset)
+    raw = raw[: (raw.size // hdr.n_leads) * hdr.n_leads].reshape(-1, hdr.n_leads)
+    if (raw == -32768).any():
+        raise ValueError(f"{record}: contains the WFDB invalid-sample value")
+    sig = (raw.astype(np.float64) - np.asarray(hdr.baselines, np.float64)) / np.asarray(hdr.gains, np.float64)
+    out = np.full((sig.shape[0], 12), np.nan, np.float64)
     seen = set()
     for j, name in enumerate(hdr.leads):
         lead = canonical_lead(name)
@@ -140,7 +154,7 @@ def _score_item(args) -> tuple[dict | None, list[dict], np.ndarray | None]:
             x = None
             if npz.exists():
                 z = np.load(npz)
-                x = dg.from_oxford({k: z[k] for k in z.files if k != "_meta"}, true.shape[0], fs)
+                x = dg.from_oxford({k: z[k] for k in z.files if k != "_meta"}, true.shape[0], fs, src["layout"])
                 status = "ok" if x is not None else "no_output"
             else:
                 status = "no_output" if err.exists() else "not_run"  # not_run: stopped by the time budget
@@ -152,12 +166,29 @@ def _score_item(args) -> tuple[dict | None, list[dict], np.ndarray | None]:
         return None, [], None  # not a result: the item is left for a later run
     est = dg.combine_pages(per_page) if it["source"] == "D2" else per_page[""]
     mask = dg.printed_mask(src["layout"], true.shape[0], fs)
+    if it["source"] == "D2":  # a page absent from the database is not the tool's failure: its leads are not scored
+        for pg, st in page_status.items():
+            if st == "image_missing":
+                for lead in (dg.LIMB_LEADS if pg == "l" else dg.CHEST_LEADS):
+                    mask[:, LEADS.index(lead)] = False
     m = mt.score(true, est, mask, fs, LEADS)
     status = "ok" if est is not None else ("image_missing" if statuses == {"image_missing"} else "no_output")
     row = {"tool": tool_name, "seed": seed, "key": it["key"], "source": it["source"], "record": it["record"],
            "variant": it["variant"], "status": status, "page_status": page_status,
            "chunk_seconds_per_image": secs_per_image, **m}
     return row, pages, (est.astype(np.float32) if est is not None else None)
+
+
+def run_broke(tool_name: str, res: dict) -> bool:
+    """True when a tool run itself broke, so its missing outputs are not results (they are retried later).
+
+    Open-ECG-Digitizer exits 1 whenever any image failed (each such failure is logged and is a result); any other
+    exit code (killed, out of memory) or an uncaught traceback means the run broke. The Oxford driver writes an
+    .npz or an .error.txt per image it attempted, so images it never reached are 'not_run' whatever its exit code.
+    """
+    if tool_name != "open-ecg-digitizer":
+        return False
+    return res.get("returncode") not in (0, 1) or "Traceback" in res.get("log_tail", "")
 
 
 def run(base: str, tool_name: str, items: list[dict], seeds: tuple[int, ...], out: str | Path, group: str,
@@ -203,7 +234,9 @@ def run(base: str, tool_name: str, items: list[dict], seeds: tuple[int, ...], ou
                     res = tools.run_oxford(tool, images, tmp, threads=workers, disable_tta=not oxford_tta,
                                            time_budget_s=max(60.0, budget_s - (time.time() - t_start)))
                 secs = time.time() - t0
-                crashed = "Traceback" in res.get("log_tail", "") and tool_name == "open-ecg-digitizer"
+                # Open-ECG-Digitizer exits 1 when any image failed (each failure is logged and is a result); any
+                # other code (killed, out of memory) or an uncaught traceback means the run itself broke
+                crashed = run_broke(tool_name, res) if images else False
                 if crashed:
                     print("TOOL CRASHED\n" + res["log_tail"], flush=True)
                 log["chunks"].append({"seed": seed, "start": c0, "n_images": len(images), "seconds": round(secs, 1),
@@ -252,20 +285,24 @@ def load_signals(signal_dir: str | Path, tool: str, seed: int) -> dict[str, np.n
     return out
 
 
-def seed_variability(out: str | Path, tool: str, seeds: tuple[int, ...], items: list[dict],
-                     reference: dict[str, np.ndarray] | None = None) -> list[dict]:
+def seed_variability(dirs: list[str | Path], tool: str, seeds: tuple[int, ...], items: list[dict],
+                     reference: dict[str, np.ndarray] | None = None, out: str | Path | None = None) -> list[dict]:
     """Between-seed variation of the digitised signal, per item, over the printed window.
 
+    dirs: job output folders holding signals/ and metrics.jsonl (the seeds may come from different jobs).
     mean_sd_mv: SD across seeds (ddof=1) at each printed sample finite in every seed, averaged over samples and
     leads. mean_pair_rms_mv: RMS difference between two seeds' outputs, averaged over pairs. snr_range_db: max - min
-    of the item's mean SNR across seeds. reference: another run's signals for the first seed (reproducibility).
+    of the item's mean SNR across seeds. reference: another run's signals of the first seed on the same images
+    (reproducibility across sessions). Rows are appended to out/seed_variability.jsonl when out is given.
     """
-    out = Path(out)
-    sig = {s: load_signals(out / "signals", tool, s) for s in seeds}
+    sig = {s: {} for s in seeds}
     metrics = {}
-    for r in _read_rows(out / "metrics.jsonl"):
-        if r["tool"] == tool:
-            metrics[(r["seed"], r["key"])] = r
+    for d in map(Path, dirs):
+        for s in seeds:
+            sig[s].update(load_signals(d / "signals", tool, s))
+        for r in _read_rows(d / "metrics.jsonl"):
+            if r["tool"] == tool and r["seed"] in seeds:
+                metrics[(r["seed"], r["key"])] = r
     rows = []
     for it in items:
         k = it["key"]
@@ -294,8 +331,11 @@ def seed_variability(out: str | Path, tool: str, seeds: tuple[int, ...], items: 
             row["seed42_matches_main_max_abs_mv"] = float(np.nanmax(d)) if same_nan and np.isfinite(d).any() else (
                 0.0 if same_nan else float("inf"))
         rows.append(row)
-    _append(out / "seed_variability.jsonl", rows)
+    if out is not None:
+        _append(Path(out) / "seed_variability.jsonl", rows)
     return rows
+
+
 
 
 def _read_rows(path: Path) -> list[dict]:
@@ -304,22 +344,38 @@ def _read_rows(path: Path) -> list[dict]:
     return [json.loads(ln) for ln in Path(path).read_text().splitlines() if ln.strip()]
 
 
-# The sample, fixed before any result was seen (numpy default_rng(2026) over sorted record IDs):
-SAMPLE = {
-    "D0": {"records": 60, "variants": D0_VARIANTS},   # PTB-XL: all 10 image variants (01 and 14 are PDFs)
-    "D1": {"records": 60, "variants": D1_VARIANTS},   # Emory: all 4 image variants (01 is a PDF)
-    "D2": {"records": None, "variants": D2_VARIANTS},  # Akershus: all 266 ECGs, scanner + two phones, both pages
+# The sample. Sized from the probe job's timings on a Kaggle CPU (Open-ECG-Digitizer about 85 s per image or page;
+# Oxford about 4 min per scan-sized image without test-time mirroring, 13 min per phone photo) so that every job stays
+# under about 3 h; fixed before any benchmark result was seen. Records: numpy default_rng(2026) over sorted IDs.
+SAMPLE = {"D0": 20, "D1": 20, "D2": 24}
+SHARDS = {  # job shard -> (source, slice of the sampled records, variants)
+    "d0a": ("D0", slice(0, 10), D0_VARIANTS),   # PTB-XL: all 10 image variants (01 and 14 are PDFs)
+    "d0b": ("D0", slice(10, 20), D0_VARIANTS),
+    "d1": ("D1", slice(0, 20), D1_VARIANTS),    # Emory: all 4 image variants (01 is a PDF)
+    "d2a": ("D2", slice(0, 12), D2_VARIANTS),   # Akershus: scanner + two phones, limb and chest page each
+    "d2b": ("D2", slice(12, 24), D2_VARIANTS),
 }
-SEED_SUBSET = {"source": "D0", "records": 30, "variants": ("02", "04", "06", "10"), "seeds": (42, 43, 44)}
+# Seed variation (Open-ECG-Digitizer only): seeds 43 and 44 on these images; seed 42 (the tool's default) comes from
+# the main run of the same images (shard d0a), so the three seeds are compared on identical inputs.
+SEED_SUBSET = {"source": "D0", "records": slice(0, 10), "variants": ("02", "04", "06", "10"), "seeds": (43, 44)}
+# Oxford (CPU-feasible sample only; no test-time mirroring, see job_digit_oxford.py): clean and scanned prints of 8
+# records, phone photos of 4. The tool is deterministic; its runs are filed under seed 42 like the main runs.
+OXFORD_SUBSET = [("D0", slice(0, 8), ("02", "04")), ("D0", slice(0, 4), ("06", "10"))]
 
 
-def standard_items(base: str, source: str) -> list[dict]:
-    s = SAMPLE[source]
-    return plan_items(base, source, sample_records(base, source, s["records"]), s["variants"])
+def shard_items(base: str, shard: str) -> list[dict]:
+    source, sl, variants = SHARDS[shard]
+    return plan_items(base, source, sample_records(base, source, SAMPLE[source])[sl], variants)
 
 
 def seed_items(base: str) -> list[dict]:
-    """The seed subset: the first 30 (sorted) of the 60 sampled D0 records, so seed 42 repeats main-run images."""
     s = SEED_SUBSET
-    recs = sample_records(base, s["source"], SAMPLE[s["source"]]["records"])[: s["records"]]
-    return plan_items(base, s["source"], recs, s["variants"])
+    return plan_items(base, s["source"], sample_records(base, s["source"], SAMPLE[s["source"]])[s["records"]],
+                      s["variants"])
+
+
+def oxford_items(base: str) -> list[dict]:
+    out = []
+    for source, sl, variants in OXFORD_SUBSET:
+        out += plan_items(base, source, sample_records(base, source, SAMPLE[source])[sl], variants)
+    return out

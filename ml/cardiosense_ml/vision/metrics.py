@@ -18,8 +18,8 @@ What the Challenge does, per record and per lead (and what this module repeats):
    missing output is penalised. No overlap at all gives 0 dB. The Challenge score is the mean over all (record, lead)
    pairs (`np.nanmean`).
 
-Version note: the commit that scored the 2024 Challenge (9af7dfb, Aug 2024) shifts a late signal by prepending NaNs to
-the whole estimate. A later edit ("Clarify shift", 1a51354, 17 Oct 2025) changed that line to
+Version note: the scoring code of the 2024 Challenge (helper_code.py as of 733b003, 21 Aug 2024; unchanged at 9af7dfb,
+13 Sep 2024) shifts an early estimate (negative offset) later by prepending NaNs to the whole estimate. A later edit ("Clarify shift", 1a51354, 17 Oct 2025) changed that line to
 `concatenate((nan * ones(k), x_est[:-offset_hz]))`, which for a negative offset keeps only the first k samples (k = the
 shift), not the first n - k: an estimate that needs shifting right is then mostly discarded and scores near 0 dB.
 `variant="2024"` (default) reproduces the scored version; `variant="head"` reproduces the current repository code,
@@ -28,9 +28,11 @@ bug included, so its effect can be measured.
 Printed window: on a paper ECG each lead is printed only for part of the recording (GE 3x4: 2.5 s per lead plus a
 10 s lead II strip). The reference is set to NaN outside the printed window before scoring, so samples a digitiser
 could never see neither count as signal nor as missing output (the Challenge's own references are masked the same
-way: ecg-image-kit `--mask_unplotted_samples`). The estimate is cut to the same window, because the Challenge's
-alignment sets its amplitude quantisation from the estimate's min and max, so values outside the window would
-otherwise change the score; both adapters already return NaN outside the printed window, so for them this is a no-op.
+way: ecg-image-kit `--mask_unplotted_samples`). Our choice, which departs from the Challenge (it masks only the
+reference): the estimate is cut to the same window, because the Challenge's alignment sets its amplitude quantisation
+from the estimate's min and max, so values a tool writes outside the printed window (for example a lead it fills from
+a rhythm row) would otherwise change the score, and could be shifted into the window. For the Oxford adapter and for
+Open-ECG-Digitizer's 3x4 and 6x1 outputs the estimate is already NaN outside the window, so the cut changes nothing.
 """
 from __future__ import annotations
 
@@ -61,13 +63,14 @@ def _fft_correlate(A_ref, A_est):
 
 
 def _offsets(x_ref, x_est, num_quant_levels: int = NUM_QUANT_LEVELS, smooth: bool = True, sigma: float = 0.5,
-             crop: bool = True) -> tuple[int, float]:
+             crop: bool = False) -> tuple[int, float]:
     """The offset estimate of helper_code.align_signals: (horizontal [samples], vertical [mV]).
 
-    crop=True works on the columns where either signal has a sample, plus a margin wider than the Gaussian kernel
-    (radius 2 for sigma 0.5): every other column is all zero in both binary images, so the cross-correlation values
-    at every lag, and so the peak, are the same; it is 4x faster for a 2.5 s lead in a 10 s record. Checked against
-    crop=False in the tests and on the benchmark's real outputs.
+    crop=True (not the default) works on the columns where either signal has a sample, plus a margin wider than the
+    Gaussian kernel: the cross-correlation values are mathematically the same at every lag and it is 4x faster for a
+    2.5 s lead, but where the correlation has exact ties (a flat, constant estimate) the peak is decided by FFT
+    round-off, which depends on the FFT size, so the chosen offset can differ from the official code's. The default
+    (crop=False) is the official computation.
     """
     min_amp = min(np.nanmin(x_ref), np.nanmin(x_est))
     max_amp = max(np.nanmax(x_ref), np.nanmax(x_est))
@@ -104,7 +107,7 @@ def _shift(x_est, offset_hz: int, offset_vt: float, variant: str = "2024"):
 
 
 def align_signals(x_ref, x_est, num_quant_levels: int = NUM_QUANT_LEVELS, smooth: bool = True, sigma: float = 0.5,
-                  variant: str = "2024", crop: bool = True):
+                  variant: str = "2024", crop: bool = False):
     """Port of helper_code.align_signals. Returns (shifted estimate, horizontal offset [samples], vertical [mV])."""
     x_ref = np.asarray(x_ref, dtype=np.float64)
     x_est = np.asarray(x_est, dtype=np.float64)
@@ -154,7 +157,7 @@ def compute_snr(x_ref, x_est, keep_nans: bool = True, signal_median: bool = Fals
     return float(snr), float(p_signal), float(p_noise)
 
 
-def challenge_lead(ref, est, fs: float, no_shift: bool = False, variant: str = "2024", crop: bool = True) -> dict:
+def challenge_lead(ref, est, fs: float, no_shift: bool = False, variant: str = "2024", crop: bool = False) -> dict:
     """One lead exactly as evaluate_model.py scores it. `ref`/`est` are 1-D mV arrays (NaN = no value).
 
     Also returns `snr_head` (the same offsets applied with the current repository's shift code) and the shifted

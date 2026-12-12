@@ -94,7 +94,7 @@ def build(rows: list[dict], pages: list[dict], seedvar: list[dict], runs: list[d
     out = {
         "conventions": {
             "item": "D0/D1: one image; D2: one ECG = limb page + chest page of the same capture variant",
-            "image_value": "mean over 12 leads, each scored only over the time window printed on the page",
+            "image_value": "mean over the leads with a defined SNR, each scored only over the time window printed on the page (a lead whose D2 page image is missing from the database is not scored; an exact copy would score NaN in the Challenge code)",
             "snr": "PhysioNet Challenge 2024 SNR (helper_code.py at 9af7dfb, the scored version): alignment within "
                    "0.5 s and 1 mV, alpha penalty for missing samples, 0 dB when nothing is output",
             "snr_head": "same, with the current evaluation-2024 head (1a51354, Oct 2025), whose shift code drops "

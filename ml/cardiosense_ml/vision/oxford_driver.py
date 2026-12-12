@@ -4,15 +4,17 @@ Run with the Oxford venv's interpreter, working directory = the tool's repositor
 `src.run.digitize` from there). This file does not import cardiosense_ml.
 
 It repeats the body of the tool's `src.run.digitize.run()` for each image (rotation by Hough lines, nnU-Net lead
-segmentation, per-lead vectorisation, the tool's own out-of-range normalisation), with three differences that do not
-change the digitised values:
+segmentation, per-lead vectorisation, the tool's own out-of-range normalisation). The per-lead values it saves are the
+ones the tool computes; three things differ from running the tool's CLI, and the second one changes what is scored
+(in the tool's favour), so it is stated wherever results are reported:
 
 1. The nnU-Net is loaded once, in-process, with the same settings as the tool's `nnUNetv2_predict -f all -tr
    nnUNetTrainer -c 2d -p nnUNetPlans` call (checkpoint_final, tile step 0.5, Gaussian weighting, mirroring on unless
    `--disable-tta`), and it reads the rotated image through the same PNG round trip and image reader.
-2. The per-lead vectors are saved as they are (2.5 s or 10 s long). The tool's `run()` would pad short leads with NaN
-   at the END of a 10 s array and then write NaN as 0 mV (`np.nan_to_num`), so "not recovered" could not be told
-   from 0 mV; placing each lead in its printed time window is left to `cardiosense_ml.vision.digitisers`.
+2. The per-lead vectors are saved as they are (2.5 s or 10 s long). The tool's `run()` would pad every short lead
+   with NaN at the END of a 10 s array (so aVR..V6 would sit at 0-2.5 s, not in their printed columns, and score about
+   0 dB) and then write NaN as 0 mV (`np.nan_to_num`), so "not recovered" could not be told from 0 mV. Here NaN stays
+   NaN and `cardiosense_ml.vision.digitisers.from_oxford` places each short lead in its printed GE column.
 3. Images are decoded as RGB (`ImageReadMode.RGB`) so grayscale scans do not crash the tool's RGB-only Hough step;
    colour images decode identically. The tool's own loop only reads `.png`; JPEG files decode to the same pixels a
    PNG copy would hold.

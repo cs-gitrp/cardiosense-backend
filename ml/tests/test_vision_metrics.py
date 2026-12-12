@@ -164,7 +164,7 @@ def test_shape_mismatch_is_an_error():
 
 
 def test_cropped_alignment_equals_full_alignment():
-    """The crop to non-empty columns is a speed-up only (also checked on 300 random cases against the official code)."""
+    """The optional crop gives the official offsets on ordinary estimates (300 random noisy cases checked by hand)..."""
     rng = np.random.default_rng(5)
     for k in range(4):
         ref = np.full(5000, np.nan)
@@ -175,3 +175,18 @@ def test_cropped_alignment_equals_full_alignment():
         a = M.align_signals(ref, est, crop=True)
         b = M.align_signals(ref, est, crop=False)
         assert a[1] == b[1] and a[2] == pytest.approx(b[2], abs=1e-12)
+
+
+def test_default_alignment_is_the_official_computation_even_for_flat_estimates():
+    """...but a flat estimate gives exact correlation ties that FFT round-off breaks: only the uncropped default
+    reproduces the official code there. Golden values from helper_code.py (2024 version) on these inputs."""
+    ref = np.full(5000, np.nan)
+    ref[1250:2500] = REF[1250:2500]
+    for level, vt, snr in ((0.0, -0.7949930884020159, -3.937329642316843), (0.3, -0.49933450180622485,
+                                                                              -3.9685114641933694)):
+        est = np.full(5000, np.nan)
+        est[1250:2500] = level
+        c = M.challenge_lead(ref, est, FS)
+        assert c["shift_samples"] == 14 and c["shift_mv"] == pytest.approx(vt, abs=1e-12)
+        assert c["snr"] == pytest.approx(snr, abs=1e-9)
+        assert M.align_signals(ref, est, crop=True)[1] != 14  # the crop picks another tied peak

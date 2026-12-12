@@ -1,7 +1,8 @@
-"""Kaggle CPU job (internet on): Open-ECG-Digitizer (Akershus) with seeds 42, 43, 44 on the seed subset
-(bench.SEED_SUBSET: 30 D0 records x 4 variants), then the between-seed variation per item.
+"""Kaggle CPU job (internet on): Open-ECG-Digitizer (Akershus) with seeds 43 and 44 on the seed subset
+(bench.SEED_SUBSET; seed 42 of the same images comes from shard d0a), plus seed 42 again on the first 8 images to
+check that a run reproduces across Kaggle sessions.
 
-Output /kaggle/working/digit: signals/*.npz per seed, metrics.jsonl, seed_variability.jsonl, run_*.json.
+Output /kaggle/working/digit: signals/*.npz per seed, metrics.jsonl, run_*.json.
 """
 import glob
 import os
@@ -14,8 +15,8 @@ from cardiosense_ml.vision import bench  # noqa: E402
 
 base = bench.database_root()
 items = bench.seed_items(base)
-seeds = bench.SEED_SUBSET["seeds"]
-print(len(items), "items x", len(seeds), "seeds", flush=True)
-bench.run(base, "open-ecg-digitizer", items, seeds, "/kaggle/working/digit", group="seeds", budget_s=2.75 * 3600,
+print(len(items), "items", flush=True)
+bench.run(base, "open-ecg-digitizer", items[:8], (42,), "/kaggle/working/digit", group="repro", budget_s=2.8 * 3600,
           t_start=T0)
-bench.seed_variability("/kaggle/working/digit", "open-ecg-digitizer", seeds, items)
+bench.run(base, "open-ecg-digitizer", items, bench.SEED_SUBSET["seeds"], "/kaggle/working/digit", group="seeds",
+          budget_s=2.8 * 3600, t_start=T0)

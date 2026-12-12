@@ -99,7 +99,7 @@ def test_seed_variability(tmp_path):
         rows.append({"tool": "open-ecg-digitizer", "seed": s, "key": "D0_000001_02", "mean_snr": 10 + eps * 100})
     (out / "metrics.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     ref = {"D0_000001_02": np.where(mask, base_sig, np.nan).astype(np.float32)}
-    res = bench.seed_variability(out, "open-ecg-digitizer", (42, 43, 44), items, reference=ref)
+    res = bench.seed_variability([out], "open-ecg-digitizer", (42, 43, 44), items, reference=ref, out=out)
     a, b = res
     assert a["n_seeds_with_output"] == 3 and b["n_seeds_with_output"] == 0
     assert a["mean_sd_mv"] == pytest.approx(0.01, rel=1e-3)          # SD of (0, +e, -e) with ddof=1 is e
@@ -183,3 +183,69 @@ def test_score_item_d2_merges_pages(db, tmp_path):
     assert row["status"] == "ok" and {p["page"]: p["status"] for p in pages} == {"l": "ok", "p": "no_output"}
     assert row["recovered"][:6] == [1.0] * 6 and row["recovered"][6:] == [0.0] * 6
     assert min(row["snr"][:6]) > 25 and row["snr"][6:] == [0] * 6
+
+
+def test_missing_d2_page_is_not_charged_to_the_tool(db, tmp_path):
+    base, _ = db
+    base = str(base)
+    true, _ = bench.load_truth(base, "D2", "D2_000001")
+    tmp = tmp_path / "toolout_missing"
+    tmp.mkdir()
+    it = bench.plan_items(base, "D2", ["D2_000001"], ("00",))[0]
+    it["pages"]["p"] = None  # the chest page image does not exist
+    page = np.full_like(true, np.nan)
+    page[:, :6] = true[:, :6] + 0.01 * np.cos(np.arange(5000))[:, None]
+    _ahus_csv(tmp / "D2_000001_limb_00_timeseries_canonical.csv", page)
+    row, _, _ = bench._score_item((base, "open-ecg-digitizer", 42, it, str(tmp), False, 1.0))
+    assert row["status"] == "ok" and row["page_status"] == {"l": "ok", "p": "image_missing"}
+    assert min(row["snr"][:6]) > 25 and all(np.isnan(row["snr"][6:]))  # chest leads not scored at all
+    assert row["mean_snr"] == pytest.approx(np.mean(row["snr"][:6]))
+
+
+def test_run_broke_only_for_real_crashes():
+    assert not bench.run_broke("open-ecg-digitizer", {"returncode": 0, "log_tail": ""})
+    assert not bench.run_broke("open-ecg-digitizer", {"returncode": 1, "log_tail": "Error processing x.png: boom"})
+    assert bench.run_broke("open-ecg-digitizer", {"returncode": -9, "log_tail": ""})        # killed, no traceback
+    assert bench.run_broke("open-ecg-digitizer", {"returncode": 1, "log_tail": "Traceback (most recent call last)"})
+    assert not bench.run_broke("oxford-ecg-digitiser", {"returncode": -9, "log_tail": ""})  # per-image files decide
+
+
+def test_oxford_output_on_a_6x1_page_is_refused(db, tmp_path):
+    base, _ = db
+    tmp = tmp_path / "toolout_ox"
+    tmp.mkdir()
+    it = bench.plan_items(str(base), "D2", ["D2_000001"], ("00",))[0]
+    np.savez_compressed(tmp / "D2_000001_limb_00.npz", _meta="{}", I=np.zeros(1250))
+    with pytest.raises(ValueError):
+        bench._score_item((str(base), "oxford-ecg-digitiser", 42, it, str(tmp), False, 1.0))
+
+
+def test_load_truth_refuses_wrong_units_and_invalid_samples(tmp_path):
+    s = np.random.default_rng(3).normal(0, 0.5, (2500, 12)).astype(np.float32)
+    _write_record(tmp_path / "DU" / "DU_000001", "DU_000001", s, 250, unit="uV")
+    with pytest.raises(ValueError, match="units"):
+        bench.load_truth(str(tmp_path), "DU", "DU_000001")
+    s[10, 3] = -32.768  # stored as -32768
+    _write_record(tmp_path / "DV" / "DV_000001", "DV_000001", s, 250)
+    with pytest.raises(ValueError, match="invalid"):
+        bench.load_truth(str(tmp_path), "DV", "DV_000001")
+
+
+def test_shards_partition_the_sample(db):
+    base, _ = db
+    bench_sample = dict(bench.SAMPLE)
+    try:
+        bench.SAMPLE["D0"] = 4  # the fixture has 5 D0 records
+        bench.SHARDS["t1"], bench.SHARDS["t2"] = ("D0", slice(0, 2), ("02",)), ("D0", slice(2, 4), ("02",))
+        a, b = bench.shard_items(str(base), "t1"), bench.shard_items(str(base), "t2")
+        recs = bench.sample_records(str(base), "D0", 4)
+        assert [it["record"] for it in a + b] == recs and not {it["key"] for it in a} & {it["key"] for it in b}
+    finally:
+        bench.SAMPLE.clear()
+        bench.SAMPLE.update(bench_sample)
+        bench.SHARDS.pop("t1", None)
+        bench.SHARDS.pop("t2", None)
+    # the seed subset is a subset of shard d0a's images (seed 42 of those images comes from that shard)
+    d0a = bench.SHARDS["d0a"]
+    assert d0a[0] == bench.SEED_SUBSET["source"] and set(bench.SEED_SUBSET["variants"]) <= set(d0a[2])
+    assert bench.SEED_SUBSET["records"].stop <= d0a[1].stop
