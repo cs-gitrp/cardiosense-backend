@@ -77,12 +77,13 @@ def measure(sig: np.ndarray, fs: int = 500, params: dict | None = None) -> dict:
     win = slice(r0 - int(0.12 * fs), r0 + int(0.16 * fs))
     peak = v[win].max()
     thr = base + prm["qrs_thr"] * (peak - base)
-    on = r0
-    while on > r0 - int(0.12 * fs) and v[on - 1] > thr:
-        on -= 1
-    off = r0
-    while off < r0 + int(0.16 * fs) and v[off] > thr:
-        off += 1
+    # scan in from the window edges: the first and last points above threshold bound the QRS
+    # (scanning out from R would stop at the R apex, where the slope is briefly zero)
+    lo, hi = r0 - int(0.12 * fs), r0 + int(0.16 * fs)
+    above = np.where(v[lo:hi] > thr)[0]
+    if not len(above):
+        return {"ok": False, "reason": "QRS boundaries not found"}
+    on, off = lo + int(above[0]), lo + int(above[-1]) + 1
     # T end: tangent at the steepest descent after the T peak, in the lead with the largest T wave
     t_lo, t_hi = off + int(0.08 * fs), min(len(beat) - 2, r0 + int(min(0.55, 0.7 * rr) * fs))
     t_end = np.nan
