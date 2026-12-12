@@ -1,0 +1,189 @@
+"""Model bundles and the served diagnosis step."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from cardiosense_ml.diagnose import MIN_VAL_POSITIVES, f1_threshold
+
+ML = Path(__file__).resolve().parents[1]
+PILOT = ML / "registry" / "superdiag-pilot-v0"
+
+
+def _brute_f1_threshold(y, p):
+    best, best_t = -1.0, None
+    for t in sorted(set(p.tolist()), reverse=True):  # highest cut-off first, so ties keep the higher one
+        flag = p >= t
+        tp = (flag & y).sum()
+        f1 = 2 * tp / (flag.sum() + y.sum())
+        if f1 > best + 1e-12:
+            best, best_t = f1, t
+    return best_t
+
+
+def test_f1_threshold_matches_brute_force_with_ties():
+    rng = np.random.default_rng(0)
+    for trial in range(30):
+        n = int(rng.integers(40, 300))
+        y = rng.random(n) < rng.uniform(0.1, 0.6)
+        if y.sum() < MIN_VAL_POSITIVES or y.all():
+            continue
+        p = np.clip(y * rng.uniform(0, 0.4) + rng.random(n) * 0.7, 0, 1)
+        if trial % 2:
+            p = np.round(p, 1)  # heavy ties
+        assert f1_threshold(y, p) == pytest.approx(_brute_f1_threshold(y, p)), trial
+
+
+def test_f1_threshold_needs_enough_positives():
+    y = np.zeros(200, bool)
+    y[: MIN_VAL_POSITIVES - 1] = True
+    assert f1_threshold(y, np.linspace(0, 1, 200)) is None
+    assert f1_threshold(np.ones(50, bool), np.linspace(0, 1, 50)) is None
+    y[: MIN_VAL_POSITIVES] = True
+    assert f1_threshold(y, np.r_[np.ones(MIN_VAL_POSITIVES), np.zeros(200 - MIN_VAL_POSITIVES)]) == 1.0
+
+
+torch = pytest.importorskip("torch")
+ort = pytest.importorskip("onnxruntime")
+
+
+def _fake_run(tmp_path, seed, classes=("MI", "NORM", "STTC"), n_val=300, n_test=300):
+    from cardiosense_ml.nn.models import build
+
+    torch.manual_seed(seed)
+    m = build("resnet1d_wang", len(classes)).eval()
+    d = tmp_path / f"run{seed}"
+    d.mkdir()
+    rng = np.random.default_rng(seed)
+    cfg = {"task": "superdiagnostic", "arch": "resnet1d_wang", "window": 250, "stride": 125}
+    torch.save({"state_dict": m.state_dict(), "classes": list(classes), "mean": rng.normal(0, 0.1, 12).astype(np.float32),
+                "std": rng.uniform(0.1, 0.3, 12).astype(np.float32), "config": cfg}, d / "model.pt")
+    lab = np.random.default_rng(99)  # labels shared by all runs (same records)
+    val_y, test_y = (lab.random((n_val, len(classes))) < 0.3), (lab.random((n_test, len(classes))) < 0.3)
+    val_y[:, 2] = False
+    val_y[:5, 2] = True  # too rare on validation for a cut-off
+    np.savez(d / "predictions.npz", classes=np.array(classes), val_ids=np.arange(n_val), test_ids=np.arange(n_test),
+             val_logits=(val_y * 2.0 + rng.normal(0, 1.2, val_y.shape)).astype(np.float32), val_y=val_y.astype(np.float32),
+             test_logits=(test_y * 2.0 + rng.normal(0, 1.2, test_y.shape)).astype(np.float32),
+             test_y=test_y.astype(np.float32))
+    (d / "summary.json").write_text(json.dumps({"config": cfg}))
+    return d
+
+
+def _ecg(signal, fs=100.0):
+    from cardiosense_ml.io.ecg import ECG
+
+    return ECG(signal=np.asarray(signal, np.float32), fs=fs, source="test")
+
+
+@pytest.fixture(scope="module")
+def bundle(tmp_path_factory):
+    from cardiosense_ml.diagnose import make_bundle
+
+    tmp = tmp_path_factory.mktemp("bundle")
+    runs = [_fake_run(tmp, 0), _fake_run(tmp, 1)]
+    x = np.random.default_rng(5).normal(0, 0.3, (3, 1000, 12)).astype(np.float32)
+    b = make_bundle(runs, tmp / "out", name="t", version="0", names={"MI": "Myocardial infarction"}, parity_x=x,
+                    n_boot=50)
+    return tmp, runs, b
+
+
+def test_make_bundle_choices_come_from_validation_only(bundle):
+    from cardiosense_ml.evaluate import calibrators
+
+    tmp, runs, b = bundle
+    z = [np.load(r / "predictions.npz") for r in runs]
+    val = np.mean([q["val_logits"] for q in z], 0)
+    cal, params = calibrators(val, z[0]["val_y"])
+    assert b["calibration"]["temperatures"] == pytest.approx(params["temperature_per_label"])
+    vp = cal["temperature_per_label"](val)
+    for j, s in enumerate(b["statements"]):
+        assert s["threshold"] == (None if j == 2 else pytest.approx(f1_threshold(z[0]["val_y"][:, j], vp[:, j])))
+    assert b["statements"][0]["name"] == "Myocardial infarction" and b["statements"][1]["name"] == "NORM"
+    assert "sensitivity" not in b["statements"][2]["test"]  # no cut-off, so no operating point
+    assert b["parity"]["max_abs_diff"] < 1e-5
+    assert not (tmp / "out" / "model.json").exists()
+
+
+def test_make_bundle_rejects_runs_on_different_records(tmp_path):
+    from cardiosense_ml.diagnose import make_bundle
+
+    a = _fake_run(tmp_path, 0)
+    b = _fake_run(tmp_path, 1, n_val=299)
+    with pytest.raises(ValueError, match="val_ids"):
+        make_bundle([a, b], tmp_path / "o", name="t", version="0")
+
+
+def test_diagnoser_matches_the_evaluation_path(bundle):
+    from cardiosense_ml.diagnose import Diagnoser
+    from cardiosense_ml.export import torch_reference
+
+    tmp, runs, b = bundle
+    d = Diagnoser(tmp / "out")
+    sig = np.random.default_rng(8).normal(0, 0.3, (1500, 12))  # 15 s: only the first 10 s are read
+    r = d(_ecg(sig), {"verdict": "good"})
+    assert r["status"] == "ok" and r["notes"] == ["The first 10 s of 15 s were analysed."]
+    ref = torch_reference(runs, sig[None, :1000].astype(np.float32), np.array(b["calibration"]["temperatures"]))[0]
+    got = {s["code"]: s for s in r["statements"]}
+    for j, c in enumerate(("MI", "NORM", "STTC")):
+        assert got[c]["probability"] == pytest.approx(float(ref[j]), abs=1e-5)
+        t = b["statements"][j]["threshold"]
+        assert got[c]["flagged"] == (t is not None and ref[j] >= t)
+    assert not got["STTC"]["flagged"]  # no cut-off: never flagged
+    probs = [s["probability"] for s in r["statements"]]
+    assert probs == sorted(probs, reverse=True)
+    assert d(_ecg(sig), {"verdict": "usable"})["status"] == "caution"
+
+
+def test_diagnoser_refuses_what_it_cannot_read(bundle):
+    from cardiosense_ml.diagnose import Diagnoser
+
+    tmp, _, _ = bundle
+    d = Diagnoser(tmp / "out")
+    sig = np.random.default_rng(1).normal(0, 0.3, (1000, 12))
+    r = d(_ecg(sig), {"verdict": "unreadable"})
+    assert r["status"] == "refused" and r["statements"] == [] and "quality" in r["reason"]
+    gap = sig.copy()
+    gap[:, 7] = np.nan
+    r = d(_ecg(gap), {"verdict": "good"})
+    assert r["status"] == "refused" and "V2 is missing" in r["reason"]
+    gap[:, 8] = np.nan
+    assert "V2, V3 are missing" in d(_ecg(gap), {"verdict": "good"})["reason"]
+    r = d(_ecg(sig[:200]), {"verdict": "good"})  # 2 s, below the 2.5 s window
+    assert r["status"] == "refused" and "2.5 s" in r["reason"]
+
+
+def test_diagnoser_refuses_a_tampered_model(bundle, tmp_path):
+    import shutil
+
+    from cardiosense_ml.diagnose import Diagnoser
+
+    src, _, _ = bundle
+    shutil.copytree(src / "out", tmp_path / "b")
+    with open(tmp_path / "b" / "model.onnx", "ab") as f:
+        f.write(b"\0")
+    with pytest.raises(RuntimeError, match="does not match"):
+        Diagnoser(tmp_path / "b")
+
+
+@pytest.mark.skipif(not (PILOT / "model.onnx").exists() or (PILOT / "model.onnx").stat().st_size < 10_000,
+                    reason="pilot bundle not checked out (git LFS)")
+def test_shipped_pilot_reads_the_demo_ecgs_sensibly():
+    from cardiosense_ml.diagnose import Diagnoser
+    from cardiosense_ml.io.ecg import resample
+    from cardiosense_ml.io.readers import read_ecg
+    from cardiosense_ml.measure import quality
+
+    d = Diagnoser(PILOT)
+    assert [s["code"] for s in d.bundle["statements"]] == ["CD", "HYP", "MI", "NORM", "STTC"]
+    expect = {"ptbxl00057_norm": "NORM", "ptbxl01391_imi": "MI", "ptbxl00172_crbbb": "CD", "ptbxl00598_clbbb": "CD"}
+    for name, code in expect.items():
+        hea = ML / "samples" / f"{name}.hea"
+        ecg = read_ecg({hea.name: hea.read_bytes(), hea.with_suffix(".dat").name: hea.with_suffix(".dat").read_bytes()})
+        r = d(ecg, quality(resample(ecg, 500), 500))
+        flagged = {s["code"] for s in r["statements"] if s["flagged"]}
+        assert r["status"] == "ok" and code in flagged, (name, r)
+    assert "NORM" not in flagged  # a bundle branch block is not a normal ECG

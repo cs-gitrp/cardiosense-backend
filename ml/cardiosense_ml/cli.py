@@ -122,6 +122,35 @@ def cmd_export(args) -> int:
     return 0
 
 
+def _sample_windows(folder: Path) -> np.ndarray:
+    """Every demo ECG in a folder (WFDB), as model input: [n, T, 12] mV at 100 Hz (T = the shortest record)."""
+    from .io.ecg import model_window
+    from .io.readers import read_ecg
+
+    xs = []
+    for hea in sorted(folder.glob("*.hea")):
+        dat = hea.with_suffix(".dat")
+        xs.append(model_window(read_ecg({hea.name: hea.read_bytes(), dat.name: dat.read_bytes()}))[0])
+    if not xs:
+        raise SystemExit(f"no WFDB records in {folder}")
+    n = min(len(x) for x in xs)
+    return np.stack([x[:n] for x in xs])
+
+
+def cmd_bundle(args) -> int:
+    from .diagnose import SUPERCLASS_NAMES, make_bundle
+
+    names = dict(SUPERCLASS_NAMES)
+    if args.statements:
+        import pandas as pd
+
+        names.update(pd.read_csv(args.statements, index_col=0)["description"].astype(str).to_dict())
+    b = make_bundle(args.runs, args.out, name=args.name, version=args.version, names=names,
+                    calibration=args.calibration, parity_x=_sample_windows(Path(args.parity)), notes=args.notes)
+    print(json.dumps({k: b[k] for k in ("name", "version", "task", "test", "parity", "model_bytes")}, indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="cardiosense_ml")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -171,6 +200,17 @@ def main(argv=None) -> int:
     x.add_argument("--report", default=None, help="evaluation JSON whose chosen calibration is baked in")
     x.add_argument("--out", required=True)
     x.set_defaults(fn=cmd_export)
+    b = sub.add_parser("make-bundle", help="export runs as a served model bundle (ONNX + cut-offs + test numbers)")
+    b.add_argument("--runs", nargs="+", required=True, help="run folders holding model.pt and predictions.npz")
+    b.add_argument("--out", required=True)
+    b.add_argument("--name", required=True)
+    b.add_argument("--version", required=True)
+    b.add_argument("--calibration", default="temperature_per_label",
+                   choices=["none", "temperature", "temperature_per_label"])
+    b.add_argument("--statements", default=None, help="PTB-XL scp_statements.csv, for plain statement names")
+    b.add_argument("--parity", required=True, help="folder of WFDB records to check ONNX against PyTorch on")
+    b.add_argument("--notes", default="")
+    b.set_defaults(fn=cmd_bundle)
     args = ap.parse_args(argv)
     return args.fn(args)
 

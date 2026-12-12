@@ -88,3 +88,47 @@ def test_responses_are_compressed():
     r = client.get("/v1/samples/ptbxl00057_norm", headers={"Accept-Encoding": "gzip"})
     assert r.headers.get("content-encoding") == "gzip"
     assert int(r.headers["content-length"]) < 200_000  # ~370 KB of numbers before compression
+
+
+def test_model_card():
+    r = client.get("/v1/model")
+    assert r.status_code == 200
+    m = r.json()
+    assert m["task"] == "superdiagnostic" and "Not a medical device" in m["intended_use"]
+    for s in m["statements"]:
+        assert 0 < s["threshold"] < 1 and 0.85 < s["test"]["auc"] <= 1 and len(s["test"]["auc_ci95"]) == 2
+
+
+def test_analyze_sample_and_upload_agree():
+    a = client.get("/v1/samples/ptbxl00057_norm/analyze").json()
+    d = a.pop("diagnosis")
+    assert a.pop("intended_use").startswith("Research demonstration")
+    assert a == client.get("/v1/samples/ptbxl00057_norm").json()  # analysis adds, never changes, the inspection
+    assert d["status"] == "ok" and d["statements"][0]["code"] == "NORM" and d["statements"][0]["flagged"]
+    assert client.get("/v1/samples/nope/analyze").status_code == 404
+    r = client.post("/v1/ecg/analyze", files=_sample_files())
+    assert r.status_code == 200 and r.json()["diagnosis"] == d
+    json.dumps(r.json())
+
+
+def test_analyze_declines_without_twelve_leads():
+    lead_i = np.array(client.get("/v1/samples/ptbxl00057_norm").json()["display"]["signal"], dtype=float)[:, 0]
+    csv = "I\n" + "\n".join(f"{v:.4f}" for v in lead_i)
+    r = client.post("/v1/ecg/analyze", files=[("files", ("one.csv", csv.encode()))], data={"fs": "500"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["diagnosis"]["status"] == "refused" and "needs all 12 leads" in body["diagnosis"]["reason"]
+    assert body["measurements"]["ok"]  # the rest of the report still works
+
+
+def test_without_a_model(monkeypatch, tmp_path):
+    import api.main as m
+
+    monkeypatch.setattr(m, "MODEL_DIR", tmp_path)
+    m.diagnoser.cache_clear()
+    try:
+        assert client.get("/v1/model").status_code == 503
+        r = client.post("/v1/ecg/analyze", files=_sample_files("ptbxl00172_crbbb"))
+        assert r.status_code == 200 and r.json()["diagnosis"]["status"] == "unavailable"
+    finally:
+        m.diagnoser.cache_clear()

@@ -4,8 +4,11 @@ Endpoints so far:
   GET  /health
   GET  /v1/samples                 demo ECGs (PTB-XL fold 10) with their cardiologist labels
   GET  /v1/samples/{name}          a demo ECG, inspected
+  GET  /v1/samples/{name}/analyze  a demo ECG, inspected and diagnosed
   POST /v1/ecg/inspect             upload an ECG (one or more files); returns the clean signal for the viewer, every
                                    assumption made while reading it, the quality check and the measurements
+  POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
+  GET  /v1/model                   the served model: its statements, cut-offs and test-set numbers
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.
 """
@@ -22,7 +25,9 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
+from cardiosense_ml.diagnose import Diagnoser
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
 from cardiosense_ml.measure import measure, quality
@@ -31,6 +36,8 @@ VERSION = "2.0.0-dev"
 SAMPLES = Path(os.environ.get("CARDIOSENSE_SAMPLES", Path(__file__).resolve().parents[1] / "ml" / "samples"))
 DISPLAY_MAX_FS = 500.0
 DISPLAY_MAX_SECONDS = 60.0
+MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL",
+                                Path(__file__).resolve().parents[1] / "ml" / "registry" / "superdiag-pilot-v0"))
 
 
 def _clean(v):
@@ -73,12 +80,57 @@ def inspect(ecg: ECG) -> dict:
     })
 
 
+@lru_cache(maxsize=1)
+def diagnoser() -> Diagnoser | None:
+    """The served model, loaded once; None when its files are absent (e.g. git LFS not pulled)."""
+    if not (MODEL_DIR / "bundle.json").exists():
+        return None
+    return Diagnoser(MODEL_DIR)
+
+
+def analyze(ecg: ECG) -> dict:
+    """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
+    base = inspect(ecg)
+    d = diagnoser()
+    if d is None:
+        diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
+    else:
+        diagnosis = d(ecg, base["quality"])
+    return {**base, "diagnosis": _clean(diagnosis), "intended_use": d.bundle["intended_use"] if d else None}
+
+
 @lru_cache(maxsize=32)
-def _sample(name: str) -> dict:
+def _sample_ecg(name: str) -> ECG:
     hea, dat = SAMPLES / f"{name}.hea", SAMPLES / f"{name}.dat"
     if not (hea.exists() and dat.exists()):
         raise KeyError(name)
-    return inspect(read_ecg({hea.name: hea.read_bytes(), dat.name: dat.read_bytes()}))
+    return read_ecg({hea.name: hea.read_bytes(), dat.name: dat.read_bytes()})
+
+
+@lru_cache(maxsize=32)
+def _sample(name: str) -> dict:
+    return inspect(_sample_ecg(name))
+
+
+@lru_cache(maxsize=32)
+def _sample_analysis(name: str) -> dict:
+    return analyze(_sample_ecg(name))
+
+
+async def _read_upload(request: Request, files: list[UploadFile], fs: float | None, units: str | None) -> ECG:
+    declared = int(request.headers.get("content-length") or 0)
+    if declared > MAX_UPLOAD_BYTES + 1_000_000:
+        raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
+    data, total = {}, 0
+    for f in files:
+        body = await f.read(MAX_UPLOAD_BYTES + 1)
+        total += len(body)
+        if total > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
+        data[f.filename or "upload"] = body
+    if fs is not None and not (0 < fs < 100000):
+        raise HTTPException(422, "The sampling rate must be a positive number of hertz.")
+    return await run_in_threadpool(read_ecg, data, fs=fs, units=units or None)
 
 
 def create_app() -> FastAPI:
@@ -101,31 +153,38 @@ def create_app() -> FastAPI:
         index = SAMPLES / "index.json"
         return json.loads(index.read_text()) if index.exists() else []
 
-    @app.get("/v1/samples/{name}")
-    def sample(name: str):
+    def _named(name: str, fn):
         if not name.replace("_", "").isalnum():
             raise HTTPException(404, "No such sample.")
         try:
-            return _sample(name)
+            return fn(name)
         except KeyError:
             raise HTTPException(404, "No such sample.") from None
+
+    @app.get("/v1/samples/{name}")
+    def sample(name: str):
+        return _named(name, _sample)
+
+    @app.get("/v1/samples/{name}/analyze")
+    def sample_analysis(name: str):
+        return _named(name, _sample_analysis)
+
+    @app.get("/v1/model")
+    def model():
+        d = diagnoser()
+        if d is None:
+            raise HTTPException(503, "No model is loaded on this server.")
+        return _clean(d.info())
 
     @app.post("/v1/ecg/inspect")
     async def inspect_upload(request: Request, files: list[UploadFile] = File(...),
                              fs: float | None = Form(None), units: str | None = Form(None)):
-        declared = int(request.headers.get("content-length") or 0)
-        if declared > MAX_UPLOAD_BYTES + 1_000_000:
-            raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
-        data, total = {}, 0
-        for f in files:
-            body = await f.read(MAX_UPLOAD_BYTES + 1)
-            total += len(body)
-            if total > MAX_UPLOAD_BYTES:
-                raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
-            data[f.filename or "upload"] = body
-        if fs is not None and not (0 < fs < 100000):
-            raise HTTPException(422, "The sampling rate must be a positive number of hertz.")
-        return inspect(read_ecg(data, fs=fs, units=units or None))
+        return await run_in_threadpool(inspect, await _read_upload(request, files, fs, units))
+
+    @app.post("/v1/ecg/analyze")
+    async def analyze_upload(request: Request, files: list[UploadFile] = File(...),
+                             fs: float | None = Form(None), units: str | None = Form(None)):
+        return await run_in_threadpool(analyze, await _read_upload(request, files, fs, units))
 
     return app
 

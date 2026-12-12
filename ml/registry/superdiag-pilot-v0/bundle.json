@@ -1,0 +1,151 @@
+{
+ "name": "superdiag-pilot",
+ "version": "0.1.0",
+ "task": "superdiagnostic",
+ "arch": [
+  "resnet1d_wang"
+ ],
+ "members": [
+  "superdiagnostic_resnet1d_wang_s0"
+ ],
+ "created": "2026-12-12",
+ "input": {
+  "fs": 100,
+  "leads": [
+   "I",
+   "II",
+   "III",
+   "aVR",
+   "aVL",
+   "aVF",
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V6"
+  ],
+  "units": "mV",
+  "min_samples": 250,
+  "max_seconds": 10.0,
+  "accepts_missing": false
+ },
+ "calibration": {
+  "method": "temperature_per_label",
+  "temperatures": [
+   1.0640694547890839,
+   1.125234079186855,
+   1.2601754480387406,
+   1.0864801836665625,
+   1.0335077583442818
+  ],
+  "fit_on": "PTB-XL fold 9"
+ },
+ "threshold_rule": "max F1 on PTB-XL fold 9; none if fewer than 10 positives there",
+ "test": {
+  "dataset": "PTB-XL fold 10",
+  "macro_auc": 0.9306646050448796,
+  "ece": 0.02315054321493417
+ },
+ "statements": [
+  {
+   "code": "CD",
+   "name": "Conduction disturbance",
+   "threshold": 0.3362073042137553,
+   "test": {
+    "auc": 0.9246608245021544,
+    "auc_ci95": [
+     0.9105905402924552,
+     0.9386027484616908
+    ],
+    "positives": 496,
+    "n": 2158,
+    "sensitivity": 0.7217741935483871,
+    "specificity": 0.9464500601684718,
+    "ppv": 0.8008948545861297
+   },
+   "val_positives": 495
+  },
+  {
+   "code": "HYP",
+   "name": "Hypertrophy",
+   "threshold": 0.2993503131774708,
+   "test": {
+    "auc": 0.9084261361806293,
+    "auc_ci95": [
+     0.8883686264760453,
+     0.9267451846515796
+    ],
+    "positives": 262,
+    "n": 2158,
+    "sensitivity": 0.6068702290076335,
+    "specificity": 0.9467299578059072,
+    "ppv": 0.6115384615384616
+   },
+   "val_positives": 268
+  },
+  {
+   "code": "MI",
+   "name": "Myocardial infarction",
+   "threshold": 0.33268859733071193,
+   "test": {
+    "auc": 0.9325073496155585,
+    "auc_ci95": [
+     0.921262879647866,
+     0.9435136180361572
+    ],
+    "positives": 550,
+    "n": 2158,
+    "sensitivity": 0.7672727272727272,
+    "specificity": 0.9085820895522388,
+    "ppv": 0.7416520210896309
+   },
+   "val_positives": 540
+  },
+  {
+   "code": "NORM",
+   "name": "Normal ECG",
+   "threshold": 0.4645117910734479,
+   "test": {
+    "auc": 0.9499446030318434,
+    "auc_ci95": [
+     0.9418807385280229,
+     0.9582785339567574
+    ],
+    "positives": 963,
+    "n": 2158,
+    "sensitivity": 0.9345794392523364,
+    "specificity": 0.8251046025104602,
+    "ppv": 0.8115419296663661
+   },
+   "val_positives": 955
+  },
+  {
+   "code": "STTC",
+   "name": "ST/T change",
+   "threshold": 0.3650740249763346,
+   "test": {
+    "auc": 0.9377841118942122,
+    "auc_ci95": [
+     0.9267893241125118,
+     0.9481252207128731
+    ],
+    "positives": 521,
+    "n": 2158,
+    "sensitivity": 0.8272552783109405,
+    "specificity": 0.9040928527794746,
+    "ppv": 0.7329931972789115
+   },
+   "val_positives": 528
+  }
+ ],
+ "parity": {
+  "n": 11,
+  "max_abs_diff": 1.1920928955078125e-07,
+  "mean_abs_diff": 3.156336703113993e-08
+ },
+ "model_sha256": "cd838ee279977a234946bd9cb3a38b7c520b72ba19c2dd1d62b2e8c0a6e5b33b",
+ "model_bytes": 2263319,
+ "intended_use": "Research demonstration. Not a medical device and not for diagnosis or treatment decisions; every result must be read by a qualified clinician.",
+ "notes": "Pilot: one resnet1d_wang (seed 0) on the 5 PTB-XL diagnostic superclasses. It does not read heart rhythm (atrial fibrillation, for example, is outside its classes) and it misses some conduction findings such as first-degree AV block. To be replaced by the 71-statement ensemble."
+}
