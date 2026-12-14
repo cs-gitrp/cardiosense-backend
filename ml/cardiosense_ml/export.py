@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 
-def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
+def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None, as_logits: bool = False):
     import torch
     import torch.nn as nn
 
@@ -71,23 +71,27 @@ def build_record_model(run_dirs: list[Path], temperatures: np.ndarray | None):
                 else:
                     logits.append(zw.mean(dim=0, keepdim=True))
             z = torch.stack(logits).mean(dim=0)
-            return torch.sigmoid(z / self.temperature)
+            return z / self.temperature if as_logits else torch.sigmoid(z / self.temperature)
 
     model = Record().eval()
     return model, classes, {"window": win, "stride": stride, "fs": 100, "accepts_missing": masked}
 
 
-def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, opset: int = 18) -> dict:
+def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, opset: int = 18,
+                logits: bool = False) -> dict:
+    """logits=True: the graph returns the (temperature-scaled) mean logits instead of probabilities, for bundle
+    members whose calibration is applied outside the graph."""
     import torch
 
     run_dirs = [Path(d) for d in run_dirs]
-    model, classes, io_spec = build_record_model(run_dirs, temperatures)
+    model, classes, io_spec = build_record_model(run_dirs, temperatures, logits)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     dummy = torch.zeros(1, 12, 1000)
     # torch.export-based exporter (the TorchScript one is deprecated); one self-contained file for the browser.
     # Length: 2.5 s to 10 min at 100 Hz, the same limits as the input layer.
-    torch.onnx.export(model, (dummy,), str(out), input_names=["ecg_mv_100hz"], output_names=["probabilities"],
+    torch.onnx.export(model, (dummy,), str(out), input_names=["ecg_mv_100hz"],
+                      output_names=["logits" if logits else "probabilities"],
                       dynamo=True, external_data=False, opset_version=opset,
                       dynamic_shapes={"x": {2: torch.export.Dim("samples", min=io_spec["window"], max=60000)}})
     meta = {"classes": classes,
@@ -95,11 +99,60 @@ def export_onnx(run_dirs: list[str | Path], out: str | Path, temperatures=None, 
                       + ("NaN marks samples not recorded; output is NaN if nothing was recorded"
                          if io_spec["accepts_missing"] else
                          "every sample must be a finite number (NaN in, NaN out: refuse such input before calling)")),
-            "output": "float32 [1, n_classes], calibrated probabilities", "members": [d.name for d in run_dirs],
+            "output": ("float32 [1, n_classes], mean logits" if logits else
+                       "float32 [1, n_classes], calibrated probabilities"), "members": [d.name for d in run_dirs],
             "temperature": None if temperatures is None else [float(t) for t in np.ravel(temperatures)],
             "bytes": out.stat().st_size, **io_spec}
     out.with_suffix(".json").write_text(json.dumps(meta, indent=1))
     return meta
+
+
+def export_founder_onnx(run_dirs: list[str | Path], out: str | Path, opset: int = 18) -> dict:
+    """ECGFounder runs (one or an ensemble) as one ONNX graph: [1, 12, 5000] preprocessed by
+    serving.ecgfounder -> mean logits [1, n_classes]. The per-lead scaling the run was trained with is inside."""
+    import torch
+    import torch.nn as nn
+
+    from .infer import load_run
+
+    run_dirs = [Path(d) for d in run_dirs]
+    loaded = [load_run(d, device="cpu") for d in run_dirs]
+    cks = [ck for _, ck, _ in loaded]
+    classes = cks[0]["classes"]
+    for ck in cks:
+        if ck["config"]["arch"] != "ecgfounder" or ck["classes"] != classes:
+            raise ValueError("export_founder_onnx takes ECGFounder runs of one task")
+
+    class Founder(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.members = nn.ModuleList([m for m, _, _ in loaded])
+            self.register_buffer("mean", torch.stack([torch.as_tensor(ck["mean"], dtype=torch.float32) for ck in cks]))
+            self.register_buffer("std", torch.stack([torch.as_tensor(ck["std"], dtype=torch.float32) for ck in cks]))
+
+        def forward(self, x):  # x: [1, 12, 5000]
+            zs = [m((x - self.mean[i].view(1, 12, 1)) / self.std[i].view(1, 12, 1)) for i, m in enumerate(self.members)]
+            return torch.stack(zs).mean(dim=0)
+
+    model = Founder().eval()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    torch.onnx.export(model, (torch.zeros(1, 12, 5000),), str(out), input_names=["ecg_500hz_preprocessed"],
+                      output_names=["logits"], dynamo=True, external_data=False, opset_version=opset)
+    return {"classes": classes, "members": [d.name for d in run_dirs], "bytes": out.stat().st_size,
+            "input": "float32 [1, 12, 5000]: serving.ecgfounder output", "output": "float32 [1, n_classes], mean logits"}
+
+
+def founder_parity(onnx_path: str | Path, run_dirs: list[Path], x_prep: np.ndarray) -> dict:
+    """x_prep: [n, 5000, 12] from serving.ecgfounder. Largest logit difference ONNX vs the evaluation path."""
+    import onnxruntime as ort
+
+    from .infer import load_run, predict_logits
+
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    onnx_z = np.concatenate([sess.run(None, {"ecg_500hz_preprocessed": r.T[None].astype(np.float32)})[0] for r in x_prep])
+    ref = np.mean([predict_logits(m, ck, x_prep, dev) for m, ck, dev in (load_run(d, "cpu") for d in run_dirs)], axis=0)
+    return {"n": int(len(x_prep)), "max_abs_diff": float(np.abs(onnx_z - ref).max())}
 
 
 def torch_reference(run_dirs: list[Path], x_mv: np.ndarray, temperatures=None) -> np.ndarray:

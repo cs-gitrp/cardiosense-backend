@@ -102,3 +102,33 @@ def test_short_records_and_mixed_windows_are_refused(tmp_path):
     torch.save(ck2, other / "model.pt")
     with pytest.raises(ValueError, match="window/stride"):
         export_onnx([run, other], tmp_path / "x.onnx")
+
+
+def test_logits_output_matches_probabilities(tmp_path):
+    from cardiosense_ml.export import export_onnx
+
+    run = _fake_run(tmp_path, 0)
+    temps = np.array([1.3, 0.8, 1.1], np.float32)
+    export_onnx([run], tmp_path / "p.onnx", temperatures=temps)
+    meta = export_onnx([run], tmp_path / "z.onnx", temperatures=temps, logits=True)
+    assert "logits" in meta["output"]
+    x = np.random.default_rng(0).normal(0, 0.3, (1, 12, 700)).astype(np.float32)
+    p = ort.InferenceSession(str(tmp_path / "p.onnx")).run(None, {"ecg_mv_100hz": x})[0]
+    z = ort.InferenceSession(str(tmp_path / "z.onnx")).run(None, {"ecg_mv_100hz": x})[0]
+    assert np.allclose(1 / (1 + np.exp(-z)), p, atol=1e-6)
+
+
+def test_founder_export_parity(tmp_path):
+    from cardiosense_ml.export import export_founder_onnx, founder_parity
+    from cardiosense_ml.nn.models import build
+
+    torch.manual_seed(0)
+    m = build("ecgfounder", 3).eval()
+    d = tmp_path / "founder"
+    d.mkdir()
+    torch.save({"state_dict": m.state_dict(), "classes": ["A", "B", "C"], "mean": np.zeros(12, np.float32) + 0.01,
+                "std": np.ones(12, np.float32) * 0.9, "config": {"arch": "ecgfounder"}}, d / "model.pt")
+    meta = export_founder_onnx([d], tmp_path / "f.onnx")
+    x = np.random.default_rng(1).normal(0, 1, (2, 5000, 12)).astype(np.float32)
+    r = founder_parity(tmp_path / "f.onnx", [d], x)
+    assert r["max_abs_diff"] < 1e-3 and meta["classes"] == ["A", "B", "C"], r
