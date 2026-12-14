@@ -50,8 +50,9 @@ def assemble(out: Path) -> None:
     w = out / "ml" / "cardiosense_ml" / "delineation" / "weights" / "delinnet.onnx"
     if w.read_bytes()[:40].startswith(b"version https://git-lfs"):
         raise SystemExit("delinnet.onnx is a git LFS pointer: run `git lfs pull` first")
-    shutil.copy(HERE / "Dockerfile", out / "Dockerfile")
-    shutil.copy(HERE / "SPACE_README.md", out / "README.md")
+    for src, dst in (("Dockerfile", "Dockerfile"), ("SPACE_README.md", "README.md")):  # LF, whatever git checked out
+        text = (HERE / src).read_text(encoding="utf-8").replace("\r\n", "\n")
+        (out / dst).write_bytes(text.encode("utf-8"))
     (out / ".gitattributes").write_text("*.onnx filter=lfs diff=lfs merge=lfs -text\n"
                                         "*.joblib filter=lfs diff=lfs merge=lfs -text\n"
                                         "*.dat binary\n*.hea text eol=lf\n")

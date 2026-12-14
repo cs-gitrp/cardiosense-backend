@@ -12,3 +12,7 @@
 *.edf binary
 *.hea text eol=lf
 *.pt filter=lfs diff=lfs merge=lfs -text
+
+# files read by Linux builds keep LF
+Dockerfile text eol=lf
+*.sh text eol=lf
