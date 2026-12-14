@@ -1,0 +1,20 @@
+{
+  "name": "delin_export",
+  "created_at": "2026-12-12T14:34:22+00:00",
+  "code_commit": "9038740",
+  "python": "3.11.9",
+  "onnx": "cardiosense_ml/delineation/weights/delinnet.onnx",
+  "bytes": 2223443,
+  "parity": {
+    "n": 211,
+    "max_abs_output_diff": 2.002716064453125e-05,
+    "max_abs_position_diff_samples": 6.101332473917864e-06,
+    "beats": "11 demo ECGs + LUDB median beats"
+  },
+  "cpu_ms_per_beat": 0.9319919999688864,
+  "card": {
+    "version": "delinnet-v1",
+    "trained_on": "PTB-XL folds 1-8 against GE 12SL global fiducials (PTB-XL+ 1.0.1); epoch chosen on fold 9",
+    "hybrid_thresholds_ms": {}
+  }
+}
