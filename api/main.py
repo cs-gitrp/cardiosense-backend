@@ -36,7 +36,8 @@ from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
-from cardiosense_ml.measure import measure, quality
+from cardiosense_ml.delineation.measure_learned import measure_learned
+from cardiosense_ml.measure import quality
 
 VERSION = "2.0.0-dev"
 SAMPLES = Path(os.environ.get("CARDIOSENSE_SAMPLES", Path(__file__).resolve().parents[1] / "ml" / "samples"))
@@ -74,7 +75,9 @@ def inspect(ecg: ECG) -> dict:
     meas_fs = 500.0 if ecg.fs >= 250 else ecg.fs
     meas_sig = resample(ecg, meas_fs) if meas_fs != ecg.fs else ecg.signal
     try:
-        m = measure(meas_sig, int(meas_fs))
+        # learned wave boundaries (fold 10 vs GE 12SL: QT 3.8 ms, QRS 2.6 ms, PR 3.6 ms median error), classical
+        # values where the model may not run; m["delineation"] says which source each interval came from
+        m = measure_learned(meas_sig, int(meas_fs))
     except Exception:  # measurement must never take the whole response down
         m = {"ok": False, "reason": "measurements could not be computed for this recording"}
     q = quality(meas_sig, int(meas_fs))

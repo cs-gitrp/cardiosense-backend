@@ -207,3 +207,11 @@ def test_clinical_asymptomatic_is_explained_and_huge_numbers_are_input_errors():
 def test_models_list():
     r = client.get("/v1/models")
     assert r.status_code == 200 and r.json()[0]["role"] == "primary" and r.json()[0]["name"] == "superdiag-pilot"
+
+
+def test_measurements_use_the_learned_wave_boundaries():
+    m = client.get("/v1/samples/ptbxl00172_crbbb").json()["measurements"]
+    assert m["delineation"]["mode"] == "hybrid" and m["delineation"]["source"]["qrs_ms"] == "learned"
+    assert 120 <= m["qrs_ms"] <= 150  # GE 12SL measured 136 ms; the classical method alone said 216
+    one = client.get("/v1/samples/ptbxl00057_norm").json()["measurements"]
+    assert "reason" not in one["delineation"]
