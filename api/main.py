@@ -172,8 +172,36 @@ async def _read_upload(request: Request, files: list[UploadFile], fs: float | No
     return await run_in_threadpool(read_ecg, data, fs=fs, units=units or None)
 
 
+def warm_up() -> dict:
+    """Load every model and read one demo ECG end to end, so the first visitor does not pay for it."""
+    import time
+
+    t0, done = time.time(), {}
+    done["models"] = diagnoser() is not None
+    done["clinical"] = clinical_model() is not None
+    try:
+        names = [s["name"] for s in json.loads((SAMPLES / "index.json").read_text())]
+        if names:
+            _sample_analysis(names[0])
+            done["demo_reading"] = True
+    except Exception:
+        log.exception("warm-up reading failed")
+        done["demo_reading"] = False
+    done["seconds"] = round(time.time() - t0, 1)
+    log.info("warm-up: %s", done)
+    return done
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="CardioSense API", version=VERSION,
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        if os.environ.get("CARDIOSENSE_WARM_UP", "1") == "1":
+            await run_in_threadpool(warm_up)
+        yield
+
+    app = FastAPI(title="CardioSense API", version=VERSION, lifespan=lifespan,
                   description="Research demonstration, not a medical device, not for clinical use.")
     origins = [o for o in os.environ.get("CARDIOSENSE_ORIGINS", "http://localhost:3000").split(",") if o]
     # the last added runs first: CORS outermost so browsers can read 413/429 answers too

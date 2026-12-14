@@ -215,3 +215,10 @@ def test_measurements_use_the_learned_wave_boundaries():
     assert 120 <= m["qrs_ms"] <= 150  # GE 12SL measured 136 ms; the classical method alone said 216
     one = client.get("/v1/samples/ptbxl00057_norm").json()["measurements"]
     assert "reason" not in one["delineation"]
+
+
+def test_warm_up_loads_models_and_reads_a_demo():
+    from api.main import warm_up
+
+    w = warm_up()
+    assert w["models"] and w["clinical"] and w["demo_reading"]
