@@ -60,6 +60,9 @@ TORCH_CPU_INDEX = "https://download.pytorch.org/whl/cpu"
 def sh(cmd: list[str] | str, cwd: str | Path | None = None, env: dict | None = None, check: bool = True,
        capture: bool = False) -> subprocess.CompletedProcess:
     print("+", cmd if isinstance(cmd, str) else " ".join(map(str, cmd)), flush=True)
+    # a Jupyter kernel sets MPLBACKEND to its inline backend, which the tools' own environments cannot load:
+    # inherited by a child process it makes matplotlib (and the tool) fail at import. Always use the file backend.
+    env = {**(os.environ if env is None else env), "MPLBACKEND": "Agg"}
     return subprocess.run(cmd, cwd=cwd, env=env, check=check, shell=isinstance(cmd, str), text=True,
                           capture_output=capture)
 

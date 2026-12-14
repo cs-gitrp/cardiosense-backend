@@ -269,7 +269,9 @@ def run(base: str, tool_name: str, items: list[dict], seeds: tuple[int, ...], ou
                 if crashed:
                     print("TOOL CRASHED\n" + res["log_tail"], flush=True)
                 log["chunks"].append({"seed": seed, "start": c0, "n_images": len(images), "seconds": round(secs, 1),
-                                      "returncode": res.get("returncode"), "crashed": crashed})
+                                      "returncode": res.get("returncode"), "crashed": crashed,
+                                      # keep the tool's own words when it fails, so a failure can be diagnosed
+                                      **({"log_tail": res.get("log_tail", "")[-1500:]} if res.get("returncode") else {})})
                 per_img = round(secs / max(1, len(images)), 2)
                 results = list(pool.map(_score_item, [(base, tool_name, seed, it, str(tmp), crashed, per_img)
                                                       for it in part]))

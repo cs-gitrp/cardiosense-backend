@@ -154,3 +154,15 @@ def test_resample_nan():
     x[4] = np.nan
     y = dg.resample_nan(x, 19)[:, 0]
     assert np.isnan(y[7:10]).all() and np.isfinite(y[:7]).all() and np.isfinite(y[10:]).all()  # 3.5, 4, 4.5
+
+
+def test_tool_processes_never_inherit_a_notebook_plot_backend(monkeypatch):
+    import subprocess
+
+    from cardiosense_ml.vision import tools
+
+    seen = {}
+    monkeypatch.setenv("MPLBACKEND", "module://matplotlib_inline.backend_inline")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: seen.update(k) or subprocess.CompletedProcess(a, 0, "", ""))
+    tools.sh(["python", "-c", "pass"], capture=True)
+    assert seen["env"]["MPLBACKEND"] == "Agg"
