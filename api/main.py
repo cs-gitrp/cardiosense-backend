@@ -43,10 +43,13 @@ VERSION = "2.0.0-dev"
 SAMPLES = Path(os.environ.get("CARDIOSENSE_SAMPLES", Path(__file__).resolve().parents[1] / "ml" / "samples"))
 DISPLAY_MAX_FS = 500.0
 DISPLAY_MAX_SECONDS = 60.0
-MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL",
-                                Path(__file__).resolve().parents[1] / "ml" / "registry" / "superdiag-pilot-v0"))
-# more bundles (e.g. a lead-presence-aware one for ECGs with missing leads), comma-separated, after the primary
-EXTRA_MODEL_DIRS = [Path(d.strip()) for d in os.environ.get("CARDIOSENSE_EXTRA_MODELS", "").split(",") if d.strip()]
+REGISTRY = Path(__file__).resolve().parents[1] / "ml" / "registry"
+# best first: ECGFounder + resnet1d_wang x5 (full 12-lead, 10 s), then the light model (2.5 s and up), then the
+# lead-presence-aware one (printouts, missing leads); each ECG goes to the first that can read it
+MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL", REGISTRY / "ptbxl71-combined-v1"))
+_EXTRA = os.environ.get("CARDIOSENSE_EXTRA_MODELS",
+                        f"{REGISTRY / 'ptbxl71-light-v1'},{REGISTRY / 'ptbxl71-partial-v1'}")
+EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
 
 
 def _clean(v):
