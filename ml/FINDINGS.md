@@ -3,6 +3,53 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 14 Dec 2026: 71 statements, a foundation model plus small CNNs, learned wave boundaries
+
+PTB-XL "all" task (71 statements), official folds, test fold 10, 95% bootstrap CIs. `results/ptbxl71/`.
+
+| Model | Test macro AUC | Single seeds |
+| --- | --- | --- |
+| ECGFounder, fine-tuned (500 Hz) | 0.930 (0.920-0.940) | one run |
+| xresnet1d101 x5 | 0.924 (0.914-0.936) | 0.915-0.926 |
+| resnet1d_wang x5 (11 MB) | 0.918 (0.909-0.932) | 0.911-0.916 |
+| lead-presence-aware resnet1d_wang x2 | 0.907; printout 0.898, limb leads 0.881, lead I 0.847 | 0.904, 0.907 |
+| **ECGFounder + resnet1d_wang x5** (best on fold 9 of all combinations, 0.9465) | **0.939** | |
+
+- **A foundation model and small CNNs make different mistakes**: averaging calibrated probabilities beats the best
+  single model by about 0.009 macro AUC, and ECGFounder + the 11 MB ensemble does as well as ECGFounder +
+  xresnet1d101 (0.9386 vs 0.9390). The light ensemble adds diversity, not size. (Served-path numbers with CIs and a
+  paired test come with the bundles.)
+- Calibration error is about 0.005 after per-statement temperature for every model.
+
+**Learned wave boundaries, PTB-XL fold 10 vs GE 12SL** (2198 records; `results/delineation/` on the merged branch).
+Targets fixed beforehand: QT median error <= 15 ms and >= 60% within 20 ms; QRS <= 6 ms and >= 80% within 10 ms;
+PR <= 8 ms. All met:
+
+| Interval | Learned: median error, within tolerance (all records) | Classical |
+| --- | --- | --- |
+| QT | 3.8 ms, 93.9% | 28 ms, 24.7% (and missing on 30% of records) |
+| QRS | 2.6 ms, 96.1% | 6.0 ms, 72.8% |
+| PR | 3.6 ms, 96.9% | 8.0 ms, 85.5% |
+
+- On the same records (paired), learned beats classical by 22-26 ms on QT (95% CI), 3.3-3.7 ms on QRS, 4.2-4.6 ms on
+  PR. Against Uni-G, an independent reference never used in training: QT 4.8, QRS 3.3, PR 3.4 ms.
+- "P waves present" agrees with 12SL's P detection on 97.9% of records.
+- The hybrid (fall back to classical when uncertain) never helped on fold 9, so it serves the learned values.
+- The RBBB demo: learned QRS 133 ms vs 12SL 136; the classical method alone said 216 (onset inside the P wave).
+
+**Baseline wander has a cheap fix.** A 0.5 Hz high-pass before the 100 Hz models removes nearly all of wander's harm
+(0.5 mV: AUC drop 0.018 -> 0.0005; 2 mV: 0.116 -> 0.009) and costs nothing on clean records (-0.0005). Now part of
+the served input (`serving.py`). The gate as a detector of a changed reading, per record: AUC 0.66; it refuses 34% of
+records whose reading did not change. `results/quality_gate_vs_model_highpass.json`.
+
+**Limb-electrode swap check, PTB-XL fold 10** (threshold chosen on folds 1-8): sinus rhythm, 89% of left/right arm
+and 84% of right arm/left leg swaps caught, false alarms 0.5% (95% upper 1.0%); other rhythms 4.7% false alarms; it
+cannot work without P waves (AF catches 8%). `results/lead_reversal.json`.
+
+**Digitiser (Open-ECG-Digitizer, 100 D0 images of fold-10 records):** median SNR clean renders 18.5-20 dB, scans
+7 dB, crumpled or stained paper 8 dB, photos of a monitor 5.7 dB, phone photos 1.8 dB. Seeds give bit-identical
+outputs. (Branch `feat/digitiser-bench`.)
+
 ## 12 Dec 2026: ECG-Image-Database D0 images are PTB-XL records from every fold
 
 D0's record IDs are PTB-XL ecg_ids: D0_000022's signal equals PTB-XL 00022_hr sample for sample (max difference 0).
