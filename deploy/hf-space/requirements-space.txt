@@ -1,0 +1,18 @@
+# The Space's runtime. ZeroGPU builds on Python 3.10.13 whatever the card asks for, and several of api/requirements.txt's
+# pins need 3.11 (fastapi 0.168, onnxruntime 1.32 has no cp310 wheels, wfdb >= 5, pandas 3), so the Space gets the
+# newest versions that resolve on 3.10 next to the platform's own gradio[oauth,mcp]==6.33.0 and spaces==0.52.1.
+# The API (28) and every serving ML test pass on exactly this set under Python 3.10.13; only the PyTorch training and
+# export tests are left out, and the Space never trains. gradio, spaces and huggingface_hub are installed by the
+# platform: pinning them here breaks the Space runtime.
+fastapi==0.162.5
+starlette==1.7.0
+python-multipart==0.0.32
+uvicorn==0.54.0
+numpy==2.2.6
+scipy==1.15.3
+pandas==2.3.3
+scikit-learn==1.6.1   # must match the saved clinical model (ml/results/clinical/clinical_model.joblib)
+joblib==1.6.0
+onnxruntime==1.23.2
+neurokit2==0.3.0
+wfdb==4.3.1

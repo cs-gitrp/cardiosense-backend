@@ -51,3 +51,53 @@ def test_routing_by_what_each_bundle_can_read(reg):
     r = reg(limb)
     assert r["model"]["name"] == "ptbxl71-partial" and r["leads"]["scenario"] == "limb6"
     assert r["leads"]["test_macro_auc"] == pytest.approx(0.881, abs=0.01)
+
+
+GOLDEN = Path(__file__).parent / "data" / "served_golden.json"
+
+
+def _served(reg) -> dict:
+    """Every demo ECG through the combined bundle, plus one through light (6 s) and one through partial (limb leads)."""
+    import json
+
+    names = [s["name"] for s in json.loads((ROOT / "ml" / "samples" / "index.json").read_text())]
+    cases = {n: _demo(n) for n in names}
+    e = cases["ptbxl00057_norm"]
+    cases["light:ptbxl00057_norm"] = replace(e, signal=e.signal[:3000])
+    cases["partial:ptbxl00057_norm"] = replace(e, signal=np.where(np.arange(12) < 6, e.signal, np.nan).astype(np.float32))
+    out = {}
+    for k, ecg in cases.items():
+        r = reg(ecg)
+        out[k] = {"model": r["model"]["name"], "status": r["status"],
+                  "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
+                  "call": {s["code"]: s["call"] for s in r.get("statements", [])}}
+    return out
+
+
+def test_served_outputs_match_the_golden_readings(reg):
+    """Guards against a runtime that computes the models differently: onnxruntime 1.23.2 (the Space's Python 3.10)
+    fuses ecgfounder.onnx wrongly unless graph optimisations are off (cardiosense_ml/ort_session.py), which moved
+    probabilities by 0.016 and flipped calls. Golden file: written on the tested stack (Python 3.11, onnxruntime 1.32)
+    by `python api/tests/test_production_bundles.py --write`."""
+    import json
+
+    want, got = json.loads(GOLDEN.read_text()), _served(reg)
+    assert got.keys() == want.keys()
+    for k in want:
+        assert (got[k]["model"], got[k]["status"]) == (want[k]["model"], want[k]["status"]), k
+        assert got[k]["call"] == want[k]["call"], k
+        for code, p in want[k]["p"].items():
+            assert got[k]["p"][code] == pytest.approx(p, abs=1e-5), (k, code)
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    sys.path[:0] = [str(ROOT / "ml"), str(ROOT)]
+    if sys.argv[1:] == ["--write"]:
+        from cardiosense_ml.diagnose import Registry
+
+        GOLDEN.parent.mkdir(exist_ok=True)
+        GOLDEN.write_text(json.dumps(_served(Registry([REG / n for n in NAMES])), indent=1, sort_keys=True) + "\n")
+        print("wrote", GOLDEN)

@@ -19,17 +19,14 @@ from pathlib import Path
 import numpy as np
 
 from .io.ecg import ECG
+from .ort_session import ort_session
 
 SCENARIOS = ("print3x4", "limb6", "lead1")
 _W: dict = {}  # per worker process: ONNX sessions
 
 
 def _init(onnx_paths: dict):
-    import onnxruntime as ort
-
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 1
-    _W.update({k: ort.InferenceSession(str(v), opts, providers=["CPUExecutionProvider"]) for k, v in onnx_paths.items()})
+    _W.update({k: ort_session(v, threads=1) for k, v in onnx_paths.items()})
 
 
 def _z(name: str, x: np.ndarray) -> np.ndarray:

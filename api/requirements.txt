@@ -1,6 +1,6 @@
 # CardioSense API v2 runtime (the live site's app/ keeps its own requirements.txt). No PyTorch or TensorFlow:
-# models are served from ONNX bundles. Versions are the ones the tests run on, and the ones the Hugging Face
-# Space resolves next to Gradio 6.33 (deploy/hf-space).
+# models are served from ONNX bundles. Versions are the ones the tests run on (Python 3.11). The Hugging Face Space
+# runs Python 3.10 and has its own pins: deploy/hf-space/requirements-space.txt.
 fastapi==0.168.0
 starlette==1.10.0
 python-multipart==0.0.34

@@ -423,12 +423,9 @@ class Diagnoser:
     def _session(self, m: dict):
         with self._lock:
             if m["file"] not in self._sessions:
-                import onnxruntime as ort
+                from .ort_session import ort_session
 
-                opts = ort.SessionOptions()
-                opts.intra_op_num_threads = 2
-                self._sessions[m["file"]] = ort.InferenceSession(str(self.dir / m["file"]), opts,
-                                                                 providers=["CPUExecutionProvider"])
+                self._sessions[m["file"]] = ort_session(self.dir / m["file"], threads=2)
         return self._sessions[m["file"]]
 
     def _raw(self, m: dict, x: np.ndarray) -> np.ndarray:

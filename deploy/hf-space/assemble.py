@@ -55,7 +55,8 @@ def assemble(out: Path) -> None:
         text = (HERE / src).read_text(encoding="utf-8").replace("\r\n", "\n")
         (out / dst).write_bytes(text.encode("utf-8"))
     # the platform installs gradio, spaces and huggingface_hub itself: pinning them breaks the Space runtime
-    reqs = [l for l in (REPO / "api" / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    # ZeroGPU runs Python 3.10, so the Space has its own 3.10-safe pins (see requirements-space.txt)
+    reqs = [l for l in (HERE / "requirements-space.txt").read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.startswith("#")]
     (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
     (out / ".gitattributes").write_text("*.onnx filter=lfs diff=lfs merge=lfs -text\n"

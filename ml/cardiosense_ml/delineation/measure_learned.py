@@ -30,9 +30,9 @@ INTERVALS = {"pr_ms": ("p_on", "qrs_on"), "qrs_ms": ("qrs_on", "qrs_off"), "qt_m
 
 @lru_cache(maxsize=2)
 def _session(path: str):
-    import onnxruntime as ort
+    from ..ort_session import ort_session
 
-    return ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+    return ort_session(path, threads=0)  # 0: ONNX Runtime's default thread count, as before
 
 
 @lru_cache(maxsize=2)
