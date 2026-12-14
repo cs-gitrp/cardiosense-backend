@@ -1,4 +1,5 @@
-"""Assemble the Hugging Face Space folder for the CardioSense API (what HF builds the Docker image from).
+"""Assemble the Hugging Face Space folder for the CardioSense API (a Gradio Space on ZeroGPU: what free accounts
+can host; the FastAPI app is the host and every model runs on the CPU, see app.py).
 
 Usage: python deploy/hf-space/assemble.py <out-folder>
 Copies only what the running API needs, checks every model file is real (not a git LFS pointer) and matches its
@@ -50,9 +51,13 @@ def assemble(out: Path) -> None:
     w = out / "ml" / "cardiosense_ml" / "delineation" / "weights" / "delinnet.onnx"
     if w.read_bytes()[:40].startswith(b"version https://git-lfs"):
         raise SystemExit("delinnet.onnx is a git LFS pointer: run `git lfs pull` first")
-    for src, dst in (("Dockerfile", "Dockerfile"), ("SPACE_README.md", "README.md")):  # LF, whatever git checked out
+    for src, dst in (("app.py", "app.py"), ("SPACE_README.md", "README.md")):  # LF, whatever git checked out
         text = (HERE / src).read_text(encoding="utf-8").replace("\r\n", "\n")
         (out / dst).write_bytes(text.encode("utf-8"))
+    # the platform installs gradio, spaces and huggingface_hub itself: pinning them breaks the Space runtime
+    reqs = [l for l in (REPO / "api" / "requirements.txt").read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")]
+    (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
     (out / ".gitattributes").write_text("*.onnx filter=lfs diff=lfs merge=lfs -text\n"
                                         "*.joblib filter=lfs diff=lfs merge=lfs -text\n"
                                         "*.dat binary\n*.hea text eol=lf\n")

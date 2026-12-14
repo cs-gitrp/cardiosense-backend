@@ -105,3 +105,16 @@ def test_confident_errors_stay_within_alpha():
         wrong_abs.append((c[yt[:, 0]] == cf.ABSENT).mean())
         wrong_pres.append((c[~yt[:, 0]] == cf.PRESENT).mean())
     assert np.mean(wrong_abs) <= 0.1 + 0.01 and np.mean(wrong_pres) <= 0.1 + 0.01
+
+
+def test_separate_alpha_for_wrong_likely_calls():
+    rng = np.random.default_rng(5)
+    p, y = _draw(rng, 3000, prev=0.05)  # a rare statement: almost every record is a true negative
+    one = cf.fit(p[:1500], y[:1500], 0.1)
+    two = cf.fit(p[:1500], y[:1500], 0.1, alpha_neg=0.005)
+    assert two["q_pos"] == one["q_pos"] and two["q_neg"][0] > one["q_neg"][0]  # only the "likely" side tightens
+    r1, r2 = cf.record_report(p[1500:], y[1500:], one), cf.record_report(p[1500:], y[1500:], two)
+    assert r2["wrong_likely_per_record"] < r1["wrong_likely_per_record"] / 5
+    assert r2["wrong_likely_per_record"] <= 0.005 + 0.01  # the bound holds, up to sampling noise
+    with pytest.raises(ValueError):
+        cf.fit(p, y, 0.1, alpha_neg=0)

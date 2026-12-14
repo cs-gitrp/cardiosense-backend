@@ -35,16 +35,34 @@ def _quantile(scores: np.ndarray, alpha: float) -> float:
     return float(np.sort(scores)[k - 1])
 
 
-def fit(p_val: np.ndarray, y_val: np.ndarray, alpha: float | np.ndarray) -> dict:
-    """p_val, y_val: [n, labels]. alpha: one value or one per label. Returns q_pos, q_neg per label."""
+def fit(p_val: np.ndarray, y_val: np.ndarray, alpha: float | np.ndarray, alpha_neg: float | np.ndarray | None = None) -> dict:
+    """p_val, y_val: [n, labels]. alpha: one value or one per label. Returns q_pos, q_neg per label.
+
+    alpha bounds the "present" label's miss rate among true positives (a wrong "unlikely"); alpha_neg, if given,
+    bounds the "absent" label's miss rate among true negatives (a wrong "likely") separately. With many statements
+    per record the second must be much smaller: summed over statements it bounds the expected number of wrong
+    "likely" calls per record (FINDINGS, 14 Dec 2026).
+    """
     p_val, y_val = np.asarray(p_val, float), np.asarray(y_val).astype(bool)
     a = np.broadcast_to(np.asarray(alpha, float), (p_val.shape[1],))
-    if not ((a > 0) & (a < 1)).all():
+    an = a if alpha_neg is None else np.broadcast_to(np.asarray(alpha_neg, float), (p_val.shape[1],))
+    if not ((a > 0) & (a < 1) & (an > 0) & (an < 1)).all():
         raise ValueError("alpha must be between 0 and 1")
     q_pos = [_quantile(1 - p_val[y_val[:, j], j], a[j]) for j in range(p_val.shape[1])]
-    q_neg = [_quantile(p_val[~y_val[:, j], j], a[j]) for j in range(p_val.shape[1])]
-    return {"alpha": a.tolist(), "q_pos": q_pos, "q_neg": q_neg,
+    q_neg = [_quantile(p_val[~y_val[:, j], j], an[j]) for j in range(p_val.shape[1])]
+    return {"alpha": a.tolist(), "alpha_neg": an.tolist(), "q_pos": q_pos, "q_neg": q_neg,
             "n_pos": y_val.sum(0).astype(int).tolist(), "n_neg": (~y_val).sum(0).astype(int).tolist()}
+
+
+def record_report(p: np.ndarray, y: np.ndarray, cal: dict) -> dict:
+    """What a reader sees per record, averaged: wrong and right "likely" calls, missed findings, can't tell."""
+    c, y = predict(p, cal), np.asarray(y).astype(bool)
+    return {"wrong_likely_per_record": float(((c == PRESENT) & ~y).sum(1).mean()),
+            "right_likely_per_record": float(((c == PRESENT) & y).sum(1).mean()),
+            "missed_per_record": float(((c == ABSENT) & y).sum(1).mean()),
+            "cant_tell_per_record": float((c == UNSURE).sum(1).mean()),
+            "true_statements_per_record": float(y.sum(1).mean()),
+            "records_with_a_wrong_likely": float((((c == PRESENT) & ~y).sum(1) > 0).mean())}
 
 
 def _q(values) -> np.ndarray:

@@ -105,12 +105,19 @@ def _statement_numbers(classes, names, val_y, val_p, test_y, test_p, n_boot) -> 
     return statements
 
 
+def _alpha_key(a) -> str:
+    """Fit key: "0.1" (one alpha both ways) or "0.1/0.005" (miss rate / wrong-"likely" rate)."""
+    return f"{a[0]:g}/{a[1]:g}" if isinstance(a, (tuple, list)) else str(a)
+
+
 def _conformal_block(val_p, val_y, test_p, test_y, alphas) -> dict:
     from . import conformal
 
-    fits = {a: conformal.fit(val_p, val_y, a) for a in alphas}
-    return {"fits": {str(a): conformal.to_json(f) for a, f in fits.items()},
-            "test": {str(a): conformal.report(test_p, test_y, f) for a, f in fits.items()}}
+    fits = {_alpha_key(a): (conformal.fit(val_p, val_y, a[0], a[1]) if isinstance(a, (tuple, list))
+                            else conformal.fit(val_p, val_y, a)) for a in alphas}
+    return {"fits": {k: conformal.to_json(f) for k, f in fits.items()},
+            "test": {k: conformal.report(test_p, test_y, f) for k, f in fits.items()},
+            "test_per_record": {k: conformal.record_report(test_p, test_y, f) for k, f in fits.items()}}
 
 
 def analysed_part(ecg: ECG, max_seconds: float) -> ECG:
@@ -254,7 +261,8 @@ def _label_temperatures(val_z: np.ndarray, val_y: np.ndarray) -> np.ndarray:
 def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes: list[str], names: dict | None,
                        models: list[dict], val_y: np.ndarray, test_y: np.ndarray, scenarios: dict | None = None,
                        limitations: list[str] | None = None, notes: str = "", n_boot: int = 500,
-                       conformal_alphas=(0.05, 0.1), default_alpha: float | None = 0.1) -> dict:
+                       conformal_alphas=((0.1, 0.005), (0.1, 0.01), (0.05, 0.005), 0.1),
+                       default_alpha=(0.1, 0.005)) -> dict:
     """A bundle of several models whose inputs were built by serving.py exactly as the API builds them.
 
     models: dicts with onnx (path), prep, fs, max_seconds, accepts_missing, runs (names), and val_z / test_z: the
@@ -267,7 +275,7 @@ def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes:
     from . import metrics, serving
     from .evaluate import sigmoid
 
-    if default_alpha is not None and default_alpha not in conformal_alphas:
+    if default_alpha is not None and _alpha_key(default_alpha) not in {_alpha_key(a) for a in conformal_alphas}:
         raise ValueError("default_alpha must be one of conformal_alphas")
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -322,8 +330,12 @@ def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes:
                  "single_model_macro_auc": dict(zip([m["name"] for m in models], single_auc)),
                  "combination_gain": gain, "by_scenario": by_scenario or None},
         "statements": _statement_numbers(classes, names, val_y, val_p, test_y, test_p, n_boot),
-        "conformal": {"method": "class-conditional split conformal per statement (see conformal.py), fit on PTB-XL fold 9",
-                      "default_alpha": default_alpha,
+        "conformal": {"method": ("class-conditional split conformal per statement (see conformal.py), fit on PTB-XL "
+                                 "fold 9; keys are 'miss rate/wrong-likely rate' (or one rate both ways)"),
+                      "default_alpha": None if default_alpha is None else _alpha_key(default_alpha),
+                      "promise": ("for each statement, at most 10% of true findings are called 'unlikely' and at most "
+                                  "0.5% of absent ones 'likely'; over 71 statements, under 0.36 wrong 'likely' calls "
+                                  "per ECG on average") if default_alpha == (0.1, 0.005) else None,
                       **_conformal_block(val_p, val_y, test_p, test_y, conformal_alphas)},
         "limitations": list(limitations or []), "intended_use": INTENDED_USE, "notes": notes,
     }

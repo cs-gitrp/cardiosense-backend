@@ -3,6 +3,26 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 14 Dec 2026: Per-statement guarantees do not add up: "can't tell" must be set per record
+
+Class-conditional conformal calls per statement (fit on fold 9), combined model, PTB-XL fold 10 (2198 records,
+71 statements, 2.77 true statements per record). `registry/ptbxl71-*/bundle.json` -> conformal.test_per_record.
+
+| Error rates per statement (miss / wrong "likely") | Wrong "likely" per ECG | Right "likely" | Missed | Can't tell | ECGs with any wrong "likely" |
+| --- | --- | --- | --- | --- | --- |
+| 0.10 / 0.10 (one rate both ways) | **5.94** | 2.30 | 0.25 | 23.0 | 82% |
+| 0.10 / 0.005 (served) | **0.28** | 0.72 | 0.27 | 30.1 | 20% |
+
+- With one alpha for both errors, about 70% of all "likely" calls were wrong: each statement keeps its promise
+  (at most 10% of the records without it are called "likely"), but every record lacks almost all 71 statements, so
+  the false "likely" calls add up to about 6 per ECG.
+- Splitting the two error rates fixes it. A miss rate of 10% applies only to the ~3 true statements per record;
+  a wrong-"likely" rate of 0.5% per statement bounds the expected number of wrong "likely" calls per ECG by
+  71 x 0.005 = 0.36 (measured 0.28). The price is more "can't tell" (30 statements per ECG), which the product
+  page has to present well (likely first, then the strongest "can't rule out").
+- This is the design question at the heart of Paper 1 (abstention that a reader can trust): the guarantee has to be
+  stated at the level the reader experiences, the whole ECG, not per label.
+
 ## 14 Dec 2026: 71 statements, a foundation model plus small CNNs, learned wave boundaries
 
 PTB-XL "all" task (71 statements), official folds, test fold 10, 95% bootstrap CIs. `results/ptbxl71/`.

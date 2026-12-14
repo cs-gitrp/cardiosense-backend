@@ -65,13 +65,65 @@ def find_runs(root: str, pattern: str) -> list[Path]:
     return list(found.values())
 
 
+LIM_DATA = ("Trained and tested only on PTB-XL (German recordings from 1984-2001, Schiller devices); "
+            "other populations and devices are untested.")
+
+
+def assemble(out: Path, paths: dict, run_names: dict, logits: dict, vf: int, tf: int, vy, ty, classes: list,
+             names: dict) -> dict:
+    """The three bundles from serving-path logits (logits[fold][key]); every choice on fold vf, numbers on tf."""
+    from .diagnose import make_member_bundle
+
+    out = Path(out)
+    common = dict(classes=list(classes), names=names, val_y=vy, test_y=ty, n_boot=500)
+    spec = lambda key, name, prep, fs, missing: dict(name=name, onnx=paths[key], prep=prep, fs=fs, max_seconds=10.0,
+                                                     accepts_missing=missing, runs=run_names[key])
+    founder = {**spec("founder", "ecgfounder", "ecgfounder", 500, False),
+               "val_z": logits[vf]["founder"], "test_z": logits[tf]["founder"]}
+    resnet = {**spec("resnet", "resnet1d_wang_x5", "scratch", 100, False),
+              "val_z": logits[vf]["resnet"], "test_z": logits[tf]["resnet"]}
+    partial = {**spec("partial", "resnet1d_wang_masked_x2", "scratch", 100, True),
+               "val_z": logits[vf]["partial"], "test_z": logits[tf]["partial"]}
+    return {
+        "ptbxl71-combined-v1": make_member_bundle(
+            out / "ptbxl71-combined-v1", name="ptbxl71-combined", version="1.1.0", models=[founder, resnet],
+            limitations=[LIM_DATA, "Needs a full 12-lead recording of at least 10 s; shorter ones are read by the "
+                         "light model."],
+            notes="ECGFounder (fine-tuned) + resnet1d_wang x5, the best combination on PTB-XL fold 9.", **common),
+        "ptbxl71-light-v1": make_member_bundle(
+            out / "ptbxl71-light-v1", name="ptbxl71-light", version="1.1.0", models=[resnet], limitations=[LIM_DATA],
+            notes="resnet1d_wang x5: 2.5 s and up; light enough for the browser.", **common),
+        "ptbxl71-partial-v1": make_member_bundle(
+            out / "ptbxl71-partial-v1", name="ptbxl71-partial", version="1.1.0", models=[partial],
+            scenarios={sc: [{"val_z": logits[vf][f"partial_{sc}"], "test_z": logits[tf][f"partial_{sc}"]}]
+                       for sc in SCENARIOS},
+            limitations=[LIM_DATA, "Lead-presence-aware model for printouts and missing leads; accuracy depends on "
+                         "which leads were recorded (shown with each reading)."],
+            notes="resnet1d_wang x2 trained with lead masks.", **common),
+    }
+
+
+def reassemble(saved: str | Path, onnx_dir: str | Path, out: str | Path, vy=None, ty=None, classes=None,
+               names=None, run_names=None) -> dict:
+    """Rebuild the bundles from a saved serving_logits.npz (no re-measuring): e.g. after a calibration change."""
+    z = np.load(saved)
+    vy = z["val_y"] if vy is None else vy
+    ty = z["test_y"] if ty is None else ty
+    classes = list(z["classes"]) if classes is None else classes
+    onnx_dir = Path(onnx_dir)
+    paths = {"founder": onnx_dir / "ecgfounder.onnx", "resnet": onnx_dir / "resnet1d_wang_x5.onnx",
+             "partial": onnx_dir / "resnet1d_wang_masked_x2.onnx"}
+    keys = {k[len("fold9_"):] for k in z.files if k.startswith("fold9_")}
+    logits = {f: {k: z[f"fold{f}_{k}"] for k in keys} for f in (9, 10)}
+    return assemble(Path(out), paths, run_names or {k: [] for k in paths}, logits, 9, 10, vy, ty, classes, names)
+
+
 def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 4, limit: int | None = None,
         folds=(9, 10)) -> dict:
     import pandas as pd
 
     from . import metrics, results
     from .data.ptbxl import PTBXL
-    from .diagnose import make_member_bundle
     from .export import export_founder_onnx, export_onnx, founder_parity
 
     out = Path(out)
@@ -135,34 +187,8 @@ def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 
     scp = pd.read_csv(Path(ds.root) / "scp_statements.csv", index_col=0)
     names = scp["description"].astype(str).to_dict()
     names = {k: v[:1].upper() + v[1:] for k, v in names.items()}
-    common = dict(classes=list(classes), names=names, val_y=vy, test_y=ty, n_boot=500)
-    lim_data = ("Trained and tested only on PTB-XL (German recordings from 1984-2001, Schiller devices); "
-                "other populations and devices are untested.")
-    spec = lambda key, name, prep, fs, missing: dict(name=name, onnx=paths[key], prep=prep, fs=fs, max_seconds=10.0,
-                                                     accepts_missing=missing, runs=[r.name for r in runs[key]])
-    founder = {**spec("founder", "ecgfounder", "ecgfounder", 500, False),
-               "val_z": logits[vf]["founder"], "test_z": logits[tf]["founder"]}
-    resnet = {**spec("resnet", "resnet1d_wang_x5", "scratch", 100, False),
-              "val_z": logits[vf]["resnet"], "test_z": logits[tf]["resnet"]}
-    partial = {**spec("partial", "resnet1d_wang_masked_x2", "scratch", 100, True),
-               "val_z": logits[vf]["partial"], "test_z": logits[tf]["partial"]}
-    bundles = {
-        "ptbxl71-combined-v1": make_member_bundle(
-            out / "ptbxl71-combined-v1", name="ptbxl71-combined", version="1.0.0", models=[founder, resnet],
-            limitations=[lim_data, "Needs a full 12-lead recording of at least 10 s; shorter ones are read by the "
-                         "light model."],
-            notes="ECGFounder (fine-tuned) + resnet1d_wang x5, the best combination on PTB-XL fold 9.", **common),
-        "ptbxl71-light-v1": make_member_bundle(
-            out / "ptbxl71-light-v1", name="ptbxl71-light", version="1.0.0", models=[resnet], limitations=[lim_data],
-            notes="resnet1d_wang x5: 2.5 s and up; light enough for the browser.", **common),
-        "ptbxl71-partial-v1": make_member_bundle(
-            out / "ptbxl71-partial-v1", name="ptbxl71-partial", version="1.0.0", models=[partial],
-            scenarios={sc: [{"val_z": logits[vf][f"partial_{sc}"], "test_z": logits[tf][f"partial_{sc}"]}]
-                       for sc in SCENARIOS},
-            limitations=[lim_data, "Lead-presence-aware model for printouts and missing leads; accuracy depends on "
-                         "which leads were recorded (shown with each reading)."],
-            notes="resnet1d_wang x2 trained with lead masks.", **common),
-    }
+    run_names = {k: [r.name for r in v] for k, v in runs.items()}
+    bundles = assemble(out, paths, run_names, {f: logits[f] for f in (vf, tf)}, vf, tf, vy, ty, list(classes), names)
     hp = {"test_macro_auc_served_raw": float(metrics.macro_auc(ty, logits[tf]["resnet"])),
           "test_macro_auc_with_0_5hz_highpass": float(metrics.macro_auc(ty, logits[tf]["resnet_hp"]))}
     report = {"n": {f"fold{f}": int(len(ids[f])) for f in folds}, "parity": parity, "highpass_effect_resnet": hp,
@@ -171,5 +197,6 @@ def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 
               "minutes": round((time.time() - t0) / 60, 1)}
     results.write(out, "bundles_built", report)
     np.savez_compressed(out / "serving_logits.npz", val_ids=np.asarray(ids[vf]), test_ids=np.asarray(ids[tf]),
+                        val_y=vy, test_y=ty, classes=np.asarray(classes),
                         **{f"fold{f}_{k}": v for f in folds for k, v in logits[f].items()})
     return report
