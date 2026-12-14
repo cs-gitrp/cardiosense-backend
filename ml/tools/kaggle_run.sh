@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: ml/tools/kaggle_run.sh <job-name> <job-script> <datasets,comma,separated> [gpu] [kernel-sources,comma] [internet]
+#   gpu: false (CPU), true (GPU, accelerator $ACCEL, default NvidiaTeslaT4) or tpu (TPU v5e-8)
 # Bundles ml/ (+ legacy model) as a private Kaggle dataset version, runs the job, pulls results.
 set -euo pipefail
 JOB=$1; SCRIPT=$2; DATA=$3; GPU=${4:-false}; KSRC=${5:-}; NET=${6:-false}
@@ -8,30 +9,38 @@ K=${KAGGLE:-/g/chandan/.tools/trainenv/Scripts/kaggle.exe}
 OWNER=${KAGGLE_OWNER:-chandan294}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 WORK=${CS_KAGGLE_WORK:-/g/chandan/.tools/kaggle/cardiosense}
-SRC=$WORK/cardiosense-ml-src
+BUNDLE=${CS_BUNDLE:-cardiosense-ml-src}  # separate bundles keep GPU jobs independent of frequent CPU pushes
+SRC=$WORK/$BUNDLE
 rm -rf "$SRC"; mkdir -p "$SRC/ml" "$SRC/ml_artifacts/cardiosense_pipeline"
 cp -r "$REPO/ml/cardiosense_ml" "$REPO/ml/registry" "$REPO/ml/pyproject.toml" "$SRC/ml/"
+rm -rf "$SRC/ml/registry"/ptbxl71-*  # the served bundles are large: they travel as the cardiosense-bundles dataset
 git -C "$REPO" rev-parse --short HEAD > "$SRC/ml/cardiosense_ml/BUILD"
 find "$SRC" -name __pycache__ -prune -exec rm -rf {} +
 cp "$REPO/ml_artifacts/cardiosense_pipeline/ecg_model.keras" "$SRC/ml_artifacts/cardiosense_pipeline/"
-printf '{"title":"cardiosense-ml-src","id":"%s/cardiosense-ml-src","licenses":[{"name":"other"}]}' "$OWNER" > "$SRC/dataset-metadata.json"
-if "$K" datasets status "$OWNER/cardiosense-ml-src" >/dev/null 2>&1; then
+printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"other"}]}' "$BUNDLE" "$OWNER" "$BUNDLE" > "$SRC/dataset-metadata.json"
+if "$K" datasets status "$OWNER/$BUNDLE" >/dev/null 2>&1; then
   "$K" datasets version -p "$SRC" -m "$(git -C "$REPO" rev-parse --short HEAD)" -r zip -q
 else
   "$K" datasets create -p "$SRC" -r zip -q
 fi
 JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
-printf '{"id":"%s/%s","title":"%s","code_file":"job.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
-  "$OWNER" "$JOB" "$JOB" "$GPU" "$NET" "$(json_list "$OWNER/cardiosense-ml-src,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
-echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/cardiosense-ml-src" 2>/dev/null | grep -qi ready && break; sleep 10; done
+# every job runs as a notebook (Chandan, 12 Dec 2026): code, outputs and plots visible cell by cell on kaggle.com
+PY=${CS_PY:-/g/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe}
+"$PY" "$REPO/ml/tools/script_to_notebook.py" "$JD/job.py" "$JD/job.ipynb" || { echo "notebook conversion failed" >&2; exit 1; }
+case "$GPU" in true) EG=true; ET=false ;; tpu) EG=false; ET=true ;; false) EG=false; ET=false ;;
+  *) echo "gpu must be true, false or tpu (got $GPU)" >&2; exit 1 ;; esac
+printf '{"id":"%s/%s","title":"%s","code_file":"job.ipynb","language":"python","kernel_type":"notebook","is_private":true,"enable_gpu":%s,"enable_tpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
+  "$OWNER" "$JOB" "$JOB" "$EG" "$ET" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
+echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/$BUNDLE" 2>/dev/null | grep -qi ready && break; sleep 10; done
 ACC=()
 [ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
-# Kaggle allows 2 GPU batch sessions at a time: wait for a free slot instead of failing (up to WAIT_MIN minutes)
+[ "$GPU" = "tpu" ] && ACC=(--accelerator TpuV5E8)
+# Kaggle allows 2 GPU and 5 CPU batch sessions at a time: wait for a free slot instead of failing (up to WAIT_MIN minutes)
 for attempt in $(seq 1 $(( ${WAIT_MIN:-360} / 5 ))); do
   OUT=$("$K" kernels push -p "$JD" "${ACC[@]}" 2>&1)
   echo "$OUT" | grep -v -i "warning" | tail -2
   if echo "$OUT" | grep -qi "successfully pushed"; then echo "pushed $OWNER/$JOB"; exit 0; fi
-  if echo "$OUT" | grep -qi "Maximum batch GPU session"; then echo "GPU slots full; retrying in 5 min"; sleep 300; continue; fi
+  if echo "$OUT" | grep -qiE "Maximum batch (GPU|CPU|TPU) session"; then echo "session slots full; retrying in 5 min"; sleep 300; continue; fi
   echo "push FAILED for $OWNER/$JOB" >&2; exit 1
 done
-echo "push gave up after waiting for a GPU slot: $OWNER/$JOB" >&2; exit 1
+echo "push gave up after waiting for a session slot: $OWNER/$JOB" >&2; exit 1
