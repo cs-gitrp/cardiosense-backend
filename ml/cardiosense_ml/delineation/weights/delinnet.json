@@ -19,5 +19,9 @@
  "bytes": 2223443,
  "version": "delinnet-v1",
  "trained_on": "PTB-XL folds 1-8 against GE 12SL global fiducials (PTB-XL+ 1.0.1); epoch chosen on fold 9",
- "hybrid_thresholds_ms": {}
+ "hybrid_thresholds_ms": {
+  "pr_ms": null,
+  "qrs_ms": null,
+  "qt_ms": null
+ }
 }
