@@ -1,0 +1,130 @@
+{
+  "name": "ptbxl_superdiagnostic_ecgfounder",
+  "created_at": "2026-12-14T05:12:04+00:00",
+  "code_commit": "1ede56e",
+  "python": "3.11.9",
+  "task": "superdiagnostic",
+  "arch": "ecgfounder",
+  "seeds": 1,
+  "classes": [
+    "CD",
+    "HYP",
+    "MI",
+    "NORM",
+    "STTC"
+  ],
+  "missing_lead_scenarios": null,
+  "dataset": {
+    "name": "PTB-XL",
+    "split": "official folds: train 1-8, val 9, test 10",
+    "n_test": 2158,
+    "n_val": 2146
+  },
+  "test_macro_auc": 0.9285903379845746,
+  "test_macro_auc_ci95": {
+    "low": 0.9218886512438067,
+    "high": 0.9348179040700416,
+    "n_resamples": 1000
+  },
+  "single_model_test_macro_auc": [
+    0.9285903379845746
+  ],
+  "calibration": {
+    "chosen_on_validation": "temperature_per_label",
+    "validation_label_ece": {
+      "none": 0.025670798246974887,
+      "temperature": 0.017976807672749163,
+      "temperature_per_label": 0.016696307633747267
+    },
+    "params": {
+      "temperature": 1.1689570981151656,
+      "temperature_per_label": [
+        1.09249450808331,
+        1.1671539286155128,
+        1.1879645606560039,
+        1.2441041745924426,
+        1.1606366533362613
+      ]
+    },
+    "test_label_ece_uncalibrated": 0.021864464209225394,
+    "test_label_ece": 0.017976000221490995,
+    "test_pooled_ece": 0.00909422603010305,
+    "test_brier": 0.07922240571657228
+  },
+  "per_label_auc": {
+    "CD": 0.935213961996817,
+    "HYP": 0.8798303781363739,
+    "MI": 0.937704093170511,
+    "NORM": 0.9494814409294525,
+    "STTC": 0.9407218156897185
+  },
+  "subgroups": {
+    "female": {
+      "n": 1048,
+      "macro_auc": 0.9200942476861209,
+      "ci95": {
+        "low": 0.9099878730642621,
+        "high": 0.9312671633212763,
+        "n_resamples": 300
+      },
+      "label_ece": 0.024129775016332906
+    },
+    "male": {
+      "n": 1110,
+      "macro_auc": 0.9361702220591355,
+      "ci95": {
+        "low": 0.9278410087549288,
+        "high": 0.9455914205953757,
+        "n_resamples": 300
+      },
+      "label_ece": 0.023601170698941264
+    },
+    "age <40": {
+      "n": 284,
+      "macro_auc": 0.9453406191949858,
+      "ci95": {
+        "low": 0.9219834299423078,
+        "high": 0.9646922768277695,
+        "n_resamples": 300
+      },
+      "label_ece": 0.03456754509454781
+    },
+    "age 40-59": {
+      "n": 639,
+      "macro_auc": 0.9176779531621605,
+      "ci95": {
+        "low": 0.9010210755736603,
+        "high": 0.9342329725792037,
+        "n_resamples": 300
+      },
+      "label_ece": 0.02694694266087988
+    },
+    "age 60-74": {
+      "n": 706,
+      "macro_auc": 0.9217024495936814,
+      "ci95": {
+        "low": 0.9076203420287733,
+        "high": 0.9328867233949567,
+        "n_resamples": 300
+      },
+      "label_ece": 0.02844880608357788
+    },
+    "age 75+": {
+      "n": 497,
+      "macro_auc": 0.9016346956929148,
+      "ci95": {
+        "low": 0.8856668094199208,
+        "high": 0.917365524335405,
+        "n_resamples": 300
+      },
+      "label_ece": 0.03106171795468579
+    }
+  },
+  "figures": [
+    "figures\\ptbxl_superdiagnostic_ecgfounder\\per_label_auc.png",
+    "figures\\ptbxl_superdiagnostic_ecgfounder\\reliability_calibrated.png",
+    "figures\\ptbxl_superdiagnostic_ecgfounder\\reliability_uncalibrated.png",
+    "figures\\ptbxl_superdiagnostic_ecgfounder\\roc_curves.png",
+    "figures\\ptbxl_superdiagnostic_ecgfounder\\subgroups_macro_auc.png"
+  ]
+}

@@ -1,0 +1,768 @@
+{
+  "name": "lead_reversal",
+  "created_at": "2026-12-12T17:54:11+00:00",
+  "code_commit": "1ede56e",
+  "python": "3.13.18",
+  "dataset": "PTB-XL, 500 Hz records, first 10 s",
+  "rule": "reversal.rules",
+  "train_sweep": [
+    {
+      "p_mv": 0.0,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.022,
+      "false_alarms_upper95": 0.03308591637481774,
+      "caught_LA-RA": 0.9680729760547321,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.005,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.022,
+      "false_alarms_upper95": 0.03308591637481774,
+      "caught_LA-RA": 0.9680729760547321,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.01,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.021,
+      "false_alarms_upper95": 0.03189053475611569,
+      "caught_LA-RA": 0.9680729760547321,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.015,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.019,
+      "false_alarms_upper95": 0.02948468870270354,
+      "caught_LA-RA": 0.9669327251995439,
+      "caught_RA-LL": 0.8517673888255416,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.02,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.018,
+      "false_alarms_upper95": 0.02827348437854201,
+      "caught_LA-RA": 0.9623717217787914,
+      "caught_RA-LL": 0.8517673888255416,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.025,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.016,
+      "false_alarms_upper95": 0.025832281964199785,
+      "caught_LA-RA": 0.9612314709236032,
+      "caught_RA-LL": 0.8506271379703535,
+      "flagged_LA-LL": 0.0068415051311288486
+    },
+    {
+      "p_mv": 0.03,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.015,
+      "false_alarms_upper95": 0.02460119479160246,
+      "caught_LA-RA": 0.9543899657924744,
+      "caught_RA-LL": 0.8472063854047891,
+      "flagged_LA-LL": 0.005701254275940707
+    },
+    {
+      "p_mv": 0.035,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.011,
+      "false_alarms_upper95": 0.019589596728375767,
+      "caught_LA-RA": 0.95096921322691,
+      "caught_RA-LL": 0.8449258836944128,
+      "flagged_LA-LL": 0.004561003420752566
+    },
+    {
+      "p_mv": 0.04,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.009,
+      "false_alarms_upper95": 0.017016007822824013,
+      "caught_LA-RA": 0.9441277080957811,
+      "caught_RA-LL": 0.8392246294184721,
+      "flagged_LA-LL": 0.0034207525655644243
+    },
+    {
+      "p_mv": 0.045,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.008,
+      "false_alarms_upper95": 0.01570652120518864,
+      "caught_LA-RA": 0.9293044469783353,
+      "caught_RA-LL": 0.8358038768529077,
+      "flagged_LA-LL": 0.0034207525655644243
+    },
+    {
+      "p_mv": 0.05,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.005,
+      "false_alarms_upper95": 0.011651125604761366,
+      "caught_LA-RA": 0.895096921322691,
+      "caught_RA-LL": 0.8289623717217788,
+      "flagged_LA-LL": 0.002280501710376283
+    },
+    {
+      "p_mv": 0.055,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.004,
+      "false_alarms_upper95": 0.010239720429805971,
+      "caught_LA-RA": 0.8643101482326112,
+      "caught_RA-LL": 0.8164196123147093,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.06,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.003,
+      "false_alarms_upper95": 0.008783171789427854,
+      "caught_LA-RA": 0.8335233751425314,
+      "caught_RA-LL": 0.8050171037628279,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.065,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.003,
+      "false_alarms_upper95": 0.008783171789427854,
+      "caught_LA-RA": 0.7947548460661346,
+      "caught_RA-LL": 0.7970353477765109,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.07,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.7388825541619156,
+      "caught_RA-LL": 0.7822120866590649,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.075,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.6909920182440137,
+      "caught_RA-LL": 0.7639680729760547,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.08,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.6282782212086659,
+      "caught_RA-LL": 0.7514253135689852,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.085,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.5792474344355758,
+      "caught_RA-LL": 0.7457240592930444,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.09,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.5108323831242874,
+      "caught_RA-LL": 0.7229190421892816,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.095,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.4526795895096921,
+      "caught_RA-LL": 0.7046750285062714,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.1,
+      "require_avr": false,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.001,
+      "false_alarms_upper95": 0.0056427029601604705,
+      "caught_LA-RA": 0.4104903078677309,
+      "caught_RA-LL": 0.6807297605473204,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.0,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.02,
+      "false_alarms_upper95": 0.03069024151389728,
+      "caught_LA-RA": 0.7993158494868872,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.005,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.02,
+      "false_alarms_upper95": 0.03069024151389728,
+      "caught_LA-RA": 0.7993158494868872,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.01,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.02,
+      "false_alarms_upper95": 0.03069024151389728,
+      "caught_LA-RA": 0.7993158494868872,
+      "caught_RA-LL": 0.8529076396807298,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.015,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.018,
+      "false_alarms_upper95": 0.02827348437854201,
+      "caught_LA-RA": 0.798175598631699,
+      "caught_RA-LL": 0.8517673888255416,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.02,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.018,
+      "false_alarms_upper95": 0.02827348437854201,
+      "caught_LA-RA": 0.7936145952109465,
+      "caught_RA-LL": 0.8517673888255416,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.025,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.016,
+      "false_alarms_upper95": 0.025832281964199785,
+      "caught_LA-RA": 0.7924743443557583,
+      "caught_RA-LL": 0.8506271379703535,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.03,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.015,
+      "false_alarms_upper95": 0.02460119479160246,
+      "caught_LA-RA": 0.7856328392246295,
+      "caught_RA-LL": 0.8472063854047891,
+      "flagged_LA-LL": 0.0011402508551881414
+    },
+    {
+      "p_mv": 0.035,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.011,
+      "false_alarms_upper95": 0.019589596728375767,
+      "caught_LA-RA": 0.7844925883694412,
+      "caught_RA-LL": 0.8449258836944128,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.04,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.009,
+      "false_alarms_upper95": 0.017016007822824013,
+      "caught_LA-RA": 0.7822120866590649,
+      "caught_RA-LL": 0.8392246294184721,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.045,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.008,
+      "false_alarms_upper95": 0.01570652120518864,
+      "caught_LA-RA": 0.7730900798175598,
+      "caught_RA-LL": 0.8358038768529077,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.05,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.005,
+      "false_alarms_upper95": 0.011651125604761366,
+      "caught_LA-RA": 0.7514253135689852,
+      "caught_RA-LL": 0.8289623717217788,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.055,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.004,
+      "false_alarms_upper95": 0.010239720429805971,
+      "caught_LA-RA": 0.7263397947548461,
+      "caught_RA-LL": 0.8164196123147093,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.06,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.003,
+      "false_alarms_upper95": 0.008783171789427854,
+      "caught_LA-RA": 0.7046750285062714,
+      "caught_RA-LL": 0.8050171037628279,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.065,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.003,
+      "false_alarms_upper95": 0.008783171789427854,
+      "caught_LA-RA": 0.6761687571265679,
+      "caught_RA-LL": 0.7970353477765109,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.07,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.6339794754846066,
+      "caught_RA-LL": 0.7822120866590649,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.075,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.5997719498289624,
+      "caught_RA-LL": 0.7639680729760547,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.08,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.5518814139110604,
+      "caught_RA-LL": 0.7514253135689852,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.085,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.5153933865450399,
+      "caught_RA-LL": 0.7457240592930444,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.09,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.4652223489167617,
+      "caught_RA-LL": 0.7229190421892816,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.095,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.002,
+      "false_alarms_upper95": 0.007262958889587807,
+      "caught_LA-RA": 0.4161915621436716,
+      "caught_RA-LL": 0.7046750285062714,
+      "flagged_LA-LL": 0.0
+    },
+    {
+      "p_mv": 0.1,
+      "require_avr": true,
+      "n": 1000,
+      "n_measured": 1000,
+      "n_for_catches": 877,
+      "false_alarms": 0.001,
+      "false_alarms_upper95": 0.0056427029601604705,
+      "caught_LA-RA": 0.37400228050171036,
+      "caught_RA-LL": 0.6807297605473204,
+      "flagged_LA-LL": 0.0
+    }
+  ],
+  "train_errors": [],
+  "chosen": {
+    "p_mv": 0.05,
+    "require_avr": false
+  },
+  "selection": "most sinus-rhythm swaps caught with false alarms <= 0.5% on 1000 fold 1-8 records (ties: fewer false alarms, then larger threshold)",
+  "test": {
+    "n": 2198,
+    "n_measured": 2197,
+    "n_for_catches": 1896,
+    "false_alarms": 0.00864815657715066,
+    "false_alarms_upper95": 0.013468205594400073,
+    "caught_LA-RA": 0.8897679324894515,
+    "caught_RA-LL": 0.8412447257383966,
+    "flagged_LA-LL": 0.005274261603375527
+  },
+  "test_errors": [],
+  "test_by_group": {
+    "sinus rhythm (SR, STACH, SBRAD, SARRH)": {
+      "n": 1896,
+      "n_measured": 1896,
+      "n_for_catches": 1896,
+      "false_alarms": 0.005274261603375527,
+      "false_alarms_upper95": 0.009681881681140952,
+      "caught_LA-RA": 0.8897679324894515,
+      "caught_RA-LL": 0.8412447257383966,
+      "flagged_LA-LL": 0.005274261603375527
+    },
+    "atrial fibrillation (AFIB)": {
+      "n": 152,
+      "n_measured": 152,
+      "n_for_catches": 152,
+      "false_alarms": 0.013157894736842105,
+      "false_alarms_upper95": 0.04670201710712938,
+      "caught_LA-RA": 0.07894736842105263,
+      "caught_RA-LL": 0.08552631578947369,
+      "flagged_LA-LL": 0.013157894736842105
+    },
+    "other rhythm": {
+      "n": 150,
+      "n_measured": 149,
+      "n_for_catches": 149,
+      "false_alarms": 0.04697986577181208,
+      "false_alarms_upper95": 0.09379218603492889,
+      "caught_LA-RA": 0.6308724832214765,
+      "caught_RA-LL": 0.5167785234899329,
+      "flagged_LA-LL": 0.04697986577181208
+    },
+    "heart axis ALAD": {
+      "n": 134,
+      "n_measured": 134,
+      "n_for_catches": 134,
+      "false_alarms": 0.03731343283582089,
+      "false_alarms_upper95": 0.08437543543324523,
+      "caught_LA-RA": 0.7313432835820896,
+      "caught_RA-LL": 0.08208955223880597,
+      "flagged_LA-LL": 0.03731343283582089
+    },
+    "heart axis ARAD": {
+      "n": 9,
+      "n_measured": 9,
+      "n_for_catches": 9,
+      "false_alarms": 0.1111111111111111,
+      "false_alarms_upper95": 0.4350062147680602,
+      "caught_LA-RA": 0.0,
+      "caught_RA-LL": 0.5555555555555556,
+      "flagged_LA-LL": 0.1111111111111111
+    },
+    "heart axis AXL": {
+      "n": 12,
+      "n_measured": 12,
+      "n_for_catches": 12,
+      "false_alarms": 0.0,
+      "false_alarms_upper95": 0.2425007574992425,
+      "caught_LA-RA": 0.75,
+      "caught_RA-LL": 0.4166666666666667,
+      "flagged_LA-LL": 0.0
+    },
+    "heart axis AXR": {
+      "n": 7,
+      "n_measured": 7,
+      "n_for_catches": 7,
+      "false_alarms": 0.0,
+      "false_alarms_upper95": 0.35433884297520657,
+      "caught_LA-RA": 0.8571428571428571,
+      "caught_RA-LL": 1.0,
+      "flagged_LA-LL": 0.0
+    },
+    "heart axis LAD": {
+      "n": 394,
+      "n_measured": 394,
+      "n_for_catches": 394,
+      "false_alarms": 0.007614213197969543,
+      "false_alarms_upper95": 0.022144699689400943,
+      "caught_LA-RA": 0.8350253807106599,
+      "caught_RA-LL": 0.6573604060913706,
+      "flagged_LA-LL": 0.007614213197969543
+    },
+    "heart axis MID": {
+      "n": 671,
+      "n_measured": 671,
+      "n_for_catches": 671,
+      "false_alarms": 0.0014903129657228018,
+      "false_alarms_upper95": 0.008393135033099885,
+      "caught_LA-RA": 0.8435171385991058,
+      "caught_RA-LL": 0.9031296572280179,
+      "flagged_LA-LL": 0.0014903129657228018
+    },
+    "heart axis RAD": {
+      "n": 17,
+      "n_measured": 17,
+      "n_for_catches": 17,
+      "false_alarms": 0.058823529411764705,
+      "false_alarms_upper95": 0.26982545203562797,
+      "caught_LA-RA": 0.0,
+      "caught_RA-LL": 0.8823529411764706,
+      "flagged_LA-LL": 0.058823529411764705
+    },
+    "heart axis not stated": {
+      "n": 954,
+      "n_measured": 953,
+      "n_for_catches": 953,
+      "false_alarms": 0.008394543546694649,
+      "false_alarms_upper95": 0.016476940619131717,
+      "caught_LA-RA": 0.8237145855194123,
+      "caught_RA-LL": 0.8153200419727177,
+      "flagged_LA-LL": 0.008394543546694649
+    }
+  },
+  "test_flagged_records": [
+    449,
+    959,
+    1157,
+    1405,
+    3793,
+    5252,
+    8872,
+    9094,
+    11500,
+    12195,
+    13556,
+    13853,
+    16045,
+    16566,
+    18422,
+    18777,
+    19054,
+    19686,
+    21812
+  ],
+  "test_flagged_scp_codes": {
+    "449": {
+      "AFLT": 100.0
+    },
+    "959": {
+      "ASMI": 15.0,
+      "IRBBB": 100.0,
+      "3AVB": 100.0,
+      "SR": 0.0
+    },
+    "1157": {
+      "CRBBB": 100.0,
+      "LPFB": 100.0,
+      "IMI": 100.0,
+      "PVC": 0.0,
+      "SR": 0.0
+    },
+    "1405": {
+      "ASMI": 100.0,
+      "SR": 0.0
+    },
+    "3793": {
+      "PACE": 100.0
+    },
+    "5252": {
+      "AFLT": 100.0,
+      "SR": 0.0
+    },
+    "8872": {
+      "PVC": 100.0,
+      "BIGU": 100.0
+    },
+    "9094": {
+      "ASMI": 50.0,
+      "IRBBB": 100.0,
+      "LAFB": 100.0,
+      "ABQRS": 0.0,
+      "SR": 0.0
+    },
+    "11500": {
+      "ASMI": 15.0,
+      "CRBBB": 100.0,
+      "LAFB": 100.0,
+      "3AVB": 100.0,
+      "ABQRS": 0.0
+    },
+    "12195": {
+      "LAFB": 100.0
+    },
+    "13556": {
+      "ASMI": 100.0,
+      "LAFB": 100.0,
+      "LVH": 100.0,
+      "ISC_": 100.0,
+      "ABQRS": 0.0,
+      "SR": 0.0
+    },
+    "13853": {
+      "ASMI": 100.0,
+      "CRBBB": 100.0,
+      "LAFB": 100.0
+    },
+    "16045": {
+      "LVH": 80.0,
+      "VCLVH": 0.0,
+      "SR": 0.0
+    },
+    "16566": {
+      "ASMI": 100.0,
+      "INJAL": 100.0,
+      "AFIB": 0.0
+    },
+    "18422": {
+      "ISCAL": 100.0,
+      "ABQRS": 0.0,
+      "SR": 0.0
+    },
+    "18777": {
+      "CLBBB": 100.0,
+      "AFIB": 0.0
+    },
+    "19054": {
+      "ILMI": 100.0,
+      "ABQRS": 0.0,
+      "SR": 0.0
+    },
+    "19686": {
+      "IPMI": 100.0,
+      "AMI": 35.0,
+      "LPFB": 100.0,
+      "RVH": 50.0,
+      "RAO/RAE": 100.0,
+      "ABQRS": 0.0,
+      "SR": 0.0
+    },
+    "21812": {
+      "CRBBB": 100.0,
+      "LAFB": 100.0,
+      "1AVB": 100.0,
+      "ABQRS": 0.0,
+      "SVARR": 0.0
+    }
+  },
+  "test_flagged_electrode_notes": {}
+}

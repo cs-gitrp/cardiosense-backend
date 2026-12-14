@@ -25,7 +25,7 @@ import numpy as np
 from .measure import LEADS, _bandpass, _r_peaks, median_beat
 
 # Tuned on PTB-XL training folds (results/lead_reversal.json, "chosen"); tests keep the two in sync.
-DEFAULT_THRESHOLDS = {"p_mv": 0.03, "require_avr": False}
+DEFAULT_THRESHOLDS = {"p_mv": 0.05, "require_avr": False}
 
 _SWAPS = {
     # lead -> (source lead, sign) after the swap, from I = LA - RA, II = LL - RA, III = LL - LA
