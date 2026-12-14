@@ -20,6 +20,7 @@ def test_marked_cells():
     assert "# Load data" in load and load.rstrip().endswith("x = 1") and load.startswith("# ===")
     assert "".join(nb["cells"][3]["source"]) == "print(x)"
     assert nb["nbformat"] == 4 and all(c.get("outputs") == [] for c in nb["cells"] if c["cell_type"] == "code")
+    assert len({c["id"] for c in nb["cells"]}) == len(nb["cells"]) and nb["nbformat_minor"] >= 5
 
 
 def test_docstring_only_preamble_is_dropped_when_cells_are_marked():

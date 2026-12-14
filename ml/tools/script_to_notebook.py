@@ -74,6 +74,8 @@ def convert(source: str) -> dict:
             else:
                 buf.append(line)
         flush()
+    for k, c in enumerate(cells):  # nbformat 4.5: every cell has a unique id
+        c["id"] = f"cell-{k:03d}"
     return {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
                                                         "name": "python3"},
                                          "language_info": {"name": "python"}},
