@@ -35,12 +35,28 @@ class TrainConfig:
     backbone_lr_mult: float = 0.1   # fine-tuning: backbone lr = lr * mult
     num_workers: int = 2
     masked: bool = False   # lead-presence-aware (24 input channels; trained on missing-lead / printout patterns)
+    wander: float = 0.0    # share of training records given simulated baseline wander (augment_wander)
     tag: str = ""
     extra: dict = field(default_factory=dict)
 
     @property
     def run_name(self) -> str:
         return f"{self.task}_{self.arch}{'_masked' if self.masked else ''}_s{self.seed}{('_' + self.tag) if self.tag else ''}"
+
+
+def augment_wander(n: int, fs: float, rng: np.random.Generator, max_mv: float = 2.5) -> np.ndarray:
+    """Simulated baseline wander [n, 12] in mV: 1-3 slow components (0.05-0.6 Hz) with a different strength in each
+    lead (electrodes and breathing move leads unequally) plus a linear drift. Broader than the single 0.15-0.4 Hz
+    sinusoid the gate-vs-harm evaluation uses, so that test stays a held-out form of wander."""
+    t = np.arange(n) / fs
+    w = np.zeros((n, 12), np.float32)
+    amp = rng.uniform(0.0, max_mv)
+    for _ in range(rng.integers(1, 4)):
+        f, ph = rng.uniform(0.05, 0.6), rng.uniform(0, 2 * np.pi)
+        w += (np.sin(2 * np.pi * f * t + ph)[:, None] * rng.uniform(0.2, 1.0, 12)[None]).astype(np.float32)
+    w = w / max(np.abs(w).max(), 1e-6) * amp
+    drift = rng.uniform(-0.5, 0.5, 12) * amp * (t / t[-1] - 0.5)[:, None]
+    return (w + drift).astype(np.float32)
 
 
 def load_task(cache: Path, task: str, rate: int):
@@ -110,7 +126,11 @@ def train(cfg: TrainConfig, cache: str | Path, out: str | Path) -> dict:
 
         def __getitem__(self, i):
             r = self.rows[i]
-            sig = (np.asarray(x[r], np.float32) - mean) / std
+            raw = np.asarray(x[r], np.float32)
+            if cfg.wander and not founder and np.random.rand() < cfg.wander:
+                rng_w = np.random.default_rng(np.random.randint(0, 2**31 - 1))
+                raw = raw + augment_wander(raw.shape[0], 100.0, rng_w)
+            sig = (raw - mean) / std
             if cfg.masked:  # new rng per item from the (worker-seeded) global state
                 rng = np.random.default_rng(np.random.randint(0, 2**31 - 1))
                 sig = masks.apply(sig, masks.training_mask(sig.shape[0], rng))

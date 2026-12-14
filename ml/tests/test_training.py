@@ -150,3 +150,36 @@ def test_run_specs_worker_cli(tmp_path):
                        cwd=root, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-800:]
     assert (tmp_path / "out" / "runs" / "superdiagnostic_resnet1d_wang_s0" / "summary.json").exists()
+
+
+def test_wander_augmentation_is_slow_bounded_and_varies_by_lead():
+    from cardiosense_ml.train import augment_wander
+
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        w = augment_wander(1000, 100.0, rng)
+        assert w.shape == (1000, 12) and np.isfinite(w).all() and np.abs(w).max() <= 2.5 * 1.6
+        x = w[:, 0] - w[:, 0].mean()
+        power = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2  # Hann window: no leakage from the 10 s cut
+        f = np.fft.rfftfreq(1000, 1 / 100)
+        assert power[f > 1.0].sum() < 0.01 * power.sum() + 1e-9  # the energy is below 1 Hz
+    assert not np.allclose(w[:, 0], w[:, 5])  # leads differ
+
+
+def test_training_with_wander_runs_and_names_the_run(tmp_path, monkeypatch):
+    import cardiosense_ml.train as tr
+
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    n = 40
+    np.save(cache / "X100.npy", np.random.default_rng(0).normal(0, 1, (n, 1000, 12)).astype(np.float16))
+    import pandas as pd
+    pd.DataFrame({"ecg_id": range(1, n + 1), "strat_fold": [1] * 24 + [9] * 8 + [10] * 8, "age": 50, "sex": 0,
+                  "labels_superdiagnostic": ['["MI"]', '["NORM"]'] * (n // 2)}).to_csv(cache / "meta.csv", index=False)
+    (cache / "manifest.json").write_text(json.dumps({"classes": {"superdiagnostic": ["MI", "NORM"]}}))
+    calls = []
+    real = tr.augment_wander
+    monkeypatch.setattr(tr, "augment_wander", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    s = tr.train(tr.TrainConfig(task="superdiagnostic", arch="resnet1d_wang", epochs=1, batch_size=8, num_workers=0,
+                                wander=1.0, tag="wander"), cache, tmp_path / "out")
+    assert s["run"] == "superdiagnostic_resnet1d_wang_s0_wander" and len(calls) >= 24  # every training record

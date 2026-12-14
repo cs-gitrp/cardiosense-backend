@@ -13,6 +13,7 @@ BUNDLE=${CS_BUNDLE:-cardiosense-ml-src}  # separate bundles keep GPU jobs indepe
 SRC=$WORK/$BUNDLE
 rm -rf "$SRC"; mkdir -p "$SRC/ml" "$SRC/ml_artifacts/cardiosense_pipeline"
 cp -r "$REPO/ml/cardiosense_ml" "$REPO/ml/registry" "$REPO/ml/pyproject.toml" "$SRC/ml/"
+rm -rf "$SRC/ml/registry"/ptbxl71-*  # the served bundles are large: they travel as the cardiosense-bundles dataset
 git -C "$REPO" rev-parse --short HEAD > "$SRC/ml/cardiosense_ml/BUILD"
 find "$SRC" -name __pycache__ -prune -exec rm -rf {} +
 cp "$REPO/ml_artifacts/cardiosense_pipeline/ecg_model.keras" "$SRC/ml_artifacts/cardiosense_pipeline/"
