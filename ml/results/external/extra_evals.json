@@ -1,0 +1,381 @@
+{
+  "name": "extra_evals",
+  "created_at": "2026-12-14T13:23:19+00:00",
+  "code_commit": "89ce8ce",
+  "python": "3.11.9",
+  "code_test": {
+    "dataset": "CODE-test (Zenodo 3765780)",
+    "n": 827,
+    "n_read": 827,
+    "errors": [],
+    "answered": 0.9806529625151149,
+    "bundles_used": {
+      "ptbxl71-combined": 288,
+      "ptbxl71-light": 539
+    },
+    "macro_auc": 0.9882084088804683,
+    "statements": {
+      "1AVB": {
+        "positives": 28,
+        "auc": 0.971750402288575,
+        "auc_ci95": {
+          "low": 0.9479813412225545,
+          "high": 0.9905552418595898,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.10714285714285714,
+          "ppv": 1.0,
+          "f1": 0.1935483870967742
+        },
+        "cardiologist1": {
+          "sensitivity": 0.8571428571428571,
+          "ppv": 0.8,
+          "f1": 0.8275862068965517
+        },
+        "cardiologist2": {
+          "sensitivity": 0.8928571428571429,
+          "ppv": 0.9615384615384616,
+          "f1": 0.9259259259259259
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.6785714285714286,
+          "ppv": 0.9047619047619048,
+          "f1": 0.7755102040816326
+        },
+        "emergency_residents": {
+          "sensitivity": 0.8214285714285714,
+          "ppv": 0.6388888888888888,
+          "f1": 0.71875
+        },
+        "medical_students": {
+          "sensitivity": 0.9285714285714286,
+          "ppv": 0.6046511627906976,
+          "f1": 0.7323943661971831
+        },
+        "dnn": {
+          "sensitivity": 0.9285714285714286,
+          "ppv": 0.8666666666666667,
+          "f1": 0.896551724137931
+        }
+      },
+      "CRBBB": {
+        "positives": 34,
+        "auc": 0.9929901342630368,
+        "auc_ci95": {
+          "low": 0.9861796860628836,
+          "high": 0.9975255503144654,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.6176470588235294,
+          "ppv": 0.9130434782608695,
+          "f1": 0.7368421052631579
+        },
+        "cardiologist1": {
+          "sensitivity": 0.9705882352941176,
+          "ppv": 0.9428571428571428,
+          "f1": 0.9565217391304348
+        },
+        "cardiologist2": {
+          "sensitivity": 0.9705882352941176,
+          "ppv": 0.9705882352941176,
+          "f1": 0.9705882352941176
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.9705882352941176,
+          "ppv": 0.868421052631579,
+          "f1": 0.9166666666666666
+        },
+        "emergency_residents": {
+          "sensitivity": 0.7647058823529411,
+          "ppv": 0.9629629629629629,
+          "f1": 0.8524590163934426
+        },
+        "medical_students": {
+          "sensitivity": 0.9411764705882353,
+          "ppv": 0.9142857142857143,
+          "f1": 0.927536231884058
+        },
+        "dnn": {
+          "sensitivity": 1.0,
+          "ppv": 0.8947368421052632,
+          "f1": 0.9444444444444444
+        }
+      },
+      "CLBBB": {
+        "positives": 30,
+        "auc": 0.9768716018402341,
+        "auc_ci95": {
+          "low": 0.9609516485662332,
+          "high": 0.9903938056195781,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.6666666666666666,
+          "ppv": 0.40816326530612246,
+          "f1": 0.5063291139240507
+        },
+        "cardiologist1": {
+          "sensitivity": 0.9333333333333333,
+          "ppv": 1.0,
+          "f1": 0.9655172413793104
+        },
+        "cardiologist2": {
+          "sensitivity": 1.0,
+          "ppv": 1.0,
+          "f1": 1.0
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.9,
+          "ppv": 1.0,
+          "f1": 0.9473684210526315
+        },
+        "emergency_residents": {
+          "sensitivity": 0.8666666666666667,
+          "ppv": 0.9629629629629629,
+          "f1": 0.9122807017543859
+        },
+        "medical_students": {
+          "sensitivity": 0.9,
+          "ppv": 0.9310344827586207,
+          "f1": 0.9152542372881356
+        },
+        "dnn": {
+          "sensitivity": 1.0,
+          "ppv": 1.0,
+          "f1": 1.0
+        }
+      },
+      "SBRAD": {
+        "positives": 16,
+        "auc": 0.9959926017262639,
+        "auc_ci95": {
+          "low": 0.9920665881778,
+          "high": 0.999362908957005,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.1875,
+          "ppv": 0.75,
+          "f1": 0.3
+        },
+        "cardiologist1": {
+          "sensitivity": 0.8125,
+          "ppv": 1.0,
+          "f1": 0.896551724137931
+        },
+        "cardiologist2": {
+          "sensitivity": 0.8125,
+          "ppv": 1.0,
+          "f1": 0.896551724137931
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.9375,
+          "ppv": 0.8333333333333334,
+          "f1": 0.8823529411764706
+        },
+        "emergency_residents": {
+          "sensitivity": 0.875,
+          "ppv": 0.8235294117647058,
+          "f1": 0.8484848484848485
+        },
+        "medical_students": {
+          "sensitivity": 0.75,
+          "ppv": 0.75,
+          "f1": 0.75
+        },
+        "dnn": {
+          "sensitivity": 0.9375,
+          "ppv": 0.8333333333333334,
+          "f1": 0.8823529411764706
+        }
+      },
+      "AFIB": {
+        "positives": 13,
+        "auc": 0.9984879984879984,
+        "auc_ci95": {
+          "low": 0.9960309960309961,
+          "high": 1.0,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.5384615384615384,
+          "ppv": 1.0,
+          "f1": 0.7
+        },
+        "cardiologist1": {
+          "sensitivity": 0.7692307692307693,
+          "ppv": 1.0,
+          "f1": 0.8695652173913043
+        },
+        "cardiologist2": {
+          "sensitivity": 0.9230769230769231,
+          "ppv": 0.8571428571428571,
+          "f1": 0.8888888888888888
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.7692307692307693,
+          "ppv": 0.7692307692307693,
+          "f1": 0.7692307692307693
+        },
+        "emergency_residents": {
+          "sensitivity": 0.6153846153846154,
+          "ppv": 0.8,
+          "f1": 0.6956521739130435
+        },
+        "medical_students": {
+          "sensitivity": 0.9230769230769231,
+          "ppv": 0.5714285714285714,
+          "f1": 0.7058823529411765
+        },
+        "dnn": {
+          "sensitivity": 0.7692307692307693,
+          "ppv": 1.0,
+          "f1": 0.8695652173913043
+        }
+      },
+      "STACH": {
+        "positives": 37,
+        "auc": 0.993157714676702,
+        "auc_ci95": {
+          "low": 0.9848141677255401,
+          "high": 0.9984581747239282,
+          "n_resamples": 500
+        },
+        "cardiosense_likely": {
+          "sensitivity": 0.4864864864864865,
+          "ppv": 1.0,
+          "f1": 0.6545454545454545
+        },
+        "cardiologist1": {
+          "sensitivity": 0.8108108108108109,
+          "ppv": 1.0,
+          "f1": 0.8955223880597015
+        },
+        "cardiologist2": {
+          "sensitivity": 0.8918918918918919,
+          "ppv": 0.9705882352941176,
+          "f1": 0.9295774647887324
+        },
+        "cardiology_residents": {
+          "sensitivity": 0.8108108108108109,
+          "ppv": 0.967741935483871,
+          "f1": 0.8823529411764706
+        },
+        "emergency_residents": {
+          "sensitivity": 0.9459459459459459,
+          "ppv": 0.9459459459459459,
+          "f1": 0.9459459459459459
+        },
+        "medical_students": {
+          "sensitivity": 0.8378378378378378,
+          "ppv": 0.9117647058823529,
+          "f1": 0.8732394366197183
+        },
+        "dnn": {
+          "sensitivity": 0.972972972972973,
+          "ppv": 0.9473684210526315,
+          "f1": 0.96
+        }
+      }
+    }
+  },
+  "cinc2011": {
+    "dataset": "PhysioNet/CinC 2011 set A",
+    "n": 998,
+    "unacceptable": 225,
+    "declined_when_unacceptable": 0.6044444444444445,
+    "declined_when_acceptable": 0.0129366106080207,
+    "caution_or_declined_when_acceptable": 0.15653298835705046,
+    "gate_auc": 0.9296708351300847,
+    "reader_rejections": {},
+    "verdicts": {
+      "good": {
+        "acceptable": 652,
+        "unacceptable": 15
+      },
+      "usable": {
+        "acceptable": 111,
+        "unacceptable": 74
+      },
+      "unreadable": {
+        "acceptable": 10,
+        "unacceptable": 136
+      },
+      "reader rejected": {
+        "acceptable": 0,
+        "unacceptable": 0
+      }
+    }
+  },
+  "isp": {
+    "dataset": "ISP delineation (Zenodo 14679837)",
+    "n": 475,
+    "intervals": {
+      "pr_ms": {
+        "n_reference": 424,
+        "n_common": 415,
+        "tolerance_ms": 20,
+        "classical": {
+          "median_abs_error_common": 16.0,
+          "within_tolerance_common": 0.7542168674698795,
+          "within_tolerance_all": 0.7476415094339622,
+          "bias_ms": 14.0
+        },
+        "learned": {
+          "median_abs_error_common": 9.169725347491578,
+          "within_tolerance_common": 0.9518072289156626,
+          "within_tolerance_all": 0.9386792452830188,
+          "bias_ms": 8.71290980726252
+        },
+        "learned_minus_classical_median_error_ci95": [
+          -7.844112703448957,
+          -6.137767542095715
+        ]
+      },
+      "qrs_ms": {
+        "n_reference": 475,
+        "n_common": 475,
+        "tolerance_ms": 10,
+        "classical": {
+          "median_abs_error_common": 29.0,
+          "within_tolerance_common": 0.023157894736842106,
+          "within_tolerance_all": 0.023157894736842106,
+          "bias_ms": -28.0
+        },
+        "learned": {
+          "median_abs_error_common": 22.506721619909115,
+          "within_tolerance_common": 0.09263157894736843,
+          "within_tolerance_all": 0.09263157894736843,
+          "bias_ms": -22.18867744001102
+        },
+        "learned_minus_classical_median_error_ci95": [
+          -7.8255616072381144,
+          -5.158480371689166
+        ]
+      },
+      "qt_ms": {
+        "n_reference": 462,
+        "n_common": 301,
+        "tolerance_ms": 20,
+        "classical": {
+          "median_abs_error_common": 38.0,
+          "within_tolerance_common": 0.18604651162790697,
+          "within_tolerance_all": 0.12121212121212122,
+          "bias_ms": -29.0
+        },
+        "learned": {
+          "median_abs_error_common": 18.82427182197057,
+          "within_tolerance_common": 0.574750830564784,
+          "within_tolerance_all": 0.6233766233766234,
+          "bias_ms": -16.83154747523767
+        },
+        "learned_minus_classical_median_error_ci95": [
+          -21.033028216493484,
+          -16.08574558043648
+        ]
+      }
+    }
+  }
+}

@@ -362,3 +362,9 @@ def test_wfdb_format_212_upload(tmp_path):
     e = read_ecg({"rec212.hea": (tmp_path / "rec212.hea").read_bytes(),
                   "rec212.dat": (tmp_path / "rec212.dat").read_bytes()})
     assert e.signal.shape == (5000, 12) and np.abs(e.signal - x).max() < 0.01  # 212 keeps 12 bits: 5 uV steps
+
+
+def test_microvolts_written_mkv_are_understood():
+    x = realistic(fs=500)
+    e = build({l: x[:, j] * 1000 for j, l in enumerate(LEADS)}, 500, "t", units="mkV")  # Russian-style microvolts
+    assert np.allclose(e.signal, x, atol=1e-4)

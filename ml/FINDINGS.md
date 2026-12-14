@@ -3,6 +3,28 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 14 Dec 2026: CODE-test, CinC 2011 quality, ISP expert boundaries (local, served product)
+
+`results/external/extra_evals.json`.
+
+**CODE-test (Brazil, 827 ECGs, cardiologist gold standard, 6 statements).** Ranking is excellent: macro AUC 0.988
+(every statement 0.97-0.998); 98% answered; 539 of 827 are 7 s long and went to the light model. **The calls are too
+cautious here**: "likely" sensitivity 0.11 (1AVB) to 0.67 (LBBB), PPV 0.41-1.0, F1 0.19-0.74, against the
+dataset's cardiologists (F1 0.83-1.0), residents (0.78-0.95) and students (0.71-0.93). The 0.5% wrong-"likely" setting
+fitted on PTB-XL leaves most true findings at "can't tell" on a population with different prevalence. A real cost of
+the per-ECG promise; Paper 1 has to address calibration of the calls under population shift, not only of the
+probabilities.
+
+**CinC 2011 set A (998 recordings judged acceptable/unacceptable for interpretation).** The quality gate separates
+them with AUC 0.93; the product declined 60% of unacceptable recordings and 1.3% of acceptable ones (15.7% of
+acceptable ones get a caution or decline). 15 unacceptable recordings passed as "good".
+
+**ISP delineation (475 ECGs, two cardiologists).** Learned beats classical on every interval (paired 95% CI of the
+difference excludes 0): PR median error 9.2 vs 16.0 ms (95% vs 75% within 20 ms), QT 18.8 vs 38.0 ms (57% vs 19%),
+QRS 22.5 vs 29.0 ms. Most of the QRS error is a constant offset (bias -22 ms learned, -28 ms classical): these
+cardiologists mark QRS about 22 ms wider than the GE 12SL convention both methods follow, a definitional difference,
+not noise. Worth reporting both references in the paper.
+
 ## 14 Dec 2026: External validation of the served product (3 countries' hospitals, no retraining)
 
 3000 records per dataset (fixed random sample), each read exactly as an upload and routed to the bundle that can

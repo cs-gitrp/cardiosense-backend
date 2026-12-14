@@ -175,7 +175,7 @@ def build(columns: dict[str, np.ndarray], fs: float, source: str, units: str | N
     return ECG(sig.astype(np.float32), float(fs), source, notes, tuple(derived), age, sex)
 
 
-_UNIT_SCALE = {"mv": 1.0, "millivolt": 1.0, "millivolts": 1.0, "uv": 1e-3, "µv": 1e-3, "μv": 1e-3,
+_UNIT_SCALE = {"mv": 1.0, "millivolt": 1.0, "millivolts": 1.0, "uv": 1e-3, "µv": 1e-3, "μv": 1e-3, "mkv": 1e-3,
                "microvolt": 1e-3, "microvolts": 1e-3, "v": 1e3, "volt": 1e3, "volts": 1e3, "nv": 1e-6}
 
 
