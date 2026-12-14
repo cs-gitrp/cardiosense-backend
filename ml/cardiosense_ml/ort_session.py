@@ -1,8 +1,8 @@
 """One way to open an ONNX Runtime session, for serving and for calibrating the calls.
 
-Graph optimisations are off. onnxruntime 1.23.2 (the newest with Python 3.10 wheels, which the Hugging Face ZeroGPU
-Space runs) fuses part of ecgfounder.onnx wrongly at every optimisation level from BASIC up: outputs up to 0.41 off
-on a test input, 0.016 in probability on the demo ECGs, enough to flip calls. With optimisations off every bundled
+Graph optimisations are off. onnxruntime 1.23.2 (the newest with Python 3.10 wheels, which a ZeroGPU Space builds
+when its card does not ask for 3.12) fuses part of ecgfounder.onnx wrongly at every optimisation level from BASIC
+up: outputs up to 0.41 off on a test input, 0.016 in probability on the demo ECGs, enough to flip calls. With optimisations off every bundled
 model gives bit-identical outputs on 1.23.2 and 1.32, and 1.32 gives the same outputs either way, at the same speed.
 The calls are calibrated on what this function serves, so calibration and serving cannot drift apart.
 """

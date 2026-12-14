@@ -54,14 +54,23 @@ def assemble(out: Path) -> None:
     for src, dst in (("app.py", "app.py"), ("SPACE_README.md", "README.md")):  # LF, whatever git checked out
         text = (HERE / src).read_text(encoding="utf-8").replace("\r\n", "\n")
         (out / dst).write_bytes(text.encode("utf-8"))
-    # the platform installs gradio, spaces and huggingface_hub itself: pinning them breaks the Space runtime
-    # ZeroGPU runs Python 3.10, so the Space has its own 3.10-safe pins (see requirements-space.txt)
-    reqs = [l for l in (HERE / "requirements-space.txt").read_text(encoding="utf-8").splitlines()
+    # the platform installs gradio, spaces and huggingface_hub itself: pinning them breaks the Space runtime.
+    # The card asks for Python 3.12 (ZeroGPU builds 3.10 or 3.12; any other value silently becomes 3.10, where
+    # several of these pins do not exist), so the Space runs exactly the versions the tests run on.
+    reqs = [l for l in (REPO / "api" / "requirements.txt").read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.startswith("#")]
     (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
-    (out / ".gitattributes").write_text("*.onnx filter=lfs diff=lfs merge=lfs -text\n"
-                                        "*.joblib filter=lfs diff=lfs merge=lfs -text\n"
-                                        "*.dat binary\n*.hea text eol=lf\n")
+    # The Hub stores every binary file in LFS whatever .gitattributes says; the Space's build clones the repo with
+    # these attributes, so a binary file without an LFS rule arrives as a 130-byte pointer (the demo ECGs once did).
+    lfs = ("onnx", "joblib", "dat")
+    (out / ".gitattributes").write_text("".join(f"*.{e} filter=lfs diff=lfs merge=lfs -text\n" for e in lfs)
+                                        + "*.hea text eol=lf\n")
+    for p in out.rglob("*"):
+        if p.is_file() and p.suffix[1:] not in lfs:
+            try:
+                p.read_bytes().decode("utf-8")
+            except UnicodeDecodeError:
+                raise SystemExit(f"{p.relative_to(out)} is binary but has no LFS rule in .gitattributes") from None
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"assembled {out} ({size / 1e6:.0f} MB)")
 

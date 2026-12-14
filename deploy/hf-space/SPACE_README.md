@@ -6,7 +6,7 @@ colorTo: gray
 sdk: gradio
 sdk_version: 6.33.0
 app_file: app.py
-python_version: "3.10"
+python_version: "3.12"
 startup_duration_timeout: 30m
 short_description: ECG reading that says when it can't tell (research demo)
 pinned: false

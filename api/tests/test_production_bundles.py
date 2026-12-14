@@ -75,7 +75,7 @@ def _served(reg) -> dict:
 
 
 def test_served_outputs_match_the_golden_readings(reg):
-    """Guards against a runtime that computes the models differently: onnxruntime 1.23.2 (the Space's Python 3.10)
+    """Guards against a runtime that computes the models differently: onnxruntime 1.23.2 (what Python 3.10 gets)
     fuses ecgfounder.onnx wrongly unless graph optimisations are off (cardiosense_ml/ort_session.py), which moved
     probabilities by 0.016 and flipped calls. Golden file: written on the tested stack (Python 3.11, onnxruntime 1.32)
     by `python api/tests/test_production_bundles.py --write`."""
