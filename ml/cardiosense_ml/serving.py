@@ -4,9 +4,12 @@ The same functions build the inputs when a bundle's numbers are measured (kaggle
 API reads an upload (diagnose.Diagnoser), so the cut-offs, calibration and conformal fits in a bundle describe
 exactly what a user gets.
 
-  scratch_hp  100 Hz millivolts for the models trained from scratch, first max_seconds, then a 0.5 Hz high-pass
-              (removes baseline wander, the most harmful recording problem in the gate-vs-harm tests, at no cost on
-              clean records: results/quality_gate_vs_model_highpass.json). NaN (not recorded) stays NaN.
+  scratch     100 Hz millivolts for the models trained from scratch, first max_seconds, as they were trained
+              (io.ecg.model_window). NaN (not recorded) stays NaN.
+  scratch_hp  the same with a 0.5 Hz high-pass. NOT served: it removes baseline wander's harm, but on the 71
+              statements it costs 0.003 macro AUC on clean records, concentrated in ST/T statements (ST depression
+              -0.031, low T -0.028, long QT -0.027): a 0.5 Hz high-pass distorts the ST segment, which is why
+              diagnostic ECG standards use 0.05 Hz. The fix for wander is training with wander (FINDINGS, 14 Dec).
   ecgfounder  exactly 10 s at 500 Hz, ECGFounder's own preprocessing (notch, 0.67-40 Hz band-pass, median baseline
               removal, z-score), all 12 leads required.
 """
@@ -38,6 +41,10 @@ def highpass(x: np.ndarray, fs: float, cutoff: float = HIGHPASS_HZ) -> np.ndarra
     return out
 
 
+def scratch(ecg: ECG, fs: float = 100.0, max_seconds: float = 10.0, allow_missing: bool = False):
+    return model_window(ecg, fs=fs, max_seconds=max_seconds, allow_missing=allow_missing)
+
+
 def scratch_hp(ecg: ECG, fs: float = 100.0, max_seconds: float = 10.0, allow_missing: bool = False):
     x, notes = model_window(ecg, fs=fs, max_seconds=max_seconds, allow_missing=allow_missing)
     return highpass(x, fs), notes
@@ -59,7 +66,8 @@ def ecgfounder(ecg: ECG, fs: float = FOUNDER_FS, max_seconds: float = FOUNDER_SE
 
 def needs(prep: str) -> dict:
     """What a member needs before it can run: minimum seconds, whether partial leads are allowed."""
-    return {"scratch_hp": {"min_seconds": 2.5}, "ecgfounder": {"min_seconds": FOUNDER_SECONDS}}[prep]
+    return {"scratch": {"min_seconds": 2.5}, "scratch_hp": {"min_seconds": 2.5},
+            "ecgfounder": {"min_seconds": FOUNDER_SECONDS}}[prep]
 
 
-PREPROCESS = {"scratch_hp": scratch_hp, "ecgfounder": ecgfounder}
+PREPROCESS = {"scratch": scratch, "scratch_hp": scratch_hp, "ecgfounder": ecgfounder}

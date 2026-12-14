@@ -46,13 +46,13 @@ def _record(path: str) -> dict:
     sig = read_record(path)[0][:5000].astype(np.float32)
     ecg = ECG(signal=sig, fs=500.0, source="ptbxl")
     out = {"founder": _z("founder", serving.ecgfounder(ecg)[0]),
-           "resnet": _z("resnet", serving.scratch_hp(ecg)[0]),
-           "resnet_raw": _z("resnet", model_window(ecg)[0]),
-           "partial": _z("partial", serving.scratch_hp(ecg, allow_missing=True)[0])}
+           "resnet": _z("resnet", serving.scratch(ecg)[0]),
+           "resnet_hp": _z("resnet", serving.scratch_hp(ecg)[0]),  # not served; kept to report the trade-off
+           "partial": _z("partial", serving.scratch(ecg, allow_missing=True)[0])}
     for sc in SCENARIOS:
         m = masks.scenario_mask(sc, len(sig))
         hidden = ECG(signal=np.where(m > 0, sig, np.nan).astype(np.float32), fs=500.0, source="ptbxl")
-        out[f"partial_{sc}"] = _z("partial", serving.scratch_hp(hidden, allow_missing=True)[0])
+        out[f"partial_{sc}"] = _z("partial", serving.scratch(hidden, allow_missing=True)[0])
     return out
 
 
@@ -124,7 +124,7 @@ def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 
     sample = [ECG(signal=read_record(str(ds.root / ds.meta.at[i, "filename_hr"]))[0][:5000].astype(np.float32),
                   fs=500.0, source="ptbxl") for i in ids[tf][:8]]
     xf = np.stack([serving.ecgfounder(e)[0] for e in sample])
-    xr = np.stack([serving.scratch_hp(e)[0] for e in sample])
+    xr = np.stack([serving.scratch(e)[0] for e in sample])
     ref_r = np.mean([predict_logits(m, ck, xr, d) for m, ck, d in (load_run(r, "cpu") for r in runs["resnet"])], 0)
     parity = {"ecgfounder": founder_parity(paths["founder"], runs["founder"], xf),
               "resnet": {"max_abs_diff": float(np.abs(logits[tf]["resnet"][:8] - ref_r).max())}}
@@ -142,9 +142,9 @@ def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 
                                                      accepts_missing=missing, runs=[r.name for r in runs[key]])
     founder = {**spec("founder", "ecgfounder", "ecgfounder", 500, False),
                "val_z": logits[vf]["founder"], "test_z": logits[tf]["founder"]}
-    resnet = {**spec("resnet", "resnet1d_wang_x5", "scratch_hp", 100, False),
+    resnet = {**spec("resnet", "resnet1d_wang_x5", "scratch", 100, False),
               "val_z": logits[vf]["resnet"], "test_z": logits[tf]["resnet"]}
-    partial = {**spec("partial", "resnet1d_wang_masked_x2", "scratch_hp", 100, True),
+    partial = {**spec("partial", "resnet1d_wang_masked_x2", "scratch", 100, True),
                "val_z": logits[vf]["partial"], "test_z": logits[tf]["partial"]}
     bundles = {
         "ptbxl71-combined-v1": make_member_bundle(
@@ -163,8 +163,8 @@ def run(ptbxl_root: str | Path, runs_root: str, out: str | Path, workers: int = 
                          "which leads were recorded (shown with each reading)."],
             notes="resnet1d_wang x2 trained with lead masks.", **common),
     }
-    hp = {"test_macro_auc_with_highpass": float(metrics.macro_auc(ty, logits[tf]["resnet"])),
-          "test_macro_auc_without": float(metrics.macro_auc(ty, logits[tf]["resnet_raw"]))}
+    hp = {"test_macro_auc_served_raw": float(metrics.macro_auc(ty, logits[tf]["resnet"])),
+          "test_macro_auc_with_0_5hz_highpass": float(metrics.macro_auc(ty, logits[tf]["resnet_hp"]))}
     report = {"n": {f"fold{f}": int(len(ids[f])) for f in folds}, "parity": parity, "highpass_effect_resnet": hp,
               "bundles": {k: {"test": b["test"], "models": [{x: m[x] for x in ("name", "file", "bytes")} for m in b["models"]]}
                           for k, b in bundles.items()},

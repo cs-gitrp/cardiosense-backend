@@ -11,7 +11,7 @@
 # | `ptbxl71-partial-v1` | lead-presence-aware resnet1d_wang x2 | printouts and missing leads |
 #
 # Every PTB-XL fold 9 and fold 10 record is read at 500 Hz, each model's input is built by `serving.py`
-# (ECGFounder's own filters; a 0.5 Hz high-pass for the others), and the exported ONNX file produces the logits.
+# (ECGFounder's own filters; the others raw, as trained), and the exported ONNX file produces the logits.
 # Fold 9 fits the per-model temperatures, cut-offs and conformal calls; fold 10 only reports.
 
 # %% Setup
@@ -55,7 +55,7 @@ for name, b in report["bundles"].items():
                  "ECE": round(t["ece"], 4), "single models": t["single_model_macro_auc"],
                  "gain over best single": t["combination_gain"]})
 display(pd.DataFrame(rows))  # noqa: F821
-print("0.5 Hz high-pass effect (light model):", report["highpass_effect_resnet"])
+print("light model served raw vs with a 0.5 Hz high-pass:", report["highpass_effect_resnet"])
 print("ONNX vs PyTorch:", report["parity"])
 
 # %% Partial-lead model by scenario

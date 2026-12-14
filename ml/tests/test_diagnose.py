@@ -419,7 +419,7 @@ def test_member_bundle_combines_models_through_the_serving_path(bundle, tmp_path
     z = lambda y, s: (y * 2.0 + rng.normal(0, s, y.shape)).astype(np.float32)
     models = [dict(name="ecgfounder", onnx=tmp_path / "founder.onnx", prep="ecgfounder", fs=500, max_seconds=10.0,
                    accepts_missing=False, val_z=z(vy, 1.0), test_z=z(ty, 1.0)),
-              dict(name="resnet", onnx=tmp_path / "scratch.onnx", prep="scratch_hp", fs=100, max_seconds=10.0,
+              dict(name="resnet", onnx=tmp_path / "scratch.onnx", prep="scratch", fs=100, max_seconds=10.0,
                    accepts_missing=False, val_z=z(vy, 1.4), test_z=z(ty, 1.4))]
     b = make_member_bundle(tmp_path / "combined", name="combo", version="0", classes=["MI", "NORM", "STTC"],
                            names=None, models=models, val_y=vy, test_y=ty, n_boot=20)

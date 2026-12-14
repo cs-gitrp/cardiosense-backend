@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      # LFS files except the large production bundles (tests use the small pilot bundle)
+      - run: git lfs pull --exclude="ml/registry/ptbxl71-*"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
+      # LFS files except the large production bundles (tests use the small pilot bundle)
+      - run: git lfs pull --exclude="ml/registry/ptbxl71-*"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
