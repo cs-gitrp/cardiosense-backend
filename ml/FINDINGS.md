@@ -3,6 +3,27 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 14 Dec 2026: External validation of the served product (3 countries' hospitals, no retraining)
+
+3000 records per dataset (fixed random sample), each read exactly as an upload and routed to the bundle that can
+read it; 19 PTB-XL statements map to the Challenge SNOMED labels. `results/external/external_served.json`.
+
+| Dataset | Answered | Macro AUC, answered (all records) | Wrong "likely" / missed per ECG (mapped statements) |
+| --- | --- | --- | --- |
+| Georgia, US | 98.7% | 0.875 (0.877) | 0.09 / 0.27 |
+| CPSC 2018, China | 99.3% | 0.934 (0.933) | 0.25 / 0.17 |
+| Chapman-Shaoxing, China | 96.5% | 0.910 (0.906) | 0.24 / 0.25 |
+
+- **Declining does not flatter the numbers**: AUC over all records (probabilities even where the quality gate
+  declined) is within 0.004 of the answered records. The gate declined 0.7-3.5%, all for recording quality.
+- Rhythm and conduction carry over well: AF 0.92-0.99, LBBB 0.91-0.99, RBBB 0.94-0.99, sinus tachycardia 0.99,
+  1st-degree AV block 0.95-0.97.
+- What does not: low QRS voltage (0.66-0.71), long QT in Georgia (0.70), inverted T in Georgia (0.66), IVCD in
+  Chapman (0.61). These are threshold- and definition-dependent statements whose labelling differs between
+  institutions as much as the signals do; worth a careful look before claiming either way.
+- The wrong-"likely" rate stays under the PTB-XL promise abroad (0.09-0.25 per ECG on 19 statements).
+- Ningbo was not found in the attached Kaggle copy; three datasets, 9000 records.
+
 ## 14 Dec 2026: Per-statement guarantees do not add up: "can't tell" must be set per record
 
 Class-conditional conformal calls per statement (fit on fold 9), combined model, PTB-XL fold 10 (2198 records,

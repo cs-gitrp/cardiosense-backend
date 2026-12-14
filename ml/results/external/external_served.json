@@ -1,0 +1,494 @@
+{
+  "name": "external_served",
+  "created_at": "2026-12-14T09:09:46+00:00",
+  "code_commit": "6e59d1b",
+  "python": "3.13.18",
+  "bundles": [
+    "ptbxl71-combined-v1",
+    "ptbxl71-light-v1",
+    "ptbxl71-partial-v1"
+  ],
+  "statements": [
+    "AFIB",
+    "AFLT",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "IRBBB",
+    "LAFB",
+    "IVCD",
+    "SR",
+    "SBRAD",
+    "STACH",
+    "SARRH",
+    "PAC",
+    "PVC",
+    "PACE",
+    "LVOLT",
+    "LNGQT",
+    "LPR",
+    "INVT"
+  ],
+  "per_dataset_sample": 3000,
+  "datasets": {
+    "georgia_us": {
+      "n_files": 3000,
+      "n_read": 3000,
+      "read_errors": {},
+      "answered": 0.987,
+      "declined_reasons": {
+        "The recording quality is too poor for a reliable reading.": 39
+      },
+      "bundles_used": {
+        "ptbxl71-combined": 2987,
+        "ptbxl71-light": 13
+      },
+      "macro_auc_answered": 0.8751214874730502,
+      "macro_auc_all_records": 0.8767089857044609,
+      "wrong_likely_per_record_mapped": 0.08814589665653495,
+      "missed_per_record_mapped": 0.270854441067207,
+      "median_seconds": 10.0,
+      "statements": {
+        "AFIB": {
+          "n_pos": 171,
+          "auc_answered": 0.9159602244790693,
+          "ci95": {
+            "low": 0.8857350775224208,
+            "high": 0.9386256424272534,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9165183490126283
+        },
+        "AFLT": {
+          "n_pos": 55,
+          "auc_answered": 0.8924180458408184,
+          "ci95": {
+            "low": 0.8458833264609658,
+            "high": 0.9312805136590641,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8939589442815249
+        },
+        "1AVB": {
+          "n_pos": 226,
+          "auc_answered": 0.9546117359987474,
+          "ci95": {
+            "low": 0.9387383706488005,
+            "high": 0.9697069019717949,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9548701277985848
+        },
+        "CRBBB": {
+          "n_pos": 166,
+          "auc_answered": 0.9671119753743123,
+          "ci95": {
+            "low": 0.9462791502835057,
+            "high": 0.9840758593209796,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9673606210303457
+        },
+        "CLBBB": {
+          "n_pos": 65,
+          "auc_answered": 0.9911920951976201,
+          "ci95": {
+            "low": 0.9838333945101364,
+            "high": 0.9961013368338778,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9911413969335605
+        },
+        "IRBBB": {
+          "n_pos": 96,
+          "auc_answered": 0.9358724795240018,
+          "ci95": {
+            "low": 0.9090178202941035,
+            "high": 0.9582138707902194,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9361369375573921
+        },
+        "LAFB": {
+          "n_pos": 48,
+          "auc_answered": 0.9491002975168784,
+          "ci95": {
+            "low": 0.925277536099119,
+            "high": 0.9701396806904538,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.948827066395664
+        },
+        "IVCD": {
+          "n_pos": 62,
+          "auc_answered": 0.8941125415883118,
+          "ci95": {
+            "low": 0.856529326899078,
+            "high": 0.9289561382370024,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8931849623399722
+        },
+        "SR": {
+          "n_pos": 502,
+          "auc_answered": 0.8318705657240902,
+          "ci95": {
+            "low": 0.8152118104880277,
+            "high": 0.8495739848613477,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8333838385449397
+        },
+        "SBRAD": {
+          "n_pos": 477,
+          "auc_answered": 0.8932976617114479,
+          "ci95": {
+            "low": 0.8789459389094664,
+            "high": 0.9067902261958452,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8928108778690969
+        },
+        "STACH": {
+          "n_pos": 376,
+          "auc_answered": 0.9892469339705521,
+          "ci95": {
+            "low": 0.9829170459483827,
+            "high": 0.9938947476758238,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9893373767514271
+        },
+        "SARRH": {
+          "n_pos": 137,
+          "auc_answered": 0.9220093701197293,
+          "ci95": {
+            "low": 0.8916824451148361,
+            "high": 0.9459383415628756,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9211204621766256
+        },
+        "PAC": {
+          "n_pos": 177,
+          "auc_answered": 0.919442660952079,
+          "ci95": {
+            "low": 0.8899593110751933,
+            "high": 0.9453384248837301,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9209099587528593
+        },
+        "PVC": {
+          "n_pos": 105,
+          "auc_answered": 0.8040927527566972,
+          "ci95": {
+            "low": 0.7534819976507147,
+            "high": 0.8502296389823837,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8005822847273625
+        },
+        "LVOLT": {
+          "n_pos": 109,
+          "auc_answered": 0.6553276892742012,
+          "ci95": {
+            "low": 0.5931699615075697,
+            "high": 0.7115507735078127,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.6820026720064484
+        },
+        "LNGQT": {
+          "n_pos": 422,
+          "auc_answered": 0.7028459478132484,
+          "ci95": {
+            "low": 0.6728258660126425,
+            "high": 0.730609066219147,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.7044358204126053
+        },
+        "INVT": {
+          "n_pos": 241,
+          "auc_answered": 0.658552309200049,
+          "ci95": {
+            "low": 0.6250513729713771,
+            "high": 0.690894045029542,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.6574710603847987
+        }
+      }
+    },
+    "cpsc2018_china": {
+      "n_files": 3000,
+      "n_read": 3000,
+      "read_errors": {},
+      "answered": 0.9933333333333333,
+      "declined_reasons": {
+        "The recording quality is too poor for a reliable reading.": 20
+      },
+      "bundles_used": {
+        "ptbxl71-combined": 2998,
+        "ptbxl71-light": 2
+      },
+      "macro_auc_answered": 0.934335920954791,
+      "macro_auc_all_records": 0.9333827329895791,
+      "wrong_likely_per_record_mapped": 0.24731543624161073,
+      "missed_per_record_mapped": 0.1714765100671141,
+      "median_seconds": 12.0,
+      "statements": {
+        "AFIB": {
+          "n_pos": 546,
+          "auc_answered": 0.9891327051088394,
+          "ci95": {
+            "low": 0.9849935814964798,
+            "high": 0.9931550896585692,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9889811356804022
+        },
+        "1AVB": {
+          "n_pos": 305,
+          "auc_answered": 0.9531606482574149,
+          "ci95": {
+            "low": 0.9378815704683998,
+            "high": 0.9661761422721448,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9526749597007208
+        },
+        "CRBBB": {
+          "n_pos": 804,
+          "auc_answered": 0.934763166051614,
+          "ci95": {
+            "low": 0.9238315097947558,
+            "high": 0.9454762311619371,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.933808303654768
+        },
+        "CLBBB": {
+          "n_pos": 103,
+          "auc_answered": 0.98653195244507,
+          "ci95": {
+            "low": 0.975128084532166,
+            "high": 0.9945758195970612,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9862495852756954
+        },
+        "SR": {
+          "n_pos": 393,
+          "auc_answered": 0.8735798435798436,
+          "ci95": {
+            "low": 0.8556661413433979,
+            "high": 0.89179192981157,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.870682864981831
+        },
+        "PAC": {
+          "n_pos": 263,
+          "auc_answered": 0.8688472102859646,
+          "ci95": {
+            "low": 0.8414875579869311,
+            "high": 0.8933245539539623,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8678995486440567
+        }
+      }
+    },
+    "chapman_shaoxing_china": {
+      "n_files": 3000,
+      "n_read": 3000,
+      "read_errors": {},
+      "answered": 0.9646666666666667,
+      "declined_reasons": {
+        "The recording quality is too poor for a reliable reading.": 106
+      },
+      "bundles_used": {
+        "ptbxl71-combined": 3000
+      },
+      "macro_auc_answered": 0.9096599313100585,
+      "macro_auc_all_records": 0.9063897536631375,
+      "wrong_likely_per_record_mapped": 0.23565998617829992,
+      "missed_per_record_mapped": 0.24982722874913615,
+      "median_seconds": 10.0,
+      "statements": {
+        "AFIB": {
+          "n_pos": 113,
+          "auc_answered": 0.92812160902203,
+          "ci95": {
+            "low": 0.9172420615633611,
+            "high": 0.9382900578866428,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9305032323721535
+        },
+        "AFLT": {
+          "n_pos": 530,
+          "auc_answered": 0.8479421634425582,
+          "ci95": {
+            "low": 0.8336118684068284,
+            "high": 0.8632705431174142,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8254923229699794
+        },
+        "1AVB": {
+          "n_pos": 57,
+          "auc_answered": 0.9686335950870835,
+          "ci95": {
+            "low": 0.947233475326749,
+            "high": 0.9844826098819763,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9681849884650464
+        },
+        "CRBBB": {
+          "n_pos": 109,
+          "auc_answered": 0.9910165908909627,
+          "ci95": {
+            "low": 0.981903461326106,
+            "high": 0.9969965529111576,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9892707199502411
+        },
+        "CLBBB": {
+          "n_pos": 28,
+          "auc_answered": 0.9080475525869803,
+          "ci95": {
+            "low": 0.8612834383344175,
+            "high": 0.9515811538177157,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.899911074793309
+        },
+        "LAFB": {
+          "n_pos": 26,
+          "auc_answered": 0.982673532882738,
+          "ci95": {
+            "low": 0.9754828519715391,
+            "high": 0.9893923335343898,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9830453675443588
+        },
+        "IVCD": {
+          "n_pos": 47,
+          "auc_answered": 0.6096879579872985,
+          "ci95": {
+            "low": 0.5367968789133227,
+            "high": 0.6898518601417527,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.6064586320438645
+        },
+        "SR": {
+          "n_pos": 524,
+          "auc_answered": 0.9624326122177467,
+          "ci95": {
+            "low": 0.9534261199181762,
+            "high": 0.9706697155692966,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9572159910715387
+        },
+        "SBRAD": {
+          "n_pos": 1115,
+          "auc_answered": 0.9875152162715859,
+          "ci95": {
+            "low": 0.9833940171320709,
+            "high": 0.9915378007149006,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9842428423594343
+        },
+        "STACH": {
+          "n_pos": 496,
+          "auc_answered": 0.996633124520132,
+          "ci95": {
+            "low": 0.9923196916175071,
+            "high": 0.9990506434372516,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9963944785118005
+        },
+        "SARRH": {
+          "n_pos": 168,
+          "auc_answered": 0.9359879726777033,
+          "ci95": {
+            "low": 0.9173634057922988,
+            "high": 0.9545128760406654,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9418612960721011
+        },
+        "PAC": {
+          "n_pos": 93,
+          "auc_answered": 0.9732547153167918,
+          "ci95": {
+            "low": 0.9526110372684478,
+            "high": 0.9885232614239585,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9720918361685364
+        },
+        "PVC": {
+          "n_pos": 85,
+          "auc_answered": 0.9957910617925276,
+          "ci95": {
+            "low": 0.993600523159932,
+            "high": 0.9976577395904129,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9897568358389668
+        },
+        "PACE": {
+          "n_pos": 72,
+          "auc_answered": 0.9703165261185289,
+          "ci95": {
+            "low": 0.9455316689988074,
+            "high": 0.9886517354613817,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9676684881602915
+        },
+        "LVOLT": {
+          "n_pos": 94,
+          "auc_answered": 0.7063335866261399,
+          "ci95": {
+            "low": 0.6474755986023639,
+            "high": 0.7678140678416252,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.7082265598687967
+        },
+        "LNGQT": {
+          "n_pos": 28,
+          "auc_answered": 0.7983955354028601,
+          "ci95": {
+            "low": 0.6897974373097524,
+            "high": 0.8835578006601861,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.7916866948663718
+        },
+        "INVT": {
+          "n_pos": 206,
+          "auc_answered": 0.9014354794273283,
+          "ci95": {
+            "low": 0.8791381790027152,
+            "high": 0.9226668681252209,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8966144512165458
+        }
+      }
+    }
+  }
+}
