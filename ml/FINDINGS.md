@@ -37,10 +37,15 @@ PR <= 8 ms. All met:
 - The hybrid (fall back to classical when uncertain) never helped on fold 9, so it serves the learned values.
 - The RBBB demo: learned QRS 133 ms vs 12SL 136; the classical method alone said 216 (onset inside the P wave).
 
-**Baseline wander has a cheap fix.** A 0.5 Hz high-pass before the 100 Hz models removes nearly all of wander's harm
-(0.5 mV: AUC drop 0.018 -> 0.0005; 2 mV: 0.116 -> 0.009) and costs nothing on clean records (-0.0005). Now part of
-the served input (`serving.py`). The gate as a detector of a changed reading, per record: AUC 0.66; it refuses 34% of
-records whose reading did not change. `results/quality_gate_vs_model_highpass.json`.
+**Baseline wander: a 0.5 Hz high-pass is not the fix on 71 statements.** On the 5 superclasses (pilot models) a
+0.5 Hz high-pass before the model removed nearly all of wander's harm (0.5 mV: AUC drop 0.018 -> 0.0005; 2 mV:
+0.116 -> 0.009) at no cost on clean records (`results/quality_gate_vs_model_highpass.json`). On the 71 statements,
+through the serving path, the same filter **costs 0.003 macro AUC on clean records** (resnet1d_wang x5: 0.9183 raw vs
+0.9153 filtered), concentrated where the low frequencies carry the diagnosis: ST depression -0.031, low T -0.028,
+long QT -0.027, inverted T -0.015, non-specific ST -0.013 (and PAC/SVARR). A 0.5 Hz high-pass distorts the ST
+segment, the reason diagnostic ECG standards use 0.05 Hz. The superclasses hide this. Served models read raw input;
+the fix for wander is to train with wander (to do). The gate as a detector of a changed reading, per record: AUC
+0.66; it refuses 34% of records whose reading did not change.
 
 **Limb-electrode swap check, PTB-XL fold 10** (threshold chosen on folds 1-8): sinus rhythm, 89% of left/right arm
 and 84% of right arm/left leg swaps caught, false alarms 0.5% (95% upper 1.0%); other rhythms 4.7% false alarms; it
