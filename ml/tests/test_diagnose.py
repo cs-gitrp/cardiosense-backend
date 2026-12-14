@@ -443,3 +443,20 @@ def test_member_bundle_combines_models_through_the_serving_path(bundle, tmp_path
     reg = Registry([tmp_path / "combined", tmp / "out"])
     assert d.can_read(short) and reg.pick(short).bundle["name"] == "t"
     assert reg(short)["model"]["name"] == "t" and reg(ecg)["model"]["name"] == "combo"
+
+
+def test_swapped_arm_electrodes_give_caution(bundle):
+    from cardiosense_ml import reversal
+    from cardiosense_ml.diagnose import Diagnoser
+    from cardiosense_ml.io.readers import read_ecg
+
+    tmp, _, _ = bundle
+    hea = ML / "samples" / "ptbxl00057_norm.hea"
+    e = read_ecg({hea.name: hea.read_bytes(), hea.with_suffix(".dat").name: hea.with_suffix(".dat").read_bytes()})
+    d = Diagnoser(tmp / "out")
+    assert not any("electrodes may be swapped" in n for n in d(e)["notes"])
+    from dataclasses import replace
+
+    swapped = replace(e, signal=reversal.swap(e.signal.astype(float), "LA-RA").astype(np.float32))
+    r = d(swapped)
+    assert r["status"] == "caution" and any("left and right arm" in n for n in r["notes"]), r["notes"]

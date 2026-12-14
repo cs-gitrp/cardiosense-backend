@@ -335,6 +335,20 @@ def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes:
 CALL_NAMES = {1: "likely", 0: "unlikely", -1: "can't tell"}
 
 
+def electrode_swaps(ecg: ECG) -> list[str]:
+    """Limb-electrode swap warnings (reversal.py; PTB-XL fold 10, sinus rhythm: 89% of left/right arm and 84% of
+    right arm/left leg swaps caught, 0.5% false alarms). Only for recordings at 250 Hz or more; never a refusal."""
+    from . import reversal
+    from .io.ecg import resample
+
+    if ecg.fs < 250:
+        return []
+    try:
+        return reversal.check(resample(ecg, 500.0) if ecg.fs != 500 else ecg.signal, 500)
+    except Exception:  # a check must never take the reading down
+        return []
+
+
 def window_quality(ecg: ECG) -> dict:
     """measure.quality() on an ECG at the rate the product judges quality (500 Hz, or as recorded if slower)."""
     from .io.ecg import resample
@@ -520,6 +534,7 @@ class Diagnoser:
         if wander:  # the most harmful damage in gate-vs-harm tests (FINDINGS, 12 Dec 2026), never refused on its own
             cautions.append(f"Baseline wander in {', '.join(wander)}: in our tests wander shifted this kind of "
                             "model's readings more than any other recording problem.")
+        cautions += electrode_swaps(part)
         if q["noise_check"] != "full":
             cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise"
                             + (" (below 100 Hz it cannot check noise at all)." if q["noise_check"] == "none" else "."))
