@@ -75,10 +75,11 @@ intervals with a learned wave-boundary model, and calls each of 71 PTB-XL statem
     hidden = gr.Button(visible=False)
     hidden.click(_zerogpu_placeholder, outputs=summary)
 
-# FastAPI routes stay; the Gradio page takes "/". No SSR: Spaces sets GRADIO_SSR_MODE=true, and the Node server it
-# starts takes 127.0.0.1:7860 before uvicorn binds 0.0.0.0:7860, which Linux then refuses (Errno 98).
+# FastAPI routes stay; the Gradio page takes "/". Spaces sets GRADIO_SSR_MODE=true, so Gradio starts a Node renderer;
+# left on its default port it takes 7860 before uvicorn binds (Errno 98, every request 502), so it gets PORT + 1.
+# Turning SSR off instead fails the ZeroGPU start check ("No @spaces.GPU function detected during startup").
 api.router.routes = [r for r in api.router.routes if getattr(r, "path", None) != "/"]
-app = gr.mount_gradio_app(api, demo, path="/", ssr_mode=False)
+app = gr.mount_gradio_app(api, demo, path="/", node_port=PORT + 1)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT, proxy_headers=True, forwarded_allow_ips="*", timeout_keep_alive=30)
