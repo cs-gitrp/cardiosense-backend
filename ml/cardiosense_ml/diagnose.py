@@ -244,6 +244,93 @@ def make_bundle(run_dirs: list[str | Path], out_dir: str | Path, *, name: str, v
     return bundle
 
 
+def _label_temperatures(val_z: np.ndarray, val_y: np.ndarray) -> np.ndarray:
+    from .evaluate import fit_temperature
+
+    return np.array([fit_temperature(val_z[:, j], val_y[:, j]) if 0 < val_y[:, j].sum() < len(val_y) else 1.0
+                     for j in range(val_y.shape[1])])
+
+
+def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes: list[str], names: dict | None,
+                       models: list[dict], val_y: np.ndarray, test_y: np.ndarray, scenarios: dict | None = None,
+                       limitations: list[str] | None = None, notes: str = "", n_boot: int = 500,
+                       conformal_alphas=(0.05, 0.1), default_alpha: float | None = 0.1) -> dict:
+    """A bundle of several models whose inputs were built by serving.py exactly as the API builds them.
+
+    models: dicts with onnx (path), prep, fs, max_seconds, accepts_missing, runs (names), and val_z / test_z: the
+    model's logits on PTB-XL folds 9 / 10 through the serving path (rows aligned with val_y / test_y).
+    scenarios: {name: [{"val_z", "test_z"} per model]} for lead-presence-aware models (same order as models).
+    Everything is fitted on fold 9; fold 10 only reports.
+    """
+    import shutil
+
+    from . import metrics, serving
+    from .evaluate import sigmoid
+
+    if default_alpha is not None and default_alpha not in conformal_alphas:
+        raise ValueError("default_alpha must be one of conformal_alphas")
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    temps = [_label_temperatures(m["val_z"], val_y) for m in models]
+    cal = lambda z, t: sigmoid(z / t)
+    val_p = np.mean([cal(m["val_z"], t) for m, t in zip(models, temps)], axis=0)
+    test_p = np.mean([cal(m["test_z"], t) for m, t in zip(models, temps)], axis=0)
+    singles = [cal(m["test_z"], t) for m, t in zip(models, temps)]
+    single_auc = [float(metrics.macro_auc(test_y, sp)) for sp in singles]
+    combined_auc = float(metrics.macro_auc(test_y, test_p))
+    gain = None
+    if len(models) > 1:  # paired bootstrap: combination minus the best single model, same resampled records
+        best = singles[int(np.argmax(single_auc))]
+        rng, diffs = np.random.default_rng(0), []
+        for _ in range(200):
+            i = rng.integers(0, len(test_y), len(test_y))
+            diffs.append(metrics.macro_auc(test_y[i], test_p[i]) - metrics.macro_auc(test_y[i], best[i]))
+        gain = {"vs": models[int(np.argmax(single_auc))]["name"], "macro_auc_gain": combined_auc - max(single_auc),
+                "ci95": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]}
+    by_scenario = {}
+    for sc, per_model in (scenarios or {}).items():
+        vp = np.mean([cal(s_["val_z"], t) for s_, t in zip(per_model, temps)], axis=0)
+        tp = np.mean([cal(s_["test_z"], t) for s_, t in zip(per_model, temps)], axis=0)
+        by_scenario[sc] = {"macro_auc": float(metrics.macro_auc(test_y, tp)),
+                           "statements": _statement_numbers(classes, names, val_y, vp, test_y, tp, n_boot),
+                           "conformal": _conformal_block(vp, val_y, tp, test_y, conformal_alphas)}
+    entries = []
+    for m, t in zip(models, temps):
+        dst = out_dir / Path(m["onnx"]).name
+        if Path(m["onnx"]).resolve() != dst.resolve():
+            shutil.copyfile(m["onnx"], dst)
+        entries.append({"name": m["name"], "file": dst.name, "sha256": _sha256(dst), "bytes": dst.stat().st_size,
+                        "prep": m["prep"], "fs": m["fs"], "max_seconds": m["max_seconds"],
+                        "accepts_missing": m["accepts_missing"], "output": "logits",
+                        "temperatures": [float(x) for x in t], "runs": list(m.get("runs", []))})
+    bundle = {
+        "name": name, "version": version, "task": "all", "arch": [m["name"] for m in models],
+        "created": time.strftime("%Y-%m-%d"),
+        "input": {"leads": list(LEADS), "units": "mV",
+                  "min_seconds": max(serving.needs(m["prep"])["min_seconds"] for m in models),
+                  "max_seconds": min(m["max_seconds"] for m in models),
+                  "accepts_missing": all(m["accepts_missing"] for m in models)},
+        "models": entries,
+        "calibration": {"method": "per-statement temperature for each model (fold 9, serving-path inputs); "
+                                  "calibrated probabilities averaged across models",
+                        "temperatures": [float(x) for x in np.mean(temps, axis=0)], "fit_on": "PTB-XL fold 9"},
+        "threshold_rule": f"max F1 on PTB-XL fold 9; none if fewer than {MIN_VAL_POSITIVES} positives there",
+        "test": {"dataset": "PTB-XL fold 10, inputs built by serving.py", "macro_auc": combined_auc,
+                 "macro_auc_ci95": metrics.bootstrap_ci(metrics.macro_auc, test_y, test_p, n=n_boot),
+                 "ece": float(np.mean([metrics.ece(test_y[:, j], test_p[:, j])
+                                       for j in range(len(classes)) if test_y[:, j].sum() > 0])),
+                 "single_model_macro_auc": dict(zip([m["name"] for m in models], single_auc)),
+                 "combination_gain": gain, "by_scenario": by_scenario or None},
+        "statements": _statement_numbers(classes, names, val_y, val_p, test_y, test_p, n_boot),
+        "conformal": {"method": "class-conditional split conformal per statement (see conformal.py), fit on PTB-XL fold 9",
+                      "default_alpha": default_alpha,
+                      **_conformal_block(val_p, val_y, test_p, test_y, conformal_alphas)},
+        "limitations": list(limitations or []), "intended_use": INTENDED_USE, "notes": notes,
+    }
+    (out_dir / BUNDLE_FILE).write_text(json.dumps(bundle, indent=1, allow_nan=False))
+    return bundle
+
+
 # what each conformal call may honestly claim: wrong for at most alpha of the true class, so "likely", not "present"
 CALL_NAMES = {1: "likely", 0: "unlikely", -1: "can't tell"}
 
@@ -257,52 +344,117 @@ def window_quality(ecg: ECG) -> dict:
     return quality(resample(ecg, fs) if fs != ecg.fs else ecg.signal, int(round(fs)))
 
 
+def _input_spec(b: dict) -> dict:
+    """What a bundle needs, the same for single-model and member bundles: min/max seconds, partial leads allowed."""
+    i = b["input"]
+    if "min_seconds" in i:
+        return i
+    return {**i, "min_seconds": i["min_samples"] / i["fs"]}
+
+
 class Diagnoser:
     """Loads a bundle once and diagnoses ECGs with it (onnxruntime, CPU). Thread-safe.
 
-    Loading checks the model file against bundle.json and runs one dummy reading, so a broken bundle fails at
-    start-up, not on a patient's request."""
+    A bundle is either one model (model.onnx, fed by io.ecg.model_window, returning calibrated probabilities) or
+    several members (bundle["models"]: each its own ONNX file, serving.py preprocessing, sampling rate and
+    per-statement temperatures, returning logits); members' calibrated probabilities are averaged, and the cut-offs,
+    conformal fits and test numbers in the bundle describe that average.
+
+    Loading checks every model file against bundle.json and runs one dummy reading per model, so a broken bundle
+    fails at start-up, not on a patient's request."""
 
     def __init__(self, bundle_dir: str | Path):
         import threading
 
         self.dir = Path(bundle_dir)
         self.bundle = b = json.loads((self.dir / BUNDLE_FILE).read_text())
-        model = self.dir / MODEL_FILE
-        if _sha256(model) != b["model_sha256"]:
-            raise RuntimeError(f"{model} does not match its bundle.json (wrong or corrupted file, or a git LFS pointer)")
-        for key in ("fs", "min_samples", "max_seconds", "accepts_missing"):
-            if key not in b["input"]:
-                raise RuntimeError(f"bundle.json input lacks {key!r}")
+        if "models" in b:  # a member bundle ("members" in older bundles lists training-run names)
+            members = b["models"]
+        else:
+            for key in ("fs", "min_samples", "max_seconds", "accepts_missing"):
+                if key not in b["input"]:
+                    raise RuntimeError(f"bundle.json input lacks {key!r}")
+            members = [{"file": MODEL_FILE, "sha256": b["model_sha256"], "prep": "window", "fs": b["input"]["fs"],
+                        "max_seconds": b["input"]["max_seconds"], "min_samples": b["input"]["min_samples"],
+                        "accepts_missing": b["input"]["accepts_missing"], "output": "probabilities"}]
+        for m in members:
+            f = self.dir / m["file"]
+            if _sha256(f) != m["sha256"]:
+                raise RuntimeError(f"{f} does not match its bundle.json (wrong or corrupted file, or a git LFS pointer)")
         if len(b["statements"]) != len(b["calibration"]["temperatures"]):
             raise RuntimeError("bundle.json is inconsistent: statements and calibration differ in length")
+        self.members = members
+        self.spec = _input_spec(b)
         self.alpha = b.get("conformal", {}).get("default_alpha")
-        self._model = model
-        self._session = None
+        self._sessions: dict = {}
         self._lock = threading.Lock()
-        probe = self._run(np.zeros((max(b["input"]["min_samples"], int(b["input"]["fs"] * 10)), 12), np.float32))
-        if len(probe) != len(b["statements"]):
-            raise RuntimeError(f"the model gives {len(probe)} outputs for {len(b['statements'])} statements")
+        for m in members:
+            n = max(int(m.get("min_samples", 0)), int(m["fs"] * m["max_seconds"]))
+            probe = self._raw(m, np.zeros((n, 12), np.float32))
+            if len(probe) != len(b["statements"]):
+                raise RuntimeError(f"{m['file']} gives {len(probe)} outputs for {len(b['statements'])} statements")
 
-    @property
-    def session(self):
+    def _session(self, m: dict):
         with self._lock:
-            if self._session is None:
+            if m["file"] not in self._sessions:
                 import onnxruntime as ort
 
                 opts = ort.SessionOptions()
                 opts.intra_op_num_threads = 2
-                self._session = ort.InferenceSession(str(self._model), opts, providers=["CPUExecutionProvider"])
-        return self._session
+                self._sessions[m["file"]] = ort.InferenceSession(str(self.dir / m["file"]), opts,
+                                                                 providers=["CPUExecutionProvider"])
+        return self._sessions[m["file"]]
 
-    def _run(self, x: np.ndarray) -> np.ndarray:
-        """x: [time, 12] at the bundle's rate -> probabilities."""
-        return self.session.run(None, {self.session.get_inputs()[0].name: x.T[None].astype(np.float32)})[0][0]
+    def _raw(self, m: dict, x: np.ndarray) -> np.ndarray:
+        s = self._session(m)
+        return s.run(None, {s.get_inputs()[0].name: x.T[None].astype(np.float32)})[0][0]
+
+    def _member_input(self, m: dict, ecg: ECG):
+        """The member's input for this ECG, built exactly as when the bundle was measured. Raises ECGInputError."""
+        if m["prep"] == "window":
+            x, notes = model_window(ecg, fs=m["fs"], max_seconds=m["max_seconds"], allow_missing=m["accepts_missing"])
+            if len(x) < m["min_samples"]:
+                raise ECGInputError(f"The recording is shorter than the {m['min_samples'] / m['fs']:g} s the model needs.")
+        else:
+            from . import serving
+
+            x, notes = serving.PREPROCESS[m["prep"]](ecg, fs=m["fs"], max_seconds=m["max_seconds"],
+                                                     allow_missing=m["accepts_missing"])
+            need = serving.needs(m["prep"])["min_seconds"]
+            if len(x) < round(need * m["fs"]):
+                raise ECGInputError(f"The recording is shorter than the {need:g} s the model needs.")
+        finite = np.isfinite(x)
+        if not finite.any() or (not m["accepts_missing"] and not finite.all()):
+            raise ECGInputError("Part of the analysed signal is not valid numbers.")
+        return x, notes
+
+    def probabilities(self, ecg: ECG) -> tuple[np.ndarray, list[str]]:
+        """Calibrated probabilities (members averaged) and notes. Raises ECGInputError if a member cannot read it."""
+        from .evaluate import sigmoid
+
+        ps, notes = [], []
+        for m in self.members:
+            x, n = self._member_input(m, ecg)
+            out = self._raw(m, x)
+            if m.get("output") == "logits":
+                out = sigmoid(out / np.asarray(m["temperatures"], float))
+            ps.append(out)
+            notes += [t for t in n if t not in notes]
+        return np.mean(ps, axis=0), notes
+
+    def can_read(self, ecg: ECG) -> str | None:
+        """None if this bundle can read the ECG, else why not (the API then tries the next bundle)."""
+        part = analysed_part(ecg, self.spec["max_seconds"])
+        if incomplete_leads(part) and not self.spec["accepts_missing"]:
+            return "needs all 12 leads recorded throughout"
+        if ecg.seconds < self.spec["min_seconds"] - 1e-6:
+            return f"needs at least {self.spec['min_seconds']:g} s"
+        return None
 
     def info(self) -> dict:
         b = self.bundle
-        keys = ("name", "version", "task", "arch", "input", "calibration", "threshold_rule", "test", "statements",
-                "conformal", "limitations", "intended_use", "notes")
+        keys = ("name", "version", "task", "arch", "input", "members", "models", "calibration", "threshold_rule", "test",
+                "statements", "conformal", "limitations", "intended_use", "notes")
         return {k: b.get(k) for k in keys}
 
     def __call__(self, ecg: ECG) -> dict:
@@ -315,9 +467,9 @@ class Diagnoser:
             return {"status": "refused", "model": model, "reason": reason, "statements": [], "quality": quality,
                     "limitations": limits}
 
-        part = analysed_part(ecg, b["input"]["max_seconds"])
+        part = analysed_part(ecg, self.spec["max_seconds"])
         gone = incomplete_leads(part)
-        if gone and not b["input"]["accepts_missing"]:
+        if gone and not self.spec["accepts_missing"]:
             absent = [l for l in gone if l not in part.present]
             partly = [l for l in gone if l in part.present]
             said = []
@@ -332,17 +484,9 @@ class Diagnoser:
         if q["verdict"] == "unreadable":
             return refuse("The recording quality is too poor for a reliable reading.", quality)
         try:
-            x, notes = model_window(ecg, fs=b["input"]["fs"], max_seconds=b["input"]["max_seconds"],
-                                    allow_missing=b["input"]["accepts_missing"])
+            p, notes = self.probabilities(ecg)
         except ECGInputError as e:
             return refuse(str(e), quality)
-        if len(x) < b["input"]["min_samples"]:
-            return refuse(f"The recording is shorter than the {b['input']['min_samples'] / b['input']['fs']:g} s "
-                          "the model needs.", quality)
-        finite = np.isfinite(x)
-        if not finite.any() or (not b["input"]["accepts_missing"] and not finite.all()):
-            return refuse("Part of the analysed signal is not valid numbers.", quality)
-        p = self._run(x)
         if len(p) != len(b["statements"]):
             raise RuntimeError(f"the model gives {len(p)} outputs for {len(b['statements'])} statements")
         if not np.isfinite(p).all():
@@ -397,12 +541,12 @@ class Diagnoser:
 
 
 class Registry:
-    """Several bundles served together: ECGs whose analysed part has all 12 leads recorded throughout go to the
-    first bundle (the primary); others (missing or partly recorded leads, e.g. a printout) to the first bundle that
-    accepts them (lead-presence-aware), else to the primary, which declines with the reason."""
+    """Several bundles served together, best first: each ECG goes to the first bundle that can read it (e.g. the
+    large combined model needs a full 12-lead 10 s recording; a shorter one goes to the lighter model; a printout or
+    missing leads to the lead-presence-aware one). If none can, the primary declines with its reason."""
 
     def __init__(self, bundles: list):
-        """bundles: bundle folders or already loaded Diagnosers, primary first."""
+        """bundles: bundle folders or already loaded Diagnosers, best first."""
         if not bundles:
             raise ValueError("no model bundles given")
         self.models = [b if isinstance(b, Diagnoser) else Diagnoser(b) for b in bundles]
@@ -410,10 +554,9 @@ class Registry:
         self.bundle = self.primary.bundle
 
     def pick(self, ecg: ECG) -> Diagnoser:
-        if incomplete_leads(analysed_part(ecg, self.primary.bundle["input"]["max_seconds"])):
-            for m in self.models:
-                if m.bundle["input"]["accepts_missing"]:
-                    return m
+        for m in self.models:
+            if m.can_read(ecg) is None:
+                return m
         return self.primary
 
     def __call__(self, ecg: ECG) -> dict:

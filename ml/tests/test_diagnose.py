@@ -394,3 +394,52 @@ def test_baseline_wander_is_named(bundle):
     x[:, 6] += 1.5 * np.sin(2 * np.pi * 0.2 * t)  # 3 mV peak-to-peak wander in V1
     r = Diagnoser(tmp / "out")(_ecg(x))
     assert r["status"] == "caution" and any("Baseline wander in V1" in n for n in r["notes"]), r["quality"]
+
+
+def test_member_bundle_combines_models_through_the_serving_path(bundle, tmp_path):
+    from cardiosense_ml import serving
+    from cardiosense_ml.diagnose import Diagnoser, Registry, make_member_bundle
+    from cardiosense_ml.evaluate import sigmoid
+    from cardiosense_ml.export import export_founder_onnx, export_onnx
+    from cardiosense_ml.nn.models import build
+
+    tmp, runs, _ = bundle
+    export_onnx([runs[0]], tmp_path / "scratch.onnx", logits=True)
+    torch.manual_seed(0)
+    fd = tmp_path / "founder"
+    fd.mkdir()
+    torch.save({"state_dict": build("ecgfounder", 3).eval().state_dict(), "classes": ["MI", "NORM", "STTC"],
+                "mean": np.zeros(12, np.float32), "std": np.ones(12, np.float32), "config": {"arch": "ecgfounder"}},
+               fd / "model.pt")
+    export_founder_onnx([fd], tmp_path / "founder.onnx")
+    rng = np.random.default_rng(3)
+    vy = (rng.random((300, 3)) < 0.3).astype(int)
+    ty = (rng.random((300, 3)) < 0.3).astype(int)
+    vy[:5, 2], vy[5:, 2] = 1, 0
+    z = lambda y, s: (y * 2.0 + rng.normal(0, s, y.shape)).astype(np.float32)
+    models = [dict(name="ecgfounder", onnx=tmp_path / "founder.onnx", prep="ecgfounder", fs=500, max_seconds=10.0,
+                   accepts_missing=False, val_z=z(vy, 1.0), test_z=z(ty, 1.0)),
+              dict(name="resnet", onnx=tmp_path / "scratch.onnx", prep="scratch_hp", fs=100, max_seconds=10.0,
+                   accepts_missing=False, val_z=z(vy, 1.4), test_z=z(ty, 1.4))]
+    b = make_member_bundle(tmp_path / "combined", name="combo", version="0", classes=["MI", "NORM", "STTC"],
+                           names=None, models=models, val_y=vy, test_y=ty, n_boot=20)
+    assert b["input"]["min_seconds"] == 10.0 and len(b["models"]) == 2 and b["test"]["combination_gain"]
+    assert set(b["test"]["single_model_macro_auc"]) == {"ecgfounder", "resnet"}
+    json.dumps(b, allow_nan=False)
+    d = Diagnoser(tmp_path / "combined")
+    ecg = _ecg(_real(12))
+    r = d(ecg)
+    assert r["status"] == "ok" and r["model"]["name"] == "combo", r
+    want = []
+    for m, spec in zip(b["models"], models):
+        x, _ = serving.PREPROCESS[spec["prep"]](ecg, fs=spec["fs"], max_seconds=10.0)
+        zz = ort.InferenceSession(str(tmp_path / "combined" / m["file"])).run(None, {
+            ort.InferenceSession(str(tmp_path / "combined" / m["file"])).get_inputs()[0].name: x.T[None].astype(np.float32)})[0][0]
+        want.append(sigmoid(zz / np.array(m["temperatures"])))
+    got = {s_["code"]: s_["probability"] for s_ in r["statements"]}
+    for j, c in enumerate(["MI", "NORM", "STTC"]):
+        assert got[c] == pytest.approx(float(np.mean(want, axis=0)[j]), abs=1e-5)
+    short = _ecg(_real(6))  # 6 s: the combined bundle needs 10 s, so the lighter bundle reads it
+    reg = Registry([tmp_path / "combined", tmp / "out"])
+    assert d.can_read(short) and reg.pick(short).bundle["name"] == "t"
+    assert reg(short)["model"]["name"] == "t" and reg(ecg)["model"]["name"] == "combo"
