@@ -1,0 +1,2035 @@
+{
+  "name": "digitisation_bench",
+  "created_at": "2026-12-15T05:56:24+00:00",
+  "code_commit": "abaed4b",
+  "python": "3.11.9",
+  "conventions": {
+    "item": "D0/D1: one image; D2: one ECG = limb page + chest page of the same capture variant",
+    "image_value": "mean over the leads with a defined SNR, each scored only over the time window printed on the page (a lead whose D2 page image is missing from the database is not scored; an exact copy would score NaN in the Challenge code)",
+    "snr": "PhysioNet Challenge 2024 SNR (helper_code.py at 9af7dfb, the scored version): alignment within 0.5 s and 1 mV, alpha penalty for missing samples, 0 dB when nothing is output",
+    "snr_head": "same, with the current evaluation-2024 head (1a51354, Oct 2025), whose shift code drops early estimates",
+    "snr_noshift": "same, alignment off (evaluate_model.py -n)",
+    "r_rmse": "after the Challenge alignment; items with output only",
+    "recovered": "share of printed samples with a finite output, before alignment",
+    "main_seed": 42,
+    "d0_folds": "D0 records are PTB-XL ecg_ids; the D0 sample is drawn from PTB-XL fold 10 (test) only, so classifier results on these digitised signals are not memorised (classifiers trained on folds 1-8)",
+    "summary": "median and interquartile range over items"
+  },
+  "by_tool_source_variant": {
+    "open-ecg-digitizer": {
+      "D0": {
+        "02": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 19.6842,
+            "q25": 17.9687,
+            "q75": 21.4339,
+            "mean": 19.0387
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 0.007,
+            "q25": 0.0028,
+            "q75": 0.0135,
+            "mean": 0.9384
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 11.4489,
+            "q25": 9.5696,
+            "q75": 12.3269,
+            "mean": 10.8878
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.9927,
+            "q25": 0.9896,
+            "q75": 0.9942,
+            "mean": 0.9794
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.019,
+            "q25": 0.0166,
+            "q75": 0.021,
+            "mean": 0.0224
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9932,
+            "q25": 0.987,
+            "q75": 0.9959,
+            "mean": 0.9619
+          }
+        },
+        "04": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 7.5351,
+            "q25": 6.4295,
+            "q75": 9.0387,
+            "mean": 7.6621
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 7.3473,
+            "q25": 6.1015,
+            "q75": 9.0387,
+            "mean": 7.6156
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 0.835,
+            "q25": 0.0761,
+            "q75": 1.5287,
+            "mean": 0.8486
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8083,
+            "q25": 0.7905,
+            "q75": 0.8646,
+            "mean": 0.7974
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.081,
+            "q25": 0.0738,
+            "q75": 0.1015,
+            "mean": 0.0956
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9942,
+            "q25": 0.98,
+            "q75": 0.999,
+            "mean": 0.9491
+          }
+        },
+        "05": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 7.5673,
+            "q25": 6.6651,
+            "q75": 9.2134,
+            "mean": 7.7824
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 6.9907,
+            "q25": 6.2609,
+            "q75": 8.403,
+            "mean": 7.3629
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 1.2687,
+            "q25": 0.7381,
+            "q75": 2.3389,
+            "mean": 1.4655
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8226,
+            "q25": 0.7999,
+            "q75": 0.8621,
+            "mean": 0.8243
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0886,
+            "q25": 0.0777,
+            "q75": 0.0954,
+            "mean": 0.0907
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9941,
+            "q25": 0.9861,
+            "q75": 0.9989,
+            "mean": 0.9687
+          }
+        },
+        "06": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 2.7586,
+            "q25": -0.5179,
+            "q75": 5.7578,
+            "mean": 3.0799
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 0.9557,
+            "q25": -0.1958,
+            "q75": 2.4122,
+            "mean": 0.8361
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": -0.5428,
+            "q25": -2.0455,
+            "q75": 1.2607,
+            "mean": -0.2981
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.6732,
+            "q25": 0.2973,
+            "q75": 0.7692,
+            "mean": 0.5434
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.1362,
+            "q25": 0.1046,
+            "q75": 0.1806,
+            "mean": 0.1474
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9977,
+            "q25": 0.9927,
+            "q75": 0.9986,
+            "mean": 0.9871
+          }
+        },
+        "07": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 2,
+          "n_image_missing": 0,
+          "failure_rate": 0.1,
+          "mean_snr": {
+            "n": 20,
+            "median": 11.3241,
+            "q25": 0.3444,
+            "q75": 13.7296,
+            "mean": 8.8288
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 4.7888,
+            "q25": 0.008,
+            "q75": 5.4909,
+            "mean": 3.4497
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 4.4066,
+            "q25": 0.0309,
+            "q75": 5.3533,
+            "mean": 3.4572
+          },
+          "mean_r": {
+            "n": 18,
+            "median": 0.9433,
+            "q25": 0.8895,
+            "q75": 0.9616,
+            "mean": 0.7409
+          },
+          "mean_rmse_mv": {
+            "n": 18,
+            "median": 0.0512,
+            "q25": 0.0428,
+            "q75": 0.0718,
+            "mean": 0.0766
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9965,
+            "q25": 0.3344,
+            "q75": 0.9992,
+            "mean": 0.7451
+          }
+        },
+        "10": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 8.0425,
+            "q25": 6.4591,
+            "q75": 9.8027,
+            "mean": 8.0193
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 1.1129,
+            "q25": 0.0411,
+            "q75": 5.9544,
+            "mean": 2.8776
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 3.0039,
+            "q25": 1.7261,
+            "q75": 6.4434,
+            "mean": 3.7291
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8665,
+            "q25": 0.8142,
+            "q75": 0.9134,
+            "mean": 0.8606
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0841,
+            "q25": 0.0673,
+            "q75": 0.0909,
+            "mean": 0.0831
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9971,
+            "q25": 0.9956,
+            "q75": 0.9989,
+            "mean": 0.9945
+          }
+        },
+        "11": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 5.7133,
+            "q25": 4.0183,
+            "q75": 8.9893,
+            "mean": 6.3474
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 1.9835,
+            "q25": 0.8322,
+            "q75": 3.9912,
+            "mean": 3.0224
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 1.5791,
+            "q25": -0.5593,
+            "q75": 3.7738,
+            "mean": 1.873
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.7941,
+            "q25": 0.678,
+            "q75": 0.8809,
+            "mean": 0.7637
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.1051,
+            "q25": 0.0643,
+            "q75": 0.1512,
+            "mean": 0.1064
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9972,
+            "q25": 0.996,
+            "q75": 0.998,
+            "mean": 0.9727
+          }
+        },
+        "12": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 8.4209,
+            "q25": 6.9645,
+            "q75": 8.8433,
+            "mean": 8.3922
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 8.3274,
+            "q25": 6.5269,
+            "q75": 8.7474,
+            "mean": 7.575
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 0.0347,
+            "q25": -0.7344,
+            "q75": 1.4239,
+            "mean": 0.5315
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8176,
+            "q25": 0.7614,
+            "q75": 0.8494,
+            "mean": 0.806
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0891,
+            "q25": 0.0783,
+            "q75": 0.1017,
+            "mean": 0.0899
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9949,
+            "q25": 0.9925,
+            "q75": 0.9984,
+            "mean": 0.9943
+          }
+        },
+        "13": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 7.1762,
+            "q25": 6.1572,
+            "q75": 8.545,
+            "mean": 7.136
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 6.5058,
+            "q25": 4.4108,
+            "q75": 7.2681,
+            "mean": 5.4959
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 0.0782,
+            "q25": -0.1922,
+            "q75": 1.808,
+            "mean": 1.0245
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8053,
+            "q25": 0.7693,
+            "q75": 0.8588,
+            "mean": 0.7747
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0881,
+            "q25": 0.0843,
+            "q75": 0.0982,
+            "mean": 0.0977
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.994,
+            "q25": 0.9746,
+            "q75": 0.9972,
+            "mean": 0.9624
+          }
+        },
+        "15": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 20.4967,
+            "q25": 18.156,
+            "q75": 21.1204,
+            "mean": 19.9044
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 0.0064,
+            "q25": 0.0033,
+            "q75": 3.654,
+            "mean": 1.2239
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 11.8985,
+            "q25": 9.5123,
+            "q75": 13.5932,
+            "mean": 11.9245
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.9938,
+            "q25": 0.9891,
+            "q75": 0.9954,
+            "mean": 0.9919
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0189,
+            "q25": 0.0158,
+            "q75": 0.0211,
+            "mean": 0.0196
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9969,
+            "q25": 0.9954,
+            "q75": 0.9977,
+            "mean": 0.9965
+          }
+        },
+        "all": {
+          "n_items": 200,
+          "n_scored": 200,
+          "n_no_output": 2,
+          "n_image_missing": 0,
+          "failure_rate": 0.01,
+          "mean_snr": {
+            "n": 200,
+            "median": 8.331,
+            "q25": 5.9384,
+            "q75": 12.2363,
+            "mean": 9.6191
+          },
+          "mean_snr_head": {
+            "n": 200,
+            "median": 3.9443,
+            "q25": 0.0264,
+            "q75": 6.9226,
+            "mean": 4.0398
+          },
+          "mean_snr_noshift": {
+            "n": 200,
+            "median": 1.8526,
+            "q25": -0.014,
+            "q75": 6.4581,
+            "mean": 3.5443
+          },
+          "mean_r": {
+            "n": 198,
+            "median": 0.8532,
+            "q25": 0.7753,
+            "q75": 0.9527,
+            "mean": 0.8089
+          },
+          "mean_rmse_mv": {
+            "n": 198,
+            "median": 0.079,
+            "q25": 0.0499,
+            "q75": 0.1034,
+            "mean": 0.083
+          },
+          "mean_recovered": {
+            "n": 200,
+            "median": 0.9963,
+            "q25": 0.9909,
+            "q75": 0.9985,
+            "mean": 0.9532
+          }
+        }
+      },
+      "D1": {
+        "04": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 7.7683,
+            "q25": 5.8225,
+            "q75": 9.2771,
+            "mean": 7.4179
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 3.6136,
+            "q25": 0.0087,
+            "q75": 6.5936,
+            "mean": 3.7564
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 0.24,
+            "q25": -0.4767,
+            "q75": 1.9416,
+            "mean": 0.7633
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8477,
+            "q25": 0.7954,
+            "q75": 0.895,
+            "mean": 0.8026
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0699,
+            "q25": 0.0569,
+            "q75": 0.079,
+            "mean": 0.0932
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9984,
+            "q25": 0.9952,
+            "q75": 0.9994,
+            "mean": 0.9779
+          }
+        },
+        "05": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": 7.1479,
+            "q25": 5.2203,
+            "q75": 8.2778,
+            "mean": 6.5527
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 2.2807,
+            "q25": -0.0009,
+            "q75": 8.1035,
+            "mean": 4.0293
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 0.1871,
+            "q25": -0.4153,
+            "q75": 2.3655,
+            "mean": 1.1377
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.8344,
+            "q25": 0.7829,
+            "q75": 0.8589,
+            "mean": 0.7446
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.0713,
+            "q25": 0.0562,
+            "q75": 0.0824,
+            "mean": 0.0902
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9986,
+            "q25": 0.9969,
+            "q75": 0.9994,
+            "mean": 0.9586
+          }
+        },
+        "06": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 20,
+            "median": -3.5549,
+            "q25": -4.0756,
+            "q75": -2.8571,
+            "mean": -2.3409
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": -1.7522,
+            "q25": -2.6256,
+            "q75": -0.5837,
+            "mean": -1.4213
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": -3.5153,
+            "q25": -4.2726,
+            "q75": -3.2489,
+            "mean": -3.2396
+          },
+          "mean_r": {
+            "n": 20,
+            "median": 0.0108,
+            "q25": -0.0322,
+            "q75": 0.1065,
+            "mean": 0.1372
+          },
+          "mean_rmse_mv": {
+            "n": 20,
+            "median": 0.1969,
+            "q25": 0.1327,
+            "q75": 0.2355,
+            "mean": 0.2031
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.999,
+            "q25": 0.9984,
+            "q75": 0.9993,
+            "mean": 0.9977
+          }
+        },
+        "07": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 3,
+          "n_image_missing": 0,
+          "failure_rate": 0.15,
+          "mean_snr": {
+            "n": 20,
+            "median": 10.3719,
+            "q25": 0.0,
+            "q75": 12.7992,
+            "mean": 8.5634
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 3.549,
+            "q25": 0.0194,
+            "q75": 4.4554,
+            "mean": 3.2521
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 4.7746,
+            "q25": 0.0014,
+            "q75": 5.6028,
+            "mean": 4.0444
+          },
+          "mean_r": {
+            "n": 17,
+            "median": 0.9438,
+            "q25": 0.8905,
+            "q75": 0.9662,
+            "mean": 0.7819
+          },
+          "mean_rmse_mv": {
+            "n": 17,
+            "median": 0.0418,
+            "q25": 0.0331,
+            "q75": 0.0612,
+            "mean": 0.0579
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9992,
+            "q25": 0.4052,
+            "q75": 0.9996,
+            "mean": 0.7428
+          }
+        },
+        "all": {
+          "n_items": 80,
+          "n_scored": 80,
+          "n_no_output": 3,
+          "n_image_missing": 0,
+          "failure_rate": 0.0375,
+          "mean_snr": {
+            "n": 80,
+            "median": 6.4629,
+            "q25": -0.0504,
+            "q75": 9.3981,
+            "mean": 5.0483
+          },
+          "mean_snr_head": {
+            "n": 80,
+            "median": 0.2356,
+            "q25": -0.226,
+            "q75": 5.3438,
+            "mean": 2.4041
+          },
+          "mean_snr_noshift": {
+            "n": 80,
+            "median": 0.0,
+            "q25": -1.1965,
+            "q75": 2.7946,
+            "mean": 0.6764
+          },
+          "mean_r": {
+            "n": 77,
+            "median": 0.8217,
+            "q25": 0.1325,
+            "q75": 0.9035,
+            "mean": 0.6101
+          },
+          "mean_rmse_mv": {
+            "n": 77,
+            "median": 0.0775,
+            "q25": 0.0505,
+            "q75": 0.1431,
+            "mean": 0.1132
+          },
+          "mean_recovered": {
+            "n": 80,
+            "median": 0.9989,
+            "q25": 0.9964,
+            "q75": 0.9995,
+            "mean": 0.9192
+          }
+        }
+      },
+      "D2": {
+        "00": {
+          "n_items": 24,
+          "n_scored": 24,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 24,
+            "median": 18.1035,
+            "q25": 15.7294,
+            "q75": 20.08,
+            "mean": 17.9379
+          },
+          "mean_snr_head": {
+            "n": 24,
+            "median": 15.1425,
+            "q25": 12.9622,
+            "q75": 18.3467,
+            "mean": 15.1932
+          },
+          "mean_snr_noshift": {
+            "n": 24,
+            "median": 16.0654,
+            "q25": 14.4345,
+            "q75": 17.7809,
+            "mean": 15.729
+          },
+          "mean_r": {
+            "n": 24,
+            "median": 0.9914,
+            "q25": 0.9847,
+            "q75": 0.9941,
+            "mean": 0.9812
+          },
+          "mean_rmse_mv": {
+            "n": 24,
+            "median": 0.0176,
+            "q25": 0.0131,
+            "q75": 0.028,
+            "mean": 0.0244
+          },
+          "mean_recovered": {
+            "n": 24,
+            "median": 0.9997,
+            "q25": 0.9995,
+            "q75": 0.9998,
+            "mean": 0.999
+          }
+        },
+        "01": {
+          "n_items": 24,
+          "n_scored": 24,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 24,
+            "median": 8.8026,
+            "q25": 7.5141,
+            "q75": 10.4915,
+            "mean": 8.9238
+          },
+          "mean_snr_head": {
+            "n": 24,
+            "median": 5.0189,
+            "q25": 3.4009,
+            "q75": 6.129,
+            "mean": 4.7361
+          },
+          "mean_snr_noshift": {
+            "n": 24,
+            "median": 9.1215,
+            "q25": 6.8059,
+            "q75": 10.5365,
+            "mean": 8.7181
+          },
+          "mean_r": {
+            "n": 24,
+            "median": 0.9259,
+            "q25": 0.9003,
+            "q75": 0.9444,
+            "mean": 0.898
+          },
+          "mean_rmse_mv": {
+            "n": 24,
+            "median": 0.0525,
+            "q25": 0.0446,
+            "q75": 0.075,
+            "mean": 0.0609
+          },
+          "mean_recovered": {
+            "n": 24,
+            "median": 0.9989,
+            "q25": 0.9984,
+            "q75": 0.999,
+            "mean": 0.9975
+          }
+        },
+        "02": {
+          "n_items": 24,
+          "n_scored": 24,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 24,
+            "median": 10.7455,
+            "q25": 8.5722,
+            "q75": 13.9622,
+            "mean": 10.6883
+          },
+          "mean_snr_head": {
+            "n": 24,
+            "median": 6.364,
+            "q25": 4.1359,
+            "q75": 7.8805,
+            "mean": 6.3477
+          },
+          "mean_snr_noshift": {
+            "n": 24,
+            "median": 9.585,
+            "q25": 7.6586,
+            "q75": 13.5256,
+            "mean": 9.9333
+          },
+          "mean_r": {
+            "n": 24,
+            "median": 0.9473,
+            "q25": 0.9203,
+            "q75": 0.9716,
+            "mean": 0.9174
+          },
+          "mean_rmse_mv": {
+            "n": 24,
+            "median": 0.0439,
+            "q25": 0.0348,
+            "q75": 0.0606,
+            "mean": 0.0501
+          },
+          "mean_recovered": {
+            "n": 24,
+            "median": 0.999,
+            "q25": 0.9987,
+            "q75": 0.9992,
+            "mean": 0.9988
+          }
+        },
+        "all": {
+          "n_items": 72,
+          "n_scored": 72,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 72,
+            "median": 11.636,
+            "q25": 8.5398,
+            "q75": 15.9263,
+            "mean": 12.5167
+          },
+          "mean_snr_head": {
+            "n": 72,
+            "median": 6.7893,
+            "q25": 4.3564,
+            "q75": 13.0962,
+            "mean": 8.759
+          },
+          "mean_snr_noshift": {
+            "n": 72,
+            "median": 10.6745,
+            "q25": 8.1294,
+            "q75": 15.0531,
+            "mean": 11.4601
+          },
+          "mean_r": {
+            "n": 72,
+            "median": 0.9589,
+            "q25": 0.9204,
+            "q75": 0.9857,
+            "mean": 0.9322
+          },
+          "mean_rmse_mv": {
+            "n": 72,
+            "median": 0.0416,
+            "q25": 0.0251,
+            "q75": 0.0552,
+            "mean": 0.0451
+          },
+          "mean_recovered": {
+            "n": 72,
+            "median": 0.9991,
+            "q25": 0.9988,
+            "q75": 0.9995,
+            "mean": 0.9984
+          }
+        }
+      }
+    },
+    "oxford-ecg-digitiser": {
+      "D0": {
+        "02": {
+          "n_items": 8,
+          "n_scored": 8,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 8,
+            "median": 15.5921,
+            "q25": 14.3227,
+            "q75": 16.9508,
+            "mean": 16.5865
+          },
+          "mean_snr_head": {
+            "n": 8,
+            "median": 8.3761,
+            "q25": 7.342,
+            "q75": 10.028,
+            "mean": 9.6983
+          },
+          "mean_snr_noshift": {
+            "n": 8,
+            "median": 11.8664,
+            "q25": 10.7569,
+            "q75": 13.4776,
+            "mean": 13.0095
+          },
+          "mean_r": {
+            "n": 8,
+            "median": 0.9736,
+            "q25": 0.9652,
+            "q75": 0.9846,
+            "mean": 0.9748
+          },
+          "mean_rmse_mv": {
+            "n": 8,
+            "median": 0.0281,
+            "q25": 0.024,
+            "q75": 0.0329,
+            "mean": 0.0279
+          },
+          "mean_recovered": {
+            "n": 8,
+            "median": 0.9997,
+            "q25": 0.9993,
+            "q75": 0.9999,
+            "mean": 0.9995
+          }
+        },
+        "04": {
+          "n_items": 8,
+          "n_scored": 8,
+          "n_no_output": 4,
+          "n_image_missing": 0,
+          "failure_rate": 0.5,
+          "mean_snr": {
+            "n": 8,
+            "median": 4.2752,
+            "q25": 0.0,
+            "q75": 10.4011,
+            "mean": 5.1911
+          },
+          "mean_snr_head": {
+            "n": 8,
+            "median": 2.1715,
+            "q25": 0.0,
+            "q75": 6.073,
+            "mean": 3.3181
+          },
+          "mean_snr_noshift": {
+            "n": 8,
+            "median": 0.0,
+            "q25": 0.0,
+            "q75": 3.8647,
+            "mean": 1.6648
+          },
+          "mean_r": {
+            "n": 4,
+            "median": 0.9164,
+            "q25": 0.8942,
+            "q75": 0.9315,
+            "mean": 0.9093
+          },
+          "mean_rmse_mv": {
+            "n": 4,
+            "median": 0.0531,
+            "q25": 0.0413,
+            "q75": 0.0658,
+            "mean": 0.054
+          },
+          "mean_recovered": {
+            "n": 8,
+            "median": 0.4987,
+            "q25": 0.0,
+            "q75": 0.999,
+            "mean": 0.4994
+          }
+        },
+        "06": {
+          "n_items": 2,
+          "n_scored": 2,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 2,
+            "median": -9.7394,
+            "q25": -10.0316,
+            "q75": -9.4472,
+            "mean": -9.7394
+          },
+          "mean_snr_head": {
+            "n": 2,
+            "median": -8.4034,
+            "q25": -8.8442,
+            "q75": -7.9626,
+            "mean": -8.4034
+          },
+          "mean_snr_noshift": {
+            "n": 2,
+            "median": -10.1899,
+            "q25": -10.5848,
+            "q75": -9.7951,
+            "mean": -10.1899
+          },
+          "mean_r": {
+            "n": 2,
+            "median": 0.0122,
+            "q25": -0.0039,
+            "q75": 0.0282,
+            "mean": 0.0122
+          },
+          "mean_rmse_mv": {
+            "n": 2,
+            "median": 1.9044,
+            "q25": 1.8372,
+            "q75": 1.9716,
+            "mean": 1.9044
+          },
+          "mean_recovered": {
+            "n": 2,
+            "median": 0.4169,
+            "q25": 0.4124,
+            "q75": 0.4214,
+            "mean": 0.4169
+          }
+        },
+        "10": {
+          "n_items": 2,
+          "n_scored": 2,
+          "n_no_output": 0,
+          "n_image_missing": 0,
+          "failure_rate": 0.0,
+          "mean_snr": {
+            "n": 2,
+            "median": -5.9391,
+            "q25": -6.3243,
+            "q75": -5.5539,
+            "mean": -5.9391
+          },
+          "mean_snr_head": {
+            "n": 2,
+            "median": -5.3265,
+            "q25": -5.7859,
+            "q75": -4.8672,
+            "mean": -5.3265
+          },
+          "mean_snr_noshift": {
+            "n": 2,
+            "median": -6.779,
+            "q25": -7.5223,
+            "q75": -6.0358,
+            "mean": -6.779
+          },
+          "mean_r": {
+            "n": 2,
+            "median": -0.0102,
+            "q25": -0.0238,
+            "q75": 0.0035,
+            "mean": -0.0102
+          },
+          "mean_rmse_mv": {
+            "n": 2,
+            "median": 1.6019,
+            "q25": 1.587,
+            "q75": 1.6169,
+            "mean": 1.6019
+          },
+          "mean_recovered": {
+            "n": 2,
+            "median": 0.3015,
+            "q25": 0.2751,
+            "q75": 0.3278,
+            "mean": 0.3015
+          }
+        },
+        "all": {
+          "n_items": 20,
+          "n_scored": 20,
+          "n_no_output": 4,
+          "n_image_missing": 0,
+          "failure_rate": 0.2,
+          "mean_snr": {
+            "n": 20,
+            "median": 10.6825,
+            "q25": 0.0,
+            "q75": 14.6179,
+            "mean": 7.1432
+          },
+          "mean_snr_head": {
+            "n": 20,
+            "median": 5.3298,
+            "q25": 0.0,
+            "q75": 8.2362,
+            "mean": 3.8336
+          },
+          "mean_snr_noshift": {
+            "n": 20,
+            "median": 4.144,
+            "q25": -0.0363,
+            "q75": 11.0213,
+            "mean": 4.1728
+          },
+          "mean_r": {
+            "n": 16,
+            "median": 0.9458,
+            "q25": 0.6627,
+            "q75": 0.9709,
+            "mean": 0.715
+          },
+          "mean_rmse_mv": {
+            "n": 16,
+            "median": 0.0391,
+            "q25": 0.0294,
+            "q75": 0.4454,
+            "mean": 0.4658
+          },
+          "mean_recovered": {
+            "n": 20,
+            "median": 0.9984,
+            "q25": 0.3278,
+            "q75": 0.9997,
+            "mean": 0.6714
+          }
+        }
+      }
+    }
+  },
+  "per_lead_snr": {
+    "open-ecg-digitizer": {
+      "D0": {
+        "I": {
+          "n": 200,
+          "median": 8.8122,
+          "q25": 5.1944,
+          "q75": 16.6923,
+          "mean": 10.644
+        },
+        "II": {
+          "n": 200,
+          "median": 2.9681,
+          "q25": 0.3269,
+          "q75": 8.5137,
+          "mean": 5.2956
+        },
+        "III": {
+          "n": 200,
+          "median": 8.0804,
+          "q25": 2.6764,
+          "q75": 14.69,
+          "mean": 9.1584
+        },
+        "aVR": {
+          "n": 200,
+          "median": 10.3829,
+          "q25": 5.2583,
+          "q75": 15.4262,
+          "mean": 10.303
+        },
+        "aVL": {
+          "n": 200,
+          "median": 11.383,
+          "q25": 6.7881,
+          "q75": 16.1344,
+          "mean": 11.0293
+        },
+        "aVF": {
+          "n": 200,
+          "median": 9.7365,
+          "q25": 5.6887,
+          "q75": 15.7614,
+          "mean": 10.2371
+        },
+        "V1": {
+          "n": 200,
+          "median": 11.5817,
+          "q25": 7.6413,
+          "q75": 16.1606,
+          "mean": 12.0772
+        },
+        "V2": {
+          "n": 200,
+          "median": 11.6112,
+          "q25": 7.7359,
+          "q75": 16.1686,
+          "mean": 12.115
+        },
+        "V3": {
+          "n": 200,
+          "median": 11.3041,
+          "q25": 6.9587,
+          "q75": 15.6235,
+          "mean": 11.3438
+        },
+        "V4": {
+          "n": 200,
+          "median": 4.3026,
+          "q25": 1.1904,
+          "q75": 14.5508,
+          "mean": 7.4831
+        },
+        "V5": {
+          "n": 200,
+          "median": 5.2649,
+          "q25": 0.8103,
+          "q75": 14.605,
+          "mean": 7.4163
+        },
+        "V6": {
+          "n": 200,
+          "median": 4.8479,
+          "q25": 0.8023,
+          "q75": 16.1078,
+          "mean": 8.3267
+        }
+      },
+      "D1": {
+        "I": {
+          "n": 80,
+          "median": 3.0854,
+          "q25": -0.1646,
+          "q75": 9.4894,
+          "mean": 4.3916
+        },
+        "II": {
+          "n": 80,
+          "median": 2.5379,
+          "q25": -1.5205,
+          "q75": 6.3055,
+          "mean": 2.9089
+        },
+        "III": {
+          "n": 80,
+          "median": 4.0379,
+          "q25": -0.8178,
+          "q75": 8.5015,
+          "mean": 4.4088
+        },
+        "aVR": {
+          "n": 80,
+          "median": 8.4395,
+          "q25": -0.2723,
+          "q75": 12.7029,
+          "mean": 6.5758
+        },
+        "aVL": {
+          "n": 80,
+          "median": 6.3661,
+          "q25": -0.6729,
+          "q75": 10.0968,
+          "mean": 4.5503
+        },
+        "aVF": {
+          "n": 80,
+          "median": 6.4744,
+          "q25": -0.0182,
+          "q75": 11.0663,
+          "mean": 4.5194
+        },
+        "V1": {
+          "n": 80,
+          "median": 7.7612,
+          "q25": -0.1811,
+          "q75": 12.8649,
+          "mean": 6.5293
+        },
+        "V2": {
+          "n": 80,
+          "median": 9.0441,
+          "q25": 0.0,
+          "q75": 12.2292,
+          "mean": 6.995
+        },
+        "V3": {
+          "n": 80,
+          "median": 9.0351,
+          "q25": 0.0,
+          "q75": 13.3463,
+          "mean": 7.3642
+        },
+        "V4": {
+          "n": 80,
+          "median": 2.3533,
+          "q25": -0.0128,
+          "q75": 7.6679,
+          "mean": 4.4715
+        },
+        "V5": {
+          "n": 80,
+          "median": 2.024,
+          "q25": -0.1929,
+          "q75": 6.8135,
+          "mean": 3.7162
+        },
+        "V6": {
+          "n": 80,
+          "median": 2.644,
+          "q25": -0.168,
+          "q75": 7.7097,
+          "mean": 4.1487
+        }
+      },
+      "D2": {
+        "I": {
+          "n": 72,
+          "median": 11.7238,
+          "q25": 7.6157,
+          "q75": 17.0703,
+          "mean": 12.4866
+        },
+        "II": {
+          "n": 72,
+          "median": 13.7326,
+          "q25": 8.5138,
+          "q75": 18.3652,
+          "mean": 13.7701
+        },
+        "III": {
+          "n": 72,
+          "median": 11.7885,
+          "q25": 7.3692,
+          "q75": 15.9577,
+          "mean": 12.1514
+        },
+        "aVR": {
+          "n": 72,
+          "median": 11.4206,
+          "q25": 8.0466,
+          "q75": 17.3873,
+          "mean": 12.7124
+        },
+        "aVL": {
+          "n": 72,
+          "median": 10.5488,
+          "q25": 5.274,
+          "q75": 15.1175,
+          "mean": 10.3229
+        },
+        "aVF": {
+          "n": 72,
+          "median": 13.4946,
+          "q25": 8.8533,
+          "q75": 16.8086,
+          "mean": 13.3031
+        },
+        "V1": {
+          "n": 72,
+          "median": 11.6468,
+          "q25": 8.3919,
+          "q75": 17.2933,
+          "mean": 12.7782
+        },
+        "V2": {
+          "n": 72,
+          "median": 13.506,
+          "q25": 9.8737,
+          "q75": 18.3204,
+          "mean": 14.1163
+        },
+        "V3": {
+          "n": 72,
+          "median": 12.4356,
+          "q25": 9.1646,
+          "q75": 17.3589,
+          "mean": 13.0524
+        },
+        "V4": {
+          "n": 72,
+          "median": 10.6547,
+          "q25": 8.4546,
+          "q75": 15.3622,
+          "mean": 11.7696
+        },
+        "V5": {
+          "n": 72,
+          "median": 11.1795,
+          "q25": 8.138,
+          "q75": 15.8738,
+          "mean": 12.1243
+        },
+        "V6": {
+          "n": 72,
+          "median": 10.8561,
+          "q25": 6.427,
+          "q75": 16.4275,
+          "mean": 11.613
+        }
+      }
+    },
+    "oxford-ecg-digitiser": {
+      "D0": {
+        "I": {
+          "n": 20,
+          "median": 6.3678,
+          "q25": 0.0,
+          "q75": 10.4572,
+          "mean": 6.4224
+        },
+        "II": {
+          "n": 20,
+          "median": 1.6988,
+          "q25": -0.0607,
+          "q75": 12.287,
+          "mean": 5.452
+        },
+        "III": {
+          "n": 20,
+          "median": 5.7893,
+          "q25": 0.0,
+          "q75": 10.4771,
+          "mean": 4.7435
+        },
+        "aVR": {
+          "n": 20,
+          "median": 9.4423,
+          "q25": 0.0,
+          "q75": 14.5405,
+          "mean": 6.9176
+        },
+        "aVL": {
+          "n": 20,
+          "median": 10.2039,
+          "q25": 0.0,
+          "q75": 15.1891,
+          "mean": 7.1054
+        },
+        "aVF": {
+          "n": 20,
+          "median": 9.6686,
+          "q25": 0.0,
+          "q75": 16.1605,
+          "mean": 7.3416
+        },
+        "V1": {
+          "n": 20,
+          "median": 12.8222,
+          "q25": 0.0,
+          "q75": 17.4987,
+          "mean": 7.6468
+        },
+        "V2": {
+          "n": 20,
+          "median": 11.8314,
+          "q25": 0.0,
+          "q75": 16.7481,
+          "mean": 8.7778
+        },
+        "V3": {
+          "n": 20,
+          "median": 12.9333,
+          "q25": 0.0,
+          "q75": 15.5428,
+          "mean": 8.6906
+        },
+        "V4": {
+          "n": 20,
+          "median": 5.1684,
+          "q25": 0.0,
+          "q75": 17.2091,
+          "mean": 7.2537
+        },
+        "V5": {
+          "n": 20,
+          "median": 7.5746,
+          "q25": 0.0,
+          "q75": 15.5772,
+          "mean": 6.8094
+        },
+        "V6": {
+          "n": 20,
+          "median": 11.2401,
+          "q25": 0.0,
+          "q75": 18.3224,
+          "mean": 8.5576
+        }
+      }
+    }
+  },
+  "d2_page_failures": {
+    "open-ecg-digitizer|00|l": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    },
+    "open-ecg-digitizer|00|p": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    },
+    "open-ecg-digitizer|01|l": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    },
+    "open-ecg-digitizer|01|p": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    },
+    "open-ecg-digitizer|02|l": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    },
+    "open-ecg-digitizer|02|p": {
+      "no_output": 0,
+      "n": 24,
+      "rate": 0.0
+    }
+  },
+  "runs": [
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 21.7
+      },
+      "group": "d0a",
+      "seeds": [
+        42
+      ],
+      "n_items": 100,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 40,
+          "seconds": 3398.7,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 40,
+          "n_images": 40,
+          "seconds": 3443.8,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 80,
+          "n_images": 20,
+          "seconds": 1733.5,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 9046.0
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 18.5
+      },
+      "group": "d0b",
+      "seeds": [
+        42
+      ],
+      "n_items": 100,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 12,
+          "seconds": 971.8,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 12,
+          "n_images": 12,
+          "seconds": 1002.5,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 24,
+          "n_images": 12,
+          "seconds": 1103.4,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 36,
+          "n_images": 12,
+          "seconds": 1028.4,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 48,
+          "n_images": 12,
+          "seconds": 982.0,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 60,
+          "n_images": 12,
+          "seconds": 1015.1,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 72,
+          "n_images": 12,
+          "seconds": 1046.2,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 84,
+          "n_images": 12,
+          "seconds": 1112.5,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 96,
+          "n_images": 4,
+          "seconds": 342.1,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 9174.8
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 21.1
+      },
+      "group": "d2a",
+      "seeds": [
+        42
+      ],
+      "n_items": 36,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 24,
+          "seconds": 2404.9,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 12,
+          "n_images": 24,
+          "seconds": 2403.9,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 24,
+          "n_images": 24,
+          "seconds": 2342.9,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 7447.8
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 18.5
+      },
+      "group": "d2b",
+      "seeds": [
+        42
+      ],
+      "n_items": 36,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 24,
+          "seconds": 2502.6,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 12,
+          "n_images": 24,
+          "seconds": 2522.2,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 24,
+          "n_images": 24,
+          "seconds": 2420.9,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 7711.8
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 19.1
+      },
+      "group": "d1",
+      "seeds": [
+        42
+      ],
+      "n_items": 80,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 12,
+          "seconds": 1002.7,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 12,
+          "n_images": 12,
+          "seconds": 986.6,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 24,
+          "n_images": 12,
+          "seconds": 1049.0,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 36,
+          "n_images": 12,
+          "seconds": 1020.4,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 48,
+          "n_images": 12,
+          "seconds": 1008.4,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 60,
+          "n_images": 12,
+          "seconds": 1002.1,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 72,
+          "n_images": 8,
+          "seconds": 723.1,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 7265.5
+    },
+    {
+      "tool": {
+        "tool": "oxford-ecg-digitiser",
+        "repo": "https://github.com/felixkrones/ECG-Digitiser",
+        "commit": "e6f62aa776f105e4c7b04f21669da4d4f0df370b",
+        "python": "3.11.17",
+        "torch": "2.15.0+cpu",
+        "numpy": "1.26.4",
+        "weights_sha256": {
+          "models/M3/nnUNet_results/Dataset500_Signals/nnUNetTrainer__nnUNetPlans__2d/fold_all/checkpoint_final.pth": "8e4bae0b568b91ee26bc29841ba2a1d9eb5571149f19a009459c85342375cffb"
+        },
+        "setup_seconds": 44.7
+      },
+      "group": "oxford",
+      "seeds": [
+        42
+      ],
+      "n_items": 24,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 4,
+          "seconds": 924.3,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 4,
+          "n_images": 4,
+          "seconds": 839.9,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 8,
+          "n_images": 4,
+          "seconds": 884.7,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 12,
+          "n_images": 4,
+          "seconds": 852.6,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 42,
+          "start": 16,
+          "n_images": 4,
+          "seconds": 3246.6,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "stopped_by_budget": true,
+      "seconds": 6984.1
+    }
+  ],
+  "d0_ptbxl_folds_of_scored_items": {
+    "10": 220
+  },
+  "figures": [
+    "snr_by_variant.png",
+    "recovered_by_variant.png"
+  ],
+  "source_dirs": [
+    "digit",
+    "digit",
+    "digit",
+    "digit",
+    "digit",
+    "digit"
+  ],
+  "per_image_file": "per_image_metrics.jsonl.gz"
+}
