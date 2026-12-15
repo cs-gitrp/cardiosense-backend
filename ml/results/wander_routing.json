@@ -1,0 +1,331 @@
+{
+  "name": "wander_routing",
+  "created_at": "2026-12-15T07:14:08+00:00",
+  "code_commit": "0470892",
+  "python": "3.13.18",
+  "levels_mV": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "tau_mV": 0.3974,
+  "tau_sweep_fold9": [
+    {
+      "tau_mV": 0.3974,
+      "clean_auc_fold9": 0.9272052594749508,
+      "routed_share_clean": 0.5002290426019239
+    },
+    {
+      "tau_mV": 0.4069,
+      "clean_auc_fold9": 0.9270497570797201,
+      "routed_share_clean": 0.49015116811726983
+    },
+    {
+      "tau_mV": 0.4156,
+      "clean_auc_fold9": 0.9270879062464659,
+      "routed_share_clean": 0.47961520842876776
+    },
+    {
+      "tau_mV": 0.424,
+      "clean_auc_fold9": 0.9270901443575935,
+      "routed_share_clean": 0.4699954191479615
+    },
+    {
+      "tau_mV": 0.4337,
+      "clean_auc_fold9": 0.9271288845241844,
+      "routed_share_clean": 0.45991754466330736
+    },
+    {
+      "tau_mV": 0.4413,
+      "clean_auc_fold9": 0.9271399790941215,
+      "routed_share_clean": 0.45029775538250116
+    },
+    {
+      "tau_mV": 0.4525,
+      "clean_auc_fold9": 0.9271110523894031,
+      "routed_share_clean": 0.440219880897847
+    },
+    {
+      "tau_mV": 0.4646,
+      "clean_auc_fold9": 0.9271195905299218,
+      "routed_share_clean": 0.43014200641319283
+    },
+    {
+      "tau_mV": 0.4761,
+      "clean_auc_fold9": 0.9270718935304016,
+      "routed_share_clean": 0.4200641319285387
+    },
+    {
+      "tau_mV": 0.486,
+      "clean_auc_fold9": 0.9271217044568152,
+      "routed_share_clean": 0.40998625744388456
+    },
+    {
+      "tau_mV": 0.4963,
+      "clean_auc_fold9": 0.9270455684189494,
+      "routed_share_clean": 0.3999083829592304
+    },
+    {
+      "tau_mV": 0.5083,
+      "clean_auc_fold9": 0.9270247929835513,
+      "routed_share_clean": 0.39028859367842417
+    },
+    {
+      "tau_mV": 0.5199,
+      "clean_auc_fold9": 0.9270279371351855,
+      "routed_share_clean": 0.38021071919377003
+    },
+    {
+      "tau_mV": 0.5318,
+      "clean_auc_fold9": 0.9268691116292567,
+      "routed_share_clean": 0.3701328447091159
+    },
+    {
+      "tau_mV": 0.543,
+      "clean_auc_fold9": 0.9277171992823648,
+      "routed_share_clean": 0.36005497022446176
+    },
+    {
+      "tau_mV": 0.5592,
+      "clean_auc_fold9": 0.9276670526604952,
+      "routed_share_clean": 0.3499770957398076
+    },
+    {
+      "tau_mV": 0.5755,
+      "clean_auc_fold9": 0.9276684502541465,
+      "routed_share_clean": 0.3398992212551535
+    },
+    {
+      "tau_mV": 0.5859,
+      "clean_auc_fold9": 0.927676455176523,
+      "routed_share_clean": 0.3302794319743472
+    },
+    {
+      "tau_mV": 0.6026,
+      "clean_auc_fold9": 0.9277234249863171,
+      "routed_share_clean": 0.3202015574896931
+    },
+    {
+      "tau_mV": 0.6144,
+      "clean_auc_fold9": 0.9276487078213542,
+      "routed_share_clean": 0.31012368300503895
+    },
+    {
+      "tau_mV": 0.6213,
+      "clean_auc_fold9": 0.9276121671444407,
+      "routed_share_clean": 0.3000458085203848
+    },
+    {
+      "tau_mV": 0.6399,
+      "clean_auc_fold9": 0.9276662778495927,
+      "routed_share_clean": 0.29042601923957856
+    },
+    {
+      "tau_mV": 0.6548,
+      "clean_auc_fold9": 0.9276822003815667,
+      "routed_share_clean": 0.2803481447549244
+    },
+    {
+      "tau_mV": 0.6768,
+      "clean_auc_fold9": 0.9276798656483807,
+      "routed_share_clean": 0.2702702702702703
+    },
+    {
+      "tau_mV": 0.704,
+      "clean_auc_fold9": 0.9277185735142562,
+      "routed_share_clean": 0.26019239578561615
+    },
+    {
+      "tau_mV": 0.7214,
+      "clean_auc_fold9": 0.9277862589362339,
+      "routed_share_clean": 0.25011452130096196
+    },
+    {
+      "tau_mV": 0.7463,
+      "clean_auc_fold9": 0.9278462676272534,
+      "routed_share_clean": 0.24003664681630785
+    },
+    {
+      "tau_mV": 0.7699,
+      "clean_auc_fold9": 0.927895827780459,
+      "routed_share_clean": 0.22995877233165368
+    },
+    {
+      "tau_mV": 0.7947,
+      "clean_auc_fold9": 0.9278578882857548,
+      "routed_share_clean": 0.22033898305084745
+    },
+    {
+      "tau_mV": 0.8199,
+      "clean_auc_fold9": 0.9278895844281957,
+      "routed_share_clean": 0.21026110856619332
+    },
+    {
+      "tau_mV": 0.846,
+      "clean_auc_fold9": 0.9279237105852581,
+      "routed_share_clean": 0.20018323408153918
+    },
+    {
+      "tau_mV": 0.8756,
+      "clean_auc_fold9": 0.9278965857370516,
+      "routed_share_clean": 0.19010535959688502
+    },
+    {
+      "tau_mV": 0.9096,
+      "clean_auc_fold9": 0.9278912582338469,
+      "routed_share_clean": 0.18002748511223088
+    },
+    {
+      "tau_mV": 0.9589,
+      "clean_auc_fold9": 0.92777455187165,
+      "routed_share_clean": 0.16994961062757674
+    },
+    {
+      "tau_mV": 1.0125,
+      "clean_auc_fold9": 0.9277635071259416,
+      "routed_share_clean": 0.15987173614292258
+    },
+    {
+      "tau_mV": 1.0599,
+      "clean_auc_fold9": 0.9278105511543419,
+      "routed_share_clean": 0.15025194686211635
+    },
+    {
+      "tau_mV": 1.1361,
+      "clean_auc_fold9": 0.9277914136502117,
+      "routed_share_clean": 0.1401740723774622
+    },
+    {
+      "tau_mV": 1.1887,
+      "clean_auc_fold9": 0.9278001024974942,
+      "routed_share_clean": 0.13009619789280807
+    },
+    {
+      "tau_mV": 1.2474,
+      "clean_auc_fold9": 0.9278228062296897,
+      "routed_share_clean": 0.12001832340815392
+    },
+    {
+      "tau_mV": 1.3431,
+      "clean_auc_fold9": 0.927777012209658,
+      "routed_share_clean": 0.11039853412734768
+    },
+    {
+      "tau_mV": 1.4252,
+      "clean_auc_fold9": 0.9276719522087217,
+      "routed_share_clean": 0.10032065964269354
+    },
+    {
+      "tau_mV": 1.5037,
+      "clean_auc_fold9": 0.9276163614477835,
+      "routed_share_clean": 0.09024278515803939
+    },
+    {
+      "tau_mV": 1.5984,
+      "clean_auc_fold9": 0.9275747111332184,
+      "routed_share_clean": 0.08016491067338526
+    },
+    {
+      "tau_mV": 1.6903,
+      "clean_auc_fold9": 0.9276930797173589,
+      "routed_share_clean": 0.0700870361887311
+    },
+    {
+      "tau_mV": 1.8313,
+      "clean_auc_fold9": 0.9276861801291366,
+      "routed_share_clean": 0.06000916170407696
+    },
+    {
+      "tau_mV": 2.0339,
+      "clean_auc_fold9": 0.9276965983626477,
+      "routed_share_clean": 0.050389372423270726
+    },
+    {
+      "tau_mV": 2.3288,
+      "clean_auc_fold9": 0.9277100040936157,
+      "routed_share_clean": 0.04031149793861658
+    },
+    {
+      "tau_mV": 2.7418,
+      "clean_auc_fold9": 0.9279446108117263,
+      "routed_share_clean": 0.030233623453962438
+    },
+    {
+      "tau_mV": 3.2478,
+      "clean_auc_fold9": 0.9280748811493799,
+      "routed_share_clean": 0.02015574896930829
+    },
+    {
+      "tau_mV": 4.3826,
+      "clean_auc_fold9": 0.9273346678525582,
+      "routed_share_clean": 0.010077874484654145
+    },
+    {
+      "tau_mV": 12.778,
+      "clean_auc_fold9": 0.9270231284097092,
+      "routed_share_clean": 0.0004580852038479157
+    }
+  ],
+  "fold10": {
+    "served": [
+      0.9182891926116171,
+      0.8957863151948298,
+      0.8492632773968847,
+      0.7606525833457414,
+      0.6510312399903686
+    ],
+    "routed": [
+      0.9165156410236052,
+      0.9109937777787106,
+      0.9098521492017502,
+      0.9076440005957078,
+      0.9042605617645544
+    ],
+    "routed_share": [
+      0.5095541401273885,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "auc_drop": {
+    "served": [
+      0.0,
+      0.02250287741678736,
+      0.06902591521473245,
+      0.15763660926587575,
+      0.2672579526212485
+    ],
+    "routed": [
+      0.0,
+      0.005521863244894565,
+      0.006663491821854994,
+      0.008871640427897343,
+      0.012255079259050783
+    ]
+  },
+  "clean_difference": {
+    "paired_mean": -0.0015144749215613143,
+    "ci95": [
+      -0.003318089126320928,
+      0.00044327805375426457
+    ]
+  },
+  "wander_score_by_level_fold10": [
+    0.4052947945799349,
+    1.1439776098518042,
+    2.057788598427552,
+    3.9445779998987662,
+    7.6668220836662675
+  ],
+  "rule": {
+    "clean_not_worse": true,
+    "wander_harm_halved_1mV": true,
+    "wander_harm_halved_2mV": true
+  },
+  "adopt": true,
+  "minutes": 91.8
+}
