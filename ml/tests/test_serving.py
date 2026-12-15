@@ -39,3 +39,13 @@ def test_ecgfounder_input_matches_training_preprocessing_and_refuses_what_it_can
     gap[:, 3] = np.nan
     with pytest.raises(ECGInputError, match="all 12 leads"):
         serving.ecgfounder(_ecg(gap))
+
+
+def test_wander_score_tracks_added_wander_and_ignores_the_ecg_itself():
+    x = realistic(fs=500, seconds=10).astype(np.float64)
+    t = np.arange(len(x)) / 500
+    clean = serving.wander_score(x, 500.0)
+    for amp in (0.5, 1.0, 2.0):
+        w = serving.wander_score(x + (amp * np.sin(2 * np.pi * 0.25 * t))[:, None], 500.0)
+        assert abs(w - 2 * amp) < 0.35 * 2 * amp, (amp, w)  # about the peak-to-peak of the added wander
+    assert clean < 0.3  # QRS spikes alone barely register below 0.5 Hz

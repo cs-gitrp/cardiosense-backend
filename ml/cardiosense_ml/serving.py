@@ -64,6 +64,20 @@ def ecgfounder(ecg: ECG, fs: float = FOUNDER_FS, max_seconds: float = FOUNDER_SE
     return ecgfounder_preprocess(x, int(fs)).astype(np.float32), notes
 
 
+def wander_score(sig: np.ndarray, fs: float) -> float:
+    """Baseline wander in mV: the largest peak-to-peak of the slow (< 0.5 Hz) part of any recorded lead.
+    Used to route a reading to the wander-trained models (wander_eval.run_routing)."""
+    from scipy.signal import butter, filtfilt
+
+    b, a = butter(2, 0.5, btype="low", fs=fs)
+    best = 0.0
+    for j in range(sig.shape[1]):
+        x = np.asarray(sig[:, j], float)
+        if np.isfinite(x).all() and len(x) > 3 * max(len(a), len(b)):
+            best = max(best, float(np.ptp(filtfilt(b, a, x - np.median(x)))))
+    return best
+
+
 def needs(prep: str) -> dict:
     """What a member needs before it can run: minimum seconds, whether partial leads are allowed."""
     return {"scratch": {"min_seconds": 2.5}, "scratch_hp": {"min_seconds": 2.5},
