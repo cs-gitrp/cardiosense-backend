@@ -1,0 +1,75 @@
+{
+  "name": "wander_training",
+  "created_at": "2026-12-15T05:17:07+00:00",
+  "code_commit": "fe1981d",
+  "python": "3.13.18",
+  "levels_mV": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "n": 2198,
+  "served_runs": [
+    "all_resnet1d_wang_s0",
+    "all_resnet1d_wang_s1",
+    "all_resnet1d_wang_s2",
+    "all_resnet1d_wang_s3",
+    "all_resnet1d_wang_s4"
+  ],
+  "candidate_runs": [
+    "all_resnet1d_wang_s0_wander",
+    "all_resnet1d_wang_s1_wander",
+    "all_resnet1d_wang_s2_wander",
+    "all_resnet1d_wang_s3_wander",
+    "all_resnet1d_wang_s4_wander"
+  ],
+  "macro_auc": {
+    "served": [
+      0.9182891926116171,
+      0.8957863151948298,
+      0.8492632773968847,
+      0.7606525833457414,
+      0.6510312399903686
+    ],
+    "candidate": [
+      0.9120637322871369,
+      0.9109937777787106,
+      0.9098521492017502,
+      0.9076440005957078,
+      0.9042605617645544
+    ]
+  },
+  "auc_drop": {
+    "served": [
+      0.0,
+      0.02250287741678736,
+      0.06902591521473245,
+      0.15763660926587575,
+      0.2672579526212485
+    ],
+    "candidate": [
+      0.0,
+      0.0010699545084262851,
+      0.0022115830853867147,
+      0.004419731691429063,
+      0.007803170522582503
+    ]
+  },
+  "clean": {
+    "difference": -0.0062254603244802365,
+    "paired_mean": -0.005797987802495184,
+    "ci95": [
+      -0.00859194041364419,
+      -0.002812403833419628
+    ]
+  },
+  "rule": {
+    "clean_not_worse": false,
+    "wander_harm_halved_1mV": true,
+    "wander_harm_halved_2mV": true
+  },
+  "adopt": false,
+  "minutes": 44.3
+}

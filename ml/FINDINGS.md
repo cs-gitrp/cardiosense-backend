@@ -3,6 +3,23 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 15 Dec 2026: Training with wander: robust, but not adopted under the pre-registered rule
+
+Light model (resnet1d_wang x5) retrained with simulated wander (half the training records; 1-3 slow components,
+per-lead strength, drift, up to 2.5 mV) vs the served one, PTB-XL fold 10 through the serving path, held-out wander
+(one 0.15-0.4 Hz sinusoid in all leads). `results/wander_training.json`.
+
+| Wander | 0 | 0.5 mV | 1 mV | 2 mV | 4 mV |
+| --- | --- | --- | --- | --- | --- |
+| served | **0.918** | 0.896 | 0.849 | 0.761 | 0.651 |
+| wander-trained | 0.912 | **0.911** | **0.910** | **0.908** | **0.904** |
+
+- Robustness: AUC drop at 2 mV 0.158 -> 0.004 (about 97% less harm); rule 2 passes easily.
+- Clean cost: -0.006 macro AUC (paired 95% CI -0.009 to -0.003); rule 1 (>= -0.002) fails. **Not adopted.** The rule was
+  fixed before the result and is not changed after it.
+- Next, with its own pre-registered rule: route by wander (wander-trained models only when the quality check finds
+  wander), or average both ensembles.
+
 ## 15 Dec 2026: Acute coronary syndrome against angiography (Chongqing ACS): not something to claim
 
 3000 labelled records (fixed random sample, Figshare 29925314, CC0), every patient angiographed; 98% answered.
