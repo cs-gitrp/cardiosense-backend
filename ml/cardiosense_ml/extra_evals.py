@@ -27,7 +27,7 @@ def _registry(bundle_dirs):
     return Registry([Path(b) for b in bundle_dirs])
 
 
-def code_test(root: str | Path, bundle_dirs: list, n_boot: int = 500) -> dict:
+def code_test(root: str | Path, bundle_dirs: list, n_boot: int = 500, save: str | Path | None = None) -> dict:
     import h5py
     import pandas as pd
 
@@ -51,7 +51,8 @@ def code_test(root: str | Path, bundle_dirs: list, n_boot: int = 500) -> dict:
             p, _ = m.probabilities(ecg)
             r = m(ecg)
             calls = {s["code"]: s["call"] for s in r["statements"]}
-            rows.append({"p": [float(p[classes.index(c)]) for c in codes], "calls": [calls.get(c) for c in codes],
+            rows.append({"p": [float(p[classes.index(c)]) for c in codes], "p_all": p.astype(np.float32),
+                         "calls": [calls.get(c) for c in codes],
                          "status": r["status"], "bundle": m.bundle["name"], "seconds": ecg.seconds})
         except Exception as e:
             rows.append({"error": f"{type(e).__name__}: {str(e)[:60]}"})
@@ -79,6 +80,9 @@ def code_test(root: str | Path, bundle_dirs: list, n_boot: int = 500) -> dict:
             if f.exists():
                 other = pd.read_csv(f)[src].to_numpy()[ok].astype(bool)
                 per[code][who] = reader(other, yk)
+    if save:  # per-record probabilities (all 71 statements) and the bundle that read each record, for later analysis
+        np.savez_compressed(save, p_all=np.stack([rows[k]["p_all"] for k in ok]), y=y, codes=np.array(codes),
+                            bundle=np.array([rows[k]["bundle"] for k in ok]), classes=np.array(classes))
     return {"dataset": "CODE-test (Zenodo 3765780)", "n": int(len(rows)), "n_read": len(ok),
             "errors": sorted({r["error"] for r in rows if "error" in r})[:10], "answered": float(answered.mean()),
             "bundles_used": {b: sum(1 for k in ok if rows[k]["bundle"] == b) for b in {rows[k]["bundle"] for k in ok}},

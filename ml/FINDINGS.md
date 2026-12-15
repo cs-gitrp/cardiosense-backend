@@ -3,6 +3,28 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 15 Dec 2026: Rankings transfer across hospitals, operating points do not; measured statements beat the classifier
+
+CODE-test (827 ECGs, cardiologist gold standard; prevalence 1.6-4.5% per statement). Served-product probabilities
+saved per record (`G:/chandan/.tools/data-ext/code-test/served_probs.npz`, local).
+
+- **Operating points do not transfer.** Despite AUC 0.97-0.998, PTB-XL-fitted cut-offs give F1 0.50-0.81 (mean 0.67)
+  vs cardiologists 0.83-1.0; conformal "likely" calls at any wrong-"likely" rate peak at F1 0.65.
+- **Label-free prior correction (Saerens EM) fails**: it drove the estimated prevalence of 1AVB, AF and SB to zero
+  (mean F1 0.67 -> 0.34). The scores themselves shift (calibration shift), not only prevalence.
+- **Site calibration barely helps**: cut-offs fitted on 100/200/400 labelled site ECGs, scored on the rest
+  (20 random splits): mean F1 0.67 / 0.68 / 0.70.
+- **Ceiling**: the best F1 any cut-off could reach on these scores (chosen with hindsight) is 0.66-0.86. At 2-4%
+  prevalence an AUC of 0.97-0.99 is not enough for cardiologist-level calls: AUC flatters.
+- **Measured statements beat the classifier.** Definitions applied to the learned-delineation measurements, no model:
+  1AVB as PR > 200 ms: F1 0.80 (sens 0.93) vs the model's 0.50 (ceiling 0.66) and cardiologists 0.83/0.93;
+  sinus tachycardia as HR > 100 and not AF: F1 0.89 vs 0.76 (ceiling 0.84), cardiologists 0.90/0.93.
+  Sinus bradycardia depends on the convention: CODE's labels match HR < 50 (F1 0.69; HR < 60 gives 0.21), and the
+  model does better there (0.71, ceiling 0.81).
+- Product consequence: report measurement-defined statements (1AVB, rate statements, long QT) from the validated
+  measurements with the definition shown, and keep the classifier for morphology. Paper consequence: report
+  operating-point metrics under shift, not only AUC.
+
 ## 14 Dec 2026: CODE-test, CinC 2011 quality, ISP expert boundaries (local, served product)
 
 `results/external/extra_evals.json`.
