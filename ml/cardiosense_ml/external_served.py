@@ -197,3 +197,56 @@ def run_sph(bundle_dirs: list, records_dir: str | Path, metadata_csv: str | Path
     _summarise("sph_shandong_china", files, res, codes, col, min_pos, n_boot, out, report, t0)
     results.write(out, "external_served_sph", report)
     return report
+
+
+# Chongqing ACS (Figshare 29925314, CC0): every patient had coronary angiography. PTB-XL has no STEMI statement and
+# its infarct statements are mostly old infarcts, so this asks only whether grouped scores, fixed beforehand, rank
+# the angiographic labels.
+CQ_GROUPS = {"any_infarct": ["ALMI", "AMI", "ASMI", "ILMI", "IMI", "IPLMI", "IPMI", "LMI", "PMI"],
+             "injury": ["INJAL", "INJAS", "INJIL", "INJIN", "INJLA"],
+             "ischaemia_st": ["ISCAL", "ISCAN", "ISCAS", "ISCIL", "ISCIN", "ISCLA", "ISC_", "STD_", "NST_", "STE_"]}
+CQ_TARGETS = ["AMI", "STEMI", "NSTEMI", "OMI", "UA"]
+
+
+def _one_plain(path):
+    from .io.readers import read_ecg
+
+    h = Path(path)
+    try:
+        ecg = read_ecg({h.name: h.read_bytes(), h.with_suffix(".dat").name: h.with_suffix(".dat").read_bytes()})
+        m = _W["reg"].pick(ecg)
+        p, _ = m.probabilities(ecg)
+        return {"record": h.stem, "p": p.astype(np.float32), "status": m(ecg)["status"]}
+    except Exception as e:
+        return {"record": h.stem, "error": f"{type(e).__name__}"}
+
+
+def run_chongqing(bundle_dirs: list, records_dir, labels_csv, out, n: int = 3000, workers: int = 3, n_boot: int = 500,
+                  seed: int = 0) -> dict:
+    import pandas as pd
+
+    from . import metrics, results
+    from .diagnose import Diagnoser
+
+    classes = [s["code"] for s in Diagnoser(bundle_dirs[0]).bundle["statements"]]
+    lab = pd.read_csv(labels_csv)
+    lab = lab.sample(min(n, len(lab)), random_state=seed)
+    paths = [str(Path(records_dir) / f"{Path(r).stem}.hea") for r in lab["ecg_row_record"]]
+    with ProcessPoolExecutor(workers, initializer=_init, initargs=([str(b) for b in bundle_dirs],)) as pool:
+        res = list(pool.map(_one_plain, paths, chunksize=8))
+    ok = [k for k, r in enumerate(res) if "p" in r]
+    p = np.stack([res[k]["p"] for k in ok])
+    scores = {g: p[:, [classes.index(c) for c in cs if c in classes]].max(1) for g, cs in CQ_GROUPS.items()}
+    scores["combined"] = np.max(np.stack(list(scores.values())), 0)
+    table = {}
+    for t in CQ_TARGETS:
+        y = lab[t].to_numpy()[ok].astype(int)
+        if 0 < y.sum() < len(y):
+            table[t] = {"positives": int(y.sum()), **{g: {"auc": float(metrics.binary_report(y, s)["auc"]),
+                        "ci95": metrics.bootstrap_ci(lambda a, b: metrics.binary_report(a, b)["auc"], y, s, n=n_boot)}
+                        for g, s in scores.items()}}
+    report = {"dataset": "Chongqing ACS (Figshare 29925314), labelled split, fixed random sample",
+              "n_sample": len(paths), "n_read": len(ok), "answered": float(np.mean([res[k]["status"] != "refused" for k in ok])),
+              "groups": CQ_GROUPS, "targets": table}
+    results.write(Path(out), "external_chongqing", report)
+    return report

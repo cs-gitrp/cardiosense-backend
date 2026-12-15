@@ -3,6 +3,25 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 15 Dec 2026: Acute coronary syndrome against angiography (Chongqing ACS): not something to claim
+
+3000 labelled records (fixed random sample, Figshare 29925314, CC0), every patient angiographed; 98% answered.
+Scores fixed beforehand from PTB-XL statements (highest probability in a group). `results/external/external_chongqing.json`.
+
+| Angiographic label (positives) | any infarct | injury (INJ*) | ischaemia/ST | combined |
+| --- | --- | --- | --- | --- |
+| STEMI (245) | **0.85** | 0.73 | 0.55 | 0.82 |
+| Acute MI (463) | 0.76 | 0.74 | 0.62 | 0.77 |
+| Occlusion MI (187) | 0.75 | 0.69 | 0.63 | 0.76 |
+| NSTEMI (218) | 0.62 | 0.70 | 0.68 | 0.66 |
+| Unstable angina (1015) | 0.45 | 0.45 | 0.47 | 0.44 |
+
+- PTB-XL has no STEMI statement and its infarct statements are mostly old infarcts; acute "injury" statements had
+  2-22 test positives. So this is a model not trained for the question: it ranks STEMI moderately (0.85), NSTEMI
+  weakly, unstable angina not at all (expected: among suspected ACS, UA has no specific ECG pattern).
+- The product must not be presented as detecting acute coronary syndrome or occlusion MI. That needs training on
+  angiography-labelled data (this dataset's labelled split is CC0: a candidate for a dedicated model later).
+
 ## 15 Dec 2026: Rankings transfer across hospitals, operating points do not; measured statements beat the classifier
 
 CODE-test (827 ECGs, cardiologist gold standard; prevalence 1.6-4.5% per statement). Served-product probabilities
