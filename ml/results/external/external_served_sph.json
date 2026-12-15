@@ -1,0 +1,206 @@
+{
+  "name": "external_served_sph",
+  "created_at": "2026-12-15T05:20:05+00:00",
+  "code_commit": "657a1e4",
+  "python": "3.13.18",
+  "bundles": [
+    "ptbxl71-combined-v1",
+    "ptbxl71-light-v1",
+    "ptbxl71-partial-v1"
+  ],
+  "statements": [
+    "1AVB",
+    "3AVB",
+    "AFIB",
+    "AFLT",
+    "AMI",
+    "ASMI",
+    "CLBBB",
+    "CRBBB",
+    "IMI",
+    "IRBBB",
+    "LAFB",
+    "LAO/LAE",
+    "LNGQT",
+    "LPFB",
+    "LVH",
+    "LVOLT",
+    "NORM",
+    "PAC",
+    "PVC",
+    "RVH",
+    "SARRH",
+    "SBRAD",
+    "STACH",
+    "WPW"
+  ],
+  "label_map": {
+    "1": "NORM",
+    "21": "STACH",
+    "22": "SBRAD",
+    "23": "SARRH",
+    "30": "PAC",
+    "50": "AFIB",
+    "51": "AFLT",
+    "60": "PVC",
+    "82": "1AVB",
+    "88": "3AVB",
+    "101": "LAFB",
+    "102": "LPFB",
+    "104": "CLBBB",
+    "105": "IRBBB",
+    "106": "CRBBB",
+    "108": "WPW",
+    "125": "LVOLT",
+    "140": "LAO/LAE",
+    "142": "LVH",
+    "143": "RVH",
+    "148": "LNGQT",
+    "160": "AMI",
+    "161": "IMI",
+    "165": "ASMI"
+  },
+  "datasets": {
+    "sph_shandong_china": {
+      "n_files": 3000,
+      "n_read": 2999,
+      "read_errors": {
+        "read: ECGInputError": 1
+      },
+      "answered": 0.9943314438146049,
+      "declined_reasons": {
+        "The recording quality is too poor for a reliable reading.": 17
+      },
+      "bundles_used": {
+        "ptbxl71-combined": 2999
+      },
+      "macro_auc_answered": 0.9497125977772133,
+      "macro_auc_all_records": 0.9497451971265014,
+      "wrong_likely_per_record_mapped": 0.11971830985915492,
+      "missed_per_record_mapped": 0.18041582830315225,
+      "median_seconds": 10.0,
+      "statements": {
+        "1AVB": {
+          "n_pos": 26,
+          "auc_answered": 0.9968642656396378,
+          "ci95": {
+            "low": 0.9943847881176581,
+            "high": 0.9988581116850451,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9968433853398536
+        },
+        "AFIB": {
+          "n_pos": 91,
+          "auc_answered": 0.9999391822290473,
+          "ci95": {
+            "low": 0.9998010779005891,
+            "high": 1.0,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9999395377662228
+        },
+        "CRBBB": {
+          "n_pos": 95,
+          "auc_answered": 0.9965079271527082,
+          "ci95": {
+            "low": 0.9930338900421494,
+            "high": 0.9990769517873987,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9962737422067566
+        },
+        "IRBBB": {
+          "n_pos": 140,
+          "auc_answered": 0.8380852124491052,
+          "ci95": {
+            "low": 0.8005190904766579,
+            "high": 0.8750103723009649,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8382001698895718
+        },
+        "LVH": {
+          "n_pos": 26,
+          "auc_answered": 0.992687623607786,
+          "ci95": {
+            "low": 0.9880050401491983,
+            "high": 0.9963905646140913,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9925741933814588
+        },
+        "LVOLT": {
+          "n_pos": 32,
+          "auc_answered": 0.9409851694915254,
+          "ci95": {
+            "low": 0.9068733414349248,
+            "high": 0.9689512789787154,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9411126558813617
+        },
+        "NORM": {
+          "n_pos": 1616,
+          "auc_answered": 0.814782528406005,
+          "ci95": {
+            "low": 0.800640970701018,
+            "high": 0.8298772098166356,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.8147609229469583
+        },
+        "PAC": {
+          "n_pos": 64,
+          "auc_answered": 0.9762197995202193,
+          "ci95": {
+            "low": 0.953040765436858,
+            "high": 0.9909744746912944,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.976171209540034
+        },
+        "PVC": {
+          "n_pos": 136,
+          "auc_answered": 0.9900763713777851,
+          "ci95": {
+            "low": 0.9815485826225037,
+            "high": 0.996896519402577,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9896190750138686
+        },
+        "SARRH": {
+          "n_pos": 176,
+          "auc_answered": 0.8746679232936247,
+          "ci95": {
+            "low": 0.8424514234353441,
+            "high": 0.9052301841311446,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.875766834122307
+        },
+        "SBRAD": {
+          "n_pos": 308,
+          "auc_answered": 0.9892835287375302,
+          "ci95": {
+            "low": 0.9856757375550644,
+            "high": 0.992322211452621,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9892559131689566
+        },
+        "STACH": {
+          "n_pos": 94,
+          "auc_answered": 0.9864516414215831,
+          "ci95": {
+            "low": 0.9648197774304428,
+            "high": 0.9992368658024167,
+            "n_resamples": 500
+          },
+          "auc_all_records": 0.9864247262606658
+        }
+      }
+    }
+  }
+}

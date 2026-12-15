@@ -93,6 +93,12 @@ read it; 19 PTB-XL statements map to the Challenge SNOMED labels. `results/exter
 | Georgia, US | 98.7% | 0.875 (0.877) | 0.09 / 0.27 |
 | CPSC 2018, China | 99.3% | 0.934 (0.933) | 0.25 / 0.17 |
 | Chapman-Shaoxing, China | 96.5% | 0.910 (0.906) | 0.24 / 0.25 |
+| Ningbo, China (added 15 Dec) | 95.5% | 0.913 (0.909) | 0.25 / 0.26 |
+| SPH Shandong, China (added 15 Dec; AHA codes mapped) | 99.4% | **0.950** (0.950) | 0.12 / 0.18 |
+
+Five hospitals, 15,000 records: macro AUC 0.875-0.950. Best carried over: rhythm and conduction (SPH: AF 1.000, 1AVB
+0.997, RBBB 0.997, PVC 0.990). Weakest everywhere: convention-dependent statements (IVCD 0.52 at Ningbo and 0.61 at
+Chapman; incomplete RBBB 0.84 and "normal ECG" 0.82 at SPH; low voltage 0.66-0.94).
 
 - **Declining does not flatter the numbers**: AUC over all records (probabilities even where the quality gate
   declined) is within 0.004 of the answered records. The gate declined 0.7-3.5%, all for recording quality.
