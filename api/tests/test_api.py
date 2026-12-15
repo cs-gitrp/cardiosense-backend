@@ -103,6 +103,7 @@ def test_analyze_sample_and_upload_agree():
     a = client.get("/v1/samples/ptbxl00057_norm/analyze").json()
     d = a.pop("diagnosis")
     assert a.pop("intended_use").startswith("Research demonstration")
+    assert isinstance(a.pop("measured_findings"), list)
     assert a == client.get("/v1/samples/ptbxl00057_norm").json()  # analysis adds, never changes, the inspection
     assert d["status"] == "ok" and d["statements"][0]["code"] == "NORM" and d["statements"][0]["flagged"]
     assert client.get("/v1/samples/nope/analyze").status_code == 404
@@ -222,3 +223,10 @@ def test_warm_up_loads_models_and_reads_a_demo():
 
     w = warm_up()
     assert w["models"] and w["clinical"] and w["demo_reading"]
+
+
+def test_measured_findings_in_the_reading():
+    r = client.get("/v1/samples/ptbxl00172_crbbb/analyze").json()
+    codes = {f["code"] for f in r["measured_findings"]}
+    assert "WIDEQRS" in codes  # RBBB: QRS 133 ms by the learned boundaries
+    assert all(f["definition"] for f in r["measured_findings"])

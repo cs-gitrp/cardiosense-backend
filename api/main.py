@@ -120,7 +120,13 @@ def analyze(ecg: ECG) -> dict:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
     else:
         diagnosis = d(ecg)
-    return {**base, "diagnosis": _clean(diagnosis), "intended_use": d.bundle["intended_use"] if d else None}
+    from cardiosense_ml.measured_findings import findings
+
+    # findings defined by a measurement, each with its value and definition (next to the model's reading, never
+    # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
+    measured = _clean(findings(base["measurements"], ecg.sex))
+    return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
+            "intended_use": d.bundle["intended_use"] if d else None}
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
