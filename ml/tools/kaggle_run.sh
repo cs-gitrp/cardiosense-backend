@@ -5,10 +5,10 @@
 set -euo pipefail
 JOB=$1; SCRIPT=$2; DATA=$3; GPU=${4:-false}; KSRC=${5:-}; NET=${6:-false}
 json_list() { local out=""; IFS=',' read -ra a <<< "$1"; for x in "${a[@]}"; do [ -n "$x" ] && out="$out\"$x\","; done; echo "[${out%,}]"; }
-K=${KAGGLE:-/g/chandan/.tools/trainenv/Scripts/kaggle.exe}
+K=${KAGGLE:-/e/chandan/.tools/trainenv/Scripts/kaggle.exe}
 OWNER=${KAGGLE_OWNER:-chandan294}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-WORK=${CS_KAGGLE_WORK:-/g/chandan/.tools/kaggle/cardiosense}
+WORK=${CS_KAGGLE_WORK:-/e/chandan/.tools/kaggle/cardiosense}
 BUNDLE=${CS_BUNDLE:-cardiosense-ml-src}  # separate bundles keep GPU jobs independent of frequent CPU pushes
 SRC=$WORK/$BUNDLE
 rm -rf "$SRC"; mkdir -p "$SRC/ml" "$SRC/ml_artifacts/cardiosense_pipeline"
@@ -25,7 +25,7 @@ else
 fi
 JD=$WORK/$JOB; rm -rf "$JD"; mkdir -p "$JD"; cp "$SCRIPT" "$JD/job.py"
 # every job runs as a notebook (Chandan, 12 Dec 2026): code, outputs and plots visible cell by cell on kaggle.com
-PY=${CS_PY:-/g/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe}
+PY=${CS_PY:-/e/chandan/.tools/cardiosense-audit/venv/Scripts/python.exe}
 "$PY" "$REPO/ml/tools/script_to_notebook.py" "$JD/job.py" "$JD/job.ipynb" || { echo "notebook conversion failed" >&2; exit 1; }
 case "$GPU" in true) EG=true; ET=false ;; tpu) EG=false; ET=true ;; false) EG=false; ET=false ;;
   *) echo "gpu must be true, false or tpu (got $GPU)" >&2; exit 1 ;; esac

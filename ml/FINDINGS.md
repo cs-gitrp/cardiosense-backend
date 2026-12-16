@@ -42,7 +42,7 @@ Scores fixed beforehand from PTB-XL statements (highest probability in a group).
 ## 15 Dec 2026: Rankings transfer across hospitals, operating points do not; measured statements beat the classifier
 
 CODE-test (827 ECGs, cardiologist gold standard; prevalence 1.6-4.5% per statement). Served-product probabilities
-saved per record (`G:/chandan/.tools/data-ext/code-test/served_probs.npz`, local).
+saved per record (`E:/chandan/.tools/data-ext/code-test/served_probs.npz`, local).
 
 - **Operating points do not transfer.** Despite AUC 0.97-0.998, PTB-XL-fitted cut-offs give F1 0.50-0.81 (mean 0.67)
   vs cardiologists 0.83-1.0; conformal "likely" calls at any wrong-"likely" rate peak at F1 0.65.
@@ -324,7 +324,7 @@ Uncalibrated AUC, 95% bootstrap CI:
 
 37,191 images of 2,243 ECGs, each beside its true signal: D0 = 977 PTB-XL, D1 = 1,000 Emory, D2 = 266 Akershus
 thermal-paper ECGs. Variant IDs were labelled by eye (the paper has no ID table): `cardiosense_ml/vision/image_variants.json`.
-Contact sheet: `G:/chandan/.tools/kaggle/cardiosense/out-thumbs/sheet.jpg` (local).
+Contact sheet: `E:/chandan/.tools/kaggle/cardiosense/out-thumbs/sheet.jpg` (local).
 - **Design consequence:** D0/D1 use the GE 3x4 layout, so each lead shows only 2.5 s (plus a 10 s lead II strip); no
   digitiser can recover the rest. The classifier for digitised ECGs must be trained with the same lead-time masking.
 - **D2 uses the Cabrera display** (aVL, I, -aVR, II, aVF, III; 50 mm/s). This exposed a real bug: the input layer read
@@ -428,7 +428,7 @@ algorithm, not ground truth: this is agreement, not accuracy.
   drops to AUC 0.749 and flags every healthy ECG (specificity 0.0). The product must apply the exact training
   preprocessing, and a test must guard it.
 
-## 11 Dec 2026: audit of the original system (local reruns, `G:\chandan\.tools\cardiosense-audit`)
+## 11 Dec 2026: audit of the original system (local reruns, `E:\chandan\.tools\cardiosense-audit`)
 
 - With no ECG uploaded, the old app fed a flat line that the model scores 96% abnormal; 69 of 82 healthy UCI test
   patients came out "Disease".

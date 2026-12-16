@@ -5,7 +5,7 @@
 To free a queued or running job's session: `kaggle kernels delete chandan294/<slug>` (the API's cancel call needs a
 session id that the public endpoints do not return).
 
-Run with the Kaggle CLI's Python (G:/chandan/.tools/trainenv/Scripts/python.exe). Never prints the token.
+Run with the Kaggle CLI's Python (E:/chandan/.tools/trainenv/Scripts/python.exe). Never prints the token.
 """
 import sys
 
