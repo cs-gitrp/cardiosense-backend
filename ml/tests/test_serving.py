@@ -49,3 +49,19 @@ def test_wander_score_tracks_added_wander_and_ignores_the_ecg_itself():
         w = serving.wander_score(x + (amp * np.sin(2 * np.pi * 0.25 * t))[:, None], 500.0)
         assert abs(w - 2 * amp) < 0.35 * 2 * amp, (amp, w)  # about the peak-to-peak of the added wander
     assert clean < 0.3  # QRS spikes alone barely register below 0.5 Hz
+
+
+def test_wander_mv_reads_the_analysed_part_at_500_hz():
+    from cardiosense_ml.io.ecg import resample
+
+    x = realistic(fs=500, seconds=20, seed=3).astype(np.float64)
+    t = np.arange(len(x)) / 500
+    late = x.copy()
+    late[5000:] += (3.0 * np.sin(2 * np.pi * 0.25 * t[5000:]))[:, None]  # wander only after the first 10 s
+    assert serving.wander_mV(_ecg(x)) == pytest.approx(serving.wander_score(x[:5000], 500.0))
+    assert serving.wander_mV(_ecg(late)) == pytest.approx(serving.wander_mV(_ecg(x)))  # never read: never counted
+    wav = x + (1.0 * np.sin(2 * np.pi * 0.25 * t))[:, None]
+    at500 = serving.wander_mV(_ecg(wav))
+    e250 = _ecg(wav)
+    at250 = serving.wander_mV(_ecg(resample(e250, 250.0), fs=250.0))
+    assert abs(at500 - 2.0) < 0.5 and at250 == pytest.approx(at500, abs=0.05)  # the same score at another rate

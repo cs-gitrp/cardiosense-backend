@@ -78,6 +78,19 @@ def wander_score(sig: np.ndarray, fs: float) -> float:
     return best
 
 
+WANDER_FS, WANDER_SECONDS = 500.0, 10.0
+
+
+def wander_mV(ecg: ECG, max_seconds: float = WANDER_SECONDS) -> float:
+    """The wander score that routes a reading (wander_bundles.py): wander_score of the part the models read (the
+    first max_seconds) at 500 Hz, exactly as it was measured when the threshold was chosen (10 s PTB-XL at 500 Hz)."""
+    from dataclasses import replace
+
+    part = replace(ecg, signal=ecg.signal[: int(round(max_seconds * ecg.fs))])
+    sig = part.signal if ecg.fs == WANDER_FS else resample(part, WANDER_FS)
+    return wander_score(sig, WANDER_FS)
+
+
 def needs(prep: str) -> dict:
     """What a member needs before it can run: minimum seconds, whether partial leads are allowed."""
     return {"scratch": {"min_seconds": 2.5}, "scratch_hp": {"min_seconds": 2.5},

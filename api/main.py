@@ -45,10 +45,11 @@ DISPLAY_MAX_FS = 500.0
 DISPLAY_MAX_SECONDS = 60.0
 REGISTRY = Path(__file__).resolve().parents[1] / "ml" / "registry"
 # best first: ECGFounder + resnet1d_wang x5 (full 12-lead, 10 s), then the light model (2.5 s and up), then the
-# lead-presence-aware one (printouts, missing leads); each ECG goes to the first that can read it
+# lead-presence-aware one (printouts, missing leads); each ECG goes to the first that can read it. Routed bundles
+# (bundle.json "route") take over from the one they replace for ECGs with baseline wander (wander_bundles.py).
 MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL", REGISTRY / "ptbxl71-combined-v1"))
-_EXTRA = os.environ.get("CARDIOSENSE_EXTRA_MODELS",
-                        f"{REGISTRY / 'ptbxl71-light-v1'},{REGISTRY / 'ptbxl71-partial-v1'}")
+_EXTRA = os.environ.get("CARDIOSENSE_EXTRA_MODELS", ",".join(str(REGISTRY / n) for n in (
+    "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-light-wander-v1")))
 EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
 
 
@@ -274,7 +275,9 @@ def create_app() -> FastAPI:
         if d is None:
             raise HTTPException(503, "No model is loaded on this server.")
         return _clean([{**m.info(), "role": "primary" if i == 0 else "missing leads"
-                        if m.bundle["input"]["accepts_missing"] else "extra"} for i, m in enumerate(d.models)])
+                        if m.bundle["input"]["accepts_missing"] else "extra"} for i, m in enumerate(d.models)]
+                      + [{**m.info(), "role": f"routed: replaces {m.route['replaces']} above "
+                                              f"{m.route['above']:g} mV of baseline wander"} for m in d.routed])
 
     @app.get("/v1/clinical/form")
     def clinical_form():

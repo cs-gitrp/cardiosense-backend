@@ -460,3 +460,126 @@ def test_swapped_arm_electrodes_give_caution(bundle):
     swapped = replace(e, signal=reversal.swap(e.signal.astype(float), "LA-RA").astype(np.float32))
     r = d(swapped)
     assert r["status"] == "caution" and any("left and right arm" in n for n in r["notes"]), r["notes"]
+
+
+def _routed_bundle(bundle, tmp_path, above, replaces="t", name="t-wander"):
+    """A routed member bundle (one scratch model) that replaces bundle "t" above `above` mV of wander."""
+    from cardiosense_ml.diagnose import make_member_bundle
+    from cardiosense_ml.export import export_onnx
+
+    tmp, runs, _ = bundle
+    onnx = tmp_path / f"{name}.onnx"
+    if not onnx.exists():
+        export_onnx([runs[1]], onnx, logits=True)
+    rng = np.random.default_rng(4)
+    vy = (rng.random((300, 3)) < 0.3).astype(int)
+    ty = (rng.random((300, 3)) < 0.3).astype(int)
+    z = lambda y: (y * 2.0 + rng.normal(0, 1.2, y.shape)).astype(np.float32)
+    model = dict(name="resnet_wander", onnx=onnx, prep="scratch", fs=100, max_seconds=10.0, accepts_missing=False,
+                 val_z=z(vy), test_z=z(ty))
+    return make_member_bundle(tmp_path / name, name=name, version="0", classes=["MI", "NORM", "STTC"], names=None,
+                              models=[model], val_y=vy, test_y=ty, n_boot=20,
+                              route={"score": "wander_mV", "above": above, "replaces": replaces,
+                                     "evidence": {"auc_served": 0.76, "auc_routed": 0.91}})
+
+
+def _wandering(x, mv, fs=500):
+    t = np.arange(len(x)) / fs
+    return x + (mv / 2 * np.sin(2 * np.pi * 0.25 * t))[:, None]
+
+
+def test_registry_routes_wandering_ecgs_to_the_routed_bundle(bundle, tmp_path):
+    from cardiosense_ml import serving
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, _ = bundle
+    clean = _real(10)
+    w0 = serving.wander_mV(_ecg(clean))
+    above = w0 + 1.0  # this test ECG's own baseline stays below; 3 mV of added wander goes above
+    b = _routed_bundle(bundle, tmp_path, above)
+    assert b["route"]["above"] == above and b["route"]["replaces"] == "t"
+    reg = Registry([tmp / "out", tmp_path / "t-wander"])
+    assert [m.bundle["name"] for m in reg.models] == ["t"] and [m.bundle["name"] for m in reg.routed] == ["t-wander"]
+
+    r = reg(_ecg(clean))
+    assert r["model"]["name"] == "t" and r["routing"] is None
+    assert not any("measured at" in n for n in r["notes"])
+
+    wav = _ecg(_wandering(clean, 3.0))
+    m, routed = reg.choose(wav)
+    assert m.bundle["name"] == "t-wander" and reg.pick(wav) is m
+    assert routed["from"] == "t" and routed["score"] == "wander_mV" and routed["value"] > above
+    r = reg(wav)
+    assert r["model"]["name"] == "t-wander" and r["routing"]["from"] == "t" and r["status"] == "caution"
+    said = [n for n in r["notes"] if "Baseline wander measured at" in n]
+    assert said and "0.91" in said[0] and "0.76" in said[0], r["notes"]
+    json.dumps(r, allow_nan=False)
+
+
+def test_routing_follows_the_bundle_that_would_read_the_ecg(bundle, tmp_path):
+    """A routed bundle replaces one bundle only: an ECG read by another bundle is never routed, however it wanders."""
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, _ = bundle
+    _routed_bundle(bundle, tmp_path, 0.0, replaces="combo-not-loaded", name="other-wander")
+    reg = Registry([tmp / "out", tmp_path / "other-wander"])  # its target is not loaded: logged, never used
+    assert reg.routed == []
+    r = reg(_ecg(_wandering(_real(10), 3.0)))
+    assert r["model"]["name"] == "t" and r["routing"] is None
+
+
+def test_routing_never_takes_the_reading_down(bundle, tmp_path, monkeypatch):
+    from cardiosense_ml import serving
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, _ = bundle
+    _routed_bundle(bundle, tmp_path, 0.0)
+    reg = Registry([tmp / "out", tmp_path / "t-wander"])
+    wav = _ecg(_wandering(_real(10), 3.0))
+    assert reg(wav)["model"]["name"] == "t-wander"
+
+    def broken(*a, **k):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(serving, "wander_mV", broken)
+    assert reg(wav)["model"]["name"] == "t"
+    monkeypatch.setattr(serving, "wander_mV", lambda *a, **k: float("nan"))
+    assert reg(wav)["model"]["name"] == "t"
+
+
+def test_routed_bundle_is_never_primary_or_picked_alone(bundle, tmp_path):
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, _ = bundle
+    _routed_bundle(bundle, tmp_path, 0.5)
+    with pytest.raises(ValueError, match="primary"):
+        Registry([tmp_path / "t-wander", tmp / "out"])
+    with pytest.raises(ValueError, match="primary"):
+        Registry([tmp_path / "t-wander"])
+    _routed_bundle(bundle, tmp_path, 0.7, name="t-wander-2")
+    with pytest.raises(ValueError, match="two routed"):
+        Registry([tmp / "out", tmp_path / "t-wander", tmp_path / "t-wander-2"])
+
+
+def test_routed_bundle_that_cannot_read_the_ecg_leaves_it_with_the_base(bundle, tmp_path):
+    """A 2 s ECG: neither bundle reads it (both need 2.5 s), so it stays with the base and gets the base's reason."""
+    from cardiosense_ml.diagnose import Registry
+
+    tmp, _, _ = bundle
+    _routed_bundle(bundle, tmp_path, 0.0)
+    reg = Registry([tmp / "out", tmp_path / "t-wander"])
+    short = _ecg(_wandering(_real(2), 3.0))
+    r = reg(short)
+    assert r["model"]["name"] == "t" and r["status"] == "refused" and r["routing"] is None
+
+
+def test_route_must_be_well_formed(bundle, tmp_path):
+    for bad, msg in (({"score": "noise", "above": 0.4, "replaces": "t"}, "unknown route score"),
+                     ({"score": "wander_mV", "above": float("nan"), "replaces": "t"}, "finite"),
+                     ({"score": "wander_mV", "above": -1, "replaces": "t"}, "finite"),
+                     ({"score": "wander_mV", "above": 0.4, "replaces": ""}, "name the bundle")):
+        with pytest.raises(ValueError, match=msg):
+            from cardiosense_ml.diagnose import make_member_bundle
+
+            make_member_bundle(tmp_path / "x", name="x", version="0", classes=["MI"], names=None, models=[],
+                               val_y=np.zeros((3, 1)), test_y=np.zeros((3, 1)), route=bad)

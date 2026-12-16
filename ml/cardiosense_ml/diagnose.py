@@ -262,15 +262,20 @@ def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes:
                        models: list[dict], val_y: np.ndarray, test_y: np.ndarray, scenarios: dict | None = None,
                        limitations: list[str] | None = None, notes: str = "", n_boot: int = 500,
                        conformal_alphas=((0.1, 0.005), (0.1, 0.01), (0.05, 0.005), 0.1),
-                       default_alpha=(0.1, 0.005)) -> dict:
+                       default_alpha=(0.1, 0.005), route: dict | None = None) -> dict:
     """A bundle of several models whose inputs were built by serving.py exactly as the API builds them.
 
     models: dicts with onnx (path), prep, fs, max_seconds, accepts_missing, runs (names), and val_z / test_z: the
     model's logits on PTB-XL folds 9 / 10 through the serving path (rows aligned with val_y / test_y).
     scenarios: {name: [{"val_z", "test_z"} per model]} for lead-presence-aware models (same order as models).
     Everything is fitted on fold 9; fold 10 only reports.
+    route: makes this a routed bundle (Registry): {"score": "wander_mV", "above": mV, "replaces": bundle name,
+    "evidence": {...}}: it reads, instead of the bundle it replaces, the ECGs whose score is above the threshold.
     """
     import shutil
+
+    if route is not None:
+        _check_route(route)
 
     from . import metrics, serving
     from .evaluate import sigmoid
@@ -339,8 +344,23 @@ def make_member_bundle(out_dir: str | Path, *, name: str, version: str, classes:
                       **_conformal_block(val_p, val_y, test_p, test_y, conformal_alphas)},
         "limitations": list(limitations or []), "intended_use": INTENDED_USE, "notes": notes,
     }
+    if route is not None:
+        bundle["route"] = route
     (out_dir / BUNDLE_FILE).write_text(json.dumps(bundle, indent=1, allow_nan=False))
     return bundle
+
+
+ROUTE_SCORES = ("wander_mV",)
+
+
+def _check_route(route: dict) -> None:
+    if route.get("score") not in ROUTE_SCORES:
+        raise ValueError(f"unknown route score {route.get('score')!r}; known: {ROUTE_SCORES}")
+    above = route.get("above")
+    if not isinstance(above, (int, float)) or not np.isfinite(above) or above < 0:
+        raise ValueError(f"route threshold must be a finite number of mV, got {above!r}")
+    if not isinstance(route.get("replaces"), str) or not route["replaces"]:
+        raise ValueError("route must name the bundle it replaces")
 
 
 # what each conformal call may honestly claim: wrong for at most alpha of the true class, so "likely", not "present"
@@ -412,6 +432,9 @@ class Diagnoser:
         self.members = members
         self.spec = _input_spec(b)
         self.alpha = b.get("conformal", {}).get("default_alpha")
+        self.route = b.get("route")
+        if self.route is not None:
+            _check_route(self.route)
         self._sessions: dict = {}
         self._lock = threading.Lock()
         for m in members:
@@ -477,18 +500,19 @@ class Diagnoser:
     def info(self) -> dict:
         b = self.bundle
         keys = ("name", "version", "task", "arch", "input", "members", "models", "calibration", "threshold_rule", "test",
-                "statements", "conformal", "limitations", "intended_use", "notes")
+                "statements", "conformal", "limitations", "intended_use", "notes", "route")
         return {k: b.get(k) for k in keys}
 
-    def __call__(self, ecg: ECG) -> dict:
-        """Read one ECG. The quality check runs on exactly the part the model reads (the first max_seconds)."""
+    def __call__(self, ecg: ECG, routed: dict | None = None) -> dict:
+        """Read one ECG. The quality check runs on exactly the part the model reads (the first max_seconds).
+        routed: set by Registry when this routed bundle reads the ECG instead of another ({"from", "score", "value"})."""
         b = self.bundle
         model = {"name": b["name"], "version": b["version"]}
         limits = list(b.get("limitations", []))
 
         def refuse(reason: str, quality: dict | None = None) -> dict:
             return {"status": "refused", "model": model, "reason": reason, "statements": [], "quality": quality,
-                    "limitations": limits}
+                    "limitations": limits, "routing": routed}
 
         part = analysed_part(ecg, self.spec["max_seconds"])
         gone = incomplete_leads(part)
@@ -539,10 +563,17 @@ class Diagnoser:
         cautions = list(ecg.cautions)
         if q["verdict"] == "usable":
             cautions.append("Some leads have quality problems in the analysed part.")
+        if routed:
+            ev = (self.route or {}).get("evidence") or {}
+            said = (f" (with 2 mV of added wander on PTB-XL: macro AUC {ev['auc_routed']:.2f}, where the standard "
+                    f"models fell to {ev['auc_served']:.2f})") if {"auc_routed", "auc_served"} <= set(ev) else ""
+            cautions.append(f"Baseline wander measured at {routed['value']:.2f} mV, so this ECG was read by models "
+                            f"trained with baseline wander{said}.")
         wander = [l for l, issues in q["problems"].items() if "baseline wander" in issues]
         if wander:  # the most harmful damage in gate-vs-harm tests (FINDINGS, 12 Dec 2026), never refused on its own
-            cautions.append(f"Baseline wander in {', '.join(wander)}: in our tests wander shifted this kind of "
-                            "model's readings more than any other recording problem.")
+            cautions.append(f"Baseline wander in {', '.join(wander)}: " + (
+                "these models were trained for it, but wander can still shift a reading." if routed else
+                "in our tests wander shifted this kind of model's readings more than any other recording problem."))
         cautions += electrode_swaps(part)
         if q["noise_check"] != "full":
             cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise"
@@ -561,27 +592,66 @@ class Diagnoser:
             notes = [*notes, *cautions, "Read these results with extra care."]
         return {"status": "caution" if cautions else "ok", "model": model, "statements": out, "notes": notes,
                 "quality": quality, "limitations": limits, "conformal_alpha": self.alpha if calls is not None else None,
-                "leads": {"scenario": scenario, "present": list(part.present), "test_macro_auc": expected}}
+                "leads": {"scenario": scenario, "present": list(part.present), "test_macro_auc": expected},
+                "routing": routed}
 
 
 class Registry:
     """Several bundles served together, best first: each ECG goes to the first bundle that can read it (e.g. the
     large combined model needs a full 12-lead 10 s recording; a shorter one goes to the lighter model; a printout or
-    missing leads to the lead-presence-aware one). If none can, the primary declines with its reason."""
+    missing leads to the lead-presence-aware one). If none can, the primary declines with its reason.
+
+    A routed bundle (bundle.json "route") is never picked on its own: it reads, instead of the bundle it replaces,
+    the ECGs whose route score is above its threshold (wander-trained models for ECGs with baseline wander,
+    wander_bundles.py). If the score cannot be measured, the ECG stays with the bundle that would have read it."""
 
     def __init__(self, bundles: list):
         """bundles: bundle folders or already loaded Diagnosers, best first."""
+        import logging
+
         if not bundles:
             raise ValueError("no model bundles given")
-        self.models = [b if isinstance(b, Diagnoser) else Diagnoser(b) for b in bundles]
+        loaded = [b if isinstance(b, Diagnoser) else Diagnoser(b) for b in bundles]
+        self.models = [m for m in loaded if m.route is None]
+        if not self.models or loaded[0].route is not None:
+            raise ValueError("the primary bundle must not be a routed bundle")
+        names = {m.bundle["name"] for m in self.models}
+        self.routes: dict[str, Diagnoser] = {}
+        for m in loaded:
+            if m.route is None:
+                continue
+            target = m.route["replaces"]
+            if target not in names:
+                logging.getLogger("cardiosense.models").error(
+                    "routed bundle %s replaces %s, which is not loaded: not used", m.bundle["name"], target)
+            elif target in self.routes:
+                raise ValueError(f"two routed bundles replace {target}")
+            else:
+                self.routes[target] = m
+        self.routed = list(self.routes.values())
         self.primary = self.models[0]
         self.bundle = self.primary.bundle
 
     def pick(self, ecg: ECG) -> Diagnoser:
-        for m in self.models:
-            if m.can_read(ecg) is None:
-                return m
-        return self.primary
+        return self.choose(ecg)[0]
+
+    def choose(self, ecg: ECG) -> tuple[Diagnoser, dict | None]:
+        """The bundle that reads this ECG, and the routing that sent it there (None if not routed)."""
+        base = next((m for m in self.models if m.can_read(ecg) is None), self.primary)
+        alt = self.routes.get(base.bundle["name"])
+        if alt is None or alt.can_read(ecg) is not None:
+            return base, None
+        from . import serving
+
+        try:
+            value = float(serving.wander_mV(ecg, alt.spec["max_seconds"]))
+        except Exception:  # a routing score must never take the reading down
+            return base, None
+        if not np.isfinite(value) or value <= alt.route["above"]:
+            return base, None
+        return alt, {"from": base.bundle["name"], "score": alt.route["score"], "value": value,
+                     "above": alt.route["above"]}
 
     def __call__(self, ecg: ECG) -> dict:
-        return self.pick(ecg)(ecg)
+        m, routed = self.choose(ecg)
+        return m(ecg, routed=routed)
