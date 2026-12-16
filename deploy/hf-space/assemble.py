@@ -14,7 +14,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1"]
+BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1",
+           "ptbxl71-light-wander-v1"]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests")
 
 

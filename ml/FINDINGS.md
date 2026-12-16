@@ -3,6 +3,31 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 16 Dec 2026: Wander routing ships in both full bundles (light reproduced, combined adopted)
+
+Rules fixed before the run (`cardiosense_ml/wander_bundles.py`): fold 9 chooses, fold 10 reports, everything through
+the served ONNX files and the serving path (ONNX vs PyTorch parity max 6e-6). ECGs whose baseline wander is above
+0.40 mV (largest <0.5 Hz peak-to-peak in any lead; about half of clean PTB-XL ECGs) go to the wander-trained twin of the
+bundle that would read them. `results/wander_bundles.json` (and `wander_routing.json` for the 15 Dec light result).
+
+| Fold-10 macro AUC at added wander | 0 | 0.5 mV | 1 mV | 2 mV | 4 mV |
+| --- | --- | --- | --- | --- | --- |
+| light, served | **0.918** | 0.896 | 0.849 | 0.761 | 0.651 |
+| light, routed | 0.916 | **0.911** | **0.910** | **0.908** | **0.904** |
+| combined, served | 0.938 | 0.932 | 0.927 | 0.923 | 0.924 |
+| combined, routed | 0.938 | **0.936** | **0.936** | **0.935** | **0.935** |
+
+- Light: the 15 Dec routing result reproduced through the served files (largest gap 0.0001); bundle
+  `ptbxl71-light-wander-v1`.
+- Combined: ECGFounder makes the served bundle far more robust (drop at 2 mV 0.015, not 0.158), but routing was still
+  needed by the rule (>= 0.01). Fold 9 chose 0.40 mV again; clean cost -0.0002 (paired 95% CI -0.0012 to 0.0007);
+  drop at 1 and 2 mV cut from 0.011/0.015 to 0.003/0.003. **Adopted**: `ptbxl71-combined-wander-v1`.
+- Calls per ECG at 2 mV: the served models mostly fall silent rather than go wrong (light: 0.03 right "likely",
+  0.05 wrong); routed ones keep answering at their clean error rate (light 0.65 right / 0.24 wrong; combined 0.75 /
+  0.27, against 0.72 / 0.33 and 0.72 / 0.28 clean). So routing buys back useful readings, not safety.
+- Product: 5 of the 11 demo ECGs route (0.43-1.67 mV); every positive finding is unchanged, a few near-zero statements
+  move between "unlikely" and "can't tell". Routing is reported as a note and under `routing`, not as a caution.
+
 ## 16 Dec 2026: Digitiser seeds give almost no digitisation doubt (Paper 1: not an uncertainty source)
 
 Open-ECG-Digitizer (Akershus, 345f44e) with seeds 42, 43 and 44 on 10 PTB-XL fold-10 records x 4 kinds of image (40

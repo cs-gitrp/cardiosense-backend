@@ -9,7 +9,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "ml" / "registry"
-NAMES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1"]
+NAMES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1",
+         "ptbxl71-light-wander-v1"]
 
 
 def _real(path: Path) -> bool:
@@ -53,6 +54,22 @@ def test_routing_by_what_each_bundle_can_read(reg):
     assert r["leads"]["test_macro_auc"] == pytest.approx(0.881, abs=0.01)
 
 
+def test_baseline_wander_goes_to_the_wander_trained_bundles(reg):
+    from cardiosense_ml.quality_calibrate import damage
+
+    e = _demo("ptbxl00057_norm")  # 0.27 mV of wander: below the 0.40 mV threshold
+    assert reg(e)["model"]["name"] == "ptbxl71-combined" and reg(e)["routing"] is None
+    wandering = replace(e, signal=damage(e.signal, "wander_mV", 2.0, np.random.default_rng(0)).astype(np.float32))
+    r = reg(wandering)
+    assert r["model"]["name"] == "ptbxl71-combined-wander"
+    assert r["routing"]["from"] == "ptbxl71-combined" and r["routing"]["value"] > r["routing"]["above"] == 0.3974
+    assert any("trained with baseline wander" in n for n in r["notes"])
+    crbbb = reg(_demo("ptbxl00172_crbbb"))  # 0.46 mV, real: routed, and routing alone is not a caution
+    assert crbbb["model"]["name"] == "ptbxl71-combined-wander" and crbbb["status"] == "ok"
+    short = reg(replace(wandering, signal=wandering.signal[:3000]))  # 6 s: the light model's, then its wander twin
+    assert short["model"]["name"] == "ptbxl71-light-wander" and short["routing"]["from"] == "ptbxl71-light"
+
+
 GOLDEN = Path(__file__).parent / "data" / "served_golden.json"
 
 
@@ -68,7 +85,7 @@ def _served(reg) -> dict:
     out = {}
     for k, ecg in cases.items():
         r = reg(ecg)
-        out[k] = {"model": r["model"]["name"], "status": r["status"],
+        out[k] = {"model": r["model"]["name"], "status": r["status"], "routed": r.get("routing") is not None,
                   "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
                   "call": {s["code"]: s["call"] for s in r.get("statements", [])}}
     return out

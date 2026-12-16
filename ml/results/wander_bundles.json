@@ -1,0 +1,563 @@
+{
+  "name": "wander_bundles",
+  "created_at": "2026-12-16T10:30:11+00:00",
+  "code_commit": "69c3af6",
+  "python": "3.13.18",
+  "levels_mV": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "n": {
+    "fold9": 2183,
+    "fold10": 2198
+  },
+  "parity": {
+    "ecgfounder": {
+      "n": 8,
+      "max_abs_diff": 5.7220458984375e-06
+    },
+    "resnet": {
+      "max_abs_diff": 3.814697265625e-06
+    },
+    "resnet_wander": {
+      "max_abs_diff": 2.86102294921875e-06
+    }
+  },
+  "runs": {
+    "founder": [
+      "all_ecgfounder_s0"
+    ],
+    "resnet": [
+      "all_resnet1d_wang_s0",
+      "all_resnet1d_wang_s1",
+      "all_resnet1d_wang_s2",
+      "all_resnet1d_wang_s3",
+      "all_resnet1d_wang_s4"
+    ],
+    "resnet_wander": [
+      "all_resnet1d_wang_s0_wander",
+      "all_resnet1d_wang_s1_wander",
+      "all_resnet1d_wang_s2_wander",
+      "all_resnet1d_wang_s3_wander",
+      "all_resnet1d_wang_s4_wander"
+    ]
+  },
+  "light": {
+    "served": [
+      0.9182891926116171,
+      0.8957863882315581,
+      0.8492632737672388,
+      0.7606526380035428,
+      0.6510311716492662
+    ],
+    "routed": [
+      0.9164293966167143,
+      0.9109939141247566,
+      0.9098521492017502,
+      0.9076440005957078,
+      0.9042605850804952
+    ],
+    "routed_share": [
+      0.5095541401273885,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "max_gap_vs_15_dec": 8.624440689086743e-05,
+    "reproduced": true
+  },
+  "combined": {
+    "served_fold10": [
+      0.9384275691871627,
+      0.932114312282289,
+      0.9270940546274988,
+      0.9234866694300783,
+      0.9239468780305649
+    ],
+    "served_drop": [
+      0.0,
+      0.006313256904873721,
+      0.011333514559663915,
+      0.014940899757084458,
+      0.014480691156597891
+    ],
+    "needed": true,
+    "tau_mV": 0.3974,
+    "served_fold9_clean": 0.9464500098160665,
+    "tau_sweep_fold9": [
+      {
+        "tau_mV": 0.3974,
+        "clean_auc_fold9": 0.9462550892482378,
+        "routed_share_clean": 0.5002290426019239
+      },
+      {
+        "tau_mV": 0.4069,
+        "clean_auc_fold9": 0.9462272525704912,
+        "routed_share_clean": 0.49015116811726983
+      },
+      {
+        "tau_mV": 0.4156,
+        "clean_auc_fold9": 0.9462244217718792,
+        "routed_share_clean": 0.47961520842876776
+      },
+      {
+        "tau_mV": 0.424,
+        "clean_auc_fold9": 0.9462286061003203,
+        "routed_share_clean": 0.4699954191479615
+      },
+      {
+        "tau_mV": 0.4337,
+        "clean_auc_fold9": 0.946214201018657,
+        "routed_share_clean": 0.45991754466330736
+      },
+      {
+        "tau_mV": 0.4413,
+        "clean_auc_fold9": 0.9462316734239418,
+        "routed_share_clean": 0.45029775538250116
+      },
+      {
+        "tau_mV": 0.4525,
+        "clean_auc_fold9": 0.9462416721028687,
+        "routed_share_clean": 0.440219880897847
+      },
+      {
+        "tau_mV": 0.4646,
+        "clean_auc_fold9": 0.9462033312050304,
+        "routed_share_clean": 0.43014200641319283
+      },
+      {
+        "tau_mV": 0.4761,
+        "clean_auc_fold9": 0.9462217541707243,
+        "routed_share_clean": 0.4200641319285387
+      },
+      {
+        "tau_mV": 0.486,
+        "clean_auc_fold9": 0.9462502253847527,
+        "routed_share_clean": 0.40998625744388456
+      },
+      {
+        "tau_mV": 0.4963,
+        "clean_auc_fold9": 0.9462507446984278,
+        "routed_share_clean": 0.3999083829592304
+      },
+      {
+        "tau_mV": 0.5083,
+        "clean_auc_fold9": 0.9462383413843997,
+        "routed_share_clean": 0.39028859367842417
+      },
+      {
+        "tau_mV": 0.5199,
+        "clean_auc_fold9": 0.9462452067981576,
+        "routed_share_clean": 0.38021071919377003
+      },
+      {
+        "tau_mV": 0.5318,
+        "clean_auc_fold9": 0.9462047419608582,
+        "routed_share_clean": 0.3701328447091159
+      },
+      {
+        "tau_mV": 0.543,
+        "clean_auc_fold9": 0.9464270699050623,
+        "routed_share_clean": 0.36005497022446176
+      },
+      {
+        "tau_mV": 0.5592,
+        "clean_auc_fold9": 0.9464322294277839,
+        "routed_share_clean": 0.3499770957398076
+      },
+      {
+        "tau_mV": 0.5755,
+        "clean_auc_fold9": 0.9464495472856407,
+        "routed_share_clean": 0.3398992212551535
+      },
+      {
+        "tau_mV": 0.5859,
+        "clean_auc_fold9": 0.9464585417649605,
+        "routed_share_clean": 0.3302794319743472
+      },
+      {
+        "tau_mV": 0.6026,
+        "clean_auc_fold9": 0.9464725246142629,
+        "routed_share_clean": 0.3202015574896931
+      },
+      {
+        "tau_mV": 0.6144,
+        "clean_auc_fold9": 0.9464539941858986,
+        "routed_share_clean": 0.31012368300503895
+      },
+      {
+        "tau_mV": 0.6213,
+        "clean_auc_fold9": 0.9464372938797933,
+        "routed_share_clean": 0.3000458085203848
+      },
+      {
+        "tau_mV": 0.6399,
+        "clean_auc_fold9": 0.9464144685641783,
+        "routed_share_clean": 0.29042601923957856
+      },
+      {
+        "tau_mV": 0.6548,
+        "clean_auc_fold9": 0.946402745539125,
+        "routed_share_clean": 0.2803481447549244
+      },
+      {
+        "tau_mV": 0.6768,
+        "clean_auc_fold9": 0.9464000203331717,
+        "routed_share_clean": 0.2702702702702703
+      },
+      {
+        "tau_mV": 0.704,
+        "clean_auc_fold9": 0.9464189325934586,
+        "routed_share_clean": 0.26019239578561615
+      },
+      {
+        "tau_mV": 0.7214,
+        "clean_auc_fold9": 0.9464267311861106,
+        "routed_share_clean": 0.25011452130096196
+      },
+      {
+        "tau_mV": 0.7463,
+        "clean_auc_fold9": 0.9464459297014722,
+        "routed_share_clean": 0.24003664681630785
+      },
+      {
+        "tau_mV": 0.7699,
+        "clean_auc_fold9": 0.9464753173855367,
+        "routed_share_clean": 0.22995877233165368
+      },
+      {
+        "tau_mV": 0.7947,
+        "clean_auc_fold9": 0.9464327258557823,
+        "routed_share_clean": 0.22033898305084745
+      },
+      {
+        "tau_mV": 0.8199,
+        "clean_auc_fold9": 0.9464325011511369,
+        "routed_share_clean": 0.21026110856619332
+      },
+      {
+        "tau_mV": 0.846,
+        "clean_auc_fold9": 0.9464617275367647,
+        "routed_share_clean": 0.20018323408153918
+      },
+      {
+        "tau_mV": 0.8756,
+        "clean_auc_fold9": 0.9464737882680802,
+        "routed_share_clean": 0.19010535959688502
+      },
+      {
+        "tau_mV": 0.9096,
+        "clean_auc_fold9": 0.9464592726993899,
+        "routed_share_clean": 0.18002748511223088
+      },
+      {
+        "tau_mV": 0.9589,
+        "clean_auc_fold9": 0.9464372100060261,
+        "routed_share_clean": 0.16994961062757674
+      },
+      {
+        "tau_mV": 1.0125,
+        "clean_auc_fold9": 0.9464179270410872,
+        "routed_share_clean": 0.15987173614292258
+      },
+      {
+        "tau_mV": 1.0599,
+        "clean_auc_fold9": 0.9464179219681663,
+        "routed_share_clean": 0.15025194686211635
+      },
+      {
+        "tau_mV": 1.1361,
+        "clean_auc_fold9": 0.9464024401327545,
+        "routed_share_clean": 0.1401740723774622
+      },
+      {
+        "tau_mV": 1.1887,
+        "clean_auc_fold9": 0.9463745123256445,
+        "routed_share_clean": 0.13009619789280807
+      },
+      {
+        "tau_mV": 1.2474,
+        "clean_auc_fold9": 0.9464082686082514,
+        "routed_share_clean": 0.12001832340815392
+      },
+      {
+        "tau_mV": 1.3431,
+        "clean_auc_fold9": 0.9463969806605775,
+        "routed_share_clean": 0.11039853412734768
+      },
+      {
+        "tau_mV": 1.4252,
+        "clean_auc_fold9": 0.946353378736667,
+        "routed_share_clean": 0.10032065964269354
+      },
+      {
+        "tau_mV": 1.5037,
+        "clean_auc_fold9": 0.9463690758323304,
+        "routed_share_clean": 0.09024278515803939
+      },
+      {
+        "tau_mV": 1.5984,
+        "clean_auc_fold9": 0.9463149959593615,
+        "routed_share_clean": 0.08016491067338526
+      },
+      {
+        "tau_mV": 1.6903,
+        "clean_auc_fold9": 0.946383798464074,
+        "routed_share_clean": 0.0700870361887311
+      },
+      {
+        "tau_mV": 1.8313,
+        "clean_auc_fold9": 0.9463747516376887,
+        "routed_share_clean": 0.06000916170407696
+      },
+      {
+        "tau_mV": 2.0339,
+        "clean_auc_fold9": 0.9463730630760196,
+        "routed_share_clean": 0.050389372423270726
+      },
+      {
+        "tau_mV": 2.3288,
+        "clean_auc_fold9": 0.9463726722240181,
+        "routed_share_clean": 0.04031149793861658
+      },
+      {
+        "tau_mV": 2.7418,
+        "clean_auc_fold9": 0.9463859752074185,
+        "routed_share_clean": 0.030233623453962438
+      },
+      {
+        "tau_mV": 3.2478,
+        "clean_auc_fold9": 0.9464266907013349,
+        "routed_share_clean": 0.02015574896930829
+      },
+      {
+        "tau_mV": 4.3826,
+        "clean_auc_fold9": 0.9464064522081913,
+        "routed_share_clean": 0.010077874484654145
+      },
+      {
+        "tau_mV": 12.778,
+        "clean_auc_fold9": 0.9464475701198176,
+        "routed_share_clean": 0.0004580852038479157
+      }
+    ],
+    "routed_fold10": [
+      0.9382482483095258,
+      0.936198666056061,
+      0.9356667474078042,
+      0.9352362519426711,
+      0.9348797559208297
+    ],
+    "routed_drop": [
+      0.0,
+      0.0020495822534648545,
+      0.0025815009017216006,
+      0.0030119963668546745,
+      0.003368492388696076
+    ],
+    "routed_share_fold10": [
+      0.5095541401273885,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "clean_difference": {
+      "paired_mean": -0.00022902475759275387,
+      "ci95": [
+        -0.0011566188600772632,
+        0.0007187072939223826
+      ]
+    },
+    "rule": {
+      "clean_not_worse": true,
+      "wander_harm_halved_1mV": true,
+      "wander_harm_halved_2mV": true
+    },
+    "adopt": true
+  },
+  "calls_under_wander": {
+    "light": {
+      "served": [
+        {
+          "wrong_likely_per_record": 0.32666060054595086,
+          "right_likely_per_record": 0.7283894449499545,
+          "missed_per_record": 0.2552320291173794,
+          "cant_tell_per_record": 33.167424931756145,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.1924476797088262
+        },
+        {
+          "wrong_likely_per_record": 0.29071883530482256,
+          "right_likely_per_record": 0.24886260236578708,
+          "missed_per_record": 0.8198362147406734,
+          "cant_tell_per_record": 40.302547770700635,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.20154686078252956
+        },
+        {
+          "wrong_likely_per_record": 0.1205641492265696,
+          "right_likely_per_record": 0.08598726114649681,
+          "missed_per_record": 1.4772520473157416,
+          "cant_tell_per_record": 36.6287534121929,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.10828025477707007
+        },
+        {
+          "wrong_likely_per_record": 0.045040946314831666,
+          "right_likely_per_record": 0.028662420382165606,
+          "missed_per_record": 2.0805277525022747,
+          "cant_tell_per_record": 32.15468607825296,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.045040946314831666
+        },
+        {
+          "wrong_likely_per_record": 0.0,
+          "right_likely_per_record": 0.009554140127388535,
+          "missed_per_record": 2.4281164695177435,
+          "cant_tell_per_record": 24.18835304822566,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.0
+        }
+      ],
+      "routed": [
+        {
+          "wrong_likely_per_record": 0.3221110100090992,
+          "right_likely_per_record": 0.7229299363057324,
+          "cant_tell_per_record": 33.155595996360326
+        },
+        {
+          "wrong_likely_per_record": 0.24931756141947226,
+          "right_likely_per_record": 0.7070063694267515,
+          "cant_tell_per_record": 32.3007279344859
+        },
+        {
+          "wrong_likely_per_record": 0.24886260236578708,
+          "right_likely_per_record": 0.6824385805277525,
+          "cant_tell_per_record": 32.626933575978164
+        },
+        {
+          "wrong_likely_per_record": 0.23930846223839855,
+          "right_likely_per_record": 0.6451319381255687,
+          "cant_tell_per_record": 33.15195632393085
+        },
+        {
+          "wrong_likely_per_record": 0.19608735213830755,
+          "right_likely_per_record": 0.5505004549590536,
+          "cant_tell_per_record": 33.59645131938125
+        }
+      ]
+    },
+    "combined": {
+      "served": [
+        {
+          "wrong_likely_per_record": 0.2825295723384895,
+          "right_likely_per_record": 0.7165605095541401,
+          "missed_per_record": 0.26706096451319383,
+          "cant_tell_per_record": 30.073703366696996,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.20018198362147407
+        },
+        {
+          "wrong_likely_per_record": 0.22656960873521384,
+          "right_likely_per_record": 0.3908098271155596,
+          "missed_per_record": 0.3739763421292084,
+          "cant_tell_per_record": 32.57142857142857,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.1710646041856233
+        },
+        {
+          "wrong_likely_per_record": 0.15741583257506825,
+          "right_likely_per_record": 0.22747952684258416,
+          "missed_per_record": 0.8412192902638762,
+          "cant_tell_per_record": 30.526842584167426,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.12238398544131028
+        },
+        {
+          "wrong_likely_per_record": 0.1305732484076433,
+          "right_likely_per_record": 0.12192902638762511,
+          "missed_per_record": 0.9631483166515014,
+          "cant_tell_per_record": 29.4877161055505,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.10327570518653321
+        },
+        {
+          "wrong_likely_per_record": 0.12420382165605096,
+          "right_likely_per_record": 0.10691537761601456,
+          "missed_per_record": 1.5313921747042767,
+          "cant_tell_per_record": 27.25341219290264,
+          "true_statements_per_record": 2.770700636942675,
+          "records_with_a_wrong_likely": 0.09918107370336669
+        }
+      ],
+      "routed": [
+        {
+          "wrong_likely_per_record": 0.28525932666060055,
+          "right_likely_per_record": 0.7556869881710646,
+          "cant_tell_per_record": 30.129208371246587
+        },
+        {
+          "wrong_likely_per_record": 0.2661510464058235,
+          "right_likely_per_record": 0.7807097361237488,
+          "cant_tell_per_record": 29.782074613284806
+        },
+        {
+          "wrong_likely_per_record": 0.2679708826205642,
+          "right_likely_per_record": 0.77024567788899,
+          "cant_tell_per_record": 29.881710646041856
+        },
+        {
+          "wrong_likely_per_record": 0.26888080072793447,
+          "right_likely_per_record": 0.7456778889899909,
+          "cant_tell_per_record": 30.073703366696996
+        },
+        {
+          "wrong_likely_per_record": 0.25250227479526843,
+          "right_likely_per_record": 0.7010919017288444,
+          "cant_tell_per_record": 30.220655141037305
+        }
+      ]
+    }
+  },
+  "wander_score_median_fold10": [
+    0.4052947945799349,
+    1.1439775894878383,
+    2.057788575196043,
+    3.9445780071514616,
+    7.6668220884655485
+  ],
+  "built": {
+    "ptbxl71-light-wander-v1": {
+      "test": 0.9120637322871369,
+      "route": {
+        "score": "wander_mV",
+        "above": 0.3974,
+        "replaces": "ptbxl71-light",
+        "evidence": {
+          "dataset": "PTB-XL fold 10, 2 mV of added wander",
+          "auc_served": 0.7606526380035428,
+          "auc_routed": 0.9076440005957078
+        }
+      }
+    },
+    "ptbxl71-combined-wander-v1": {
+      "test": 0.9371580622661537,
+      "route": {
+        "score": "wander_mV",
+        "above": 0.3974,
+        "replaces": "ptbxl71-combined",
+        "evidence": {
+          "dataset": "PTB-XL fold 10, 2 mV of added wander",
+          "auc_served": 0.9234866694300783,
+          "auc_routed": 0.9352362519426711
+        }
+      }
+    }
+  },
+  "minutes": 84.3
+}

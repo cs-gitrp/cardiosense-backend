@@ -49,7 +49,7 @@ REGISTRY = Path(__file__).resolve().parents[1] / "ml" / "registry"
 # (bundle.json "route") take over from the one they replace for ECGs with baseline wander (wander_bundles.py).
 MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL", REGISTRY / "ptbxl71-combined-v1"))
 _EXTRA = os.environ.get("CARDIOSENSE_EXTRA_MODELS", ",".join(str(REGISTRY / n) for n in (
-    "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-light-wander-v1")))
+    "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1", "ptbxl71-light-wander-v1")))
 EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
 
 

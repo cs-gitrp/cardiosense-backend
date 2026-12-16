@@ -563,12 +563,13 @@ class Diagnoser:
         cautions = list(ecg.cautions)
         if q["verdict"] == "usable":
             cautions.append("Some leads have quality problems in the analysed part.")
-        if routed:
+        if routed:  # a choice of model, not a warning: about half of clean ECGs pass 0.40 mV (the quality check
+            # still cautions when wander is bad enough to flag a lead, below)
             ev = (self.route or {}).get("evidence") or {}
             said = (f" (with 2 mV of added wander on PTB-XL: macro AUC {ev['auc_routed']:.2f}, where the standard "
                     f"models fell to {ev['auc_served']:.2f})") if {"auc_routed", "auc_served"} <= set(ev) else ""
-            cautions.append(f"Baseline wander measured at {routed['value']:.2f} mV, so this ECG was read by models "
-                            f"trained with baseline wander{said}.")
+            notes = [*notes, f"Baseline wander measured at {routed['value']:.2f} mV, so this ECG was read by models "
+                             f"trained with baseline wander{said}."]
         wander = [l for l, issues in q["problems"].items() if "baseline wander" in issues]
         if wander:  # the most harmful damage in gate-vs-harm tests (FINDINGS, 12 Dec 2026), never refused on its own
             cautions.append(f"Baseline wander in {', '.join(wander)}: " + (
