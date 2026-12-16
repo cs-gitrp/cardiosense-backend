@@ -1,7 +1,7 @@
 {
   "name": "digitisation_bench",
-  "created_at": "2026-12-15T05:56:24+00:00",
-  "code_commit": "abaed4b",
+  "created_at": "2026-12-16T09:05:40+00:00",
+  "code_commit": "69c3af6",
   "python": "3.11.9",
   "conventions": {
     "item": "D0/D1: one image; D2: one ECG = limb page + chest page of the same capture variant",
@@ -2014,16 +2014,269 @@
       ],
       "stopped_by_budget": true,
       "seconds": 6984.1
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 24.7
+      },
+      "group": "repro",
+      "seeds": [
+        42
+      ],
+      "n_items": 8,
+      "chunks": [
+        {
+          "seed": 42,
+          "start": 0,
+          "n_images": 8,
+          "seconds": 738.9,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 927.5
+    },
+    {
+      "tool": {
+        "tool": "open-ecg-digitizer",
+        "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+        "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu",
+        "numpy": "2.5.4",
+        "weights_sha256": {
+          "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+          "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+        },
+        "setup_seconds": 2.9
+      },
+      "group": "seeds",
+      "seeds": [
+        43,
+        44
+      ],
+      "n_items": 40,
+      "chunks": [
+        {
+          "seed": 43,
+          "start": 0,
+          "n_images": 12,
+          "seconds": 1205.7,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 43,
+          "start": 12,
+          "n_images": 12,
+          "seconds": 1118.4,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 43,
+          "start": 24,
+          "n_images": 12,
+          "seconds": 1175.6,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 43,
+          "start": 36,
+          "n_images": 4,
+          "seconds": 370.1,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 44,
+          "start": 0,
+          "n_images": 12,
+          "seconds": 1206.0,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 44,
+          "start": 12,
+          "n_images": 12,
+          "seconds": 1079.1,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 44,
+          "start": 24,
+          "n_images": 12,
+          "seconds": 1115.9,
+          "returncode": 0,
+          "crashed": false
+        },
+        {
+          "seed": 44,
+          "start": 36,
+          "n_images": 4,
+          "seconds": 395.8,
+          "returncode": 0,
+          "crashed": false
+        }
+      ],
+      "seconds": 8943.4
     }
   ],
   "d0_ptbxl_folds_of_scored_items": {
     "10": 220
   },
+  "seed_variability": {
+    "n_items": 40,
+    "n_items_all_seeds_output": 40,
+    "n_items_output_differs_in_presence": 0,
+    "02": {
+      "n": 10,
+      "between_seed_sd_mv": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0001
+      },
+      "between_seed_rms_diff_mv": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0017
+      },
+      "snr_range_db": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0465
+      },
+      "share_identical": 0.9
+    },
+    "04": {
+      "n": 10,
+      "between_seed_sd_mv": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0012,
+        "mean": 0.0012
+      },
+      "between_seed_rms_diff_mv": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0046,
+        "mean": 0.0069
+      },
+      "snr_range_db": {
+        "n": 10,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.1471,
+        "mean": 0.1121
+      },
+      "share_identical": 0.7
+    },
+    "06": {
+      "n": 10,
+      "between_seed_sd_mv": {
+        "n": 10,
+        "median": 0.0008,
+        "q25": 0.0,
+        "q75": 0.0026,
+        "mean": 0.005
+      },
+      "between_seed_rms_diff_mv": {
+        "n": 10,
+        "median": 0.0033,
+        "q25": 0.0,
+        "q75": 0.0166,
+        "mean": 0.0138
+      },
+      "snr_range_db": {
+        "n": 10,
+        "median": 0.0291,
+        "q25": 0.0,
+        "q75": 0.123,
+        "mean": 0.2562
+      },
+      "share_identical": 0.4
+    },
+    "10": {
+      "n": 10,
+      "between_seed_sd_mv": {
+        "n": 10,
+        "median": 0.0028,
+        "q25": 0.0,
+        "q75": 0.0075,
+        "mean": 0.0038
+      },
+      "between_seed_rms_diff_mv": {
+        "n": 10,
+        "median": 0.0107,
+        "q25": 0.0,
+        "q75": 0.0252,
+        "mean": 0.0135
+      },
+      "snr_range_db": {
+        "n": 10,
+        "median": 0.1418,
+        "q25": 0.0002,
+        "q75": 0.2808,
+        "mean": 0.1585
+      },
+      "share_identical": 0.3
+    },
+    "all": {
+      "n": 40,
+      "between_seed_sd_mv": {
+        "n": 40,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0025,
+        "mean": 0.0025
+      },
+      "between_seed_rms_diff_mv": {
+        "n": 40,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0114,
+        "mean": 0.009
+      },
+      "snr_range_db": {
+        "n": 40,
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.2015,
+        "mean": 0.1433
+      },
+      "share_identical": 0.575
+    },
+    "seed42_vs_main_run_max_abs_diff_mv": 0.0,
+    "seed42_vs_main_run_n": 8
+  },
   "figures": [
     "snr_by_variant.png",
-    "recovered_by_variant.png"
+    "recovered_by_variant.png",
+    "seed_variability_vs_snr.png"
   ],
   "source_dirs": [
+    "digit",
     "digit",
     "digit",
     "digit",

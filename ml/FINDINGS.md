@@ -3,6 +3,28 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 16 Dec 2026: Digitiser seeds give almost no digitisation doubt (Paper 1: not an uncertainty source)
+
+Open-ECG-Digitizer (Akershus, 345f44e) with seeds 42, 43 and 44 on 10 PTB-XL fold-10 records x 4 kinds of image (40
+images), plus seed 42 rerun in a separate Kaggle session on 8 of them. `results/digitisation/digitisation_bench.json`
+(`seed_variability`), per image in `seed_variability.jsonl`, figure `figures/seed_variability_vs_snr.png`.
+
+| Image | Identical across 3 seeds | Between-seed SD (mV), mean | SNR range across seeds (dB), median / mean |
+| --- | --- | --- | --- |
+| clean printout (02) | 9 of 10 | 0.0001 | 0.00 / 0.05 |
+| colour scan (04) | 7 of 10 | 0.0012 | 0.00 / 0.11 |
+| phone photo (06) | 4 of 10 | 0.0050 | 0.03 / 0.26 |
+| crumpled paper (10) | 3 of 10 | 0.0038 | 0.14 / 0.16 |
+| all 40 | 23 of 40 | 0.0025 | 0.00 / 0.14 |
+
+- Every seed gave output for every image; the rerun matched the first session exactly (8 of 8, max difference 0 mV).
+- The spread grows with image damage, but stays tiny next to the tool's own error (a phone photo scores about 1 dB SNR
+  on the probe), and it does not track that error: several of the worst images (below 1 dB) come out identical
+  under every seed (figure). A difference of a few microvolts cannot tell a good digitisation from a bad one.
+- **For Paper 1:** seed resampling of this tool is ruled out as the digitisation-doubt source (as the probe suggested).
+  The pilot's arm 4 must use test-time augmentation of the image, the segmentation's own probabilities, or
+  disagreement between digitisers. The benchmark itself is unchanged: its tables use seed 42 only.
+
 ## 15 Dec 2026: Training with wander: robust, but not adopted under the pre-registered rule
 
 Light model (resnet1d_wang x5) retrained with simulated wander (half the training records; 1-3 slow components,
