@@ -3,6 +3,45 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 17 Dec 2026: Paper 1 pilot: image test-time augmentation does not beat the classifier's confidence (NO-GO)
+
+Pre-registered rules: `vision/tta.py` (16 Dec) and `vision/tta_analysis.py` (commit 3a72529, written before scoring;
+f7c742e fixed the reading step before scoring: digitised 3x4 pages go to the Registry as printed, NaN where a lead is
+not printed, because the file-upload check refuses more than 20% missing samples). Results:
+`results/paper1_pilot_tta.json`, runner `tools/tta_pilot.py`. Data: D0 variants 04 (colour scan) and 06 (phone photo),
+PTB-XL folds 10 (110 records, 220 images) and 9 (88, 176); 4 readings per image (original + 3 augmented copies), Open-ECG-
+Digitizer seed 42; every copy of every image was read. All images were routed to the partial-leads model (print3x4
+scenario; 50 of 71 statements have printout cut-offs). Arm 1's temperature on fold-9 originals: 0.965.
+
+**Macro AURC, fold 10 (lower is better):**
+
+| Arm | AURC | Scan (04) | Phone photo (06) |
+| --- | --- | --- | --- |
+| 1 classifier confidence | **0.0142** | 0.0098 | 0.0202 |
+| 1 at T = 1 (sensitivity) | 0.0155 | | |
+| 2 ensemble disagreement | 0.0570 (constant: the routed partial model is one network, so this is random order) | | |
+| 3 quality gate verdict | 0.0570 | | |
+| 4 TTA doubt (SD of logit p) | 0.0671 | 0.0585 | 0.0732 |
+| 5 arms 1 + 4 by rank | 0.0260 | 0.0179 | 0.0323 |
+
+- Paired bootstrap by record (2000): arm 4 minus arm 1 = +0.053 (95% CI 0.044 to 0.069); arm 5 minus arm 1 = +0.012
+  (0.009 to 0.017). Both worse. **Decision by the protocol: NO-GO.** The D1/D2 check runs only on go, so it does not run.
+- Fold 9 agrees (arm 1 0.0159, arm 4 0.0814, arm 5 0.0320).
+- The quality gate ranks no better than random for these errors (0.0570), as the 12 Dec gate-vs-harm finding predicted.
+
+**Exploratory, after the decision (cannot change it):**
+- Arm 4 is slightly worse than random because SD in logit space grows with how extreme p already is (Spearman 0.21
+  with |logit p|): very confident, correct calls look "doubtful".
+- In probability space, the same TTA spread scores 0.0217: better, still worse than confidence.
+- The share of copies whose call flips scores 0.0506. Flips first, then confidence, ties confidence exactly
+  (difference 0.000005, 95% CI -0.0003 to 0.0003).
+- Reading: for scans and phone photos of D0 printouts, mild re-capture of the page adds no information about errors
+  beyond the classifier's own confidence. Seeds (16 Dec) and TTA are both ruled out as doubt sources.
+
+**What it means:** Paper 1 as framed (digitiser sampling doubt beats confidence) is not supported. By the protocol, Paper 1
+is reframed, not stretched; the 12 Dec plan's fallback is a learned per-lead error model (arm b), which is also what the
+camera coach needs (B3.2 of plan v2). Any such test needs its own pre-registration before its data exists.
+
 ## 16 Dec 2026: Wander routing ships in both full bundles (light reproduced, combined adopted)
 
 Rules fixed before the run (`cardiosense_ml/wander_bundles.py`): fold 9 chooses, fold 10 reports, everything through
