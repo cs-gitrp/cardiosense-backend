@@ -105,6 +105,7 @@ def test_analyze_sample_and_upload_agree():
     assert a.pop("intended_use").startswith("Research demonstration")
     assert isinstance(a.pop("measured_findings"), list)
     assert isinstance(a.pop("criteria")["rules"], list)
+    assert a.pop("map") is None  # the pilot bundle has no map (test_production_bundles.py covers it)
     assert a == client.get("/v1/samples/ptbxl00057_norm").json()  # analysis adds, never changes, the inspection
     assert d["status"] == "ok" and d["statements"][0]["code"] == "NORM" and d["statements"][0]["flagged"]
     assert client.get("/v1/samples/nope/analyze").status_code == 404
@@ -278,7 +279,12 @@ def test_criteria_add_a_field_and_change_no_other(monkeypatch):
     assert set(with_c) - set(without.keys() - {"criteria"}) == {"criteria"}
     assert {k: v for k, v in with_c.items() if k != "criteria"} == {k: v for k, v in without.items() if k != "criteria"}
     assert set(with_c) == {"summary", "patient", "quality", "measurements", "display", "diagnosis", "measured_findings",
-                           "intended_use", "criteria"}
+                           "intended_use", "criteria", "map"}
+
+
+def test_no_map_without_the_combined_bundle():
+    """The map comes from the combined bundle's ECGFounder; the pilot bundle these tests serve has none."""
+    assert client.get("/v1/samples/ptbxl00057_norm/analyze").json()["map"] is None
 
 
 def test_criteria_never_fail_the_reading(monkeypatch):
