@@ -13,6 +13,9 @@ Endpoints so far:
   GET  /v1/clinical/form           Clinical Risk Lab: the fields, their accepted values, and which ones the model uses
   POST /v1/clinical/predict        a heart-disease risk estimate from clinical details (JSON object of fields)
   GET  /v1/clinical/model          its model card (how it was validated, what it cannot do)
+  GET  /v1/guide/status            whether the guide (CardioBot) has a model set up
+  POST /v1/guide/chat              the guide: one checked answer about a reading (see api/guide.py)
+  POST /v1/guide/appointment       3-5 questions for the doctor, built from a reading
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.
 """
@@ -232,7 +235,7 @@ def create_app() -> FastAPI:
     app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000,  # files + multipart overhead
                        message=f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
-                       prefixes=("/v1/ecg/", "/v1/clinical/predict"),
+                       prefixes=("/v1/ecg/", "/v1/clinical/predict", "/v1/guide/"),
                        trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
 
@@ -361,6 +364,9 @@ def create_app() -> FastAPI:
         out["perturbation"] = {"sample": name, "seed": seed, "damage": spec}
         return out
 
+    from api.guide import create_router
+
+    app.include_router(create_router(_sample_analysis))
     return app
 
 
