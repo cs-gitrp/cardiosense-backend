@@ -71,3 +71,15 @@ def test_extract_run_end_to_end(tmp_path):
     assert pr["damaged_leads_off"].shape == (2, 1024) and pr["external_georgia"].shape == (2, 1024)
     # an external copy of a PTB-XL record read like an upload embeds like the record itself
     assert np.allclose(pr["external_georgia"][0], e["emb"][0], atol=1e-3)
+
+    # the PC-side analyses run on these outputs (the served flags are reproduced from the bundles' cut-offs)
+    from cardiosense_ml.evidence import failures, subgroups
+
+    s = subgroups.build(tmp_path / "ptbxl", tmp_path / "out", REG / "ptbxl71-combined-v1", tmp_path / "s.json",
+                        n_boot=5)
+    assert s["groups"]["all"]["n"] == 2 and sum(s["read_by"].values()) == 2
+    one = next(x for x in s["statements"] if x["code"] == "1AVB")["groups"]["all"]
+    assert one["positives"] == 1 and one["too_few"]
+    f = failures.build(tmp_path / "ptbxl", tmp_path / "out", REG / "ptbxl71-combined-v1", tmp_path / "f.json")
+    assert len(f["statements"]) == 71 and f["statements"]["1AVB"]["positives"] == 1
+    assert json.loads((tmp_path / "f.json").read_text())["statements"]["NORM"]["no_test_positives"]
