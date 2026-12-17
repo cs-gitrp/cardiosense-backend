@@ -1,0 +1,859 @@
+{
+ "dataset": "synthetic fixture",
+ "n_boot": 20,
+ "groups": {
+  "all": {
+   "n": 300
+  },
+  "sex:female": {
+   "n": 175
+  },
+  "sex:male": {
+   "n": 125
+  },
+  "age:<40": {
+   "n": 84
+  },
+  "age:40-59": {
+   "n": 86
+  },
+  "age:60-74": {
+   "n": 62
+  },
+  "age:75+": {
+   "n": 68
+  }
+ },
+ "dimensions": {
+  "sex": [
+   "sex:female",
+   "sex:male"
+  ],
+  "age": [
+   "age:<40",
+   "age:40-59",
+   "age:60-74",
+   "age:75+"
+  ]
+ },
+ "statements": [
+  {
+   "code": "1AVB",
+   "name": "First degree AV block",
+   "train_positives": 600,
+   "groups": {
+    "all": {
+     "n": 300,
+     "positives": 29,
+     "auc": 0.9349,
+     "auc_ci95": [
+      0.9039,
+      0.9692
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 300,
+      "positives": 29,
+      "tp": 26,
+      "fp": 58,
+      "fn": 3,
+      "tn": 213,
+      "sensitivity": 0.8966,
+      "specificity": 0.786,
+      "ppv": 0.3095
+     }
+    },
+    "sex:female": {
+     "n": 175,
+     "positives": 15,
+     "auc": 0.8925,
+     "auc_ci95": [
+      0.8227,
+      0.9563
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 175,
+      "positives": 15,
+      "tp": 12,
+      "fp": 38,
+      "fn": 3,
+      "tn": 122,
+      "sensitivity": 0.8,
+      "specificity": 0.7625,
+      "ppv": 0.24
+     }
+    },
+    "sex:male": {
+     "n": 125,
+     "positives": 14,
+     "auc": 0.9749,
+     "auc_ci95": [
+      0.9365,
+      0.9938
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 125,
+      "positives": 14,
+      "tp": 14,
+      "fp": 20,
+      "fn": 0,
+      "tn": 91,
+      "sensitivity": 1.0,
+      "specificity": 0.8198,
+      "ppv": 0.4118
+     }
+    },
+    "age:<40": {
+     "n": 84,
+     "positives": 10,
+     "auc": 0.9365,
+     "auc_ci95": [
+      0.8891,
+      0.9781
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 84,
+      "positives": 10,
+      "tp": 9,
+      "fp": 18,
+      "fn": 1,
+      "tn": 56,
+      "sensitivity": 0.9,
+      "specificity": 0.7568,
+      "ppv": 0.3333
+     }
+    },
+    "age:40-59": {
+     "n": 86,
+     "positives": 10,
+     "auc": 0.8803,
+     "auc_ci95": [
+      0.79,
+      0.9726
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 86,
+      "positives": 10,
+      "tp": 8,
+      "fp": 15,
+      "fn": 2,
+      "tn": 61,
+      "sensitivity": 0.8,
+      "specificity": 0.8026,
+      "ppv": 0.3478
+     }
+    },
+    "age:60-74": {
+     "n": 62,
+     "positives": 3,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 62,
+      "positives": 3,
+      "tp": 3,
+      "fp": 15,
+      "fn": 0,
+      "tn": 44,
+      "sensitivity": 1.0,
+      "specificity": 0.7458,
+      "ppv": 0.1667
+     }
+    },
+    "age:75+": {
+     "n": 68,
+     "positives": 6,
+     "auc": 0.9785,
+     "auc_ci95": [
+      0.9474,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 68,
+      "positives": 6,
+      "tp": 6,
+      "fp": 10,
+      "fn": 0,
+      "tn": 52,
+      "sensitivity": 1.0,
+      "specificity": 0.8387,
+      "ppv": 0.375
+     }
+    }
+   }
+  },
+  {
+   "code": "ISC_",
+   "name": "Non-specific ischaemic",
+   "train_positives": 40,
+   "groups": {
+    "all": {
+     "n": 300,
+     "positives": 6,
+     "auc": 0.9195,
+     "auc_ci95": [
+      0.732,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 175,
+     "positives": 5,
+     "auc": 0.9741,
+     "auc_ci95": [
+      0.9602,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 125,
+     "positives": 1,
+     "auc": 0.621,
+     "auc_ci95": [
+      0.5726,
+      0.6488
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 84,
+     "positives": 2,
+     "auc": 0.7866,
+     "auc_ci95": [
+      0.5748,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 86,
+     "positives": 1,
+     "auc": 0.9882,
+     "auc_ci95": [
+      0.9693,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 62,
+     "positives": 2,
+     "auc": 0.9583,
+     "auc_ci95": [
+      0.9028,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 68,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "NORM",
+   "name": "Normal ECG",
+   "train_positives": 7000,
+   "groups": {
+    "all": {
+     "n": 300,
+     "positives": 122,
+     "auc": 0.9767,
+     "auc_ci95": [
+      0.9631,
+      0.9913
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 300,
+      "positives": 122,
+      "tp": 115,
+      "fp": 17,
+      "fn": 7,
+      "tn": 161,
+      "sensitivity": 0.9426,
+      "specificity": 0.9045,
+      "ppv": 0.8712
+     }
+    },
+    "sex:female": {
+     "n": 175,
+     "positives": 72,
+     "auc": 0.9791,
+     "auc_ci95": [
+      0.9631,
+      0.9929
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 175,
+      "positives": 72,
+      "tp": 67,
+      "fp": 12,
+      "fn": 5,
+      "tn": 91,
+      "sensitivity": 0.9306,
+      "specificity": 0.8835,
+      "ppv": 0.8481
+     }
+    },
+    "sex:male": {
+     "n": 125,
+     "positives": 50,
+     "auc": 0.9755,
+     "auc_ci95": [
+      0.9601,
+      0.9989
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 125,
+      "positives": 50,
+      "tp": 48,
+      "fp": 5,
+      "fn": 2,
+      "tn": 70,
+      "sensitivity": 0.96,
+      "specificity": 0.9333,
+      "ppv": 0.9057
+     }
+    },
+    "age:<40": {
+     "n": 84,
+     "positives": 40,
+     "auc": 0.9818,
+     "auc_ci95": [
+      0.9554,
+      0.9912
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 84,
+      "positives": 40,
+      "tp": 37,
+      "fp": 5,
+      "fn": 3,
+      "tn": 39,
+      "sensitivity": 0.925,
+      "specificity": 0.8864,
+      "ppv": 0.881
+     }
+    },
+    "age:40-59": {
+     "n": 86,
+     "positives": 32,
+     "auc": 0.9612,
+     "auc_ci95": [
+      0.9183,
+      0.9926
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 86,
+      "positives": 32,
+      "tp": 29,
+      "fp": 7,
+      "fn": 3,
+      "tn": 47,
+      "sensitivity": 0.9062,
+      "specificity": 0.8704,
+      "ppv": 0.8056
+     }
+    },
+    "age:60-74": {
+     "n": 62,
+     "positives": 20,
+     "auc": 0.9821,
+     "auc_ci95": [
+      0.9644,
+      0.9984
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 62,
+      "positives": 20,
+      "tp": 19,
+      "fp": 3,
+      "fn": 1,
+      "tn": 39,
+      "sensitivity": 0.95,
+      "specificity": 0.9286,
+      "ppv": 0.8636
+     }
+    },
+    "age:75+": {
+     "n": 68,
+     "positives": 30,
+     "auc": 0.9912,
+     "auc_ci95": [
+      0.9729,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 68,
+      "positives": 30,
+      "tp": 30,
+      "fp": 2,
+      "fn": 0,
+      "tn": 36,
+      "sensitivity": 1.0,
+      "specificity": 0.9474,
+      "ppv": 0.9375
+     }
+    }
+   }
+  }
+ ],
+ "macro": {
+  "all": {
+   "n": 300,
+   "answered": 300,
+   "statements": 2,
+   "macro_auc": 0.9558,
+   "ci95": [
+    0.9355,
+    0.9747
+   ],
+   "light_macro_auc": 0.9558,
+   "light_ci95": [
+    0.9355,
+    0.9747
+   ]
+  },
+  "sex:female": {
+   "n": 175,
+   "answered": 175,
+   "statements": 2,
+   "macro_auc": 0.9358,
+   "ci95": [
+    0.8965,
+    0.9631
+   ],
+   "light_macro_auc": 0.9358,
+   "light_ci95": [
+    0.8965,
+    0.9631
+   ]
+  },
+  "sex:male": {
+   "n": 125,
+   "answered": 125,
+   "statements": 2,
+   "macro_auc": 0.9752,
+   "ci95": [
+    0.9553,
+    0.9913
+   ],
+   "light_macro_auc": 0.9752,
+   "light_ci95": [
+    0.9553,
+    0.9913
+   ]
+  },
+  "age:<40": {
+   "n": 84,
+   "answered": 84,
+   "statements": 2,
+   "macro_auc": 0.9592,
+   "ci95": [
+    0.9334,
+    0.9813
+   ],
+   "light_macro_auc": 0.9592,
+   "light_ci95": [
+    0.9334,
+    0.9813
+   ]
+  },
+  "age:40-59": {
+   "n": 86,
+   "answered": 86,
+   "statements": 2,
+   "macro_auc": 0.9207,
+   "ci95": [
+    0.879,
+    0.9694
+   ],
+   "light_macro_auc": 0.9207,
+   "light_ci95": [
+    0.879,
+    0.9694
+   ]
+  },
+  "age:60-74": {
+   "n": 62,
+   "answered": 62,
+   "statements": 1,
+   "macro_auc": 0.9821,
+   "ci95": [
+    0.9644,
+    0.9984
+   ],
+   "light_macro_auc": 0.9821,
+   "light_ci95": [
+    0.9644,
+    0.9984
+   ]
+  },
+  "age:75+": {
+   "n": 68,
+   "answered": 68,
+   "statements": 1,
+   "macro_auc": 0.9912,
+   "ci95": [
+    0.9729,
+    1.0
+   ],
+   "light_macro_auc": 0.9912,
+   "light_ci95": [
+    0.9729,
+    1.0
+   ]
+  }
+ },
+ "common": {
+  "sex": {
+   "statements": [
+    "1AVB",
+    "NORM"
+   ],
+   "by_group": {
+    "sex:female": {
+     "n": 175,
+     "statements": 2,
+     "macro_auc": 0.9358,
+     "ci95": [
+      0.8965,
+      0.9631
+     ]
+    },
+    "sex:male": {
+     "n": 125,
+     "statements": 2,
+     "macro_auc": 0.9752,
+     "ci95": [
+      0.9553,
+      0.9913
+     ]
+    }
+   },
+   "female_minus_male": {
+    "difference": -0.0394,
+    "ci95": [
+     -0.0763,
+     0.002
+    ],
+    "n_female": 175,
+    "n_male": 125
+   }
+  },
+  "age": {
+   "statements": [
+    "NORM"
+   ],
+   "by_group": {
+    "age:<40": {
+     "n": 84,
+     "statements": 1,
+     "macro_auc": 0.9818,
+     "ci95": [
+      0.9554,
+      0.9912
+     ]
+    },
+    "age:40-59": {
+     "n": 86,
+     "statements": 1,
+     "macro_auc": 0.9612,
+     "ci95": [
+      0.9183,
+      0.9926
+     ]
+    },
+    "age:60-74": {
+     "n": 62,
+     "statements": 1,
+     "macro_auc": 0.9821,
+     "ci95": [
+      0.9644,
+      0.9984
+     ]
+    },
+    "age:75+": {
+     "n": 68,
+     "statements": 1,
+     "macro_auc": 0.9912,
+     "ci95": [
+      0.9729,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "calibration": {
+  "CD": {
+   "statements": [
+    "1AVB"
+   ],
+   "pairs": 300,
+   "positives": 29,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 123,
+     "mean_predicted": 0.0402,
+     "observed": 0.0
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 60,
+     "mean_predicted": 0.1426,
+     "observed": 0.0333
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 33,
+     "mean_predicted": 0.2522,
+     "observed": 0.0303
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 21,
+     "mean_predicted": 0.342,
+     "observed": 0.0476
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 13,
+     "mean_predicted": 0.4594,
+     "observed": 0.1538
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 14,
+     "mean_predicted": 0.5597,
+     "observed": 0.2857
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 10,
+     "mean_predicted": 0.6404,
+     "observed": 0.1
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 6,
+     "mean_predicted": 0.7422,
+     "observed": 0.1667
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 5,
+     "mean_predicted": 0.8616,
+     "observed": 0.6
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 15,
+     "mean_predicted": 0.9478,
+     "observed": 0.9333
+    }
+   ]
+  },
+  "NORM": {
+   "statements": [
+    "NORM"
+   ],
+   "pairs": 300,
+   "positives": 122,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 62,
+     "mean_predicted": 0.0455,
+     "observed": 0.0
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 51,
+     "mean_predicted": 0.1508,
+     "observed": 0.0196
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 20,
+     "mean_predicted": 0.2526,
+     "observed": 0.0
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 18,
+     "mean_predicted": 0.3467,
+     "observed": 0.1111
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 17,
+     "mean_predicted": 0.4472,
+     "observed": 0.2353
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 18,
+     "mean_predicted": 0.5584,
+     "observed": 0.5556
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 12,
+     "mean_predicted": 0.6561,
+     "observed": 0.6667
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 18,
+     "mean_predicted": 0.7599,
+     "observed": 0.8889
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 22,
+     "mean_predicted": 0.8462,
+     "observed": 0.8636
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 62,
+     "mean_predicted": 0.9524,
+     "observed": 1.0
+    }
+   ]
+  },
+  "STTC": {
+   "statements": [
+    "ISC_"
+   ],
+   "pairs": 300,
+   "positives": 6,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 146,
+     "mean_predicted": 0.0448,
+     "observed": 0.0
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 58,
+     "mean_predicted": 0.1463,
+     "observed": 0.0172
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 38,
+     "mean_predicted": 0.242,
+     "observed": 0.0
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 22,
+     "mean_predicted": 0.3542,
+     "observed": 0.0455
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 15,
+     "mean_predicted": 0.4441,
+     "observed": 0.0
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 4,
+     "mean_predicted": 0.5537,
+     "observed": 0.0
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 3,
+     "mean_predicted": 0.644,
+     "observed": 0.0
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 7,
+     "mean_predicted": 0.7704,
+     "observed": 0.0
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 5,
+     "mean_predicted": 0.8509,
+     "observed": 0.4
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 2,
+     "mean_predicted": 0.9442,
+     "observed": 1.0
+    }
+   ]
+  }
+ }
+}

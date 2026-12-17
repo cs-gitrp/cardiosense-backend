@@ -12,6 +12,9 @@ Endpoints so far:
   GET  /v1/clinical/form           Clinical Risk Lab: the fields, their accepted values, and which ones the model uses
   POST /v1/clinical/predict        a heart-disease risk estimate from clinical details (JSON object of fields)
   GET  /v1/clinical/model          its model card (how it was validated, what it cannot do)
+  GET  /v1/evidence/subgroups      every finding's fold-10 numbers by sex and age band, with intervals and n
+  GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
+  GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.
 """
@@ -31,6 +34,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import Diagnoser, Registry
@@ -131,6 +135,37 @@ def analyze(ecg: ECG) -> dict:
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
+# evidence files built by ml/cardiosense_ml/evidence (subgroups.json, failures.json, map/meta.json); the map's binary
+# assets are hosted by the website as static files, not served here
+EVIDENCE_DIR = Path(os.environ.get("CARDIOSENSE_EVIDENCE",
+                                   Path(__file__).resolve().parents[1] / "ml" / "results" / "evidence"))
+_CODE_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")
+
+
+@lru_cache(maxsize=8)
+def _evidence(name: str) -> dict:
+    """An evidence file, loaded once. KeyError if this server does not have it."""
+    f = EVIDENCE_DIR / name
+    if not f.exists():
+        raise KeyError(name)
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def _evidence_or_503(name: str) -> dict:
+    try:
+        return _evidence(name)
+    except KeyError:
+        raise HTTPException(503, "The evidence data is not available on this server.") from None
+
+
+def _finding(code: str, known) -> str:
+    """The statement code as stored (codes are case-insensitive in the URL); 404 if unknown."""
+    if not code or len(code) > 12 or not set(code) <= _CODE_CHARS:
+        raise HTTPException(404, "No such finding.")
+    for c in known:
+        if c.upper() == code.upper():
+            return c
+    raise HTTPException(404, "No such finding.")
 
 
 @lru_cache(maxsize=1)
@@ -225,8 +260,8 @@ def create_app() -> FastAPI:
     async def _input_error(_: Request, exc: ECGInputError):
         return JSONResponse(status_code=422, content={"error": str(exc)})
 
-    @app.exception_handler(HTTPException)
-    async def _http_error(_: Request, exc: HTTPException):
+    @app.exception_handler(StarletteHTTPException)  # also the router's own 404/405, not only ours
+    async def _http_error(_: Request, exc: StarletteHTTPException):
         return JSONResponse(status_code=exc.status_code, content={"error": str(exc.detail)},
                             headers=getattr(exc, "headers", None))
 
@@ -314,6 +349,32 @@ def create_app() -> FastAPI:
             raise HTTPException(503, "The clinical model is not loaded on this server.")
         return {"model_card_markdown": card.read_text(encoding="utf-8"), "features_used": m["features_used"],
                 "training_rows": m["training_rows"], "threshold": m.get("threshold")}
+
+    @app.get("/v1/evidence/subgroups")
+    def evidence_subgroups(code: str | None = None):
+        s = _evidence_or_503("subgroups.json")
+        if code is None:
+            return s
+        c = _finding(code, [st["code"] for st in s["statements"]])
+        return {**s, "statements": [st for st in s["statements"] if st["code"] == c]}
+
+    @app.get("/v1/failures")
+    def failures_index():
+        f = _evidence_or_503("failures.json")
+        head = {k: v for k, v in f.items() if k != "statements"}
+        return {**head, "statements": [{k: e[k] for k in ("code", "name", "positives", "no_test_positives",
+                                                           "has_calls", "counts", "rates")}
+                                       for e in f["statements"].values()]}
+
+    @app.get("/v1/failures/{code}")
+    def failures(code: str):
+        f = _evidence_or_503("failures.json")
+        c = _finding(code, f["statements"])
+        return {**{k: v for k, v in f.items() if k != "statements"}, **f["statements"][c]}
+
+    @app.get("/v1/map/meta")
+    def map_meta():
+        return _evidence_or_503("map/meta.json")
 
     @app.post("/v1/ecg/inspect")
     async def inspect_upload(request: Request, files: list[UploadFile] = File(...),
