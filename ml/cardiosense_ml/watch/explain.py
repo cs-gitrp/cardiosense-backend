@@ -287,7 +287,9 @@ def explain(vendor: str, label: str | None, kind: str, version: str | None, seco
     fired.sort(key=lambda f: (f["strength"] != "explains", priority.index(f["id"])))
     cannot = ["a pacemaker or implantable defibrillator (Apple lists both as causes)",
               "rhythm problems the watch app is not designed to recognise, beyond extra beats",
-              "how the watch's own algorithm weighed the signal (it is not published)"]
+              "how the watch's own algorithm weighed the signal (it is not published)",
+              "every atrial extra beat: our beat classifier finds about 1 in 5 of them on MIT-BIH and 2 in 3 on "
+              "INCART lead I (FINDINGS, 17 Dec 2026), so a count of zero does not rule them out"]
     applies = kind in NEEDS_EXPLAINING
     if applies:
         if fired:
