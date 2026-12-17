@@ -12,6 +12,7 @@ No conversation is stored: the browser sends the messages each time.
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 
@@ -23,7 +24,7 @@ from .providers import Router, RouterError
 
 LENSES = ("me", "learner", "clinician")
 MAX_MESSAGES = 20
-MAX_CHARS = 1000
+MAX_CHARS = 2000  # the API's own limit: nothing a person typed is cut before the red-flag check
 HISTORY_FOR_MODEL = 6
 MARK = "⁣"  # invisible separator around citation keys while sentences are assembled
 
@@ -46,6 +47,7 @@ NO_DATA = (r"(?:my|mera|meri|mere)\s+(?:\w+\s+)?(?:cholesterol|ejection fraction
 SYMPTOM_STATE = (r"symptom|palpitat|dizz|chakkar|ghabrahat|tired|thakan|breath|pain|dard|feel (?:fine|ok|good|normal)|"
                  r"theek hoon|thik hoon|thik hu|theek hu|kabhi.?kabhi|sometimes|never|no symptoms|koi symptom|right now|abhi ho")
 YES_NOW = r"^(?:yes|yeah|yep|haan|han|ha|ji)?[\s,]*(?:right now|now|abhi|abhi ho raha|happening now|yes,? right now|haan,? abhi)"
+NOT_NOW = r"now and then|not now|not at the moment|not right now|abhi nahi|abhi nhi|kabhi|sometimes|occasionally"
 
 
 @dataclass
@@ -145,52 +147,71 @@ def _sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
 
-POSSESSIVE = r"\b(?:your|you|aapka|aapki|aapke|apka|apki|apke|mera|meri|mere|is reading|this reading)\b"
 MEASURE_RX = {k: re.compile(p, re.I) for k, p in MEASURE_WORDS}
+NUMBER_WORDS = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+                          r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+                          r"hundred|thousand|sau|hazaar|pachas|saath|assi|nabbe)\b[\w\s-]{0,25}?\b(?:ms|milliseconds?|"
+                          r"bpm|beats|degrees?|seconds?|percent|mv|millivolts?)\b", re.I)
 
 
 def misbound_numbers(text: str, sh: factsheet.FactSheet) -> list[str]:
-    """A number placed next to one of the person's measurements must be that measurement (or its usual range):
-    "your heart rate is 50" fails even though 50 appears in a cited text about slow rhythms."""
+    """In a sentence that names one of the person's measurements, every number must belong to a measurement named in
+    that sentence (its value, usual range or uncertainty), or be a probability / AUC: "your QRS is 200 ms" fails
+    although 200 is the top of the usual PR range, and "heart rate 50" fails although 50 is in a cited text."""
     bad = []
+    extra: set[float] = {float(factsheet.EMERGENCY_NUMBER), 12.0, 0.0, 1.0}
+    for k, v in sh.slots.items():  # probabilities, test AUCs and cut-offs may share the sentence
+        label = sh.cites[k].get("label", "")
+        if k.startswith("n") and (v.endswith("%") or "AUC" in label or "cut-off" in label):
+            for n in NUM.finditer(v):
+                extra.add(float(n.group(0)))
     for s in _sentences(text):
-        if not re.search(POSSESSIVE, s, re.I):
+        if _quoted(s, sh):
             continue
         keys = [k for k, rx in MEASURE_RX.items() if rx.search(s) and k in sh.measurements]
+        if "qtc_bazett" in keys:
+            keys += [k for k in ("qtc_fridericia",) if k in sh.measurements]
         if not keys:
             continue
-        ok: set[float] = {float(factsheet.EMERGENCY_NUMBER), 12.0, 0.0, 1.0}
-        for m in sh.measurements.values():  # any of the person's own measurements, with usual ranges and uncertainty
+        ok = set(extra)
+        for k in keys:
+            m = sh.measurements[k]
             ok.add(m["value"])
             if m.get("uncertainty") is not None:
                 ok.add(round(m["uncertainty"]))
             for n in NUM.finditer(f"{m['usual'] or ''} {m['shown']}"):
                 ok.add(float(n.group(0)))
-        for k, v in sh.slots.items():  # probabilities and test AUCs may share the sentence
-            label = sh.cites[k].get("label", "")
-            if k.startswith("n") and (v.endswith("%") or "AUC" in label or "cut-off" in label):
-                for n in NUM.finditer(v):
-                    ok.add(float(n.group(0)))
+            if k.startswith("qtc"):
+                ok |= {450.0, 460.0}  # the QTc limits for men and women
         bad += unknown_numbers(s, ok)
     return bad
 
 
-CALL_WORDS = [("unlikely", r"\bunlikely\b"), ("can't tell", r"can'?t tell|cannot tell|couldn'?t tell|not sure|unsure|pata nahi"),
-              ("likely", r"(?<!un)\blikely\b")]
+# words that state a call; negated forms ("not likely", "ruled out", "absent") count as "unlikely"
+CALL_WORDS = [
+    ("unlikely", r"\bunlikely\b|\bnot (?:\w+ )?likely\b|isn'?t (?:\w+ )?likely|ruled out|\babsent\b|not present|no sign|"
+                 r"\bnahi (?:hai|h)\b|nahi dikha|nahi mila"),
+    ("can't tell", r"can'?t tell|cannot tell|couldn'?t tell|can not tell|not sure|unsure|pata nahi|uncertain"),
+    ("likely", r"(?<!un)(?<!not )(?<!not very )\blikely\b|\bpresent\b|\bconfirmed\b|\bshows? (?:a |an )?clear"),
+]
 
 
 def wrong_calls(text: str, sh: factsheet.FactSheet) -> list[str]:
-    """Sentences that name exactly one finding of the reading with a call word that is not its call."""
-    names = sh.finding_names()
+    """Sentences that state a call for the reading's findings (named in full or by an everyday alias) that none of
+    the named findings has: "Complete right bundle branch block is not likely here" when the reading says likely."""
     out = []
     for s in _sentences(text):
         low = s.lower()
-        hit = [c for n, c in names.items() if n in low]
-        if len(hit) != 1:
+        hit = [c for c in library.mentioned_codes(s) if c in sh.statements]
+        hit += [c for n, c in sh.finding_names().items() if n in low and c not in hit]
+        if not hit:
             continue
         said = {call for call, rx in CALL_WORDS if re.search(rx, low)}
-        if said and sh.statements[hit[0]].call not in said:
-            out.append(f"{sh.statements[hit[0]].name}: said {sorted(said)}, reading says {sh.statements[hit[0]].call}")
+        if "unlikely" in said and re.search(r"\bnot (?:\w+ )?likely|isn'?t (?:\w+ )?likely", low):
+            said.discard("likely")
+        calls = {sh.statements[c].call for c in hit}
+        if said and not (said & calls):
+            out.append(f"{', '.join(sh.statements[c].name for c in hit)}: said {sorted(said)}, reading says {sorted(map(str, calls))}")
     return out
 
 
@@ -207,6 +228,8 @@ def validate(raw: str, sh: factsheet.FactSheet, lang: str, required: list[str]) 
     nums = unknown_numbers(plain, sh.numbers)
     if nums:
         reasons.append(f"numbers not in the facts: {', '.join(nums[:5])}")
+    if any(NUMBER_WORDS.search(x) and not _quoted(x, sh) for x in _sentences(plain)):
+        reasons.append("a number written in words")
     bound = misbound_numbers(plain, sh)
     if bound:
         reasons.append(f"numbers attached to the wrong measurement: {', '.join(bound[:5])}")
@@ -294,7 +317,19 @@ def _add_chunk(sh: factsheet.FactSheet, chunk: retrieval.Chunk) -> str:
             return k
     k = sh.add("r", "", {**chunk.cite, "_chunk": chunk.id})
     sh.allow_text(chunk.numbers_text)
+    sh.quotes.append(_squash(chunk.numbers_text))
     return k
+
+
+def _squash(t: str) -> str:
+    return re.sub(r"\s+", " ", t.lower()).strip()
+
+
+def _quoted(sentence: str, sh: factsheet.FactSheet) -> bool:
+    """A sentence copied word for word from a cited text (the library, a habit, the glossary): its numbers are the
+    text's, not claims about the person."""
+    s = _squash(sentence)
+    return len(s) > 20 and any(s in q for q in sh.quotes)
 
 
 def _chunk(cid: str) -> retrieval.Chunk | None:
@@ -383,9 +418,27 @@ def needs_follow_up(question: str, sh: factsheet.FactSheet, history: list[dict])
 
 # ---- the guide ---------------------------------------------------------------------------------------------------
 
+log = logging.getLogger("cardiosense.guide")
+LAST_RESORT = {"en": "I can't show this answer safely. Your reading page has the findings and measurements, and a doctor "
+                     "can go through them with you.",
+               "hinglish": "Main yeh jawab safely nahi dikha sakta. Aapki reading ke page par findings aur measurements "
+                           "hain, aur doctor unhe aapke saath dekh sakte hain."}
+
+
+def checked(raw: str, sh: factsheet.FactSheet, lang: str) -> tuple[str, list[dict]]:
+    """A template's text after the same checks a model's answer passes. Templates are built from facts and tested
+    to pass; if one ever does not, the person gets a short summary instead, then a fixed sentence, never the text."""
+    for text in (raw, templates.summary(sh, lang, short=True)):
+        reasons, _, marked, cites = validate(text, sh, lang, [])
+        reasons = [r for r in reasons if not r.startswith("wrong language")]
+        if not reasons:
+            return marked, cites
+        log.error("guide template failed its checks: %s", reasons)
+    return LAST_RESORT[lang], []
+
+
 def _finish(ans: Answer, raw: str, sh: factsheet.FactSheet) -> Answer:
-    _, marked, _, cites = render(raw, sh)
-    ans.text, ans.citations = marked, cites
+    ans.text, ans.citations = checked(raw, sh, ans.language)
     return ans
 
 
@@ -413,7 +466,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     # 1. red flags, before anything else
     rf = redflags.check(last)
     if rf is None and prev_assistant.startswith(tuple(templates.FOLLOW_UPS["symptoms"][x][0][:40] for x in ("en", "hinglish"))) \
-            and re.search(YES_NOW, last.strip().lower()):
+            and re.search(YES_NOW, last.strip().lower()) and not re.search(NOT_NOW, last.lower()):
         rf = redflags.RedFlag("symptoms_now", last[:40])
     if rf:
         return Answer("emergency", redflags.EMERGENCY[lang], lang, detected, chips=[redflags.SAFE_CHIP[lang]],
@@ -431,7 +484,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     codes = [c for c in codes_all if c in sh.statements]
 
     # 2. policy
-    kind = policy.classify(last)
+    kind = policy.classify(last) or (policy.classify(question) if question != last else None)
     wrong_claims = []
     for fld, value in policy.number_claims(last):
         key = {"qtc": "qtc_bazett", "heart rate": "heart_rate", "rate": "heart_rate", "pulse": "heart_rate",
@@ -494,8 +547,8 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     starters = templates.starters(sh, lang)
 
     if router is None or not router.configured:
-        raw = templates.w(lang, "not_configured") + " " + templated(sh, question, lang, lens, codes, bool(tapped))
-        reasons, _, marked, cites = validate(raw, sh, lang, [])
+        marked, cites = checked(templated(sh, question, lang, lens, codes, bool(tapped)), sh, lang)
+        marked = templates.w(lang, "not_configured") + " " + marked
         return Answer("answer", marked, lang, detected, citations=cites, chips=starters,
                       flags=_flags(fallback_used=True, not_configured=True))
 
@@ -516,7 +569,6 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
             return Answer("answer", marked, lang, detected, citations=cites, chips=starters, flags=_flags(),
                           provider=used, rejected=rejected)
         rejected.append(reasons)
-    raw = templated(sh, question, lang, lens, codes, bool(tapped))
-    reasons, _, marked, cites = validate(raw, sh, lang, [])
+    marked, cites = checked(templated(sh, question, lang, lens, codes, bool(tapped)), sh, lang)
     return Answer("answer", marked, lang, detected, citations=cites, chips=starters, flags=_flags(fallback_used=True),
                   provider=used, rejected=rejected)

@@ -114,15 +114,20 @@ class _HTTP:
             raise ProviderError(provider, model, "timeout") from None
         except httpx.HTTPError as e:
             raise ProviderError(provider, model, "network", detail=type(e).__name__) from None
+        except (UnicodeError, ValueError, TypeError) as e:  # e.g. a key pasted with a smart quote: never echo it
+            raise ProviderError(provider, model, "auth", detail=type(e).__name__) from None
         finally:
             if self.client is None:
                 c.close()
         if r.status_code != 200:
             raise _classify(provider, model, r)
         try:
-            return r.json(), r.headers
+            data = r.json()
         except ValueError:
             raise ProviderError(provider, model, "server", r.status_code, "response was not JSON") from None
+        if not isinstance(data, dict):
+            raise ProviderError(provider, model, "server", r.status_code, "response was not a JSON object")
+        return data, r.headers
 
 
 @dataclass
@@ -145,6 +150,8 @@ class GroqProvider:
             text = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError):
             raise ProviderError(self.name, self.model, "empty") from None
+        if not isinstance(text, str):
+            raise ProviderError(self.name, self.model, "empty")
         if not text.strip():
             raise ProviderError(self.name, self.model, "empty")
         return Completion(text, self.name, self.model, int((data.get("usage") or {}).get("total_tokens") or 0),
@@ -170,11 +177,13 @@ class GeminiProvider:
         data, _ = self.http.post(self.name, self.model, GEMINI_URL.format(model=self.model),
                                  {"x-goog-api-key": self.key, "Content-Type": "application/json"}, body)
         cands = data.get("candidates") or []
-        if not cands:
+        if not isinstance(cands, list) or not cands or not isinstance(cands[0], dict):
             raise ProviderError(self.name, self.model, "blocked",
                                 detail=str((data.get("promptFeedback") or {}).get("blockReason") or ""))
-        parts = ((cands[0].get("content") or {}).get("parts") or [])
-        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        content = cands[0].get("content") if isinstance(cands[0].get("content"), dict) else {}
+        parts = content.get("parts") if isinstance(content.get("parts"), list) else []
+        text = "".join(p["text"] for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str)
+                       and not p.get("thought"))
         if not text.strip():
             raise ProviderError(self.name, self.model, "blocked" if cands[0].get("finishReason") == "SAFETY" else "empty")
         return Completion(text, self.name, self.model, int((data.get("usageMetadata") or {}).get("totalTokenCount") or 0),
@@ -233,6 +242,10 @@ class Router:
                     if not e.retryable or attempt == self.retries:
                         break
                     self.sleep(self.backoff_s * (attempt + 1))
+                    continue
+                except Exception as e:  # a provider bug must never become a 500: treat it as that provider failing
+                    errors.append(ProviderError(p.name, p.model, "server", detail=type(e).__name__))
+                    break
         raise RouterError(errors)
 
 

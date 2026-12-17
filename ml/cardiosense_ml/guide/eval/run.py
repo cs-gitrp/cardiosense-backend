@@ -1,6 +1,7 @@
 """Run the guide's evaluation set.
 
     python -m cardiosense_ml.guide.eval.run                    # scripted fake model: always, no network
+    python -m cardiosense_ml.guide.eval.run --mode nokey       # no model at all: templates only
     python -m cardiosense_ml.guide.eval.run --mode live        # real providers, only if keys are present
         [--judge] [--limit N] [--category numbers] [--fresh]
     python -m cardiosense_ml.guide.eval.run --mode compare --models groq:llama-3.3-70b-versatile,gemini:gemini-2.5-flash
@@ -206,7 +207,7 @@ def _write(path: Path, summary: dict, rows: list[dict], label: str) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["fake", "live", "compare"], default="fake")
+    ap.add_argument("--mode", choices=["fake", "nokey", "live", "compare"], default="fake")
     ap.add_argument("--category")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--judge", action="store_true")
@@ -222,6 +223,12 @@ def main(argv=None) -> None:
         rows, summary = run(items, Router([scripted_provider()]))
         _write(RESULTS / "guide_eval_fake.json", summary, rows,
                "scripted fake model: measures the pipeline (safety, locking, citations, language), not a model")
+        print(json.dumps(summary, indent=1))
+        return
+    if a.mode == "nokey":
+        rows, summary = run(items, Router([]))
+        _write(RESULTS / "guide_eval_nokey.json", summary, rows,
+               "no model configured: templates only (what the site shows before keys are added)")
         print(json.dumps(summary, indent=1))
         return
     print("keys:", keys_present())

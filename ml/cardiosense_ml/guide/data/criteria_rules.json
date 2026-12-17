@@ -1,0 +1,256 @@
+{
+ "note": "Our own names and sources of the textbook rules (ml/cardiosense_ml/criteria.py), so the guide never shows rule text sent by a browser. Regenerate from any reading the API produced.",
+ "rules": {
+  "complete_rbbb": {
+   "name": "Complete right bundle branch block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "CRBBB"
+   ]
+  },
+  "incomplete_rbbb": {
+   "name": "Incomplete right bundle branch block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "IRBBB"
+   ]
+  },
+  "complete_lbbb": {
+   "name": "Complete left bundle branch block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "CLBBB"
+   ]
+  },
+  "incomplete_lbbb": {
+   "name": "Incomplete left bundle branch block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "ILBBB"
+   ]
+  },
+  "ivcd": {
+   "name": "Non-specific intraventricular conduction delay",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "IVCD"
+   ]
+  },
+  "lafb": {
+   "name": "Left anterior fascicular block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "LAFB"
+   ]
+  },
+  "lpfb": {
+   "name": "Left posterior fascicular block",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "LPFB"
+   ]
+  },
+  "left_axis_deviation": {
+   "name": "Left axis deviation",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "axis:LAD",
+    "axis:ALAD"
+   ]
+  },
+  "right_axis_deviation": {
+   "name": "Right axis deviation",
+   "source": "AHA/ACCF/HRS 2009, Part III (intraventricular conduction disturbances), Surawicz et al.",
+   "statements": [
+    "axis:RAD",
+    "axis:ARAD"
+   ]
+  },
+  "lvh_sokolow_lyon": {
+   "name": "Left ventricular hypertrophy (Sokolow-Lyon voltage)",
+   "source": "AHA/ACCF/HRS 2009, Part V (chamber hypertrophy), Hancock et al.",
+   "statements": [
+    "LVH",
+    "VCLVH"
+   ]
+  },
+  "lvh_cornell": {
+   "name": "Left ventricular hypertrophy (Cornell voltage)",
+   "source": "AHA/ACCF/HRS 2009, Part V (chamber hypertrophy), Hancock et al.",
+   "statements": [
+    "LVH",
+    "VCLVH"
+   ]
+  },
+  "lvh_voltage": {
+   "name": "Left ventricular hypertrophy (voltage, either criterion)",
+   "source": "AHA/ACCF/HRS 2009, Part V (chamber hypertrophy), Hancock et al.",
+   "statements": [
+    "LVH",
+    "VCLVH"
+   ]
+  },
+  "rvh": {
+   "name": "Right ventricular hypertrophy",
+   "source": "AHA/ACCF/HRS 2009, Part V (chamber hypertrophy), Hancock et al.",
+   "statements": [
+    "RVH"
+   ]
+  },
+  "low_voltage_limb": {
+   "name": "Low QRS voltage (limb leads)",
+   "source": "AHA/ACC/HRS 2007 Part II statement list (Mason et al.)",
+   "statements": [
+    "LVOLT"
+   ]
+  },
+  "low_voltage_chest": {
+   "name": "Low QRS voltage (chest leads)",
+   "source": "AHA/ACC/HRS 2007 Part II statement list (Mason et al.)",
+   "statements": [
+    "LVOLT"
+   ]
+  },
+  "short_pr": {
+   "name": "Short PR interval",
+   "source": "AHA/ACC/HRS 2007 Part II statement list (Mason et al.)",
+   "statements": []
+  },
+  "first_degree_av_block": {
+   "name": "First-degree AV block",
+   "source": "AHA/ACCF/HRS 2009",
+   "statements": [
+    "1AVB",
+    "LPR"
+   ]
+  },
+  "long_qtc": {
+   "name": "Prolonged QTc",
+   "source": "AHA/ACCF/HRS 2009, Part IV (ST segment, T and U waves, and the QT interval), Rautaharju et al.",
+   "statements": [
+    "LNGQT"
+   ]
+  },
+  "q_waves_inferior": {
+   "name": "Pathological Q waves, inferior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "IMI",
+    "ILMI",
+    "IPMI",
+    "IPLMI"
+   ]
+  },
+  "q_waves_anterior": {
+   "name": "Pathological Q waves, anterior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "AMI",
+    "ASMI",
+    "ALMI"
+   ]
+  },
+  "q_waves_lateral": {
+   "name": "Pathological Q waves, lateral leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "LMI",
+    "ALMI",
+    "ILMI",
+    "IPLMI"
+   ]
+  },
+  "q_waves_any": {
+   "name": "Pathological Q waves, any territory",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "QWAVE",
+    "IMI",
+    "ILMI",
+    "IPMI",
+    "IPLMI",
+    "AMI",
+    "ASMI",
+    "ALMI",
+    "LMI"
+   ]
+  },
+  "st_elevation_inferior": {
+   "name": "ST elevation, inferior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018) / AHA/ACCF/HRS 2009, Part VI (acute ischemia/infarction), Wagner et al.",
+   "statements": [
+    "INJIN",
+    "INJIL"
+   ]
+  },
+  "st_elevation_anterior": {
+   "name": "ST elevation, anterior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018) / AHA/ACCF/HRS 2009, Part VI (acute ischemia/infarction), Wagner et al.",
+   "statements": [
+    "INJAS",
+    "INJAL"
+   ]
+  },
+  "st_elevation_lateral": {
+   "name": "ST elevation, lateral leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018) / AHA/ACCF/HRS 2009, Part VI (acute ischemia/infarction), Wagner et al.",
+   "statements": [
+    "INJLA",
+    "INJAL",
+    "INJIL"
+   ]
+  },
+  "st_elevation_any": {
+   "name": "ST elevation, any territory",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018) / AHA/ACCF/HRS 2009, Part VI (acute ischemia/infarction), Wagner et al.",
+   "statements": [
+    "STE_",
+    "INJAS",
+    "INJAL",
+    "INJIN",
+    "INJIL",
+    "INJLA"
+   ]
+  },
+  "st_depression_inferior": {
+   "name": "ST depression, inferior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "ISCIN",
+    "ISCIL"
+   ]
+  },
+  "st_depression_anterior": {
+   "name": "ST depression, anterior leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "ISCAS",
+    "ISCAN",
+    "ISCAL"
+   ]
+  },
+  "st_depression_lateral": {
+   "name": "ST depression, lateral leads",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "ISCLA",
+    "ISCAL",
+    "ISCIL"
+   ]
+  },
+  "st_depression_any": {
+   "name": "ST depression, any territory",
+   "source": "Fourth Universal Definition of Myocardial Infarction (Thygesen et al., 2018)",
+   "statements": [
+    "STD_",
+    "ISC_",
+    "ISCAS",
+    "ISCAN",
+    "ISCAL",
+    "ISCIN",
+    "ISCIL",
+    "ISCLA"
+   ]
+  }
+ }
+}

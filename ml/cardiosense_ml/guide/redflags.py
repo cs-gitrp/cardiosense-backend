@@ -17,18 +17,20 @@ def _squeeze(text: str) -> str:
     t = text.lower().replace("’", "'")
     t = re.sub(r"([a-z])\1+", r"\1", t)
     t = t.replace("chh", "ch")
-    t = re.sub(r"[^\w'ऀ-ॿ]+", " ", t)
+    t = re.sub(r"[,.;:!?()]+", " | ", t)  # clause boundaries stay visible: a negation never reaches past them
+    t = re.sub(r"[^\w'|\u0900-\u097f]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     return f" {t} "
 
 
 IN = r"(?:me|mein|mai|men|m|mai|main|par|pe)?"
-PAIN = r"(?:pain\w*|pian|pn|hurt\w*|ache\w*|aching|tight\w*|presure|pressure|heavy|heavines|squez\w*|squeez\w*|burn\w*|dard|drd|dukh\w*|jalan|bhari\w*|dabav|dbav|dabaw|chubhan)"
+PAIN = r"(?:pain\w*|pian|discomfort|pn|hurt\w*|ache\w*|aching|tight\w*|presure|pressure|heavy|heavines|squez\w*|squeez\w*|burn\w*|dard|drd|dukh\w*|jalan|bhari\w*|dabav|dbav|dabaw|chubhan)"
 CHEST = r"(?:chest|chst|ches|chet|cheast|chesst)"
 SEENA = r"(?:sena|sene|seny|sine|sina|seina|chati|chatti|chaati|chhati|dil|heart|hart)"
 FAINT = (r"(?:faint\w*|fainted|pas+ed out|pas+ out|pasing out|black\s?out|blacked out|colaps\w*|unconscious\w*|"
          r"behos\w*|behosh\w*|bahosh\w*|behoshi|beho?shi|gir gay\w*|gir pad\w*|gir gya|hosh (?:nahi|nhi|kho)\w*)")
-BREATH = (r"(?:(?:can'?t|cant|cannot|unable to|not able to|dificult\w*|dificulty|trouble|hard to|strugl\w* to|strugling)"
+BREATH = (r"(?:breath\w* (?:dificult\w*|problem\w*|trouble|isue\w*)|(?:sans|sas|swas|shwas) (?:ruk|rok|band)\w*|"
+          r"(?:can'?t|cant|cannot|can not|unable to|not able to|dificult\w*|dificulty|trouble|hard to|strugl\w* to|strugling)"
           r"\s+(?:\w+\s+)?breath\w*|short\w* of breath|breathles\w*|out of breath|gasping|choking|"
           r"(?:sans|sas|swas|shwas|sanse)\s+(?:\w+\s+)?(?:nahi|nhi|nai|ni|na)\s+(?:a|aa|aa?y|le|l)\w*|"
           r"(?:sans|sas|swas|shwas)\s+(?:fo|fu|pho|phu)l\w*|"
@@ -41,19 +43,23 @@ ATTACK_NOW = (r"(?:having an? (?:heart )?atack|heart atack (?:ho raha|ho rha|ho 
 
 PATTERNS = [
     ("chest_pain", re.compile(rf"{CHEST}\s+(?:\w+\s+)?{PAIN}|{PAIN}\s+(?:in|on|at)\s+(?:my\s+|the\s+)?{CHEST}|"
-                              rf"(?<=\s){SEENA}\s+{IN}\s*(?:\w+\s+)?{PAIN}|(?<=\s)angina(?=\s)|"
+                              rf"(?<=\s){SEENA}\s+{IN}\s*(?:\w+\s+){{0,2}}{PAIN}|"
+                              rf"(?:{PAIN})\s+(?:\w+\s+){{0,4}}(?:left arm|jaw|jabde)|(?:left arm|jaw) (?:and|or|aur) (?:jaw|left arm|neck)|"
+                              rf"(?<=\s)cp(?=\s+(?:since|from|ho|hai|h|for|and|with|aur|\|))|"
                               rf"(?<=\s)(?:dard|drd|dukh|pain|jalan)\s+(?:\w+\s+){{0,3}}(?:sena|sene|seny|sine|sina|chati|chest)(?=\s)")),
     ("fainting", re.compile(rf"(?<=\s){FAINT}")),
     ("breathless", re.compile(BREATH)),
     ("heart_attack_now", re.compile(ATTACK_NOW)),
 ]
 DEVANAGARI = [
-    ("chest_pain", re.compile(r"(?:सीन|सिन|छाती|दिल)\S*\s*(?:में|मे)?\s*(?:दर्द|दबाव|जलन|भारीपन)")),
-    ("fainting", re.compile(r"बेहोश|होश\s*(?:खो|नहीं)")),
-    ("breathless", re.compile(r"(?:सांस|साँस|श्वास)\S*\s*(?:नहीं|नही|फूल|लेने\s*में\s*(?:दिक्कत|तकलीफ))")),
+    ("chest_pain", re.compile(r"(?:सीन|सिन|छाती|दिल)\S*\s*(?:में|मे)?\s*(?:\S+\s+){0,2}(?:दर्द|दबाव|जलन|भारीपन)")),
+    ("fainting", re.compile(r"बेहोश|होश\s*(?:खो|नहीं)|गिर\s*(?:गया|गई|गयी|पड़ा|पड़ी)")),
+    ("breathless", re.compile(r"(?:सांस|साँस|श्वास)\S*\s*(?:नहीं|नही|फूल|रुक|लेने\s*में\s*(?:दिक्कत|तकलीफ))")),
 ]
+# a negation counts only right before the symptom, with at most filler words between ("I don't have any chest
+# pain"), never across a clause ("no fever, but chest pain now", "without warning I passed out")
 NEG_BEFORE = re.compile(r"(?:^|\s)(?:no|not|never|without|dont|don't|do not|didn't|did not|haven't|have not|zero|koi)\s+"
-                        r"(?:\w+\s+){0,2}$")
+                        r"(?:(?:any|a|the|have|having|had|get|getting|got|felt|feel|feeling|real|ever|experienced)\s+){0,2}$")
 # "dard nahi hai" negates; "dard nahi ja raha" (won't go away) does not
 NEG_AFTER = re.compile(r"^\s*(?:\w+\s+)?(?:nahi|nhi|nai|ni|nahin|na)(?!\s+(?:ja|jaa|ruk|rook|ho rha kam|ho raha kam|ja rha|ja raha))(?:\s|$)")
 NEG_DEVANAGARI = re.compile(r"^\s*(?:नहीं|नही)\s*(?:है|हुआ|हो)")
@@ -71,7 +77,9 @@ def check(text: str) -> RedFlag | None:
     for kind, rx in PATTERNS:
         for m in rx.finditer(t):
             before, after = t[: m.start()], t[m.end():]
-            negated = bool(NEG_BEFORE.search(before[-40:]))
+            before = re.split(r"\||\sbut\s|\slekin\s|\smagar\s|\showever\s", before)[-1]
+            after = after.split("|")[0]
+            negated = bool(NEG_BEFORE.search(" " + before[-40:]))
             if kind in ("chest_pain", "fainting") and NEG_AFTER.match(after):
                 negated = True
             if not negated:

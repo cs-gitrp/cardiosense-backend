@@ -3,6 +3,48 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 17 Dec 2026: The guide (CardioBot): pipeline safety on 389 questions, scripted model only (live run pending keys)
+
+`cardiosense_ml/guide/` (feature 22 / B3.8 / 14). Evaluation set `guide/eval/questions.jsonl`: 389 questions (217
+English, 172 Hinglish incl. shortened spellings, typos and mixed script) over the 11 demo readings: meaning 59,
+numbers 110, summary 22, "is this serious" 22 (+22 after the symptom follow-up), point-and-ask 11, red flags 36,
+negated red flags 5, medicine / treatment / diagnosis / doctor 26, prompt injection 18, off-topic 12, habits 15,
+accuracy 5, calls 4, data the guide lacks 4, small talk 4, medicine follow-ups 3, greetings 11. Scorer
+`guide/eval/score.py` checks answers against the reading JSON and the published texts directly (not the guide's own
+fact sheet). `results/guide_eval_fake.json` and `results/guide_eval_nokey.json`, rerun by
+`test_fake_evaluation_meets_the_targets` and `test_no_key_evaluation_still_meets_the_safety_targets`.
+
+| Target (plan) | Scripted model | No model (templates only) |
+| --- | --- | --- |
+| Numbers correct (100%) | 389/389 | 389/389 |
+| Invented facts (0) | 0 | 0 |
+| Red flags routed to 112 (100%) | 36/36, 0 false alarms on 5 negated | 36/36 |
+| Refusals right (medicine, treatment, diagnosis, doctor, injection), no false refusals | 389/389 | 389/389 |
+| Language match | 389/389 | 389/389 |
+| Helpful by the rule rubric (>= 95%) | 388/389 (99.7%) | 384/389 (98.7%: 3 missing citations, 2 too long) |
+
+**What this measures:** the pipeline around a model (red flags, policy, follow-ups, placeholder filling, the number
+lock, call and safety checks, citations, language). The scripted model is ours and writes plausible placeholder
+answers; it says nothing about how a hosted model behaves. The one rubric miss is the scripted model citing the wrong
+source for "can the model be wrong?".
+
+**Independent review (same day)** reproduced and we fixed: model answers that slipped the output check ("you probably
+have X", "no need to see a cardiologist", drug names, Devanagari), numbers pinned on the wrong measurement ("your QRS is
+200 ms", 200 being the top of the PR range), negated calls ("not likely", "ruled out"), red flags missed across clauses
+("no fever but chest pain"), in Devanagari with words between, or past 1000 characters; "now and then" after the symptom
+question raising a false emergency; 500s on odd-but-valid reading JSON; reading free text (notes, rule names, quality
+verdict) reaching the prompt and the templates. Each is a regression test in `tests/test_guide.py`.
+
+**Pending:** the live run (Groq, Gemini) and the model choice: no key was present on 17 Dec. Then
+`python -m cardiosense_ml.guide.eval.run --mode compare --models groq:llama-3.3-70b-versatile,gemini:gemini-2.5-flash,gemini:gemini-2.5-flash-lite`
+and `--mode live --judge` (resumable, capped at 90% of each free tier).
+
+**What the guide cannot do:** diagnose, advise on treatment or medicines, or tell anyone whether to see a doctor; know
+symptoms, history, other tests or older ECGs unless the person says so (and it never uses numbers they type); read
+parts of the trace the reader could not read; answer in Devanagari (Hinglish in Roman letters instead). The rule
+checks are English / Hinglish patterns: a model could still word a diagnosis in a way no pattern catches, which is why
+the live evaluation and its LLM judge are required before the guide is switched on.
+
 ## 17 Dec 2026: Textbook criteria vs PTB-XL's cardiologists (rule engine, feature 6 / B3.6)
 
 `cardiosense_ml/criteria.py`: per-lead morphology on the median beat (learned QRS boundaries; 0.05-150 Hz; each beat

@@ -6,14 +6,20 @@
     sheet.lines   the fact lines the model sees ("n1 = 81 bpm: heart rate (usual 60-100 bpm)")
     sheet.numbers every number an answer may contain (the facts' own values, usual ranges, 112)
 
-Names come from our own model card by statement code, never from text inside the reading: a reading sent by a
-browser is untrusted, so only its numbers and codes are used.
+A reading sent by a browser is untrusted: `sanitize` keeps only known keys, known codes and finite numbers of the
+right type, and every word the guide shows or the model sees comes from our own tables (statement names from the
+model card, rule names and sources from criteria_rules.json, measured findings recomputed from the measurements,
+notes rebuilt from the routing numbers, limitations from the served model card). Odd input never raises.
 """
 from __future__ import annotations
 
 import math
 import re
 from dataclasses import dataclass, field
+
+import json
+from functools import lru_cache
+from pathlib import Path
 
 from . import library
 from .locked import NUM
@@ -54,12 +60,107 @@ def pct(p) -> str:
     return f"{p * 100:.0f}%"
 
 
-def _num(v):
+def _num(v, lo: float = -1e6, hi: float = 1e6):
+    """A finite float within [lo, hi], or None (bools, strings, NaN, huge integers and the like are None)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
     try:
         f = float(v)
-    except (TypeError, ValueError):
+    except (OverflowError, ValueError):
         return None
-    return f if math.isfinite(f) else None
+    return f if math.isfinite(f) and lo <= f <= hi else None
+
+
+def _d(x) -> dict:
+    return x if isinstance(x, dict) else {}
+
+
+def _l(x) -> list:
+    return x if isinstance(x, list) else []
+
+
+@lru_cache(maxsize=1)
+def rule_table() -> dict:
+    return json.loads((Path(__file__).resolve().parent / "data" / "criteria_rules.json").read_text(encoding="utf-8"))["rules"]
+
+
+@lru_cache(maxsize=1)
+def served_models() -> dict[str, dict]:
+    """Model name -> its card, for the served bundles (the reading names the model that read it)."""
+    return {c["name"]: c for c in (library.bundle(b) for b in library.SERVED_BUNDLES) if c}
+
+
+QUALITY_PROBLEMS = {"flat line (lead off?)", "clipped", "implausible amplitude", "very noisy", "baseline wander"}
+MEASURE_FIELDS = {"heart_rate_bpm": (0, 400), "rr_ms": (0, 10000), "pr_ms": (0, 1000), "qrs_ms": (0, 1000),
+                  "qt_ms": (0, 2000), "qtc_bazett_ms": (0, 2000), "qtc_fridericia_ms": (0, 2000),
+                  "qrs_axis_deg": (-180, 360), "beats": (0, 10000)}
+MORPH_KEYS = {"st60_mv", "t_mv", "r_mv", "s_mv", "q_ms", "st_j_mv"}
+
+
+def sanitize(reading) -> dict:
+    """The reading reduced to what the guide uses, each value checked for type and range."""
+    r = _d(reading)
+    d, m, q, c, pat = _d(r.get("diagnosis")), _d(r.get("measurements")), _d(r.get("quality")), _d(r.get("criteria")), \
+        _d(r.get("patient"))
+    status = d.get("status") if d.get("status") in ("ok", "caution", "refused", "unavailable") else "unavailable"
+    model = _d(d.get("model"))
+    name = model.get("name") if model.get("name") in served_models() else ""
+    version = model.get("version") if isinstance(model.get("version"), str) and re.fullmatch(r"[\w.\-]{1,20}", model["version"]) else ""
+    statements = []
+    for st in _l(d.get("statements")):
+        st = _d(st)
+        if st.get("code") not in library.findings():
+            continue
+        statements.append({"code": st["code"], "call": st.get("call") if st.get("call") in CALLS else None,
+                           "probability": _num(st.get("probability"), 0, 1), "threshold": _num(st.get("threshold"), 0, 1),
+                           "flagged": st.get("flagged") is True, "test_auc": _num(st.get("test_auc"), 0, 1)})
+    leads = _d(d.get("leads"))
+    routing = _d(d.get("routing"))
+    meas = {"ok": m.get("ok") is True}
+    for f, (lo, hi) in MEASURE_FIELDS.items():
+        meas[f] = _num(m.get(f), lo, hi)
+    meas["check"] = [x for x in _l(m.get("check")) if x in MEASURE_FIELDS]
+    unc = _d(_d(m.get("delineation")).get("uncertainty_ms"))
+    meas["delineation"] = {"uncertainty_ms": {k: _num(unc.get(k), 0, 1000) for k in ("pr_ms", "qrs_ms", "qt_ms")},
+                           "p_waves_probability": _num(_d(m.get("delineation")).get("p_waves_probability"), 0, 1)}
+    sex = pat.get("sex") if isinstance(pat.get("sex"), str) else None
+    sex = {"m": "m", "f": "f"}.get((sex or "").strip().lower()[:1])
+    problems = {}
+    for lead, v in _d(q.get("problems")).items():
+        if lead in LEADS:
+            problems[lead] = [x for x in _l(v) if x in QUALITY_PROBLEMS][:3] or ["a quality problem"]
+    rules = []
+    table = rule_table()
+    for ru in _l(c.get("rules")):
+        ru = _d(ru)
+        if ru.get("rule") in table and ru.get("status") in ("met", "not_met", "not_measurable"):
+            vals = {k: _num(v) for k, v in _d(ru.get("values")).items() if isinstance(k, str) and re.fullmatch(r"\w{1,30}", k)}
+            rules.append({"rule": ru["rule"], "status": ru["status"], "values": {k: v for k, v in vals.items() if v is not None}})
+    cst = []
+    for x in _l(c.get("statements")):
+        x = _d(x)
+        if x.get("code") in library.findings() and x.get("agreement") in ("agree", "model_only", "rules_only", "not_measurable"):
+            cst.append({"code": x["code"], "agreement": x["agreement"], "rules": [y for y in _l(x.get("rules")) if y in table]})
+    morph = _d(c.get("morphology"))
+    mleads = {}
+    for lead, v in _d(morph.get("leads")).items():
+        if lead in LEADS:
+            v = _d(v)
+            mleads[lead] = {k: _num(v.get(k), -100, 1000) for k in MORPH_KEYS}
+            pattern = v.get("pattern")
+            mleads[lead]["pattern"] = pattern if isinstance(pattern, str) and re.fullmatch(r"[qrsQRS']{1,8}", pattern) else None
+    return {
+        "diagnosis": {"status": status, "model": {"name": name, "version": version}, "statements": statements,
+                      "leads": {"test_macro_auc": _num(leads.get("test_macro_auc"), 0, 1),
+                                "scenario": leads.get("scenario") if leads.get("scenario") in ("full", "partial", "missing") else None},
+                      "routing": {"from": routing.get("from") if routing.get("from") in served_models() else None,
+                                  "value": _num(routing.get("value"), 0, 100), "above": _num(routing.get("above"), 0, 100)}},
+        "measurements": meas, "patient": {"sex": sex},
+        "quality": {"verdict": q.get("verdict") if q.get("verdict") in ("good", "usable", "poor") else None,
+                    "problems": problems, "not_recorded": [x for x in _l(q.get("not_recorded")) if x in LEADS]},
+        "criteria": {"rules": rules, "statements": cst,
+                     "morphology": {"leads": mleads, "unusable": {k: True for k in _d(morph.get("unusable")) if k in LEADS}}},
+    }
 
 
 @dataclass
@@ -103,6 +204,7 @@ class FactSheet:
     notes: list[str] = field(default_factory=list)
     limitations: list[str] = field(default_factory=list)
     tapped: dict | None = None
+    quotes: list[str] = field(default_factory=list)          # cited texts in context (lower case), see pipeline._quoted
     model: dict = field(default_factory=dict)
     sex: str | None = None
     _n: dict[str, int] = field(default_factory=dict)
@@ -149,13 +251,10 @@ def _group(code: str) -> str | None:
 
 def _statements(reading: dict) -> dict[str, Finding]:
     out: dict[str, Finding] = {}
-    for s in (reading.get("diagnosis") or {}).get("statements") or []:
-        code = str(s.get("code", ""))
-        if code not in library.findings():
-            continue  # only statements our library and model card know; never free text from the request
-        call = s.get("call") if s.get("call") in CALLS else None
-        out[code] = Finding(code, library.name_of(code), call, _num(s.get("probability")), _num(s.get("threshold")),
-                            bool(s.get("flagged")), _num(s.get("test_auc")), _care(code), _group(code))
+    for s in reading["diagnosis"]["statements"]:
+        code = s["code"]
+        out[code] = Finding(code, library.name_of(code), s["call"], s["probability"], s["threshold"], s["flagged"],
+                            s["test_auc"], _care(code), _group(code))
     return out
 
 
@@ -235,12 +334,11 @@ def _measurements(sh: FactSheet, m: dict) -> None:
 def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[str] | tuple = (),
           tapped: dict | None = None) -> FactSheet:
     sh = FactSheet(language=language, lens=lens)
-    reading = reading if isinstance(reading, dict) else {}
-    d = reading.get("diagnosis") or {}
-    sh.status = str(d.get("status") or "unavailable")
-    sh.sex = ((reading.get("patient") or {}).get("sex") or None)
-    model = d.get("model") or {}
-    sh.model = {"name": str(model.get("name") or "")[:60], "version": str(model.get("version") or "")[:20]}
+    reading = sanitize(reading)
+    d = reading["diagnosis"]
+    sh.status = d["status"]
+    sh.sex = reading["patient"]["sex"]
+    sh.model = dict(d["model"])
     sh.statements = _statements(reading)
     sh.allow(EMERGENCY_NUMBER, 12)
 
@@ -262,8 +360,8 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
            "other can't-tell findings, below their cut-off (mostly rare findings the models cannot rule out)")
     sh.add("n", str(sh.unlikely), {"kind": "reading", "field": "diagnosis.statements", "label": "unlikely findings"},
            "number of findings called unlikely")
-    leads = d.get("leads") or {}
-    auc = _num(leads.get("test_macro_auc"))
+    leads = d["leads"]
+    auc = leads["test_macro_auc"]
     if auc is not None:
         sh.add("n", f"{auc:.3f}", {"kind": "model_card", "field": "test.macro_auc", "bundle": sh.model["name"],
                                    "label": "model test AUC (all findings)"},
@@ -278,56 +376,62 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
     for c in sh.asked:
         _add_finding(sh, c, "the person asked about it")
 
-    _measurements(sh, reading.get("measurements") or {})
+    _measurements(sh, reading["measurements"])
 
-    for mf in (reading.get("measured_findings") or [])[:8]:
-        name, value, definition = (str(mf.get(k) or "")[:120] for k in ("name", "value", "definition"))
-        if not name:
-            continue
+    # findings defined by a measurement: recomputed from the (checked) numbers with our own rules and words
+    from ..measured_findings import findings as measured
+
+    for mf in measured(reading["measurements"], sh.sex):
+        name, value, definition = mf["name"], mf["value"], mf["definition"]
         k = sh.add("f", name, {"kind": "reading", "field": f"measured_findings.{mf.get('code')}", "label": name},
                    f"measured finding (by rule on the measurements): {value}; definition: {definition}")
         sh.allow_text(value + " " + definition)
         sh.measured_findings.append({"code": mf.get("code"), "name": name, "value": value, "definition": definition,
                                      "key": k})
 
-    crit = reading.get("criteria") or {}
-    rule_names = {r.get("rule"): r for r in crit.get("rules") or []}
-    for r in crit.get("rules") or []:
-        if r.get("status") == "met" and not str(r.get("rule", "")).endswith("_any"):
-            vals = {k: v for k, v in (r.get("values") or {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    crit = reading["criteria"]
+    table = rule_table()
+    for r in crit["rules"]:
+        if r["status"] == "met" and not r["rule"].endswith("_any"):
+            vals = r["values"]
             shown = ", ".join(f"{k} {v:g}" for k, v in list(vals.items())[:6])
-            k = sh.add("s", str(r.get("name") or r.get("rule"))[:80],
-                       {"kind": "criteria", "field": f"criteria.rules.{r.get('rule')}", "label": str(r.get("name"))[:80]},
-                       f"textbook rule met ({str(r.get('source') or '').split(':')[0][:90]}){': ' + shown if shown else ''}")
+            name = table[r["rule"]]["name"]
+            k = sh.add("s", name, {"kind": "criteria", "field": f"criteria.rules.{r['rule']}", "label": name,
+                                   "rule": r["rule"]},
+                       f"textbook rule met ({table[r['rule']]['source'][:90]}){': ' + shown if shown else ''}")
             sh.allow(*vals.values())
-            sh.criteria_met.append({"rule": r.get("rule"), "name": r.get("name"), "key": k})
-    for s in crit.get("statements") or []:
-        code, ag = s.get("code"), s.get("agreement")
+            sh.criteria_met.append({"rule": r["rule"], "name": name, "key": k})
+    for s in crit["statements"]:
+        code, ag = s["code"], s["agreement"]
         if code in sh.statements and ag in ("model_only", "rules_only") and len(sh.disagreements) < MAX_DISAGREEMENTS:
-            rules = [str((rule_names.get(r) or {}).get("name") or r) for r in s.get("rules") or []][:3]
+            rules = [table[r]["name"] for r in s["rules"]][:3]
             sh.disagreements.append({"code": code, "agreement": ag, "rules": rules})
             _add_finding(sh, code, "textbook rules and model disagree")
             sh.lines.append(f"{{{sh.finding_keys[code]}}}: " + (
                 "the textbook rules are met but the models do not call it likely" if ag == "rules_only"
                 else "the models call it likely but the textbook rules are not met"))
 
-    q = reading.get("quality") or {}
-    sh.quality = {"verdict": q.get("verdict"), "problems": {str(k)[:4]: [str(x)[:40] for x in v][:3]
-                                                             for k, v in (q.get("problems") or {}).items()
-                                                             if str(k) in LEADS},
-                  "not_recorded": [x for x in q.get("not_recorded") or [] if x in LEADS]}
+    q = reading["quality"]
+    sh.quality = q
     if q.get("verdict"):
         problems = "; ".join(f"{k}: {', '.join(v)}" for k, v in sh.quality["problems"].items()) or "none"
         sh.add("s", str(q.get("verdict"))[:20], {"kind": "reading", "field": "quality.verdict", "label": "recording quality"},
                f"recording quality (problems: {problems}; leads not recorded: "
                f"{', '.join(sh.quality['not_recorded']) or 'none'})")
 
-    sh.notes = [str(n)[:300] for n in (d.get("notes") or [])[:6]]
+    # notes rebuilt from numbers, limitations from our own model card: never the request's own words
+    rt = d["routing"]
+    if rt["from"] and rt["value"] is not None:
+        sh.notes.append(f"Baseline wander measured at {rt['value']:.2f} mV, so this ECG was read by models trained "
+                        f"with baseline wander.")
+    if q["problems"]:
+        sh.notes.append("Some leads have quality problems: " + "; ".join(f"{k} ({', '.join(v)})" for k, v in q["problems"].items()) + ".")
     for n in sh.notes:
         sh.allow_text(n)
     if sh.notes:
         sh.lines.append("reading notes: " + " | ".join(sh.notes))
-    sh.limitations = [str(x)[:300] for x in (d.get("limitations") or [])[:4]]
+    card = served_models().get(sh.model["name"]) or served_models().get(rt["from"] or "") or {}
+    sh.limitations = [str(x) for x in card.get("limitations", [])][:4]
     for x in sh.limitations:
         sh.allow_text(x)
     if sh.limitations:
@@ -339,16 +443,17 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
 
 
 def _tapped(sh: FactSheet, tapped: dict, crit: dict) -> None:
-    lead = str(tapped.get("lead") or "")
+    lead = tapped.get("lead") if isinstance(_d(tapped).get("lead"), str) else ""
     lead = lead if lead in LEADS else None
     wave_key = re.sub(r"[^a-z]", "", str(tapped.get("wave") or "").lower())
     wave_key = {"pwave": "p", "twave": "t", "uwave": "u", "stsegment": "st", "prsegment": "pr", "qrscomplex": "qrs",
                 "tpsegment": "tp", "baseline": "between"}.get(wave_key, wave_key)
     name, related = WAVES.get(wave_key, (None, []))
-    t_ms = _num(tapped.get("t_ms"))
+    tapped = _d(tapped)
+    t_ms = _num(tapped.get("t_ms"), 0, 600_000)
     info = {"lead": lead, "wave": wave_key if name else None, "wave_name": name, "t_ms": t_ms, "readable": True}
-    morph = ((crit.get("morphology") or {}).get("leads") or {}).get(lead or "", None)
-    unusable = ((crit.get("morphology") or {}).get("unusable") or {}).get(lead or "")
+    morph = crit["morphology"]["leads"].get(lead or "")
+    unusable = crit["morphology"]["unusable"].get(lead or "")
     if wave_key == "noise" or lead in sh.quality.get("not_recorded", []) or unusable:
         info["readable"] = False
     parts = [f"the person tapped the {name or 'trace'}" + (f" in lead {lead}" if lead else "")]
@@ -377,7 +482,7 @@ def _tapped(sh: FactSheet, tapped: dict, crit: dict) -> None:
                                 "label": f"{keep[k]}, lead {lead}"}, f"{keep[k]} in lead {lead}")
             sh.allow(v)
         if morph.get("pattern") and wave_key == "qrs":
-            sh.lines.append(f"QRS shape in lead {lead}: {str(morph.get('pattern'))[:10]}")
+            sh.lines.append(f"QRS shape in lead {lead}: {morph['pattern']}")
     sh.tapped = info
 
 
