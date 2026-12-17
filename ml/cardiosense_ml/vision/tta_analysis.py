@@ -127,13 +127,15 @@ def read_one(reg, sig: np.ndarray, fs: float = 500.0) -> dict:
     """One digitised signal [T, 12] in mV, read by the served Registry. Returns probabilities, member probabilities,
     the cut-offs of the routed bundle for this kind of recording, the quality verdict and the bundle name."""
     from ..diagnose import analysed_part, lead_scenario
-    from ..io.ecg import LEADS, ECGInputError, build
+    from ..io.ecg import ECG, ECGInputError
 
-    cols = {l: sig[:, j] for j, l in enumerate(LEADS) if np.isfinite(sig[:, j]).any()}
-    try:
-        ecg = build(cols, fs, "digitised image", units="mV")
-    except ECGInputError as e:
-        return {"error": f"input: {e}"}
+    # The digitised page goes to the Registry as it is, NaN where a lead was not printed (a 3x4 printout prints
+    # each lead for 2.5 s, so ~69% of the grid is empty by design). The file-upload checks (io.ecg.build) refuse
+    # more than 20% missing samples and are not part of the served Registry the rule names (fixed 17 Dec, before
+    # scoring: the first run refused every image at that check).
+    if not np.isfinite(sig).any():
+        return {"error": "input: no samples"}
+    ecg = ECG(signal=np.asarray(sig, np.float32), fs=fs, source="digitised image")
     try:
         m, routed = reg.choose(ecg)
     except Exception as e:  # no bundle can read it
