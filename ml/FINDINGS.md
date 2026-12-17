@@ -3,6 +3,48 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 17 Dec 2026: Beat classifier for watch strips (AAMI inter-patient): ventricular extra beats yes, atrial ones weakly
+
+Protocol fixed before any test number (`cardiosense_ml/beats_train.py`, job `kaggle/job_beats_mitbih.py`, Kaggle
+`chandan294/cardiosense-beats-mitbih` v2, code fa6f0c0): MIT-BIH DS1 trains, DS2 tests (de Chazal 2004 split, paced
+102/104/107/217 out); 3 members early-stopped on held-out DS1 records; decision offsets chosen on out-of-fold DS1;
+served variant "both" (every MIT-BIH lead as a single-lead example) fixed in advance, "mlii" is the ablation. Every
+record is cut into 30 s strips read on their own, as a watch records them. Data: PhysioNet's mitdb and incartdb zips
+from Kaggle mirrors, every file checked against PhysioNet's SHA256SUMS. 95% CIs by resampling records (1000).
+Strict counting: fusion/unclassifiable beats called S or V count against +P. Results: `results/beats_mitbih.json`;
+bundle `registry/beats-mitbih-v1` (ONNX vs PyTorch max difference 4e-7 on 48 saved DS2 beats).
+
+| Served model ("both") | beats | S Se | S +P | V Se | V +P |
+| --- | --- | --- | --- | --- | --- |
+| **MIT-BIH DS2, MLII, reference beats (AAMI)** | 49,712 | **18.9%** (10.5-58.5) | **51.9%** (19.8-84.9) | **98.9%** (97.6-99.8) | **73.9%** (47.7-89.7) |
+| DS2 MLII through our beat detector | 50,868 | 16.9% | 48.0% | 93.6% | 48.9% |
+| DS2 MLII resampled to 512 Hz first (watch rate) | 49,712 | 19.0% | 51.9% | 98.9% | 74.4% |
+| DS2 second lead (V1 mostly) | 49,712 | 14.3% | 28.2% | 89.4% | 38.7% |
+| **INCART lead I** (external, 75 records) | 175,900 | **67.7%** (29.3-80.3) | **67.1%** (26.0-84.8) | **95.1%** (91.6-98.0) | **76.2%** (67.1-85.0) |
+| INCART lead I through our detector | 170,066 | 65.7% | 40.5% | 77.5% | 62.4% |
+| INCART lead II | 175,900 | 70.7% | 66.8% | 98.0% | 82.9% |
+
+DS2 confusion (rows true, columns called N/S/V): N 43,165 / 303 / 791; S 1,291 / 347 / 199; V 16 / 18 / 3,187;
+F 259 / 1 / 128; Q 2 / 0 / 5. The "mlii" ablation is worse on every test that matters (DS2 S Se 9.4%, INCART lead I
+S Se 46.3%, V Se 83.7%): training on every lead is what carries over to lead I.
+
+- **Ventricular extra beats are found** (Se 99% DS2, 95% on INCART lead I); about a quarter of beats called V are not
+  V on DS2 (+P 74%; 791 normal and 128 fusion beats called V).
+- **Atrial extra beats mostly are not on MIT-BIH DS2** (Se 19%): the known hard case of inter-patient S detection
+  (de Chazal 2004 reached 76% Se / 38% +P with RR features over two leads); on INCART lead I Se is 68% at +P 67%.
+  The product must not say "no atrial extra beats" from this model.
+- Through our own detector the numbers fall, mostly because the detector misses beats: on INCART lead I it missed
+  3,330 V beats (14%) and 6,717 N beats; counted as misses in Se. (Their CIs in the results file cover matched
+  beats only.)
+- 512 Hz input changes nothing (the watch path is the training path).
+- Flaw to fix next time (not a leak): the greedy record split put record 209 (most of DS1's S beats) alone in one
+  validation third, so one member early-stopped on a single record.
+
+**What it cannot do:** one lead, so no P-wave comparison across leads (atrial beats are found mostly by timing);
+MIT-BIH has no lead I (lead I numbers come from INCART only); 47 + 32 people, Holter recordings from the 1970s and
+1990s, not wrist electrodes; fusion, paced and aberrated beats are rare in training; each beat is judged against the
+strip's dominant beat, so in sustained bigeminy the reference can be wrong; never validated on real watch strips.
+
 ## 17 Dec 2026: Paper 1 pilot: image test-time augmentation does not beat the classifier's confidence (NO-GO)
 
 Pre-registered rules: `vision/tta.py` (16 Dec) and `vision/tta_analysis.py` (commit 3a72529, written before scoring;
