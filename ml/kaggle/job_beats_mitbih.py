@@ -8,7 +8,8 @@
 #
 # **Rules, written before any of these numbers:** the served variant is "both" (every MIT-BIH lead as a single-lead
 # example) whatever the test says; decision offsets come from DS1 out-of-fold predictions only; DS2 and INCART are
-# only reported. Data: PhysioNet (`mitdb` 1.0.0, `incartdb` 1.0.0, ODC-By), downloaded here.
+# only reported. Data: PhysioNet `mitdb` 1.0.0 and `incartdb` 1.0.0 (ODC-By), from Kaggle mirrors of PhysioNet's zips,
+# each file checked against PhysioNet's SHA256SUMS.txt.
 
 # %% Setup
 import glob
@@ -23,22 +24,51 @@ CODE = os.path.dirname(os.path.dirname(glob.glob("/kaggle/input/**/cardiosense_m
 sys.path.insert(0, CODE)
 print("code build:", open(os.path.join(CODE, "cardiosense_ml", "BUILD")).read().strip(), "| CPU cores", os.cpu_count())
 
-# %% Data from PhysioNet
+# %% Data: PhysioNet's own zips (Kaggle mirrors), checked against PhysioNet's SHA256SUMS.txt
+import hashlib
+
 import wfdb
 
+
+def find_db(marker):
+    hits = [h for h in glob.glob(f"/kaggle/input/**/{marker}", recursive=True) if ".old-headers" not in h]
+    return os.path.dirname(sorted(hits)[0]) if hits else None
+
+
+def verify(folder, stems):
+    """Every file of the records used must match PhysioNet's SHA256SUMS.txt (shipped inside its zip)."""
+    sums = os.path.join(folder, "SHA256SUMS.txt")
+    if not os.path.exists(sums):
+        raise SystemExit(f"{folder}: no SHA256SUMS.txt, cannot check the mirror")
+    want = dict(reversed(line.split(maxsplit=1)) for line in open(sums) if line.strip())
+    want = {k.strip(): v for k, v in want.items()}
+    bad = checked = 0
+    for stem in stems:
+        for ext in (".hea", ".dat", ".atr"):
+            name = stem + ext
+            if name in want:
+                h = hashlib.sha256(open(os.path.join(folder, name), "rb").read()).hexdigest()
+                bad += h != want[name]
+                checked += 1
+    if bad or checked < 2 * len(stems):
+        raise SystemExit(f"{folder}: {bad} of {checked} files differ from PhysioNet's checksums (or too few listed)")
+    print(folder, "matches PhysioNet's SHA256SUMS for", len(stems), "records")
+
+
 DATA = "/kaggle/temp/physionet"
-os.makedirs(DATA, exist_ok=True)
-t0 = time.time()
-wfdb.dl_database("mitdb", os.path.join(DATA, "mitdb"))
-print(f"mitdb in {time.time() - t0:.0f} s:", len(glob.glob(f"{DATA}/mitdb/*.hea")), "headers")
-incart = os.path.join(DATA, "incartdb")
-try:
-    t0 = time.time()
-    wfdb.dl_database("incartdb", incart)
-    print(f"incartdb in {time.time() - t0:.0f} s:", len(glob.glob(f"{incart}/*.hea")), "headers")
-except Exception as e:  # INCART is an extra test: the job reports without it rather than fail
-    print("INCART download failed:", repr(e))
-    incart = None
+mitdb = find_db("100.hea")
+if mitdb is None:  # no mirror attached: PhysioNet directly
+    mitdb = os.path.join(DATA, "mitdb")
+    wfdb.dl_database("mitdb", mitdb)
+from cardiosense_ml.beats_train import DS1, DS2
+
+verify(mitdb, [str(r) for r in DS1 + DS2])
+incart = find_db("I01.atr")
+if incart is not None:
+    verify(incart, [f"I{i:02d}" for i in range(1, 76)])
+else:
+    print("INCART not attached: reported without it")
+print("mitdb:", mitdb, "| incart:", incart)
 
 # %% Train, test, build the bundle
 import torch
@@ -46,7 +76,7 @@ import torch
 from cardiosense_ml.beats_train import run
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-report = run(os.path.join(DATA, "mitdb"), "/kaggle/working", incart, epochs=30, device=device,
+report = run(mitdb, "/kaggle/working", incart, epochs=30, device=device,
              created=time.strftime("%Y-%m-%d"), log=lambda s: print(s, flush=True))
 
 # %% Summary
