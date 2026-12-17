@@ -8,6 +8,7 @@ Endpoints so far:
   POST /v1/ecg/inspect             upload an ECG (one or more files); returns the clean signal for the viewer, every
                                    assumption made while reading it, the quality check and the measurements
   POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
+  POST /v1/ecg/perturb             break it yourself: a demo ECG with chosen damage, read the normal way
   GET  /v1/model                   the served model: its statements, cut-offs and test-set numbers
   GET  /v1/clinical/form           Clinical Risk Lab: the fields, their accepted values, and which ones the model uses
   POST /v1/clinical/predict        a heart-disease risk estimate from clinical details (JSON object of fields)
@@ -324,6 +325,26 @@ def create_app() -> FastAPI:
     async def analyze_upload(request: Request, files: list[UploadFile] = File(...),
                              fs: float | None = Form(None), units: str | None = Form(None)):
         return await run_in_threadpool(analyze, await _read_upload(request, files, fs, units))
+
+    @app.post("/v1/ecg/perturb")
+    async def perturb_sample(body: dict = Body(...)):
+        """Break it yourself: a demo ECG with chosen damage (noise, mains hum, muscle bursts, baseline wander, leads
+        off or missing, a limb-electrode swap), read through the normal product path."""
+        from cardiosense_ml.perturb import PerturbError, apply
+
+        name = str(body.get("sample") or "")
+        try:
+            ecg = _sample_ecg(name)
+        except KeyError:
+            raise HTTPException(404, f"No demo ECG named {name!r}.")
+        try:
+            seed = int(body.get("seed") or 0)
+            damaged, spec = apply(ecg, dict(body.get("damage") or {}), seed=seed)
+        except (PerturbError, TypeError, ValueError) as e:
+            raise HTTPException(422, str(e))
+        out = await run_in_threadpool(analyze, damaged)
+        out["perturbation"] = {"sample": name, "seed": seed, "damage": spec}
+        return out
 
     return app
 

@@ -230,3 +230,17 @@ def test_measured_findings_in_the_reading():
     codes = {f["code"] for f in r["measured_findings"]}
     assert "WIDEQRS" in codes  # RBBB: QRS 133 ms by the learned boundaries
     assert all(f["definition"] for f in r["measured_findings"])
+
+
+def test_perturb_reads_a_damaged_demo_and_reports_the_damage():
+    r = client.post("/v1/ecg/perturb", json={"sample": "ptbxl00057_norm", "damage": {"white_noise_mV": 1.0}, "seed": 3})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["perturbation"] == {"sample": "ptbxl00057_norm", "seed": 3, "damage": {"white_noise_mV": 1.0}}
+    assert j["quality"]["verdict"] != "good"  # heavy noise must not pass the quality check as clean
+
+
+def test_perturb_refuses_unknown_samples_and_bad_damage():
+    assert client.post("/v1/ecg/perturb", json={"sample": "nope", "damage": {}}).status_code == 404
+    r = client.post("/v1/ecg/perturb", json={"sample": "ptbxl00057_norm", "damage": {"wander_mV": 99}})
+    assert r.status_code == 422 and "wander_mV" in r.json()["error"]

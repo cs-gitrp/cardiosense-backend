@@ -118,3 +118,17 @@ if __name__ == "__main__":
         GOLDEN.parent.mkdir(exist_ok=True)
         GOLDEN.write_text(json.dumps(_served(Registry([REG / n for n in NAMES])), indent=1, sort_keys=True) + "\n")
         print("wrote", GOLDEN)
+
+
+def test_perturbed_demos_route_like_the_evaluations_said(reg):
+    """Break it yourself, on the production registry: wander goes to the wander-trained twin, missing chest leads to
+    the partial model, a limb swap raises the swap warning."""
+    from cardiosense_ml.perturb import apply
+
+    norm = _demo("ptbxl00057_norm")
+    wander, _ = apply(norm, {"wander_mV": 2.0}, seed=0)
+    assert reg(wander)["routing"] is not None
+    chest, _ = apply(norm, {"leads_missing": ["V1", "V2", "V3", "V4", "V5", "V6"]})
+    assert reg(chest)["model"]["name"] == "ptbxl71-partial"
+    swapped, _ = apply(norm, {"swap": "LA-RA"})
+    assert any(n.startswith("Lead I looks inverted") for n in reg(swapped)["notes"])
