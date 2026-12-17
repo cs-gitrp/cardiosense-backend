@@ -1,0 +1,361 @@
+{
+ "version": 1,
+ "n": 400,
+ "dims": 16,
+ "k": 15,
+ "glow": 5,
+ "statements": [
+  {
+   "code": "1AVB",
+   "name": "First degree AV block"
+  },
+  {
+   "code": "ISC_",
+   "name": "Non-specific ischaemic"
+  },
+  {
+   "code": "NORM",
+   "name": "Normal ECG"
+  }
+ ],
+ "superclasses": [
+  "NORM",
+  "MI",
+  "STTC",
+  "CD",
+  "HYP"
+ ],
+ "embedding": {
+  "model": "ptbxl71-combined ECGFounder (served ONNX), penultimate layer",
+  "dims_raw": 64,
+  "pca_fit": "folds 1-9",
+  "pca_explained_variance": 0.9488
+ },
+ "quantisation": {
+  "rule": "q = clip(round((z - offset) / scale), -127, 127); z = q * scale + offset",
+  "scale": [
+   0.18480448424816132,
+   0.15334101021289825,
+   0.14016985893249512,
+   0.13183815777301788,
+   0.02654271014034748,
+   0.028762858361005783,
+   0.033020034432411194,
+   0.03412363678216934,
+   0.03168242797255516,
+   0.03201945871114731,
+   0.027662625536322594,
+   0.025979556143283844,
+   0.03313141316175461,
+   0.03339488059282303,
+   0.024853236973285675,
+   0.03155583143234253
+  ],
+  "offset": [
+   -7.840081691741943,
+   -0.4883842468261719,
+   -0.91461181640625,
+   0.37884521484375,
+   -0.21719908714294434,
+   0.2682904005050659,
+   -0.06402778625488281,
+   -0.6302691698074341,
+   0.2776479721069336,
+   -0.7482740879058838,
+   0.17138290405273438,
+   -0.17131495475769043,
+   0.02150559425354004,
+   0.4507399797439575,
+   0.3171529769897461,
+   -0.20071423053741455
+  ]
+ },
+ "layout": {
+  "method": "fixture",
+  "params": {
+   "n_components": 3,
+   "n_neighbors": 15,
+   "min_dist": 0.1,
+   "metric": "euclidean",
+   "random_state": 0
+  },
+  "fit": "folds 1-9",
+  "placement": "distance-weighted mean (w = 1 / (d + 1e-6)) of the k nearest folds 1-9 points",
+  "placement_check": {
+   "n": 360,
+   "median_shift": 0.0543,
+   "median_nearest_gap": 0.067,
+   "about": "folds 1-9 points placed from their 15 other neighbours vs their own UMAP position (map units; the map spans [-1, 1])"
+  }
+ },
+ "neighbours": {
+  "search": "exact Euclidean on dequantised int8 vectors",
+  "among": "folds 1-9",
+  "k": 15
+ },
+ "familiarity": {
+  "score": "mean distance to the 15 nearest folds 1-8 points (dequantised int8 space)",
+  "reference": "folds 1-8",
+  "calibration": "fold 9",
+  "n_calibration": 40,
+  "quantiles": [
+   4.281968593597412,
+   4.34242057800293,
+   4.402872085571289,
+   4.441147804260254,
+   4.450725078582764,
+   4.460302352905273,
+   4.470202922821045,
+   4.4801506996154785,
+   4.510663032531738,
+   4.587445259094238,
+   4.6642279624938965,
+   4.684785842895508,
+   4.6859564781188965,
+   4.686956882476807,
+   4.687180519104004,
+   4.687404155731201,
+   4.694697380065918,
+   4.706409931182861,
+   4.718782424926758,
+   4.743363857269287,
+   4.767945289611816,
+   4.790778636932373,
+   4.811771392822266,
+   4.832763671875,
+   4.83935022354126,
+   4.844736099243164,
+   4.860816955566406,
+   4.895994186401367,
+   4.931171894073486,
+   4.975900173187256,
+   5.023093223571777,
+   5.0624566078186035,
+   5.075723171234131,
+   5.088989734649658,
+   5.1057353019714355,
+   5.124220371246338,
+   5.141095161437988,
+   5.143879413604736,
+   5.146663665771484,
+   5.149118900299072,
+   5.15129280090332,
+   5.15346622467041,
+   5.1605119705200195,
+   5.167685508728027,
+   5.1727094650268555,
+   5.174642562866211,
+   5.176576137542725,
+   5.215832710266113,
+   5.261875152587891,
+   5.310764789581299,
+   5.366901874542236,
+   5.423038959503174,
+   5.451297760009766,
+   5.468604564666748,
+   5.483361721038818,
+   5.484094619750977,
+   5.484827995300293,
+   5.4855523109436035,
+   5.486270904541016,
+   5.487815856933594,
+   5.520773887634277,
+   5.553731918334961,
+   5.574095726013184,
+   5.579766273498535,
+   5.585436820983887,
+   5.589169502258301,
+   5.59268045425415,
+   5.596622943878174,
+   5.601428508758545,
+   5.606233596801758,
+   5.608091831207275,
+   5.609066009521484,
+   5.6134352684021,
+   5.630959510803223,
+   5.648484230041504,
+   5.6740193367004395,
+   5.704040050506592,
+   5.735297203063965,
+   5.781386375427246,
+   5.827475547790527,
+   5.856407642364502,
+   5.869040489196777,
+   5.8816728591918945,
+   5.89001989364624,
+   5.898134708404541,
+   5.9072418212890625,
+   5.917935848236084,
+   5.928630352020264,
+   5.969760417938232,
+   6.017548561096191,
+   6.053292751312256,
+   6.054108619689941,
+   6.054924488067627,
+   6.0720438957214355,
+   6.096410274505615,
+   6.134053707122803,
+   6.261984825134277,
+   6.38991641998291,
+   6.508227348327637,
+   6.619104385375977,
+   6.729981899261475
+  ],
+  "unfamiliar_above_percentile": 99,
+  "thresholds": {
+   "p95": 6.134053707122803,
+   "p99": 6.619104385375977
+  },
+  "fold10": {
+   "n": 40,
+   "median_percentile": 26.0621
+  },
+  "power": {
+   "damaged_white_noise_mV": {
+    "n_probe": 40,
+    "n_clean": 40,
+    "auc": 1.0,
+    "auc_ci95": [
+     1.0,
+     1.0
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 1.0,
+      "clean": 0.0
+     },
+     "p99": {
+      "probe": 1.0,
+      "clean": 0.0
+     }
+    }
+   }
+  }
+ },
+ "agreement_fold10": {
+  "k": 15,
+  "glow": 5,
+  "superclass_top1": {
+   "n": 40,
+   "agreement": 1.0,
+   "majority_class_rate": 0.275,
+   "shuffled_labels": 0.05
+  },
+  "dominant_in_nearest5": {
+   "n": 40,
+   "mean_share": 1.0,
+   "any_of_5": 1.0
+  },
+  "knn_label_auc": {
+   "statements": 2,
+   "min_positives": 10,
+   "macro_auc": 1.0,
+   "per_statement": {
+    "1AVB": {
+     "auc": 1.0,
+     "positives": 12,
+     "n": 40
+    },
+    "ISC_": {
+     "auc": 1.0,
+     "positives": 20,
+     "n": 40
+    }
+   }
+  }
+ },
+ "files": {
+  "embeddings_int8.bin": {
+   "dtype": "i1",
+   "shape": [
+    400,
+    16
+   ],
+   "bytes": 6400,
+   "sha256": "6e9041cce47e1aa8502cfec34a2082da44a6188b87ec40edbeadcb537ed785f0",
+   "about": "PCA-128 of ECGFounder embeddings, int8; z = q * scale + offset"
+  },
+  "coords_f32.bin": {
+   "dtype": "f4",
+   "shape": [
+    400,
+    3
+   ],
+   "bytes": 4800,
+   "sha256": "81407120563de753a82724d443465700a6951a439d4f5fb1440d94ece0e9fc74",
+   "about": "3D position in [-1, 1]; fold 10 placed by its 15 neighbours"
+  },
+  "ecg_id_i32.bin": {
+   "dtype": "i4",
+   "shape": [
+    400
+   ],
+   "bytes": 1600,
+   "sha256": "351bbf274a554126009c9ad886931a880c1d73f783efaa1e2a69bfa6b459fe40",
+   "about": "PTB-XL ecg_id"
+  },
+  "fold_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400
+   ],
+   "bytes": 400,
+   "sha256": "9fc2d76d23e1c1f6429c0cd225fc5a2f0c95d7a2596e0d6c9c2da147db067326",
+   "about": "PTB-XL strat_fold (1-8 train, 9 calibration, 10 test)"
+  },
+  "dominant_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400
+   ],
+   "bytes": 400,
+   "sha256": "551eceb16f8967675d274ed0270410c95cc2140d4f03b208de68a13e2418d91e",
+   "about": "index into statements of the dominant statement; 255 none"
+  },
+  "superclass_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400
+   ],
+   "bytes": 400,
+   "sha256": "e35bc6767b4d422605d17308d4dcadf8890d74e350aee03bbf22ba9bf66bfbd6",
+   "about": "index into superclasses; 255 none (no diagnostic statement)"
+  },
+  "labels_bits_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400,
+    1
+   ],
+   "bytes": 400,
+   "sha256": "ef532722ab4f83ec95d556b41f99f9ed86961fc4557cb8266a860dd569aa85a8",
+   "about": "all statements per record, packed bits (little bit order): bit j of the row = statement j"
+  },
+  "age_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400
+   ],
+   "bytes": 400,
+   "sha256": "8a0ee8deab42889647fe35bf193825a27a9e53c6b2bc906ae0f7b70093f8085c",
+   "about": "age in years, 90 = 90 or older (PTB-XL hides ages above 89), 255 unknown"
+  },
+  "sex_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    400
+   ],
+   "bytes": 400,
+   "sha256": "fb0b52fce1b693925bb0dc0981efcb5471130c8efd3d6f82feddd39aa4dd6704",
+   "about": "0 male, 1 female, 255 unknown"
+  },
+  "projection.npz": {
+   "bytes": 5016,
+   "for": "server",
+   "about": "1024 -> 128 projection, int8 scale and offset, for embedding a new ECG"
+  }
+ },
+ "total_bytes": 20216,
+ "preregistration": "ml/cardiosense_ml/evidence/mapping.py docstring (17 Dec 2026)",
+ "license": "PTB-XL (CC BY 4.0): Wagner et al., Scientific Data 2020; labels shown with credit"
+}

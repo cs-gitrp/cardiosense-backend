@@ -21,6 +21,7 @@ for the papers are in `FINDINGS.md` (newest first).
 | `cardiosense_ml/reversal.py`, `reversal_eval.py` | Limb-electrode swap checks and their PTB-XL validation |
 | `cardiosense_ml/clinical/` | Clinical Risk Lab (UCI heart disease, hospital-held-out evaluation, the shipped points score) |
 | `cardiosense_ml/vision/` | Paper-ECG image work (in progress) |
+| `cardiosense_ml/evidence/` | Evidence rooms: served readings and ECGFounder embeddings of PTB-XL (`extract.py`, on Kaggle), results by sex and age band (`subgroups.py`), the failure gallery (`failures.py`), the model's map and familiarity (`mapping.py`); `build.py` writes `results/evidence/` |
 | `cardiosense_ml/models/legacy.py` | The original 3-block CNN, reproduced |
 | `registry/` | Served model bundles and the legacy model's calibration |
 | `samples/` | Demo ECGs from PTB-XL fold 10 (CC BY 4.0) |
@@ -37,6 +38,7 @@ python -m cardiosense_ml describe --data <ptb-xl folder>
 python -m cardiosense_ml make-bundle --runs <run dirs> --out registry/<name> --name <name> --version <v> \
     --parity samples --statements <ptb-xl>/scp_statements.csv --limitation "..."
 python -m cardiosense_ml conformal-report --runs <run dirs> --out results/<where>
+python -m cardiosense_ml.evidence.build --meta <ptb-xl metadata> --extract <job_evidence output>   # subgroups + failures
 CS_BUNDLE=cardiosense-ml-cpu bash tools/kaggle_run.sh <job-name> kaggle/<job>.py <datasets> [false|true|tpu] [kernel sources] [internet]
 ```
 

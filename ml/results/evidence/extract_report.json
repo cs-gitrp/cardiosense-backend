@@ -1,0 +1,129 @@
+{
+ "n_records": 21799,
+ "codes": [
+  "1AVB",
+  "2AVB",
+  "3AVB",
+  "ABQRS",
+  "AFIB",
+  "AFLT",
+  "ALMI",
+  "AMI",
+  "ANEUR",
+  "ASMI",
+  "BIGU",
+  "CLBBB",
+  "CRBBB",
+  "DIG",
+  "EL",
+  "HVOLT",
+  "ILBBB",
+  "ILMI",
+  "IMI",
+  "INJAL",
+  "INJAS",
+  "INJIL",
+  "INJIN",
+  "INJLA",
+  "INVT",
+  "IPLMI",
+  "IPMI",
+  "IRBBB",
+  "ISCAL",
+  "ISCAN",
+  "ISCAS",
+  "ISCIL",
+  "ISCIN",
+  "ISCLA",
+  "ISC_",
+  "IVCD",
+  "LAFB",
+  "LAO/LAE",
+  "LMI",
+  "LNGQT",
+  "LOWT",
+  "LPFB",
+  "LPR",
+  "LVH",
+  "LVOLT",
+  "NDT",
+  "NORM",
+  "NST_",
+  "NT_",
+  "PAC",
+  "PACE",
+  "PMI",
+  "PRC(S)",
+  "PSVT",
+  "PVC",
+  "QWAVE",
+  "RAO/RAE",
+  "RVH",
+  "SARRH",
+  "SBRAD",
+  "SEHYP",
+  "SR",
+  "STACH",
+  "STD_",
+  "STE_",
+  "SVARR",
+  "SVTAC",
+  "TAB_",
+  "TRIGU",
+  "VCLVH",
+  "WPW"
+ ],
+ "embedding_output": "mean_20",
+ "readings": {
+  "n": 4381,
+  "errors": 0,
+  "error_examples": [],
+  "seconds": 1812
+ },
+ "embeddings": {
+  "n": 21799,
+  "missing": 0,
+  "errors": []
+ },
+ "probes": {
+  "damaged_white_noise_mV": {
+   "embedded": 2198,
+   "skipped": 0,
+   "errors": 0,
+   "skip_reasons": {}
+  },
+  "damaged_wander_mV": {
+   "embedded": 2198,
+   "skipped": 0,
+   "errors": 0,
+   "skip_reasons": {}
+  },
+  "damaged_leads_off": {
+   "embedded": 2198,
+   "skipped": 0,
+   "errors": 0,
+   "skip_reasons": {}
+  },
+  "external_georgia": {
+   "embedded": 497,
+   "skipped": 3,
+   "errors": 0,
+   "skip_reasons": {
+    "This model reads exactly 10 s; the recording is 5.0 s.": 3
+   }
+  },
+  "external_cpsc2018": {
+   "embedded": 500,
+   "skipped": 0,
+   "errors": 0,
+   "skip_reasons": {}
+  },
+  "external_shaoxing": {
+   "embedded": 500,
+   "skipped": 0,
+   "errors": 0,
+   "skip_reasons": {}
+  }
+ },
+ "seconds": 3352
+}
