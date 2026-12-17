@@ -1,0 +1,77 @@
+{
+ "note": "Plain explanations of the measurements, waves and calls the guide talks about. Written for the guide; usual ranges match the website's measurement table (src/lib/cardiosense/reading.ts) and the cited AHA/ACCF/HRS recommendations. Sources are ids in library.json 'sources' (or 'model' for the served model card).",
+ "terms": [
+  {
+   "id": "heart_rate", "field": "measurements.heart_rate_bpm", "aliases": ["heart rate", "pulse", "bpm", "rate", "dhadkan", "dhadkane", "heartbeat", "beats per minute", "nabz", "nadi"],
+   "en": "Heart rate is how many times the heart beats in a minute, counted from the time between beats on the ECG. The usual resting range on an adult ECG is 60-100 beats a minute; fit people and sleep can bring it lower.",
+   "hinglish": "Heart rate yaani dil ek minute mein kitni baar dhadakta hai, ECG par beats ke beech ke time se gina jaata hai. Adult ke resting ECG par usual range 60-100 beats per minute hai; fit logon mein aur neend mein yeh kam ho sakta hai.",
+   "sources": ["aha-2007-ii"]
+  },
+  {
+   "id": "pr", "field": "measurements.pr_ms", "aliases": ["pr", "pr interval", "p wave", "p-wave", "p"],
+   "en": "The PR interval is the time from the start of the P wave (the upper chambers firing) to the start of the QRS (the lower chambers firing): how long the signal takes to pass from the top of the heart to the bottom. Usual: 120-200 ms.",
+   "hinglish": "PR interval P wave (upar ke chambers ka signal) ke shuru se QRS (neeche ke chambers) ke shuru tak ka time hai: signal ko dil ke upar se neeche pahunchne mein kitna time lagta hai. Usual: 120-200 ms.",
+   "sources": ["aha-2007-ii", "brady-2018"]
+  },
+  {
+   "id": "qrs", "field": "measurements.qrs_ms", "aliases": ["qrs", "qrs duration", "qrs width", "wide qrs", "main spike", "spike"],
+   "en": "The QRS is the tall main spike of each beat: the lower chambers (ventricles) being switched on. Its width shows how quickly the signal spreads through them. Usual: under 120 ms; a wider QRS means the signal took a slower path, as in a bundle branch block.",
+   "hinglish": "QRS har beat ka lamba main spike hai: neeche ke chambers (ventricles) ka on hona. Iski chaudai batati hai ki signal unmein kitni jaldi phailta hai. Usual: 120 ms se kam; QRS chauda ho to signal ne dheema raasta liya, jaise bundle branch block mein.",
+   "sources": ["aha-2009-iii"]
+  },
+  {
+   "id": "qt", "field": "measurements.qt_ms", "aliases": ["qt", "qt interval", "t wave", "t-wave", "t", "reset", "recovery"],
+   "en": "The QT interval runs from the start of the QRS to the end of the T wave: the time the lower chambers take to fire and then reset for the next beat. It shortens as the heart speeds up, so it is judged after correcting for heart rate (the QTc).",
+   "hinglish": "QT interval QRS ke shuru se T wave ke ant tak chalta hai: neeche ke chambers ko signal dene aur agli beat ke liye reset hone mein laga time. Dil tez chale to yeh chhota hota hai, isliye isse heart rate ke hisaab se correct karke (QTc) dekha jaata hai.",
+   "sources": ["aha-2009-iv"]
+  },
+  {
+   "id": "qtc", "field": "measurements.qtc_bazett_ms", "aliases": ["qtc", "corrected qt", "qtc bazett", "qtc fridericia", "bazett", "fridericia", "long qt"],
+   "en": "QTc is the QT corrected for heart rate, so readings at different rates can be compared. Two formulas are common: Bazett and Fridericia (Fridericia is steadier at fast or slow rates). A QTc at or above 450 ms in men or 460 ms in women counts as long.",
+   "hinglish": "QTc heart rate ke hisaab se correct kiya gaya QT hai, taaki alag rate wali readings compare ho sakein. Do formula aam hain: Bazett aur Fridericia (tez ya dheemi rate par Fridericia zyada stable hai). Men mein 450 ms ya usse zyada, women mein 460 ms ya usse zyada QTc long maana jaata hai.",
+   "sources": ["aha-2009-iv"]
+  },
+  {
+   "id": "axis", "field": "measurements.qrs_axis_deg", "aliases": ["axis", "qrs axis", "electrical axis", "degrees", "deviation"],
+   "en": "The QRS axis is the main direction the electrical signal travels through the lower chambers, in degrees, worked out from the limb leads. Usual: -30 to +90 degrees. Outside it is called left or right axis deviation.",
+   "hinglish": "QRS axis woh main disha hai jismein signal neeche ke chambers se guzarta hai, degrees mein, limb leads se nikaali jaati hai. Usual: -30 se +90 degrees. Isse bahar ho to left ya right axis deviation kehte hain.",
+   "sources": ["aha-2007-ii", "aha-2009-iii"]
+  },
+  {
+   "id": "st", "field": "criteria.morphology", "aliases": ["st", "st segment", "st-segment", "st elevation", "st depression", "flat part"],
+   "en": "The ST segment is the flat stretch between the end of the QRS and the T wave. Doctors check whether it sits higher or lower than the baseline, because a shifted ST can come from many causes, from normal variants to reduced blood supply.",
+   "hinglish": "ST segment QRS ke ant aur T wave ke beech ka seedha hissa hai. Doctor dekhte hain ki yeh baseline se upar hai ya neeche, kyunki ST khiskne ke kai kaaran ho sakte hain, normal variant se lekar khoon ki kam supply tak.",
+   "sources": ["aha-2009-iv", "aha-2009-vi"]
+  },
+  {
+   "id": "leads", "field": "summary.leads_present", "aliases": ["lead", "leads", "12 lead", "12-lead", "v1", "v2", "v3", "v4", "v5", "v6", "avr", "avl", "avf", "lead i", "lead ii", "lead iii"],
+   "en": "A standard ECG has 12 leads: 12 views of the same heartbeat from different angles. Leads I, II, III, aVR, aVL and aVF look from the limbs; V1 to V6 look across the chest. A change seen in leads that look at the same area means more than one seen in a single lead.",
+   "hinglish": "Standard ECG mein 12 leads hoti hain: ek hi dhadkan ke 12 alag angles se views. Leads I, II, III, aVR, aVL aur aVF haath-pair se dekhti hain; V1 se V6 seene ke aar-paar. Ek hi hissa dekhne wali kai leads mein dikha badlav, ek akeli lead wale se zyada maayne rakhta hai.",
+   "sources": ["aha-2009-i"]
+  },
+  {
+   "id": "calls", "field": "diagnosis.statements", "aliases": ["likely", "unlikely", "can't tell", "cant tell", "can not tell", "probability", "chance", "percent", "call", "calls", "confidence", "pata nahi"],
+   "en": "For each finding the models give a probability and a call. Likely: the models are confident it is present. Unlikely: confident it is absent. Can't tell: not enough evidence either way, so the reader says it doesn't know rather than guessing; rare findings often land here even at a low probability, because there were too few examples to rule them out safely.",
+   "hinglish": "Har finding ke liye models ek probability aur ek call dete hain. Likely: models ko bharosa hai ki yeh maujood hai. Unlikely: bharosa hai ki nahi hai. Can't tell: kisi bhi taraf kaafi saboot nahi, isliye reader guess karne ki jagah keh deta hai ki use nahi pata; rare findings aksar yahan aate hain, kam probability par bhi, kyunki unhe safely rule out karne ke liye examples kam the.",
+   "sources": ["model"]
+  },
+  {
+   "id": "auc", "field": "diagnosis.leads.test_macro_auc", "aliases": ["auc", "accuracy", "accurate", "trust", "reliable", "how good", "kitna sahi", "bharosa", "sensitivity", "specificity", "test"],
+   "en": "AUC measures how well the models rank ECGs with a finding above ECGs without it, on ECGs they never saw during training: 1 would be perfect, 0.5 a coin toss. It is a test-set number, not a promise about any one reading.",
+   "hinglish": "AUC batata hai ki models finding wale ECG ko bina finding wale se kitna sahi upar rakhte hain, un ECGs par jo training mein kabhi nahi dekhe: 1 matlab perfect, 0.5 matlab sikka uchhaalna. Yeh test-set ka number hai, kisi ek reading ki guarantee nahi.",
+   "sources": ["model"]
+  },
+  {
+   "id": "quality", "field": "quality.verdict", "aliases": ["quality", "noise", "noisy", "signal", "clear", "recording", "wander", "baseline"],
+   "en": "Before reading, the recording is checked for noise, flat or missing leads and baseline wander. Good means it was clear; usable means it was read with some care; poor recordings are not read. When a part is noisy, findings that depend on it are less certain.",
+   "hinglish": "Padhne se pehle recording mein noise, flat ya missing leads aur baseline wander check hote hain. Good matlab saaf thi; usable matlab kuch dhyaan ke saath padhi gayi; poor recording padhi nahi jaati. Jo hissa noisy ho, us par tiki findings kam pakki hoti hain.",
+   "sources": ["model"]
+  },
+  {
+   "id": "criteria", "field": "criteria.rules", "aliases": ["criteria", "textbook", "rule", "rules", "guideline", "agree", "agreement", "disagree"],
+   "en": "Next to the models, CardioSense applies published textbook rules (AHA/ACCF/HRS 2009 and the 2018 definition of heart attack) to the same measurements. When the rules and the models agree, the finding is better supported; when they disagree, it is worth a closer look by a doctor.",
+   "hinglish": "Models ke saath-saath CardioSense wahi measurements par published textbook rules (AHA/ACCF/HRS 2009 aur heart attack ki 2018 definition) lagata hai. Rules aur models sehmat hon to finding ko zyada support milta hai; asehmat hon to doctor ko ek baar dhyaan se dekhna chahiye.",
+   "sources": ["aha-2009-iii", "aha-2009-iv", "aha-2009-v", "aha-2009-vi", "uda-2018"]
+  }
+ ]
+}

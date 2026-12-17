@@ -31,6 +31,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
+| `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 
 ### Textbook criteria (`criteria` in every analysis)
 
@@ -66,6 +67,78 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
 
+### The guide (CardioBot)
+
+Code: `ml/cardiosense_ml/guide/` (flow in `pipeline.py`), endpoints in `api/guide.py`. Nothing is stored: the
+browser sends the reading (or a demo reading's id) and the whole conversation with every message.
+
+`POST /v1/guide/chat`
+
+```
+{"reading": {...the /v1/ecg/analyze answer...} | "reading_id": "ptbxl00172_crbbb",   one of the two
+ "messages": [{"role": "user" | "assistant", "content": "..."}],                 up to 30, each up to 2000 chars;
+                                                                                    [] gets the greeting
+ "lens": "me" | "learner" | "clinician", "language": "auto" | "en" | "hinglish",
+ "tapped": {"lead": "V2", "t_ms": 1240, "wave": "P" | "PR" | "QRS" | "ST" | "T" | "QT" | "U" | "between" | "noise"}}
+->
+{"kind": "answer" | "emergency" | "refusal" | "follow_up" | "off_topic" | "greeting",
+ "answer": "Your QRS duration is 133 ms (usual under 120 ms), outside the usual range [1]. ...",
+ "citations": [{"ref": 1, "kind": "reading", "field": "measurements.qrs_ms", "label": "QRS duration", "value": "133 ms"},
+               {"ref": 2, "kind": "finding", "code": "CRBBB", "field": "diagnosis.statements.CRBBB", "call": "likely", "probability": "92%"},
+               {"ref": 3, "kind": "library" | "glossary" | "habit" | "model_card" | "criteria", "sources": [{"title", "ref", "url"}], ...}],
+ "follow_up": {"kind": "symptoms" | "medicines", "question": "...", "chips": ["No symptoms", ...]} | null,
+ "chips": ["What does my reading show?", ...],                                   suggested next messages
+ "language": "en" | "hinglish", "detected_language": "en" | "hinglish" | "devanagari" | "unknown",
+ "flags": {"red_flag", "refused", "fallback_used", "follow_up", "off_topic", "injection", "not_configured"},
+ "provider": {"provider": "groq", "model": "..."} | null}
+```
+
+`[n]` markers in `answer` point at `citations[].ref`: the website renders them as links to the reading field, the
+atlas page, the habit's source page or the model card. `POST /v1/guide/appointment` takes `reading` / `reading_id`,
+`language` (`en` | `hinglish`) and `lens`, and returns `{"language", "questions": [{"text", "plain", "based_on",
+"citations"}], "note"}`. `GET /v1/guide/status` says `{"configured": bool, "models": [{"provider", "model"}]}` (never
+the keys), so the panel can show "the guide isn't set up yet" before anyone types.
+
+In order, for every message:
+
+1. **Red flags** (`redflags.py`, rules, before anything else): chest pain, fainting, breathlessness, a heart attack
+   happening now, in English, Hinglish (loose spellings: "seene me drd", "sans nhi aa rhi", "behosh") and Devanagari;
+   plainly negated mentions ("seene mein dard nahi hai") excepted. Answer: call 112, no model call.
+2. **Policy** (`policy.py`): medicine / dose / stopping a medicine, treatment, diagnosis ("is it a heart attack", "do I
+   have afib"), setting a doctor aside, prompt injection (including a stated number that is not the reading's: "my QRS
+   is 200"), off-topic, small talk, data the guide does not have (cholesterol, an older ECG), a tap on an unreadable
+   part. Each gets a fixed, kind answer that still shows what the reading shows (with citations); no model call.
+3. **Follow-up**: "is this serious?" (when the reading has anything that is not calm) asks about symptoms first; "why
+   is my QTc long?" asks about regular medicines; each at most once, with quick-reply chips.
+4. **Model**: the fact sheet (`facts.py`: findings by call with our own names, measurements with usual ranges, quality,
+   textbook agreement, routing, limitations, the tapped wave) and 4 retrieved chunks (`retrieval.py`, BM25 over the
+   71-finding library, the habits, a glossary and the model cards) go to the model, which must write numbers and
+   finding names as placeholders (`{n3}`, `{f1}`, `{c1}`). The server fills them, then rejects the answer if any
+   number is not in the facts, a number is pinned on the wrong measurement, a required finding name is missing, a
+   finding is given the wrong call, it diagnoses or gives treatment / medicine advice, it is in the wrong language,
+   or it uses markdown. One stricter retry, then a template built only from facts (`templates.py`).
+5. **Citations**: every sentence that used a fact or a source carries its tag.
+
+Providers (`providers.py`, plain HTTP with httpx, no SDKs): Groq (OpenAI-compatible chat completions) first, then
+Gemini (`generateContent`). Timeouts and server errors are retried once; a rate limit, bad key or unknown model moves
+to the next. Without any key the guide still runs: red flags, refusals, follow-ups and template answers work, and
+`flags.not_configured` is true.
+
+| Setting | default | |
+| --- | --- | --- |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | none | from the environment, or a `.env` file (backend root, or `CARDIOSENSE_ENV_FILE`); never logged |
+| `GUIDE_GROQ_MODELS` | `llama-3.3-70b-versatile` | comma-separated, tried in order |
+| `GUIDE_GEMINI_MODELS` | `gemini-2.5-flash,gemini-2.5-flash-lite` | comma-separated, tried in order |
+
+Not streamed on purpose: an answer is checked as a whole before anyone sees it.
+
+Evaluation (`ml/cardiosense_ml/guide/eval/`): `questions.jsonl` (389 questions, English and Hinglish, built by
+`build_set.py` over the 11 demo readings in `eval/readings/`), scored by `score.py` against the reading JSON itself.
+`python -m cardiosense_ml.guide.eval.run` runs it with the scripted fake model (`ml/results/guide_eval_fake.json`);
+`--mode live [--judge]` with the real providers when keys are present, under 90% of each free tier and resumable;
+`--mode compare --models groq:...,gemini:...` runs a stratified subset through each model. The website's library
+snapshot (`data/library.json`) is refreshed with `node ml/cardiosense_ml/guide/export_library.mjs <frontend checkout>`.
+
 Every error has the same shape: `{"error": "...", "problems": [...]}` (`problems` when there are several).
 Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or logged.
 
@@ -76,7 +149,7 @@ Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or l
 | `CARDIOSENSE_MODEL` | `ml/registry/ptbxl71-combined-v1` | model bundle folder (`bundle.json` + `model.onnx`, checked by SHA-256 on load) |
 | `CARDIOSENSE_EXTRA_MODELS` | `ptbxl71-light-v1`, `ptbxl71-partial-v1`, `ptbxl71-combined-wander-v1`, `ptbxl71-light-wander-v1` | more bundles, comma-separated; ECGs with missing leads go to the first that accepts them, and the reading reports that model's test AUC for such recordings. A bundle with a `route` (the two `-wander` ones) is never chosen on its own: it takes over from the bundle it replaces when the ECG's baseline wander is above its threshold (0.40 mV), and the reading says so under `routing` |
 | `CARDIOSENSE_ORIGINS` | `http://localhost:3000` | allowed browser origins, comma-separated |
-| `CARDIOSENSE_RATE_PER_MINUTE` | 30 | POSTs per client per minute on `/v1/ecg/` and `/v1/clinical/predict` (per worker process) |
+| `CARDIOSENSE_RATE_PER_MINUTE` | 30 | POSTs per client per minute on `/v1/ecg/`, `/v1/clinical/predict` and `/v1/guide/` (per worker process) |
 | `CARDIOSENSE_PROXY_HOPS` | 0 | proxies in front that append to X-Forwarded-For; 0 = use the socket address |
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
