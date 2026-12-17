@@ -49,7 +49,8 @@ from cardiosense_ml.evidence import extract  # noqa: E402
 
 BUNDLES = {}
 for name in extract.SERVED_ORDER:
-    src = one(f"evidence-registry/{name}/bundle.json")
+    src = next((Path(p) for p in sorted(glob.glob(f"/kaggle/input/**/{name}/bundle.json", recursive=True))
+                if "evidence-registry" in p), None)  # this repo's bundle.json (dataset cardiosense-evidence-registry)
     assert src is not None, f"{name}/bundle.json missing"
     d = REG / name
     d.mkdir(parents=True, exist_ok=True)

@@ -21,7 +21,7 @@ def auc(y: np.ndarray, p: np.ndarray) -> float | None:
 def auc_columns(y: np.ndarray, p: np.ndarray) -> np.ndarray:
     """AUC per column of [n, k] arrays; NaN where a column lacks a class."""
     y = np.asarray(y).astype(bool)
-    r = np.apply_along_axis(rankdata, 0, np.asarray(p, float))
+    r = rankdata(np.asarray(p, float), axis=0)
     npos = y.sum(axis=0).astype(float)
     nneg = len(y) - npos
     with np.errstate(invalid="ignore", divide="ignore"):
