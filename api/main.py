@@ -4,7 +4,7 @@ Endpoints so far:
   GET  /health
   GET  /v1/samples                 demo ECGs (PTB-XL fold 10) with their cardiologist labels
   GET  /v1/samples/{name}          a demo ECG, inspected
-  GET  /v1/samples/{name}/analyze  a demo ECG, inspected and diagnosed
+  GET  /v1/samples/{name}/analyze  a demo ECG, inspected and diagnosed (with the textbook criteria)
   POST /v1/ecg/inspect             upload an ECG (one or more files); returns the clean signal for the viewer, every
                                    assumption made while reading it, the quality check and the measurements
   POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
@@ -77,8 +77,9 @@ def inspect(ecg: ECG) -> dict:
     if len(sig) > DISPLAY_MAX_SECONDS * fs:
         sig = sig[: int(DISPLAY_MAX_SECONDS * fs)]
         notes.append(f"The viewer shows the first {DISPLAY_MAX_SECONDS:g} s.")
-    meas_fs = 500.0 if ecg.fs >= 250 else ecg.fs
-    meas_sig = resample(ecg, meas_fs) if meas_fs != ecg.fs else ecg.signal
+    from cardiosense_ml.criteria import measurement_signal
+
+    meas_sig, meas_fs = measurement_signal(ecg)  # 500 Hz when recorded at >= 250 Hz, else as recorded
     try:
         # learned wave boundaries (fold 10 vs GE 12SL: QT 3.8 ms, QRS 2.6 ms, PR 3.6 ms median error), classical
         # values where the model may not run; m["delineation"] says which source each interval came from
@@ -128,7 +129,21 @@ def analyze(ecg: ECG) -> dict:
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
     return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
-            "intended_use": d.bundle["intended_use"] if d else None}
+            "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis)}
+
+
+def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
+    """Textbook criteria (published thresholds) on the same measurements, and their agreement with the model per
+    PTB-XL statement. Added next to everything else; it never changes another field and never fails the reading."""
+    from cardiosense_ml import criteria
+
+    try:
+        sig, fs = criteria.measurement_signal(ecg)  # the signal inspect() measured
+        return _clean(criteria.read(sig, fs, base["measurements"], base["quality"], ecg.sex, ecg.age, diagnosis))
+    except Exception:
+        log.exception("criteria failed")
+        return {"version": criteria.VERSION, "rules": [], "statements": [], "morphology": {"ok": False,
+                "reason": "the criteria could not be computed for this recording"}}
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"

@@ -87,8 +87,21 @@ def _served(reg) -> dict:
         r = reg(ecg)
         out[k] = {"model": r["model"]["name"], "status": r["status"], "routed": r.get("routing") is not None,
                   "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
-                  "call": {s["code"]: s["call"] for s in r.get("statements", [])}}
+                  "call": {s["code"]: s["call"] for s in r.get("statements", [])},
+                  "criteria": _criteria(ecg, r)}
     return out
+
+
+def _criteria(ecg, diagnosis) -> dict:
+    """The textbook criteria as the API computes them: each rule's status and each statement's agreement."""
+    from cardiosense_ml import criteria
+    from cardiosense_ml.delineation.measure_learned import measure_learned
+    from cardiosense_ml.measure import quality
+
+    sig, fs = criteria.measurement_signal(ecg)
+    c = criteria.read(sig, fs, measure_learned(sig, int(fs)), quality(sig, int(fs)), ecg.sex, ecg.age, diagnosis)
+    return {"rules": {r["rule"]: r["status"] for r in c["rules"]},
+            "agreement": {s["code"]: s["agreement"] for s in c["statements"]}}
 
 
 def test_served_outputs_match_the_golden_readings(reg):
@@ -105,19 +118,33 @@ def test_served_outputs_match_the_golden_readings(reg):
         assert got[k]["call"] == want[k]["call"], k
         for code, p in want[k]["p"].items():
             assert got[k]["p"][code] == pytest.approx(p, abs=1e-5), (k, code)
+        assert got[k]["criteria"] == want[k]["criteria"], k
 
 
-if __name__ == "__main__":
+# SHA-256 of the golden file as it was before the criteria were added (commit 76bece5), every case without "criteria"
+GOLDEN_BEFORE_CRITERIA = "b54c5ee3db4b06d333a46daa1ce4d65f80031d0e91183cf6698301b8e0f4b0b5"
+
+
+def test_golden_file_only_gained_the_criteria():
+    """The golden file was updated only by adding "criteria": every field it had before is byte-for-byte the same."""
+    import hashlib
     import json
-    import sys
 
-    sys.path[:0] = [str(ROOT / "ml"), str(ROOT)]
-    if sys.argv[1:] == ["--write"]:
-        from cardiosense_ml.diagnose import Registry
+    want = json.loads(GOLDEN.read_text())
+    before = {k: {f: v for f, v in case.items() if f != "criteria"} for k, case in want.items()}
+    assert hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest() == GOLDEN_BEFORE_CRITERIA
+    assert all(set(case) == {"call", "model", "p", "routed", "status", "criteria"} for case in want.values())
 
-        GOLDEN.parent.mkdir(exist_ok=True)
-        GOLDEN.write_text(json.dumps(_served(Registry([REG / n for n in NAMES])), indent=1, sort_keys=True) + "\n")
-        print("wrote", GOLDEN)
+
+def test_demo_criteria_textbook_cases():
+    """The demo ECGs whose label is a textbook rule meet it (LVH and 1AVB do not: see FINDINGS, 17 Dec 2026)."""
+    import json
+
+    want = json.loads(GOLDEN.read_text())
+    assert want["ptbxl00172_crbbb"]["criteria"]["rules"]["complete_rbbb"] == "met"
+    assert want["ptbxl00598_clbbb"]["criteria"]["rules"]["complete_lbbb"] == "met"
+    assert want["ptbxl00172_crbbb"]["criteria"]["agreement"]["CRBBB"] == "agree"
+
 
 
 def test_perturbed_demos_route_like_the_evaluations_said(reg):
@@ -132,3 +159,24 @@ def test_perturbed_demos_route_like_the_evaluations_said(reg):
     assert reg(chest)["model"]["name"] == "ptbxl71-partial"
     swapped, _ = apply(norm, {"swap": "LA-RA"})
     assert any(n.startswith("Lead I looks inverted") for n in reg(swapped)["notes"])
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    sys.path[:0] = [str(ROOT / "ml"), str(ROOT)]
+    if sys.argv[1:] == ["--write"]:
+        from cardiosense_ml.diagnose import Registry
+
+        GOLDEN.parent.mkdir(exist_ok=True)
+        GOLDEN.write_text(json.dumps(_served(Registry([REG / n for n in NAMES])), indent=1, sort_keys=True) + "\n")
+        print("wrote", GOLDEN)
+    elif sys.argv[1:] == ["--criteria"]:  # refresh only "criteria", keeping every other field exactly as it is
+        from cardiosense_ml.diagnose import Registry
+
+        old, new = json.loads(GOLDEN.read_text()), _served(Registry([REG / n for n in NAMES]))
+        assert old.keys() == new.keys()
+        GOLDEN.write_text(json.dumps({k: {**old[k], "criteria": new[k]["criteria"]} for k in old}, indent=1,
+                                     sort_keys=True) + "\n")
+        print("updated criteria in", GOLDEN)

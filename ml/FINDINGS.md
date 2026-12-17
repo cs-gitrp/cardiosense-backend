@@ -3,6 +3,86 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 17 Dec 2026: Textbook criteria vs PTB-XL's cardiologists (rule engine, feature 6 / B3.6)
+
+`cardiosense_ml/criteria.py`: per-lead morphology on the median beat (learned QRS boundaries; 0.05-150 Hz; each beat
+referred to its PR baseline) and 30 rules with published thresholds (AHA/ACCF/HRS 2009 Parts III-V; Fourth Universal
+Definition of MI 2018 for Q waves and ST), fixed before any data and never tuned. Three-valued: met / not met / not
+measurable (a missing or partly recorded lead, a value marked `check`, < 250 Hz, or a sex/age threshold that depends on
+what is unknown). Validation: `criteria_eval.py`, Kaggle `chandan294/cardiosense-criteria` (commit c56280d), every record
+through the served path (reader, resampling, `measure_learned`, quality), sex and age from PTB-XL metadata.
+`results/criteria_validation.json` (95% bootstrap CIs, 2000 resamples; fold 9 alongside, nothing chosen on it).
+2198 fold-10 records, none failed; 6 had no morphology (classical QRS marked `check`); coverage >= 0.98 for every rule.
+
+**Amplitudes first:** against GE 12SL (PTB-XL+) on fold 10 the per-lead R and S amplitudes have a median absolute error
+of 0.012-0.014 mV (R in I, II, aVL, V5, V6; S in V1, V3; 90th percentile <= 0.043 mV). Disagreements below are about
+criteria and labels, not about measuring voltages.
+
+| Rule (PTB-XL statement) | Positives f10 | Sensitivity f10 (95% CI) | Specificity f10 | PPV f10 (95% CI) | Sens / PPV f9 |
+| --- | --- | --- | --- | --- | --- |
+| Complete RBBB (CRBBB) | 54 | 0.70 (0.58-0.82) | 0.993 | 0.70 (0.58-0.82) | 0.76 / 0.72 |
+| Complete LBBB (CLBBB) | 54 | 0.61 (0.48-0.74) | 0.996 | 0.80 (0.68-0.92) | 0.46 / 0.80 |
+| Incomplete RBBB (IRBBB) | 112 | 0.07 (0.03-0.12) | 0.994 | 0.40 (0.19-0.63) | 0.09 / 0.50 |
+| Incomplete LBBB (ILBBB) | 8 | 0.00 | 0.999 | 0.00 (2 met) | 0.14 / 0.50 |
+| IVCD | 79 | 0.35 (0.25-0.47) | 0.924 | 0.15 (0.10-0.20) | 0.45 / 0.18 |
+| LAFB | 162 | 0.13 (0.08-0.18) | 0.999 | 0.91 (0.78-1.00) | 0.10 / 0.94 |
+| LPFB | 18 | 0.39 (0.16-0.62) | 0.997 | 0.50 (0.22-0.76) | 0.28 / 0.29 |
+| Left axis deviation (heart_axis LAD/ALAD) | 528 | 0.34 (0.30-0.38) | 0.962 | 0.74 (0.69-0.80) | 0.41 / 0.75 |
+| Right axis deviation (RAD/ARAD) | 26 | 0.88 (0.74-1.00) | 0.982 | 0.37 (0.24-0.49) | 0.69 / 0.28 |
+| LVH Sokolow-Lyon (LVH, VCLVH) | 234 | 0.72 (0.66-0.78) | 0.922 | 0.52 (0.47-0.58) | 0.70 / 0.54 |
+| LVH Cornell, by sex | 234 | 0.40 (0.33-0.46) | 0.892 | 0.30 (0.25-0.35) | 0.33 / 0.29 |
+| LVH either voltage | 234 | 0.77 (0.71-0.82) | 0.848 | 0.38 (0.33-0.42) | 0.79 / 0.40 |
+| RVH | 12 | 0.08 | 0.995 | 0.08 | 0.08 / 0.07 |
+| Low voltage, limb (LVOLT) | 18 | 0.06 | 0.985 | 0.03 | 0.21 / 0.08 |
+| First-degree AV block (1AVB, LPR) | 96 | 0.79 (0.71-0.87) | 0.948 | 0.41 (0.34-0.48) | 0.75 / 0.47 |
+| Long QTc, by sex (LNGQT) | 11 | 0.73 (0.44-1.00) | 0.789 | 0.02 (0.01-0.03) | 0.92 / 0.03 |
+| Q waves, inferior (IMI, ILMI, IPMI, IPLMI) | 323 | 0.12 (0.09-0.16) | 0.997 | 0.87 (0.76-0.96) | 0.13 / 0.89 |
+| Q waves, anterior (AMI, ASMI, ALMI) | 282 | 0.20 (0.16-0.25) | 0.996 | 0.88 (0.79-0.95) | 0.24 / 0.91 |
+| Q waves, lateral (LMI, ALMI, ILMI, IPLMI) | 100 | 0.13 (0.07-0.20) | 0.990 | 0.38 (0.22-0.55) | 0.18 / 0.49 |
+| Q waves, any (+ QWAVE) | 544 | 0.19 (0.15-0.22) | 0.987 | 0.83 (0.75-0.89) | 0.22 / 0.86 |
+| ST elevation, any (STE_, INJ*) | 34 | 0.21 (0.07-0.35) | 0.813 | 0.02 (0.01-0.03) | 0.23 / 0.02 |
+| ST depression, any (STD_, ISC*) | 307 | 0.62 (0.56-0.67) | 0.904 | 0.52 (0.46-0.57) | 0.57 / 0.47 |
+| ST depression, lateral (ISCLA, ISCAL, ISCIL) | 91 | 0.62 (0.51-0.71) | 0.876 | 0.18 (0.14-0.23) | 0.56 / 0.18 |
+
+Short PR (< 120 ms) has no PTB-XL statement: met in 41 of 2195 measurable fold-10 records. Per-territory ST rows and
+per-statement numbers are in the results file.
+
+**Where the textbook and PTB-XL disagree, and why that is expected** (12SL values from PTB-XL+):
+- **Different definitions in the labels.** Only 12.5% of PTB-XL's IRBBB records have a 12SL QRS of 110-119 ms (the 2009
+  definition); most are < 110 ms (median 98), the older "rSR' with a normal QRS" habit. Only 55% of LAFB records have a
+  12SL axis at or beyond -45 degrees (the 2009 limit; older practice used -30), and the rule also requires qR in aVL,
+  rS in II/III/aVF and an aVL R-peak time >= 45 ms: hence specificity 0.999 and PPV 0.91, sensitivity 0.13. Only 34%
+  of heart_axis "LAD" records have a 12SL axis at or beyond -30.
+- **Sparing labels, not mismeasured intervals.** 82% of PTB-XL's 1AVB/LPR records have a 12SL PR > 200 ms, but the
+  rule's 109 "false" positives have a 12SL PR of median 206 ms: the cardiologists did not write 1AVB for many
+  borderline-long PRs (as on CODE, FINDINGS 15 Dec). Long QTc: 459 "false" positives with a 12SL QTc of median 469 ms;
+  PTB-XL labels LNGQT 11 times in 2198.
+- **The 120 ms line.** Complete RBBB: 6 of 16 false positives and 3 of 16 misses lie within 5 ms of 120 ms (two
+  median QRS errors of 2.6 ms); IVCD: 61 of 161 false positives within 5 ms of 110 ms. IVCD's false positives (QRS
+  median 121 ms by us, 120 by 12SL) are ECGs whose wide QRS PTB-XL named something else or did not name.
+- **Q waves miss most infarcts by design.** PPV 0.83-0.88 (a Q wave meeting the 4th UDMI is nearly always labelled
+  MI), sensitivity 0.12-0.24: PTB-XL's MI labels include infarcts without pathological Q waves, and the definition
+  counts lead III only as a group member (inferior needs II and aVF).
+- **ST elevation at J+60 ms over-calls V2-V3.** Anterior ST elevation is "met" in 371 fold-10 records against 28
+  labelled. The 4th UDMI measures at the J point; at J+60 ms the normal upsloping ST of V2-V3 in young men often passes
+  0.2-0.25 mV. This is the one place where our measurement choice (J+60, as planned) departs from the definition, and it
+  shows; switching to the J point needs its own pre-registered check before it changes (`st_j_mv` is already measured).
+- **LBBB misses**: 21 of 54 CLBBB records fail, none near 120 ms (median QRS 139); the lateral R-peak time > 60 ms in V5
+  and V6 and "no q in I, V5, V6" are the strict parts. Fold 9 is lower (0.46), consistent within the intervals.
+
+**Demo ECGs (index sex and age):** CRBBB demo meets complete RBBB and CLBBB demo meets complete LBBB (both agree
+with the model). The 1AVB demo does not meet first-degree AV block: PR 193 ms by us, 190 ms by GE 12SL; PTB-XL's
+cardiologist called it at a PR under 200 ms. The LVH demo meets no voltage criterion: Cornell 2.79 mV against 2.80
+(12SL: 0.312 + 2.485 = 2.797), Sokolow-Lyon 2.72; its label likely rests on more than voltage (it does meet lateral ST
+depression, the strain pattern). Neither threshold was changed. One rule-reading choice was made after looking at the
+CLBBB demo, before validation: the guideline's own allowance for an RS pattern in V5-V6 (displaced transition) exempts
+such a lead from the R-peak time > 60 ms criterion, with at least one of V5/V6 still required to show it.
+
+**What it means for the product:** show the criteria table as a second reader, with these numbers on the evidence
+page. Strong as stated: complete RBBB, complete LBBB, Sokolow-Lyon LVH, right axis, ST depression (any), 1AVB. Read as
+"specific but insensitive": LAFB, Q waves. Not yet fit to show as a positive finding: ST elevation (J+60 issue),
+long QTc (PPV 0.02 against PTB-XL), low voltage, RVH, IRBBB, ILBBB.
+
 ## 17 Dec 2026: Paper 1 pilot: image test-time augmentation does not beat the classifier's confidence (NO-GO)
 
 Pre-registered rules: `vision/tta.py` (16 Dec) and `vision/tta_analysis.py` (commit 3a72529, written before scoring;
