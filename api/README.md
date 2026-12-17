@@ -26,6 +26,8 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `POST /v1/ecg/perturb` | break it yourself: JSON `{"sample": "<demo name>", "seed": 0, "damage": {...}}` with any of `white_noise_mV` (0-1), `mains_50hz_mV` (0-1), `emg_burst_mV` (0-1), `wander_mV` (0-4), `leads_off` (flat), `leads_missing` (not recorded), `swap` (`LA-RA`, `RA-LL`, `LA-LL`); the damage functions are the ones the quality gate and swap check were validated with. Returns the analysis plus `perturbation` (the validated request) |
 | `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
 | `GET /v1/clinical/form`, `POST /v1/clinical/predict`, `GET /v1/clinical/model` | Clinical Risk Lab (UCI, four hospitals, 1980s angiography referrals) |
+| `POST /v1/ecg/watch` | watch ECGs: per strip, the beats and their classes, rate, irregularity, noise per 5 s, the reason for the watch's label, the lead-I rhythm reading and a display signal; errors per file (see below) |
+| `GET /v1/watch/model` | the beat classifier's card (AAMI test numbers, limitations), the rhythm model's lead-I numbers, the rules' sources |
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
@@ -78,6 +80,8 @@ Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or l
 | `CARDIOSENSE_PROXY_HOPS` | 0 | proxies in front that append to X-Forwarded-For; 0 = use the socket address |
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
+| `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
+| `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 
 If the model file is missing or is a git LFS pointer, the API stays up and says no model is loaded (503 on
 `/v1/model`, `"unavailable"` in analyses). Run `git lfs pull` before deploying.
@@ -104,3 +108,48 @@ quantise with `projection.npz`, then in the browser: exact Euclidean search on d
 distance-weighted mean (w = 1 / (d + 1e-6)) of the 15 nearest fold 1-9 points; familiarity = mean distance to the 15
 nearest fold 1-8 points, as a percentile through `meta.familiarity.quantiles` ("doesn't look like the ones we learned
 from" above the 99th). Built by `python -m cardiosense_ml.evidence.build` (rules in `evidence/mapping.py`).
+
+## Watch ECGs: `POST /v1/ecg/watch`
+
+Multipart, field `files` (repeat it): the Apple Health `export.zip` (only `apple_health_export/electrocardiograms/*`
+is unpacked; `export.xml` is never read), loose Apple ECG CSVs, watch PDFs (Apple, Kardia, Samsung, Withings, Fitbit:
+read from their vector tracing; a PDF whose tracing is a picture gets "Not supported yet"), or a zip of those. At most
+200 files and 200 strips; the same 25 MB body limit and rate limit as the other POSTs. A full Apple export is usually
+far over 25 MB because of `export.xml`: the website should pick the `electrocardiograms` folder out of the zip in
+the browser and send only those files (a 30 s strip is about 150 kB).
+
+`200`:
+
+```
+{
+  "strips": [ {                                   sorted by recording time
+     "file", "vendor", "recorded" (ISO 8601), "source": "csv" | "pdf-vector", "seconds", "fs", "lead",
+     "watch": {"label": "Inconclusive", "kind": sinus|af|high_rate|low_rate|poor_recording|inconclusive|
+               unclassified|other|unknown, "classified", "software_version", "device"},
+     "beats": {"list": [{"t": s, "class": "N"|"S"|"V", "p": [pN, pS, pV]}], "counts": {N, S, V}, "early_beats",
+               "couplets", "longest_run", "bigeminy", "trigeminy", "beats_in_noisy_parts", "median_beat_mv",
+               "classifier": {name, version} | null},
+     "rate": {"average_bpm", "min_bpm", "max_bpm"},          from beats outside noisy segments
+     "irregularity": {"nrmssd", "turning_point_ratio", "verdict", "clean_rr", "method"},
+     "noise": {"segments": [{"start_s", "end_s", "issues", "noise_ratio"}], "noisy_seconds", "verdict"},
+     "explanation": {"applies", "reason" (plain words) | null, "rule", "source" (URL), "source_kind",
+                     "rules_fired": [{id, strength: explains|may explain, finding, source, source_kind}],
+                     "cannot_check", "summary", "limits_used"},
+     "rhythm": the lead-presence-aware model reading lead I (first 10 s, as calibrated): status, rhythm statements
+               (probability, call, threshold, lead-I test AUC), "leads": {"scenario": "lead1", "test_macro_auc": 0.847},
+               "afib_by_10s_window",
+     "display": {"fs": 125, "units": "mV", "filter": "0.5-40 Hz band-pass", "signal": [...]},
+     "notes": [...] } ],
+  "errors": [{"file": "export.zip/ecg_x.csv", "error": "..."}],
+  "summary": {"strips", "needing_explanation", "explained", "files_with_errors"},
+  "models": {"beats": {name, version} | null, "rhythm": {name, version, lead_i_test_macro_auc} | null},
+  "intended_use": "..."
+}
+```
+
+`422` when nothing could be read (`problems` lists each file), `413` over 25 MB, `429` over the rate limit. If the
+beat or rhythm bundle cannot be loaded the strips are still read: beats are found but not classified (a note says
+so), or the rhythm reading is `"unavailable"`.
+
+How the reason is chosen, and each vendor's published limits with their sources: `ml/cardiosense_ml/watch/explain.py`.
+The beat classifier and its AAMI test: `ml/cardiosense_ml/beats.py`, `beats_train.py`, FINDINGS.md.

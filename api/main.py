@@ -16,6 +16,10 @@ Endpoints so far:
   GET  /v1/evidence/subgroups      every finding's fold-10 numbers by sex and age band, with intervals and n
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
+  POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
+                                   beats and their classes, rate, noise, the reason for the watch's label, the lead-I
+                                   rhythm reading and a display signal; errors per file
+  GET  /v1/watch/model             the beat classifier's card (AAMI test numbers) and the rules' sources
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.
 """
@@ -38,7 +42,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.limits import BodyLimit, RateLimit
-from cardiosense_ml.diagnose import Diagnoser, Registry
+from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
 from cardiosense_ml.delineation.measure_learned import measure_learned
@@ -56,6 +60,10 @@ MODEL_DIR = Path(os.environ.get("CARDIOSENSE_MODEL", REGISTRY / "ptbxl71-combine
 _EXTRA = os.environ.get("CARDIOSENSE_EXTRA_MODELS", ",".join(str(REGISTRY / n) for n in (
     "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1", "ptbxl71-light-wander-v1")))
 EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
+# watch strips: the beat classifier (beats.py) and the lead-presence-aware model reading lead I alone for rhythm
+BEAT_MODEL_DIR = Path(os.environ.get("CARDIOSENSE_BEAT_MODEL", REGISTRY / "beats-mitbih-v1"))
+WATCH_RHYTHM_DIR = Path(os.environ.get("CARDIOSENSE_WATCH_RHYTHM_MODEL", REGISTRY / "ptbxl71-partial-v1"))
+MAX_WATCH_FILES = 200
 
 
 def _clean(v):
@@ -214,7 +222,7 @@ def _sample_analysis(name: str) -> dict:
     return analyze(_sample_ecg(name))
 
 
-async def _read_upload(request: Request, files: list[UploadFile], fs: float | None, units: str | None) -> ECG:
+async def _read_bodies(request: Request, files: list[UploadFile]) -> dict[str, bytes]:
     declared = int(request.headers.get("content-length") or 0)
     if declared > MAX_UPLOAD_BYTES + 1_000_000:
         raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
@@ -224,10 +232,59 @@ async def _read_upload(request: Request, files: list[UploadFile], fs: float | No
         total += len(body)
         if total > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"The upload is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB.")
-        data[f.filename or "upload"] = body
+        name, k = f.filename or "upload", 1
+        while name in data:  # two files with one name: keep both
+            k += 1
+            name = f"{Path(f.filename or 'upload').stem} ({k}){Path(f.filename or 'upload').suffix}"
+        data[name] = body
+    return data
+
+
+async def _read_upload(request: Request, files: list[UploadFile], fs: float | None, units: str | None) -> ECG:
+    data = await _read_bodies(request, files)
     if fs is not None and not (0 < fs < 100000):
         raise HTTPException(422, "The sampling rate must be a positive number of hertz.")
     return await run_in_threadpool(read_ecg, data, fs=fs, units=units or None)
+
+
+@lru_cache(maxsize=1)
+def watch_models() -> tuple:
+    """(beat classifier, rhythm model) for watch strips, loaded once; either is None if it cannot be loaded (the
+    strips are still read: beats found but not classified, or no rhythm reading, and the response says so)."""
+    from cardiosense_ml.beats import BeatClassifier
+
+    loaded = []
+    for d, load in ((BEAT_MODEL_DIR, BeatClassifier), (WATCH_RHYTHM_DIR, Diagnoser)):
+        try:
+            loaded.append(load(d))
+        except Exception:
+            log.exception("watch model bundle at %s could not be loaded", d)
+            loaded.append(None)
+    return tuple(loaded)
+
+
+def watch(files: dict[str, bytes]) -> dict:
+    """Every strip in a watch upload, analysed (see cardiosense_ml/watch/pipeline.py)."""
+    from cardiosense_ml.watch.pipeline import analyse_files
+
+    beat, rhythm = watch_models()
+    res = analyse_files(files, beat, rhythm)
+    if not res["strips"]:
+        raise WatchUploadError(res["errors"])
+    res["models"] = {
+        "beats": {"name": beat.bundle["name"], "version": beat.bundle["version"]} if beat else None,
+        "rhythm": ({"name": rhythm.bundle["name"], "version": rhythm.bundle["version"],
+                    "lead_i_test_macro_auc": ((rhythm.bundle["test"].get("by_scenario") or {}).get("lead1") or {})
+                    .get("macro_auc")} if rhythm else None),
+    }
+    res["intended_use"] = INTENDED_USE
+    return _clean(res)
+
+
+class WatchUploadError(Exception):
+    def __init__(self, errors: list[dict]):
+        super().__init__("No watch ECG could be read from this upload.")
+        self.errors = errors
 
 
 def warm_up() -> dict:
@@ -275,6 +332,11 @@ def create_app() -> FastAPI:
     @app.exception_handler(ECGInputError)
     async def _input_error(_: Request, exc: ECGInputError):
         return JSONResponse(status_code=422, content={"error": str(exc)})
+
+    @app.exception_handler(WatchUploadError)
+    async def _watch_error(_: Request, exc: WatchUploadError):
+        return JSONResponse(status_code=422, content={"error": str(exc), "problems": [
+            f"{e['file']}: {e['error']}" for e in exc.errors]})
 
     @app.exception_handler(StarletteHTTPException)  # also the router's own 404/405, not only ours
     async def _http_error(_: Request, exc: StarletteHTTPException):
@@ -421,6 +483,30 @@ def create_app() -> FastAPI:
         out = await run_in_threadpool(analyze, damaged)
         out["perturbation"] = {"sample": name, "seed": seed, "damage": spec}
         return out
+
+    @app.post("/v1/ecg/watch")
+    async def watch_upload(request: Request, files: list[UploadFile] = File(...)):
+        if len(files) > MAX_WATCH_FILES:
+            raise HTTPException(422, f"Too many files ({len(files)}); at most {MAX_WATCH_FILES}, or upload the "
+                                     "Apple Health export.zip.")
+        return await run_in_threadpool(watch, await _read_bodies(request, files))
+
+    @app.get("/v1/watch/model")
+    def watch_model():
+        from cardiosense_ml.watch import explain
+
+        beat, rhythm = watch_models()
+        return _clean({
+            "beats": beat.info() if beat else None,
+            "rhythm": {"name": rhythm.bundle["name"], "version": rhythm.bundle["version"],
+                       "lead_i": {k: v for k, v in ((rhythm.bundle["test"].get("by_scenario") or {}).get("lead1")
+                                                    or {}).items() if k != "conformal"}} if rhythm else None,
+            "rules": {"sources": {k: {"url": u, "kind": kind} for k, (u, kind) in explain.SOURCES.items()},
+                      "extra_beats_inconclusive": explain.EXTRA_BEATS_INCONCLUSIVE,
+                      "nrmssd_irregular": explain.NRMSSD_IRREGULAR, "segment_seconds": explain.SEGMENT_SECONDS,
+                      "explained": (explain.__doc__ or "").strip()},
+            "intended_use": INTENDED_USE,
+        })
 
     return app
 
