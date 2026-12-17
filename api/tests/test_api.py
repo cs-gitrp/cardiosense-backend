@@ -104,6 +104,7 @@ def test_analyze_sample_and_upload_agree():
     d = a.pop("diagnosis")
     assert a.pop("intended_use").startswith("Research demonstration")
     assert isinstance(a.pop("measured_findings"), list)
+    assert isinstance(a.pop("criteria")["rules"], list)
     assert a == client.get("/v1/samples/ptbxl00057_norm").json()  # analysis adds, never changes, the inspection
     assert d["status"] == "ok" and d["statements"][0]["code"] == "NORM" and d["statements"][0]["flagged"]
     assert client.get("/v1/samples/nope/analyze").status_code == 404
@@ -230,3 +231,60 @@ def test_measured_findings_in_the_reading():
     codes = {f["code"] for f in r["measured_findings"]}
     assert "WIDEQRS" in codes  # RBBB: QRS 133 ms by the learned boundaries
     assert all(f["definition"] for f in r["measured_findings"])
+
+
+def test_criteria_in_the_reading():
+    r = client.get("/v1/samples/ptbxl00172_crbbb/analyze").json()
+    c = r["criteria"]
+    rules = {x["rule"]: x for x in c["rules"]}
+    assert rules["complete_rbbb"]["status"] == "met" and rules["complete_lbbb"]["status"] == "not_met"
+    assert rules["complete_rbbb"]["values"]["qrs_ms"] == pytest.approx(r["measurements"]["qrs_ms"], abs=0.01)
+    assert "AHA/ACCF/HRS 2009" in rules["complete_rbbb"]["source"] and rules["complete_rbbb"]["statements"] == ["CRBBB"]
+    for x in c["rules"]:
+        assert set(x) >= {"rule", "name", "status", "values", "source", "statements"}
+        assert x["status"] in ("met", "not_met", "not_measurable")
+        assert (x["status"] == "not_measurable") == ("reason" in x)
+    st = {x["code"]: x for x in c["statements"]}
+    assert st["CRBBB"]["rules_verdict"] == "met" and set(st["CRBBB"]) == {
+        "code", "rules", "rules_verdict", "model_call", "model_probability", "model_calls_it", "agreement"}
+    assert all(x["agreement"] in ("agree", "model_only", "rules_only", "not_measurable", None) for x in st.values())
+    assert c["morphology"]["ok"] and c["morphology"]["qrs_boundaries"]["source"] == "learned"
+    assert set(c["morphology"]["leads"]) == {"I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"}
+    json.dumps(c)
+
+
+def test_criteria_add_a_field_and_change_no_other(monkeypatch):
+    """The reading with the criteria equals the reading without them, plus the one new key."""
+    import api.main as m
+
+    ecg = m._sample_ecg("ptbxl00598_clbbb")
+    with_c = m.analyze(ecg)
+    monkeypatch.setattr(m, "reading_criteria", lambda *a: None)
+    without = m.analyze(ecg)
+    assert set(with_c) - set(without.keys() - {"criteria"}) == {"criteria"}
+    assert {k: v for k, v in with_c.items() if k != "criteria"} == {k: v for k, v in without.items() if k != "criteria"}
+    assert set(with_c) == {"summary", "patient", "quality", "measurements", "display", "diagnosis", "measured_findings",
+                           "intended_use", "criteria"}
+
+
+def test_criteria_never_fail_the_reading(monkeypatch):
+    import cardiosense_ml.criteria as crit
+
+    def boom(*a, **k):
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(crit, "read", boom)
+    r = client.post("/v1/ecg/analyze", files=_sample_files())
+    assert r.status_code == 200 and r.json()["criteria"]["rules"] == [] and not r.json()["criteria"]["morphology"]["ok"]
+    assert r.json()["diagnosis"]["status"] == "ok"
+
+
+def test_criteria_on_a_single_lead_are_not_measurable():
+    lead_i = np.array(client.get("/v1/samples/ptbxl00057_norm").json()["display"]["signal"], dtype=float)[:, 0]
+    csv = "I\n" + "\n".join(f"{v:.4f}" for v in lead_i)
+    c = client.post("/v1/ecg/analyze", files=[("files", ("one.csv", csv.encode()))], data={"fs": "500"}).json()["criteria"]
+    st = {x["rule"]: x["status"] for x in c["rules"]}
+    for k in ("lvh_voltage", "q_waves_any", "st_elevation_any", "low_voltage_chest", "rvh"):
+        assert st[k] == "not_measurable", k
+    assert st["low_voltage_limb"] == "not_met"  # lead I alone (1 mV) already disproves it
+    assert all(x["agreement"] in ("not_measurable", None, "agree", "rules_only", "model_only") for x in c["statements"])
