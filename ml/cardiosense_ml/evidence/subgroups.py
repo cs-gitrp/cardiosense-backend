@@ -55,6 +55,17 @@ def record_thresholds(side: list[dict], thr: dict[str, np.ndarray]) -> np.ndarra
     return np.stack([thr[s["bundle"]] for s in side])
 
 
+def served_flags(p: np.ndarray, thr: np.ndarray, served: np.ndarray, tol: float = 1e-6) -> np.ndarray:
+    """The reading's own flags where it gave them (served >= 0), else p >= cut-off (refused readings). Checks that
+    the cut-offs reproduce every served flag except float32-storage ties (|p - cut-off| < tol)."""
+    mine = np.where(np.isnan(thr), False, p >= np.nan_to_num(thr, nan=2.0))
+    ok = served >= 0
+    differ = ok & (mine != (served == 1))
+    if (np.abs(p - np.nan_to_num(thr, nan=-1.0))[differ] >= tol).any():
+        raise RuntimeError("cut-offs do not reproduce the served flags")
+    return np.where(ok, served == 1, mine)
+
+
 def groups(rec: dict) -> dict[str, np.ndarray]:
     sex, band = rec["sex"], rec["age_band"]
     g = {"all": np.ones(len(sex), bool)}
@@ -83,10 +94,13 @@ def _macro(res: dict, keep: np.ndarray) -> dict:
 
 def analyse(y: np.ndarray, p: np.ndarray, thr: np.ndarray, rec: dict, codes: list[str], names: dict,
             answered: np.ndarray, groups_of: dict | None = None, n_boot: int = N_BOOT, seed: int = SEED,
-            p_light: np.ndarray | None = None, statement_groups: dict | None = None) -> dict:
-    """The whole subgroups.json body from aligned arrays (fold-10 records only)."""
+            p_light: np.ndarray | None = None, statement_groups: dict | None = None,
+            flagged: np.ndarray | None = None) -> dict:
+    """The whole subgroups.json body from aligned arrays (fold-10 records only). flagged: the served flags where
+    known (default: p >= cut-off)."""
     gs = groups_of or groups(rec)
-    flagged = np.where(np.isnan(thr), False, p >= np.nan_to_num(thr, nan=2.0))
+    if flagged is None:
+        flagged = np.where(np.isnan(thr), False, p >= np.nan_to_num(thr, nan=2.0))
     has_thr = ~np.isnan(thr)
     per_group, light = {}, {}
     for gi, (g, m) in enumerate(gs.items()):
@@ -155,17 +169,12 @@ def build(meta_root, extract_dir, bundle_dir, out: str | Path | None = None, n_b
     rec = records(meta_root, codes, r["ecg_id"])
     f10 = rec["fold"] == 10
     thr = record_thresholds(side, bundle_thresholds(bundle_dir))
-    # the reading's own flags must be what the cut-offs give (where the reading answered)
-    fl = r["flagged"]
-    ok = fl >= 0
-    mine = np.where(np.isnan(thr), False, r["p"] >= np.nan_to_num(thr, nan=2.0))
-    if not np.array_equal(mine[ok], fl[ok].astype(bool)):
-        raise RuntimeError("cut-offs do not reproduce the served flags")
+    flagged = served_flags(r["p"], thr, r["flagged"])
     status = np.array([s["status"] for s in side])
     sub = {k: (v[f10] if isinstance(v, np.ndarray) and len(v) == len(f10) else v) for k, v in rec.items()}
     sg = {c: L.statement_group(rec["scp"], c) for c in codes}
     body = analyse(rec["y"][f10], r["p"][f10], thr[f10], sub, codes, info["names"], status[f10] != "refused",
-                   n_boot=n_boot, p_light=r["p_light"][f10], statement_groups=sg)
+                   n_boot=n_boot, p_light=r["p_light"][f10], statement_groups=sg, flagged=flagged[f10])
     unknown = {"sex": int(sum(s is None for s in sub["sex"])), "age": int(sum(a is None for a in sub["age_band"]))}
     bundles = {}
     for s, k in zip(side, f10):

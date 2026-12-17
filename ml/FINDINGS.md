@@ -3,6 +3,64 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 17 Dec 2026: Evidence data: results by sex and age, the failure gallery, and the model's map (familiarity is weak)
+
+Rules fixed before the job ran (commits 106d90b, 1237cd8): docstrings of `evidence/extract.py`, `mapping.py`,
+`subgroups.py`, `failures.py`. Kaggle CPU notebook `chandan294/cardiosense-evidence` (code 1237cd8, 56 min). Every
+reading through the served path: the API's `Registry` over its five bundles, 500 Hz PTB-XL records as uploads
+(cached reading = uncached on 20/20; embedding copy of ECGFounder = served logits, max difference 0). Files:
+`results/evidence/` (`subgroups.json`, `failures.json`, `map/`, `extract_report.json`).
+
+**Served fold-10 macro AUC 0.938 over all 71 statements** (light 0.916, partial 0.907), as in the bundle card;
+1,120 of 2,198 records routed to the wander twin, none refused.
+
+**By subgroup** (macro over statements with >= 10 positives and >= 10 negatives in the group, 1000 bootstraps):
+
+| Group | n | statements | macro AUC (95% CI) |
+| --- | --- | --- | --- |
+| all | 2198 | 49 | 0.949 (0.944-0.953) |
+| female / male, 34 common statements | 1066 / 1132 | 34 | 0.938 (0.932-0.944) / 0.950 (0.944-0.955) |
+| age <40 / 40-59 / 60-74 / 75+, 7 common | 284 / 641 / 721 / 552 | 7 | 0.927 / 0.926 / 0.949 / 0.932 |
+
+- Women score lower than men: difference -0.012 (95% CI -0.021 to -0.004) on the same 34 statements. Small but
+  not chance; reported, not explained (PTB-XL differences in case mix and voltage criteria are possible causes).
+- Age bands overlap within their CIs on the 7 statements common to all bands; under 40 only 7 statements have
+  enough cases. The light model is clearly weaker under 40 (0.844 own-set vs 0.927 combined).
+- 22 of 71 statements have fewer than 10 fold-10 positives ("too few examples"). PTB-XL is one country: by-country
+  numbers stay in `results/external`.
+- Calibration: for MI, CD and HYP the 0.7-0.9 bins are under-confident (e.g. MI 0.75 predicted, 0.86 observed).
+
+**Failure gallery:** 587 confident misses, 627 false alarms and 3,842 can't-tell positives over 71 statements, chosen
+by rule. Primary reasons: unexplained 1,862, poor quality 1,527 (mostly PTB-XL's own noise notes, which are
+common, so this reason is broad), near the cut-off 994, uncertain label 489, rare statement 105, related label 79.
+
+**The map:** PCA-128 keeps 86% of the variance; assets 3.9 MB (int8 2.8 MB). Placing a point from its 15 neighbours
+moves it 0.024 map units (median), about one nearest-neighbour gap (0.022): the website's placement rule is sound.
+Neighbours agree with fold-10 labels: superclass of the 15 nearest = the record's own 72.9% (majority class 42.5%,
+shuffled labels 38.3%); the dominant statement is in at least one of the 5 nearest for 82%; neighbour-vote macro
+AUC 0.841 on 49 statements (the model: 0.949).
+
+**Familiarity (AUC against clean fold 10; share flagged above fold 9's 99th percentile, clean 0.7%):**
+
+| Probe | n | AUC (95% CI) | flagged |
+| --- | --- | --- | --- |
+| Georgia (US) | 497 | 0.690 (0.666-0.714) | 4.6% |
+| CPSC 2018 (China) | 500 | 0.642 (0.617-0.663) | 1.4% |
+| Chapman-Shaoxing (China) | 500 | 0.585 (0.558-0.611) | 3.6% |
+| all external | 1497 | 0.639 (0.621-0.655) | 3.2% |
+| white noise 0.3 mV | 2198 | 0.809 (0.795-0.823) | 0.0% |
+| one lead flat | 2198 | 0.590 (0.574-0.606) | 1.0% |
+| wander 2 mV | 2198 | 0.499 (0.483-0.515) | 0.7% |
+
+- **The familiarity score as pre-registered is weak.** It ranks external ECGs only a little above PTB-XL (0.64) and
+  flags 3% of them. Noise raises the score (AUC 0.81) but into the middle of the range, not the tail, so the 99th-percentile
+  flag never fires on it. Wander is invisible (ECGFounder's band-pass removes it). A flat lead barely moves it.
+- So "This ECG doesn't look like the ones we learned from" cannot be a main reason for "can't tell": the quality gate
+  must stay in charge of damage, and the map's message must be worded as a rare extra signal. Ningbo was not mounted in
+  the job, so three hospitals, not four.
+- Not shown: anything about new devices or populations beyond these three hospitals; any change to the score after
+  seeing these numbers needs its own pre-registration (e.g. the distance in the full 1024-dim space, or a density model).
+
 ## 17 Dec 2026: Paper 1 pilot: image test-time augmentation does not beat the classifier's confidence (NO-GO)
 
 Pre-registered rules: `vision/tta.py` (16 Dec) and `vision/tta_analysis.py` (commit 3a72529, written before scoring;

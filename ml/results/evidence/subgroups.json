@@ -1,0 +1,10362 @@
+{
+ "dataset": "PTB-XL 1.0.3 fold 10 (official split; patients never seen in training or calibration)",
+ "model": "served: ptbxl71-combined, ECGs with baseline wander above 0.40 mV routed to ptbxl71-combined-wander",
+ "read_by": {
+  "ptbxl71-combined-wander": 1120,
+  "ptbxl71-combined": 1078
+ },
+ "refused": 0,
+ "n_boot": 1000,
+ "min_positives": 10,
+ "unknown": {
+  "sex": 0,
+  "age": 0
+ },
+ "country": "PTB-XL is from one country (Germany): no by-country split here; see results/external",
+ "preregistration": "ml/cardiosense_ml/evidence/subgroups.py docstring (17 Dec 2026)",
+ "groups": {
+  "all": {
+   "n": 2198
+  },
+  "sex:female": {
+   "n": 1066
+  },
+  "sex:male": {
+   "n": 1132
+  },
+  "age:<40": {
+   "n": 284
+  },
+  "age:40-59": {
+   "n": 641
+  },
+  "age:60-74": {
+   "n": 721
+  },
+  "age:75+": {
+   "n": 552
+  }
+ },
+ "dimensions": {
+  "sex": [
+   "sex:female",
+   "sex:male"
+  ],
+  "age": [
+   "age:<40",
+   "age:40-59",
+   "age:60-74",
+   "age:75+"
+  ]
+ },
+ "statements": [
+  {
+   "code": "1AVB",
+   "name": "First degree AV block",
+   "train_positives": 634,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 79,
+     "auc": 0.9814,
+     "auc_ci95": [
+      0.9749,
+      0.9875
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 79,
+      "tp": 58,
+      "fp": 51,
+      "fn": 21,
+      "tn": 2068,
+      "sensitivity": 0.7342,
+      "specificity": 0.9759,
+      "ppv": 0.5321
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 40,
+     "auc": 0.9848,
+     "auc_ci95": [
+      0.9765,
+      0.9917
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 40,
+      "tp": 30,
+      "fp": 22,
+      "fn": 10,
+      "tn": 1004,
+      "sensitivity": 0.75,
+      "specificity": 0.9786,
+      "ppv": 0.5769
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 39,
+     "auc": 0.9779,
+     "auc_ci95": [
+      0.9672,
+      0.9868
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 39,
+      "tp": 28,
+      "fp": 29,
+      "fn": 11,
+      "tn": 1064,
+      "sensitivity": 0.7179,
+      "specificity": 0.9735,
+      "ppv": 0.4912
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 5,
+     "auc": 0.9956,
+     "auc_ci95": [
+      0.9859,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 5,
+      "tp": 4,
+      "fp": 4,
+      "fn": 1,
+      "tn": 632,
+      "sensitivity": 0.8,
+      "specificity": 0.9937,
+      "ppv": 0.5
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 26,
+     "auc": 0.9728,
+     "auc_ci95": [
+      0.955,
+      0.9859
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 26,
+      "tp": 19,
+      "fp": 17,
+      "fn": 7,
+      "tn": 678,
+      "sensitivity": 0.7308,
+      "specificity": 0.9755,
+      "ppv": 0.5278
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 48,
+     "auc": 0.9666,
+     "auc_ci95": [
+      0.9501,
+      0.9794
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 48,
+      "tp": 35,
+      "fp": 29,
+      "fn": 13,
+      "tn": 475,
+      "sensitivity": 0.7292,
+      "specificity": 0.9425,
+      "ppv": 0.5469
+     }
+    }
+   }
+  },
+  {
+   "code": "2AVB",
+   "name": "Second degree AV block",
+   "train_positives": 12,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 1,
+     "auc": 0.9986,
+     "auc_ci95": [
+      0.9968,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.9972,
+     "auc_ci95": [
+      0.9934,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 0.9964,
+     "auc_ci95": [
+      0.9909,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "3AVB",
+   "name": "Third degree AV block",
+   "train_positives": 12,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9825,
+     "auc_ci95": [
+      0.9608,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.985,
+     "auc_ci95": [
+      0.9643,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.9564,
+     "auc_ci95": [
+      0.8984,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "ABQRS",
+   "name": "Abnormal QRS",
+   "train_positives": 2683,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 322,
+     "auc": 0.85,
+     "auc_ci95": [
+      0.8246,
+      0.8732
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 322,
+      "tp": 199,
+      "fp": 181,
+      "fn": 123,
+      "tn": 1695,
+      "sensitivity": 0.618,
+      "specificity": 0.9035,
+      "ppv": 0.5237
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 127,
+     "auc": 0.8266,
+     "auc_ci95": [
+      0.7858,
+      0.8686
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 127,
+      "tp": 70,
+      "fp": 68,
+      "fn": 57,
+      "tn": 871,
+      "sensitivity": 0.5512,
+      "specificity": 0.9276,
+      "ppv": 0.5072
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 195,
+     "auc": 0.8622,
+     "auc_ci95": [
+      0.833,
+      0.8883
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 195,
+      "tp": 129,
+      "fp": 113,
+      "fn": 66,
+      "tn": 824,
+      "sensitivity": 0.6615,
+      "specificity": 0.8794,
+      "ppv": 0.5331
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 17,
+     "auc": 0.7867,
+     "auc_ci95": [
+      0.6106,
+      0.9346
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 17,
+      "tp": 6,
+      "fp": 2,
+      "fn": 11,
+      "tn": 265,
+      "sensitivity": 0.3529,
+      "specificity": 0.9925,
+      "ppv": 0.75
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 100,
+     "auc": 0.8243,
+     "auc_ci95": [
+      0.7734,
+      0.8698
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 100,
+      "tp": 51,
+      "fp": 33,
+      "fn": 49,
+      "tn": 508,
+      "sensitivity": 0.51,
+      "specificity": 0.939,
+      "ppv": 0.6071
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 106,
+     "auc": 0.852,
+     "auc_ci95": [
+      0.8133,
+      0.8885
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 106,
+      "tp": 69,
+      "fp": 68,
+      "fn": 37,
+      "tn": 547,
+      "sensitivity": 0.6509,
+      "specificity": 0.8894,
+      "ppv": 0.5036
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 99,
+     "auc": 0.8781,
+     "auc_ci95": [
+      0.8429,
+      0.9091
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 99,
+      "tp": 73,
+      "fp": 78,
+      "fn": 26,
+      "tn": 375,
+      "sensitivity": 0.7374,
+      "specificity": 0.8278,
+      "ppv": 0.4834
+     }
+    }
+   }
+  },
+  {
+   "code": "AFIB",
+   "name": "Atrial fibrillation",
+   "train_positives": 1211,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 152,
+     "auc": 0.9843,
+     "auc_ci95": [
+      0.9695,
+      0.9949
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 152,
+      "tp": 134,
+      "fp": 15,
+      "fn": 18,
+      "tn": 2031,
+      "sensitivity": 0.8816,
+      "specificity": 0.9927,
+      "ppv": 0.8993
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 71,
+     "auc": 0.9807,
+     "auc_ci95": [
+      0.9483,
+      0.9978
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 71,
+      "tp": 60,
+      "fp": 5,
+      "fn": 11,
+      "tn": 990,
+      "sensitivity": 0.8451,
+      "specificity": 0.995,
+      "ppv": 0.9231
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 81,
+     "auc": 0.9879,
+     "auc_ci95": [
+      0.976,
+      0.997
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 81,
+      "tp": 74,
+      "fp": 10,
+      "fn": 7,
+      "tn": 1041,
+      "sensitivity": 0.9136,
+      "specificity": 0.9905,
+      "ppv": 0.881
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.9611,
+     "auc_ci95": [
+      0.9395,
+      0.9823
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "tn": 283,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 14,
+     "auc": 0.9184,
+     "auc_ci95": [
+      0.7472,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 14,
+      "tp": 11,
+      "fp": 0,
+      "fn": 3,
+      "tn": 627,
+      "sensitivity": 0.7857,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 47,
+     "auc": 0.9975,
+     "auc_ci95": [
+      0.9934,
+      0.9999
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 47,
+      "tp": 43,
+      "fp": 2,
+      "fn": 4,
+      "tn": 672,
+      "sensitivity": 0.9149,
+      "specificity": 0.997,
+      "ppv": 0.9556
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 90,
+     "auc": 0.9788,
+     "auc_ci95": [
+      0.9599,
+      0.9927
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 90,
+      "tp": 80,
+      "fp": 13,
+      "fn": 10,
+      "tn": 449,
+      "sensitivity": 0.8889,
+      "specificity": 0.9719,
+      "ppv": 0.8602
+     }
+    }
+   }
+  },
+  {
+   "code": "AFLT",
+   "name": "Atrial flutter",
+   "train_positives": 59,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 7,
+     "auc": 0.9823,
+     "auc_ci95": [
+      0.9447,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 5,
+     "auc": 0.9771,
+     "auc_ci95": [
+      0.9333,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.9288,
+     "auc_ci95": [
+      0.7595,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "ALMI",
+   "name": "Anterolateral myocardial infarction",
+   "train_positives": 232,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 27,
+     "auc": 0.9761,
+     "auc_ci95": [
+      0.9571,
+      0.9897
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 27,
+      "tp": 13,
+      "fp": 9,
+      "fn": 14,
+      "tn": 2162,
+      "sensitivity": 0.4815,
+      "specificity": 0.9959,
+      "ppv": 0.5909
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 9,
+     "auc": 0.9462,
+     "auc_ci95": [
+      0.9032,
+      0.9818
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 9,
+      "tp": 1,
+      "fp": 3,
+      "fn": 8,
+      "tn": 1054,
+      "sensitivity": 0.1111,
+      "specificity": 0.9972,
+      "ppv": 0.25
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 18,
+     "auc": 0.9896,
+     "auc_ci95": [
+      0.981,
+      0.996
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 18,
+      "tp": 12,
+      "fp": 6,
+      "fn": 6,
+      "tn": 1108,
+      "sensitivity": 0.6667,
+      "specificity": 0.9946,
+      "ppv": 0.6667
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 6,
+     "auc": 0.9929,
+     "auc_ci95": [
+      0.9823,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 6,
+      "tp": 3,
+      "fp": 2,
+      "fn": 3,
+      "tn": 633,
+      "sensitivity": 0.5,
+      "specificity": 0.9969,
+      "ppv": 0.6
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 8,
+     "auc": 0.9504,
+     "auc_ci95": [
+      0.9085,
+      0.9868
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 8,
+      "tp": 3,
+      "fp": 1,
+      "fn": 5,
+      "tn": 712,
+      "sensitivity": 0.375,
+      "specificity": 0.9986,
+      "ppv": 0.75
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 13,
+     "auc": 0.9752,
+     "auc_ci95": [
+      0.9554,
+      0.9906
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 13,
+      "tp": 7,
+      "fp": 6,
+      "fn": 6,
+      "tn": 533,
+      "sensitivity": 0.5385,
+      "specificity": 0.9889,
+      "ppv": 0.5385
+     }
+    }
+   }
+  },
+  {
+   "code": "AMI",
+   "name": "Anterior myocardial infarction",
+   "train_positives": 282,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 35,
+     "auc": 0.9356,
+     "auc_ci95": [
+      0.8813,
+      0.9741
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 35,
+      "tp": 20,
+      "fp": 59,
+      "fn": 15,
+      "tn": 2104,
+      "sensitivity": 0.5714,
+      "specificity": 0.9727,
+      "ppv": 0.2532
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 14,
+     "auc": 0.9486,
+     "auc_ci95": [
+      0.8446,
+      0.9973
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 14,
+      "tp": 12,
+      "fp": 26,
+      "fn": 2,
+      "tn": 1026,
+      "sensitivity": 0.8571,
+      "specificity": 0.9753,
+      "ppv": 0.3158
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 21,
+     "auc": 0.9239,
+     "auc_ci95": [
+      0.8657,
+      0.9648
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 21,
+      "tp": 8,
+      "fp": 33,
+      "fn": 13,
+      "tn": 1078,
+      "sensitivity": 0.381,
+      "specificity": 0.9703,
+      "ppv": 0.1951
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 2,
+     "auc": 0.9965,
+     "auc_ci95": [
+      0.9858,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 2,
+      "tp": 2,
+      "fp": 4,
+      "fn": 0,
+      "tn": 278,
+      "sensitivity": 1.0,
+      "specificity": 0.9858,
+      "ppv": 0.3333
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 10,
+     "auc": 0.9008,
+     "auc_ci95": [
+      0.7546,
+      0.9934
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 10,
+      "tp": 5,
+      "fp": 9,
+      "fn": 5,
+      "tn": 622,
+      "sensitivity": 0.5,
+      "specificity": 0.9857,
+      "ppv": 0.3571
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 12,
+     "auc": 0.9503,
+     "auc_ci95": [
+      0.9006,
+      0.9893
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 12,
+      "tp": 7,
+      "fp": 14,
+      "fn": 5,
+      "tn": 695,
+      "sensitivity": 0.5833,
+      "specificity": 0.9803,
+      "ppv": 0.3333
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 11,
+     "auc": 0.9466,
+     "auc_ci95": [
+      0.9124,
+      0.9761
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 11,
+      "tp": 6,
+      "fp": 32,
+      "fn": 5,
+      "tn": 509,
+      "sensitivity": 0.5455,
+      "specificity": 0.9409,
+      "ppv": 0.1579
+     }
+    }
+   }
+  },
+  {
+   "code": "ANEUR",
+   "name": "ST-T changes compatible with ventricular aneurysm",
+   "train_positives": 84,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 10,
+     "auc": 0.9542,
+     "auc_ci95": [
+      0.8729,
+      0.9927
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 10,
+      "tp": 3,
+      "fp": 9,
+      "fn": 7,
+      "tn": 2179,
+      "sensitivity": 0.3,
+      "specificity": 0.9959,
+      "ppv": 0.25
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 4,
+     "auc": 0.9859,
+     "auc_ci95": [
+      0.9632,
+      0.9997
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 4,
+      "tp": 2,
+      "fp": 7,
+      "fn": 2,
+      "tn": 1055,
+      "sensitivity": 0.5,
+      "specificity": 0.9934,
+      "ppv": 0.2222
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 6,
+     "auc": 0.9344,
+     "auc_ci95": [
+      0.8169,
+      0.9965
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 6,
+      "tp": 1,
+      "fp": 2,
+      "fn": 5,
+      "tn": 1124,
+      "sensitivity": 0.1667,
+      "specificity": 0.9982,
+      "ppv": 0.3333
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9859,
+     "auc_ci95": [
+      0.975,
+      0.9953
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 2,
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "tn": 637,
+      "sensitivity": 0.0,
+      "specificity": 0.9969,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 4,
+     "auc": 0.9153,
+     "auc_ci95": [
+      0.7617,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 4,
+      "tp": 2,
+      "fp": 3,
+      "fn": 2,
+      "tn": 714,
+      "sensitivity": 0.5,
+      "specificity": 0.9958,
+      "ppv": 0.4
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.9608,
+     "auc_ci95": [
+      0.9121,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 4,
+      "tp": 1,
+      "fp": 4,
+      "fn": 3,
+      "tn": 544,
+      "sensitivity": 0.25,
+      "specificity": 0.9927,
+      "ppv": 0.2
+     }
+    }
+   }
+  },
+  {
+   "code": "ASMI",
+   "name": "Anteroseptal myocardial infarction",
+   "train_positives": 1887,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 234,
+     "auc": 0.9827,
+     "auc_ci95": [
+      0.9766,
+      0.9883
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 234,
+      "tp": 195,
+      "fp": 56,
+      "fn": 39,
+      "tn": 1908,
+      "sensitivity": 0.8333,
+      "specificity": 0.9715,
+      "ppv": 0.7769
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 115,
+     "auc": 0.9755,
+     "auc_ci95": [
+      0.9636,
+      0.9856
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 115,
+      "tp": 91,
+      "fp": 26,
+      "fn": 24,
+      "tn": 925,
+      "sensitivity": 0.7913,
+      "specificity": 0.9727,
+      "ppv": 0.7778
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 119,
+     "auc": 0.9887,
+     "auc_ci95": [
+      0.9831,
+      0.9932
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 119,
+      "tp": 104,
+      "fp": 30,
+      "fn": 15,
+      "tn": 983,
+      "sensitivity": 0.8739,
+      "specificity": 0.9704,
+      "ppv": 0.7761
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 2,
+     "auc": 0.9965,
+     "auc_ci95": [
+      0.9893,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 2,
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "tn": 281,
+      "sensitivity": 0.0,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 35,
+     "auc": 0.9942,
+     "auc_ci95": [
+      0.9883,
+      0.9989
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 35,
+      "tp": 30,
+      "fp": 5,
+      "fn": 5,
+      "tn": 601,
+      "sensitivity": 0.8571,
+      "specificity": 0.9917,
+      "ppv": 0.8571
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 64,
+     "auc": 0.9811,
+     "auc_ci95": [
+      0.9629,
+      0.9927
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 64,
+      "tp": 54,
+      "fp": 19,
+      "fn": 10,
+      "tn": 638,
+      "sensitivity": 0.8438,
+      "specificity": 0.9711,
+      "ppv": 0.7397
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 133,
+     "auc": 0.9591,
+     "auc_ci95": [
+      0.9417,
+      0.9738
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 133,
+      "tp": 111,
+      "fp": 31,
+      "fn": 22,
+      "tn": 388,
+      "sensitivity": 0.8346,
+      "specificity": 0.926,
+      "ppv": 0.7817
+     }
+    }
+   }
+  },
+  {
+   "code": "BIGU",
+   "name": "Bigeminal pattern (unknown origin, SV or Ventricular)",
+   "train_positives": 66,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 8,
+     "auc": 0.9879,
+     "auc_ci95": [
+      0.9731,
+      0.9994
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 3,
+     "auc": 0.9777,
+     "auc_ci95": [
+      0.9408,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 5,
+     "auc": 0.9934,
+     "auc_ci95": [
+      0.9793,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 0.9969,
+     "auc_ci95": [
+      0.9922,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 0.9991,
+     "auc_ci95": [
+      0.9958,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.9498,
+     "auc_ci95": [
+      0.873,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "CLBBB",
+   "name": "Complete left bundle branch block",
+   "train_positives": 428,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 54,
+     "auc": 0.998,
+     "auc_ci95": [
+      0.9957,
+      0.9997
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 54,
+      "tp": 48,
+      "fp": 5,
+      "fn": 6,
+      "tn": 2139,
+      "sensitivity": 0.8889,
+      "specificity": 0.9977,
+      "ppv": 0.9057
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 31,
+     "auc": 0.9974,
+     "auc_ci95": [
+      0.9935,
+      0.9998
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 31,
+      "tp": 27,
+      "fp": 3,
+      "fn": 4,
+      "tn": 1032,
+      "sensitivity": 0.871,
+      "specificity": 0.9971,
+      "ppv": 0.9
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 23,
+     "auc": 0.9992,
+     "auc_ci95": [
+      0.9977,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 23,
+      "tp": 21,
+      "fp": 2,
+      "fn": 2,
+      "tn": 1107,
+      "sensitivity": 0.913,
+      "specificity": 0.9982,
+      "ppv": 0.913
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 6,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 635,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 19,
+     "auc": 0.9981,
+     "auc_ci95": [
+      0.9952,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 19,
+      "tp": 17,
+      "fp": 2,
+      "fn": 2,
+      "tn": 700,
+      "sensitivity": 0.8947,
+      "specificity": 0.9972,
+      "ppv": 0.8947
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 29,
+     "auc": 0.995,
+     "auc_ci95": [
+      0.9868,
+      0.9998
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 29,
+      "tp": 25,
+      "fp": 3,
+      "fn": 4,
+      "tn": 520,
+      "sensitivity": 0.8621,
+      "specificity": 0.9943,
+      "ppv": 0.8929
+     }
+    }
+   }
+  },
+  {
+   "code": "CRBBB",
+   "name": "Complete right bundle branch block",
+   "train_positives": 432,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 54,
+     "auc": 0.9982,
+     "auc_ci95": [
+      0.9967,
+      0.9993
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 54,
+      "tp": 51,
+      "fp": 12,
+      "fn": 3,
+      "tn": 2132,
+      "sensitivity": 0.9444,
+      "specificity": 0.9944,
+      "ppv": 0.8095
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 18,
+     "auc": 0.9989,
+     "auc_ci95": [
+      0.997,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 18,
+      "tp": 16,
+      "fp": 2,
+      "fn": 2,
+      "tn": 1046,
+      "sensitivity": 0.8889,
+      "specificity": 0.9981,
+      "ppv": 0.8889
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 36,
+     "auc": 0.9973,
+     "auc_ci95": [
+      0.9947,
+      0.9992
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 36,
+      "tp": 35,
+      "fp": 10,
+      "fn": 1,
+      "tn": 1086,
+      "sensitivity": 0.9722,
+      "specificity": 0.9909,
+      "ppv": 0.7778
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 6,
+     "auc": 0.9992,
+     "auc_ci95": [
+      0.9961,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 6,
+      "tp": 6,
+      "fp": 3,
+      "fn": 0,
+      "tn": 632,
+      "sensitivity": 1.0,
+      "specificity": 0.9953,
+      "ppv": 0.6667
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 19,
+     "auc": 0.9984,
+     "auc_ci95": [
+      0.9953,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 19,
+      "tp": 17,
+      "fp": 2,
+      "fn": 2,
+      "tn": 700,
+      "sensitivity": 0.8947,
+      "specificity": 0.9972,
+      "ppv": 0.8947
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 29,
+     "auc": 0.9957,
+     "auc_ci95": [
+      0.991,
+      0.9991
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 29,
+      "tp": 28,
+      "fp": 7,
+      "fn": 1,
+      "tn": 516,
+      "sensitivity": 0.9655,
+      "specificity": 0.9866,
+      "ppv": 0.8
+     }
+    }
+   }
+  },
+  {
+   "code": "DIG",
+   "name": "Digitalis-effect",
+   "train_positives": 145,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 18,
+     "auc": 0.9413,
+     "auc_ci95": [
+      0.9087,
+      0.9698
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 18,
+      "tp": 3,
+      "fp": 10,
+      "fn": 15,
+      "tn": 2170,
+      "sensitivity": 0.1667,
+      "specificity": 0.9954,
+      "ppv": 0.2308
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 14,
+     "auc": 0.9271,
+     "auc_ci95": [
+      0.8783,
+      0.9676
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 14,
+      "tp": 3,
+      "fp": 5,
+      "fn": 11,
+      "tn": 1047,
+      "sensitivity": 0.2143,
+      "specificity": 0.9952,
+      "ppv": 0.375
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 4,
+     "auc": 0.9659,
+     "auc_ci95": [
+      0.9294,
+      0.9856
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 4,
+      "tp": 0,
+      "fp": 5,
+      "fn": 4,
+      "tn": 1123,
+      "sensitivity": 0.0,
+      "specificity": 0.9956,
+      "ppv": 0.0
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9992,
+     "auc_ci95": [
+      0.9953,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 2,
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "tn": 638,
+      "sensitivity": 0.5,
+      "specificity": 0.9984,
+      "ppv": 0.5
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 6,
+     "auc": 0.9256,
+     "auc_ci95": [
+      0.8234,
+      0.9875
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 6,
+      "tp": 0,
+      "fp": 1,
+      "fn": 6,
+      "tn": 714,
+      "sensitivity": 0.0,
+      "specificity": 0.9986,
+      "ppv": 0.0
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 10,
+     "auc": 0.8568,
+     "auc_ci95": [
+      0.7695,
+      0.9311
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 10,
+      "tp": 2,
+      "fp": 8,
+      "fn": 8,
+      "tn": 534,
+      "sensitivity": 0.2,
+      "specificity": 0.9852,
+      "ppv": 0.2
+     }
+    }
+   }
+  },
+  {
+   "code": "EL",
+   "name": "Electrolytic disturbance or drug (former EDIS)",
+   "train_positives": 77,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 9,
+     "auc": 0.9382,
+     "auc_ci95": [
+      0.9058,
+      0.9735
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 9,
+      "tp": 0,
+      "fp": 4,
+      "fn": 9,
+      "tn": 2185,
+      "sensitivity": 0.0,
+      "specificity": 0.9982,
+      "ppv": 0.0
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 8,
+     "auc": 0.8987,
+     "auc_ci95": [
+      0.8513,
+      0.9466
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 8,
+      "tp": 0,
+      "fp": 3,
+      "fn": 8,
+      "tn": 1055,
+      "sensitivity": 0.0,
+      "specificity": 0.9972,
+      "ppv": 0.0
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.9982,
+     "auc_ci95": [
+      0.9956,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "tn": 1130,
+      "sensitivity": 0.0,
+      "specificity": 0.9991,
+      "ppv": 0.0
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 0.9094,
+     "auc_ci95": [
+      0.8875,
+      0.9328
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 1,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "tn": 639,
+      "sensitivity": 0.0,
+      "specificity": 0.9984,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 5,
+     "auc": 0.9115,
+     "auc_ci95": [
+      0.8585,
+      0.9679
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 5,
+      "tp": 0,
+      "fp": 3,
+      "fn": 5,
+      "tn": 713,
+      "sensitivity": 0.0,
+      "specificity": 0.9958,
+      "ppv": 0.0
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 3,
+     "auc": 0.9715,
+     "auc_ci95": [
+      0.911,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 3,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 549,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    }
+   }
+  },
+  {
+   "code": "HVOLT",
+   "name": "High QRS voltage",
+   "train_positives": 49,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 6,
+     "auc": 0.952,
+     "auc_ci95": [
+      0.8853,
+      0.987
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 6,
+     "auc": 0.9535,
+     "auc_ci95": [
+      0.8873,
+      0.9911
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.8198,
+     "auc_ci95": [
+      0.7729,
+      0.8648
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9812,
+     "auc_ci95": [
+      0.9625,
+      0.9953
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 0.9749,
+     "auc_ci95": [
+      0.9597,
+      0.9861
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "ILBBB",
+   "name": "Incomplete left bundle branch block",
+   "train_positives": 62,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 8,
+     "auc": 0.9271,
+     "auc_ci95": [
+      0.7739,
+      0.9964
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 5,
+     "auc": 0.8901,
+     "auc_ci95": [
+      0.6601,
+      0.9969
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 3,
+     "auc": 0.9926,
+     "auc_ci95": [
+      0.9788,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 0.6547,
+     "auc_ci95": [
+      0.6142,
+      0.6937
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 2,
+     "auc": 0.9993,
+     "auc_ci95": [
+      0.9958,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 5,
+     "auc": 0.9729,
+     "auc_ci95": [
+      0.9457,
+      0.9927
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "ILMI",
+   "name": "Inferolateral myocardial infarction",
+   "train_positives": 383,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 48,
+     "auc": 0.963,
+     "auc_ci95": [
+      0.9312,
+      0.9847
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 48,
+      "tp": 31,
+      "fp": 36,
+      "fn": 17,
+      "tn": 2114,
+      "sensitivity": 0.6458,
+      "specificity": 0.9833,
+      "ppv": 0.4627
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 23,
+     "auc": 0.9761,
+     "auc_ci95": [
+      0.9575,
+      0.9907
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 23,
+      "tp": 14,
+      "fp": 20,
+      "fn": 9,
+      "tn": 1023,
+      "sensitivity": 0.6087,
+      "specificity": 0.9808,
+      "ppv": 0.4118
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 25,
+     "auc": 0.9515,
+     "auc_ci95": [
+      0.8968,
+      0.9883
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 25,
+      "tp": 17,
+      "fp": 16,
+      "fn": 8,
+      "tn": 1091,
+      "sensitivity": 0.68,
+      "specificity": 0.9855,
+      "ppv": 0.5152
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 7,
+     "auc": 0.9081,
+     "auc_ci95": [
+      0.7598,
+      0.9984
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 7,
+      "tp": 4,
+      "fp": 8,
+      "fn": 3,
+      "tn": 626,
+      "sensitivity": 0.5714,
+      "specificity": 0.9874,
+      "ppv": 0.3333
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 19,
+     "auc": 0.9703,
+     "auc_ci95": [
+      0.9445,
+      0.9896
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 19,
+      "tp": 12,
+      "fp": 11,
+      "fn": 7,
+      "tn": 691,
+      "sensitivity": 0.6316,
+      "specificity": 0.9843,
+      "ppv": 0.5217
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 22,
+     "auc": 0.9714,
+     "auc_ci95": [
+      0.9523,
+      0.9866
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 22,
+      "tp": 15,
+      "fp": 17,
+      "fn": 7,
+      "tn": 513,
+      "sensitivity": 0.6818,
+      "specificity": 0.9679,
+      "ppv": 0.4688
+     }
+    }
+   }
+  },
+  {
+   "code": "IMI",
+   "name": "Inferior myocardial infarction",
+   "train_positives": 2143,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 267,
+     "auc": 0.9414,
+     "auc_ci95": [
+      0.9281,
+      0.9533
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 267,
+      "tp": 174,
+      "fp": 99,
+      "fn": 93,
+      "tn": 1832,
+      "sensitivity": 0.6517,
+      "specificity": 0.9487,
+      "ppv": 0.6374
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 107,
+     "auc": 0.9216,
+     "auc_ci95": [
+      0.9001,
+      0.9425
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 107,
+      "tp": 59,
+      "fp": 50,
+      "fn": 48,
+      "tn": 909,
+      "sensitivity": 0.5514,
+      "specificity": 0.9479,
+      "ppv": 0.5413
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 160,
+     "auc": 0.9553,
+     "auc_ci95": [
+      0.9384,
+      0.9693
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 160,
+      "tp": 115,
+      "fp": 49,
+      "fn": 45,
+      "tn": 923,
+      "sensitivity": 0.7188,
+      "specificity": 0.9496,
+      "ppv": 0.7012
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 3,
+     "auc": 0.9905,
+     "auc_ci95": [
+      0.975,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 3,
+      "tp": 1,
+      "fp": 2,
+      "fn": 2,
+      "tn": 279,
+      "sensitivity": 0.3333,
+      "specificity": 0.9929,
+      "ppv": 0.3333
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 62,
+     "auc": 0.9511,
+     "auc_ci95": [
+      0.9272,
+      0.9721
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 62,
+      "tp": 39,
+      "fp": 19,
+      "fn": 23,
+      "tn": 560,
+      "sensitivity": 0.629,
+      "specificity": 0.9672,
+      "ppv": 0.6724
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 109,
+     "auc": 0.9289,
+     "auc_ci95": [
+      0.9031,
+      0.9513
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 109,
+      "tp": 66,
+      "fp": 36,
+      "fn": 43,
+      "tn": 576,
+      "sensitivity": 0.6055,
+      "specificity": 0.9412,
+      "ppv": 0.6471
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 93,
+     "auc": 0.9156,
+     "auc_ci95": [
+      0.8906,
+      0.942
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 93,
+      "tp": 68,
+      "fp": 42,
+      "fn": 25,
+      "tn": 417,
+      "sensitivity": 0.7312,
+      "specificity": 0.9085,
+      "ppv": 0.6182
+     }
+    }
+   }
+  },
+  {
+   "code": "INJAL",
+   "name": "Subendocardial injury in anterolateral leads",
+   "train_positives": 116,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 14,
+     "auc": 0.9886,
+     "auc_ci95": [
+      0.9802,
+      0.9957
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 14,
+      "tp": 7,
+      "fp": 21,
+      "fn": 7,
+      "tn": 2163,
+      "sensitivity": 0.5,
+      "specificity": 0.9904,
+      "ppv": 0.25
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 12,
+     "auc": 0.9893,
+     "auc_ci95": [
+      0.9792,
+      0.9976
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 12,
+      "tp": 7,
+      "fp": 9,
+      "fn": 5,
+      "tn": 1045,
+      "sensitivity": 0.5833,
+      "specificity": 0.9915,
+      "ppv": 0.4375
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.9832,
+     "auc_ci95": [
+      0.9752,
+      0.9903
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 2,
+      "tp": 0,
+      "fp": 12,
+      "fn": 2,
+      "tn": 1118,
+      "sensitivity": 0.0,
+      "specificity": 0.9894,
+      "ppv": 0.0
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 0.9891,
+     "auc_ci95": [
+      0.9797,
+      0.9953
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 1,
+      "tp": 0,
+      "fp": 7,
+      "fn": 1,
+      "tn": 633,
+      "sensitivity": 0.0,
+      "specificity": 0.9891,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 4,
+     "auc": 0.985,
+     "auc_ci95": [
+      0.9555,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 4,
+      "tp": 2,
+      "fp": 4,
+      "fn": 2,
+      "tn": 713,
+      "sensitivity": 0.5,
+      "specificity": 0.9944,
+      "ppv": 0.3333
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 9,
+     "auc": 0.9808,
+     "auc_ci95": [
+      0.962,
+      0.9953
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 9,
+      "tp": 5,
+      "fp": 10,
+      "fn": 4,
+      "tn": 533,
+      "sensitivity": 0.5556,
+      "specificity": 0.9816,
+      "ppv": 0.3333
+     }
+    }
+   }
+  },
+  {
+   "code": "INJAS",
+   "name": "Subendocardial injury in anteroseptal leads",
+   "train_positives": 171,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 22,
+     "auc": 0.9922,
+     "auc_ci95": [
+      0.9855,
+      0.9975
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 22,
+      "tp": 11,
+      "fp": 4,
+      "fn": 11,
+      "tn": 2172,
+      "sensitivity": 0.5,
+      "specificity": 0.9982,
+      "ppv": 0.7333
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 18,
+     "auc": 0.9923,
+     "auc_ci95": [
+      0.9848,
+      0.9982
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 18,
+      "tp": 10,
+      "fp": 2,
+      "fn": 8,
+      "tn": 1046,
+      "sensitivity": 0.5556,
+      "specificity": 0.9981,
+      "ppv": 0.8333
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 4,
+     "auc": 0.99,
+     "auc_ci95": [
+      0.97,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 4,
+      "tp": 1,
+      "fp": 2,
+      "fn": 3,
+      "tn": 1126,
+      "sensitivity": 0.25,
+      "specificity": 0.9982,
+      "ppv": 0.3333
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9937,
+     "auc_ci95": [
+      0.9861,
+      0.9989
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 2,
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "tn": 637,
+      "sensitivity": 0.0,
+      "specificity": 0.9969,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 8,
+     "auc": 0.9853,
+     "auc_ci95": [
+      0.9647,
+      0.997
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 8,
+      "tp": 3,
+      "fp": 1,
+      "fn": 5,
+      "tn": 712,
+      "sensitivity": 0.375,
+      "specificity": 0.9986,
+      "ppv": 0.75
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 12,
+     "auc": 0.9965,
+     "auc_ci95": [
+      0.9913,
+      0.9997
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 12,
+      "tp": 8,
+      "fp": 1,
+      "fn": 4,
+      "tn": 539,
+      "sensitivity": 0.6667,
+      "specificity": 0.9981,
+      "ppv": 0.8889
+     }
+    }
+   }
+  },
+  {
+   "code": "INJIL",
+   "name": "Subendocardial injury in inferolateral leads",
+   "train_positives": 11,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9918,
+     "auc_ci95": [
+      0.9868,
+      0.9964
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.9831,
+     "auc_ci95": [
+      0.9746,
+      0.9906
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.9973,
+     "auc_ci95": [
+      0.9938,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.9791,
+     "auc_ci95": [
+      0.9619,
+      0.9927
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "INJIN",
+   "name": "Subendocardial injury in inferior leads",
+   "train_positives": 14,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9989,
+     "auc_ci95": [
+      0.9964,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.9986,
+     "auc_ci95": [
+      0.9944,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.9973,
+     "auc_ci95": [
+      0.9891,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "INJLA",
+   "name": "Subendocardial injury in lateral leads",
+   "train_positives": 13,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.8509,
+     "auc_ci95": [
+      0.8133,
+      0.8871
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.8685,
+     "auc_ci95": [
+      0.8469,
+      0.8885
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.832,
+     "auc_ci95": [
+      0.8086,
+      0.8525
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.8639,
+     "auc_ci95": [
+      0.8359,
+      0.8901
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 0.6715,
+     "auc_ci95": [
+      0.6334,
+      0.7076
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "INVT",
+   "name": "Inverted T-waves",
+   "train_positives": 235,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 29,
+     "auc": 0.9578,
+     "auc_ci95": [
+      0.938,
+      0.9719
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 29,
+      "tp": 15,
+      "fp": 55,
+      "fn": 14,
+      "tn": 2114,
+      "sensitivity": 0.5172,
+      "specificity": 0.9746,
+      "ppv": 0.2143
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 18,
+     "auc": 0.9529,
+     "auc_ci95": [
+      0.9325,
+      0.9719
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 18,
+      "tp": 9,
+      "fp": 34,
+      "fn": 9,
+      "tn": 1014,
+      "sensitivity": 0.5,
+      "specificity": 0.9676,
+      "ppv": 0.2093
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 11,
+     "auc": 0.962,
+     "auc_ci95": [
+      0.9266,
+      0.9843
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 11,
+      "tp": 6,
+      "fp": 21,
+      "fn": 5,
+      "tn": 1100,
+      "sensitivity": 0.5455,
+      "specificity": 0.9813,
+      "ppv": 0.2222
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 5,
+     "auc": 0.9758,
+     "auc_ci95": [
+      0.9567,
+      0.9898
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 5,
+      "tp": 2,
+      "fp": 9,
+      "fn": 3,
+      "tn": 627,
+      "sensitivity": 0.4,
+      "specificity": 0.9858,
+      "ppv": 0.1818
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 12,
+     "auc": 0.9526,
+     "auc_ci95": [
+      0.9113,
+      0.9822
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 12,
+      "tp": 7,
+      "fp": 15,
+      "fn": 5,
+      "tn": 694,
+      "sensitivity": 0.5833,
+      "specificity": 0.9788,
+      "ppv": 0.3182
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 12,
+     "auc": 0.9289,
+     "auc_ci95": [
+      0.8964,
+      0.9585
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 12,
+      "tp": 6,
+      "fp": 30,
+      "fn": 6,
+      "tn": 510,
+      "sensitivity": 0.5,
+      "specificity": 0.9444,
+      "ppv": 0.1667
+     }
+    }
+   }
+  },
+  {
+   "code": "IPLMI",
+   "name": "Inferoposterolateral myocardial infarction",
+   "train_positives": 41,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 5,
+     "auc": 0.8141,
+     "auc_ci95": [
+      0.5525,
+      0.9976
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 3,
+     "auc": 0.7739,
+     "auc_ci95": [
+      0.3585,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.873,
+     "auc_ci95": [
+      0.7339,
+      0.9982
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.9986,
+     "auc_ci95": [
+      0.9958,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.6647,
+     "auc_ci95": [
+      0.1804,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "IPMI",
+   "name": "Inferoposterior myocardial infarction",
+   "train_positives": 26,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 3,
+     "auc": 0.9338,
+     "auc_ci95": [
+      0.85,
+      0.9777
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.9803,
+     "auc_ci95": [
+      0.9718,
+      0.9878
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.9053,
+     "auc_ci95": [
+      0.8302,
+      0.9708
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.9965,
+     "auc_ci95": [
+      0.9893,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.8542,
+     "auc_ci95": [
+      0.8258,
+      0.8789
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 0.9564,
+     "auc_ci95": [
+      0.9383,
+      0.9745
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "IRBBB",
+   "name": "Incomplete right bundle branch block",
+   "train_positives": 894,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 112,
+     "auc": 0.9845,
+     "auc_ci95": [
+      0.9787,
+      0.9895
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 112,
+      "tp": 90,
+      "fp": 55,
+      "fn": 22,
+      "tn": 2031,
+      "sensitivity": 0.8036,
+      "specificity": 0.9736,
+      "ppv": 0.6207
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 44,
+     "auc": 0.9873,
+     "auc_ci95": [
+      0.9791,
+      0.9943
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 44,
+      "tp": 34,
+      "fp": 19,
+      "fn": 10,
+      "tn": 1003,
+      "sensitivity": 0.7727,
+      "specificity": 0.9814,
+      "ppv": 0.6415
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 68,
+     "auc": 0.9818,
+     "auc_ci95": [
+      0.9731,
+      0.9887
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 68,
+      "tp": 56,
+      "fp": 36,
+      "fn": 12,
+      "tn": 1028,
+      "sensitivity": 0.8235,
+      "specificity": 0.9662,
+      "ppv": 0.6087
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 19,
+     "auc": 0.9925,
+     "auc_ci95": [
+      0.982,
+      0.9993
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 19,
+      "tp": 17,
+      "fp": 6,
+      "fn": 2,
+      "tn": 259,
+      "sensitivity": 0.8947,
+      "specificity": 0.9774,
+      "ppv": 0.7391
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 34,
+     "auc": 0.9835,
+     "auc_ci95": [
+      0.9705,
+      0.9932
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 34,
+      "tp": 30,
+      "fp": 19,
+      "fn": 4,
+      "tn": 588,
+      "sensitivity": 0.8824,
+      "specificity": 0.9687,
+      "ppv": 0.6122
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 31,
+     "auc": 0.9872,
+     "auc_ci95": [
+      0.9773,
+      0.9948
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 31,
+      "tp": 25,
+      "fp": 17,
+      "fn": 6,
+      "tn": 673,
+      "sensitivity": 0.8065,
+      "specificity": 0.9754,
+      "ppv": 0.5952
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 28,
+     "auc": 0.9775,
+     "auc_ci95": [
+      0.9618,
+      0.9891
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 28,
+      "tp": 18,
+      "fp": 13,
+      "fn": 10,
+      "tn": 511,
+      "sensitivity": 0.6429,
+      "specificity": 0.9752,
+      "ppv": 0.5806
+     }
+    }
+   }
+  },
+  {
+   "code": "ISCAL",
+   "name": "Ischemic in anterolateral leads",
+   "train_positives": 527,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 66,
+     "auc": 0.944,
+     "auc_ci95": [
+      0.9278,
+      0.9585
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 66,
+      "tp": 32,
+      "fp": 73,
+      "fn": 34,
+      "tn": 2059,
+      "sensitivity": 0.4848,
+      "specificity": 0.9658,
+      "ppv": 0.3048
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 34,
+     "auc": 0.9284,
+     "auc_ci95": [
+      0.9014,
+      0.9535
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 34,
+      "tp": 17,
+      "fp": 42,
+      "fn": 17,
+      "tn": 990,
+      "sensitivity": 0.5,
+      "specificity": 0.9593,
+      "ppv": 0.2881
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 32,
+     "auc": 0.9584,
+     "auc_ci95": [
+      0.9413,
+      0.973
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 32,
+      "tp": 15,
+      "fp": 31,
+      "fn": 17,
+      "tn": 1069,
+      "sensitivity": 0.4688,
+      "specificity": 0.9718,
+      "ppv": 0.3261
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 13,
+     "auc": 0.9759,
+     "auc_ci95": [
+      0.9596,
+      0.9893
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 13,
+      "tp": 6,
+      "fp": 7,
+      "fn": 7,
+      "tn": 621,
+      "sensitivity": 0.4615,
+      "specificity": 0.9889,
+      "ppv": 0.4615
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 23,
+     "auc": 0.9527,
+     "auc_ci95": [
+      0.9282,
+      0.9738
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 23,
+      "tp": 15,
+      "fp": 26,
+      "fn": 8,
+      "tn": 672,
+      "sensitivity": 0.6522,
+      "specificity": 0.9628,
+      "ppv": 0.3659
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 30,
+     "auc": 0.8669,
+     "auc_ci95": [
+      0.8147,
+      0.915
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 30,
+      "tp": 11,
+      "fp": 39,
+      "fn": 19,
+      "tn": 483,
+      "sensitivity": 0.3667,
+      "specificity": 0.9253,
+      "ppv": 0.22
+     }
+    }
+   }
+  },
+  {
+   "code": "ISCAN",
+   "name": "Ischemic in anterior leads",
+   "train_positives": 35,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 4,
+     "auc": 0.9257,
+     "auc_ci95": [
+      0.8292,
+      0.9936
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.9883,
+     "auc_ci95": [
+      0.9793,
+      0.9953
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.8916,
+     "auc_ci95": [
+      0.8426,
+      0.9363
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9515,
+     "auc_ci95": [
+      0.8905,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.8791,
+     "auc_ci95": [
+      0.7514,
+      0.9909
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "ISCAS",
+   "name": "Ischemic in anteroseptal leads",
+   "train_positives": 135,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 17,
+     "auc": 0.9686,
+     "auc_ci95": [
+      0.9478,
+      0.9841
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 17,
+      "tp": 4,
+      "fp": 9,
+      "fn": 13,
+      "tn": 2172,
+      "sensitivity": 0.2353,
+      "specificity": 0.9959,
+      "ppv": 0.3077
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 8,
+     "auc": 0.9532,
+     "auc_ci95": [
+      0.9256,
+      0.9792
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 8,
+      "tp": 2,
+      "fp": 8,
+      "fn": 6,
+      "tn": 1050,
+      "sensitivity": 0.25,
+      "specificity": 0.9924,
+      "ppv": 0.2
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 9,
+     "auc": 0.9805,
+     "auc_ci95": [
+      0.9497,
+      0.9982
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 9,
+      "tp": 2,
+      "fp": 1,
+      "fn": 7,
+      "tn": 1122,
+      "sensitivity": 0.2222,
+      "specificity": 0.9991,
+      "ppv": 0.6667
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 6,
+     "auc": 0.9864,
+     "auc_ci95": [
+      0.9717,
+      0.9969
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 6,
+      "tp": 0,
+      "fp": 1,
+      "fn": 6,
+      "tn": 634,
+      "sensitivity": 0.0,
+      "specificity": 0.9984,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 4,
+     "auc": 0.9766,
+     "auc_ci95": [
+      0.9402,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 4,
+      "tp": 2,
+      "fp": 5,
+      "fn": 2,
+      "tn": 712,
+      "sensitivity": 0.5,
+      "specificity": 0.993,
+      "ppv": 0.2857
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 7,
+     "auc": 0.9232,
+     "auc_ci95": [
+      0.8443,
+      0.9818
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 7,
+      "tp": 2,
+      "fp": 3,
+      "fn": 5,
+      "tn": 542,
+      "sensitivity": 0.2857,
+      "specificity": 0.9945,
+      "ppv": 0.4
+     }
+    }
+   }
+  },
+  {
+   "code": "ISCIL",
+   "name": "Ischemic in inferolateral leads",
+   "train_positives": 143,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 18,
+     "auc": 0.9576,
+     "auc_ci95": [
+      0.9294,
+      0.9814
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 18,
+      "tp": 6,
+      "fp": 18,
+      "fn": 12,
+      "tn": 2162,
+      "sensitivity": 0.3333,
+      "specificity": 0.9917,
+      "ppv": 0.25
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 12,
+     "auc": 0.9578,
+     "auc_ci95": [
+      0.9195,
+      0.9888
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 12,
+      "tp": 5,
+      "fp": 6,
+      "fn": 7,
+      "tn": 1048,
+      "sensitivity": 0.4167,
+      "specificity": 0.9943,
+      "ppv": 0.4545
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 6,
+     "auc": 0.9553,
+     "auc_ci95": [
+      0.914,
+      0.9876
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 6,
+      "tp": 1,
+      "fp": 12,
+      "fn": 5,
+      "tn": 1114,
+      "sensitivity": 0.1667,
+      "specificity": 0.9893,
+      "ppv": 0.0769
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 5,
+     "auc": 0.983,
+     "auc_ci95": [
+      0.9695,
+      0.9946
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 5,
+      "tp": 1,
+      "fp": 5,
+      "fn": 4,
+      "tn": 631,
+      "sensitivity": 0.2,
+      "specificity": 0.9921,
+      "ppv": 0.1667
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 6,
+     "auc": 0.9571,
+     "auc_ci95": [
+      0.9012,
+      0.9986
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 6,
+      "tp": 3,
+      "fp": 8,
+      "fn": 3,
+      "tn": 707,
+      "sensitivity": 0.5,
+      "specificity": 0.9888,
+      "ppv": 0.2727
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 7,
+     "auc": 0.9138,
+     "auc_ci95": [
+      0.8117,
+      0.9899
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 7,
+      "tp": 2,
+      "fp": 4,
+      "fn": 5,
+      "tn": 541,
+      "sensitivity": 0.2857,
+      "specificity": 0.9927,
+      "ppv": 0.3333
+     }
+    }
+   }
+  },
+  {
+   "code": "ISCIN",
+   "name": "Ischemic in inferior leads",
+   "train_positives": 175,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 22,
+     "auc": 0.9628,
+     "auc_ci95": [
+      0.9456,
+      0.9787
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 22,
+      "tp": 9,
+      "fp": 22,
+      "fn": 13,
+      "tn": 2154,
+      "sensitivity": 0.4091,
+      "specificity": 0.9899,
+      "ppv": 0.2903
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 10,
+     "auc": 0.9514,
+     "auc_ci95": [
+      0.9238,
+      0.9759
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 10,
+      "tp": 3,
+      "fp": 13,
+      "fn": 7,
+      "tn": 1043,
+      "sensitivity": 0.3,
+      "specificity": 0.9877,
+      "ppv": 0.1875
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 12,
+     "auc": 0.9715,
+     "auc_ci95": [
+      0.9466,
+      0.9897
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 12,
+      "tp": 6,
+      "fp": 9,
+      "fn": 6,
+      "tn": 1111,
+      "sensitivity": 0.5,
+      "specificity": 0.992,
+      "ppv": 0.4
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "tn": 281,
+      "sensitivity": null,
+      "specificity": 0.9894,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 7,
+     "auc": 0.9817,
+     "auc_ci95": [
+      0.961,
+      0.9965
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 7,
+      "tp": 4,
+      "fp": 5,
+      "fn": 3,
+      "tn": 629,
+      "sensitivity": 0.5714,
+      "specificity": 0.9921,
+      "ppv": 0.4444
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 8,
+     "auc": 0.9327,
+     "auc_ci95": [
+      0.8973,
+      0.9643
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 8,
+      "tp": 1,
+      "fp": 9,
+      "fn": 7,
+      "tn": 704,
+      "sensitivity": 0.125,
+      "specificity": 0.9874,
+      "ppv": 0.1
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 7,
+     "auc": 0.9793,
+     "auc_ci95": [
+      0.9429,
+      0.9973
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 7,
+      "tp": 4,
+      "fp": 5,
+      "fn": 3,
+      "tn": 540,
+      "sensitivity": 0.5714,
+      "specificity": 0.9908,
+      "ppv": 0.4444
+     }
+    }
+   }
+  },
+  {
+   "code": "ISCLA",
+   "name": "Ischemic in lateral leads",
+   "train_positives": 113,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 13,
+     "auc": 0.9436,
+     "auc_ci95": [
+      0.8937,
+      0.9829
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 13,
+      "tp": 7,
+      "fp": 34,
+      "fn": 6,
+      "tn": 2151,
+      "sensitivity": 0.5385,
+      "specificity": 0.9844,
+      "ppv": 0.1707
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 4,
+     "auc": 0.9835,
+     "auc_ci95": [
+      0.9498,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 4,
+      "tp": 3,
+      "fp": 12,
+      "fn": 1,
+      "tn": 1050,
+      "sensitivity": 0.75,
+      "specificity": 0.9887,
+      "ppv": 0.2
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 9,
+     "auc": 0.9268,
+     "auc_ci95": [
+      0.8575,
+      0.9774
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 9,
+      "tp": 4,
+      "fp": 22,
+      "fn": 5,
+      "tn": 1101,
+      "sensitivity": 0.4444,
+      "specificity": 0.9804,
+      "ppv": 0.1538
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 3,
+     "auc": 0.9744,
+     "auc_ci95": [
+      0.9219,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 3,
+      "tp": 2,
+      "fp": 6,
+      "fn": 1,
+      "tn": 632,
+      "sensitivity": 0.6667,
+      "specificity": 0.9906,
+      "ppv": 0.25
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 0.9861,
+     "auc_ci95": [
+      0.968,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 3,
+      "tp": 2,
+      "fp": 13,
+      "fn": 1,
+      "tn": 705,
+      "sensitivity": 0.6667,
+      "specificity": 0.9819,
+      "ppv": 0.1333
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 7,
+     "auc": 0.8509,
+     "auc_ci95": [
+      0.6947,
+      0.9719
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 7,
+      "tp": 3,
+      "fp": 14,
+      "fn": 4,
+      "tn": 531,
+      "sensitivity": 0.4286,
+      "specificity": 0.9743,
+      "ppv": 0.1765
+     }
+    }
+   }
+  },
+  {
+   "code": "ISC_",
+   "name": "Non-specific ischemic",
+   "train_positives": 1019,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 128,
+     "auc": 0.963,
+     "auc_ci95": [
+      0.9484,
+      0.9753
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 128,
+      "tp": 82,
+      "fp": 42,
+      "fn": 46,
+      "tn": 2028,
+      "sensitivity": 0.6406,
+      "specificity": 0.9797,
+      "ppv": 0.6613
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 67,
+     "auc": 0.956,
+     "auc_ci95": [
+      0.9354,
+      0.9749
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 67,
+      "tp": 38,
+      "fp": 18,
+      "fn": 29,
+      "tn": 981,
+      "sensitivity": 0.5672,
+      "specificity": 0.982,
+      "ppv": 0.6786
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 61,
+     "auc": 0.9691,
+     "auc_ci95": [
+      0.9482,
+      0.9852
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 61,
+      "tp": 44,
+      "fp": 24,
+      "fn": 17,
+      "tn": 1047,
+      "sensitivity": 0.7213,
+      "specificity": 0.9776,
+      "ppv": 0.6471
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 3,
+     "auc": 0.9976,
+     "auc_ci95": [
+      0.9892,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 3,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 281,
+      "sensitivity": 0.6667,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 15,
+     "auc": 0.9586,
+     "auc_ci95": [
+      0.9127,
+      0.9942
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 15,
+      "tp": 9,
+      "fp": 4,
+      "fn": 6,
+      "tn": 622,
+      "sensitivity": 0.6,
+      "specificity": 0.9936,
+      "ppv": 0.6923
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 53,
+     "auc": 0.9567,
+     "auc_ci95": [
+      0.9296,
+      0.9778
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 53,
+      "tp": 33,
+      "fp": 18,
+      "fn": 20,
+      "tn": 650,
+      "sensitivity": 0.6226,
+      "specificity": 0.9731,
+      "ppv": 0.6471
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 57,
+     "auc": 0.9472,
+     "auc_ci95": [
+      0.9205,
+      0.9689
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 57,
+      "tp": 38,
+      "fp": 20,
+      "fn": 19,
+      "tn": 475,
+      "sensitivity": 0.6667,
+      "specificity": 0.9596,
+      "ppv": 0.6552
+     }
+    }
+   }
+  },
+  {
+   "code": "IVCD",
+   "name": "Non-specific intraventricular conduction disturbance (block)",
+   "train_positives": 630,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 79,
+     "auc": 0.7668,
+     "auc_ci95": [
+      0.7066,
+      0.8249
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 79,
+      "tp": 19,
+      "fp": 36,
+      "fn": 60,
+      "tn": 2083,
+      "sensitivity": 0.2405,
+      "specificity": 0.983,
+      "ppv": 0.3455
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 34,
+     "auc": 0.727,
+     "auc_ci95": [
+      0.6295,
+      0.8251
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 34,
+      "tp": 6,
+      "fp": 18,
+      "fn": 28,
+      "tn": 1014,
+      "sensitivity": 0.1765,
+      "specificity": 0.9826,
+      "ppv": 0.25
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 45,
+     "auc": 0.7953,
+     "auc_ci95": [
+      0.7157,
+      0.8686
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 45,
+      "tp": 13,
+      "fp": 18,
+      "fn": 32,
+      "tn": 1069,
+      "sensitivity": 0.2889,
+      "specificity": 0.9834,
+      "ppv": 0.4194
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 4,
+     "auc": 0.7098,
+     "auc_ci95": [
+      0.1025,
+      0.9539
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 4,
+      "tp": 0,
+      "fp": 1,
+      "fn": 4,
+      "tn": 279,
+      "sensitivity": 0.0,
+      "specificity": 0.9964,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 23,
+     "auc": 0.6954,
+     "auc_ci95": [
+      0.5763,
+      0.803
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 23,
+      "tp": 3,
+      "fp": 3,
+      "fn": 20,
+      "tn": 615,
+      "sensitivity": 0.1304,
+      "specificity": 0.9951,
+      "ppv": 0.5
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 31,
+     "auc": 0.8015,
+     "auc_ci95": [
+      0.7006,
+      0.8829
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 31,
+      "tp": 8,
+      "fp": 13,
+      "fn": 23,
+      "tn": 677,
+      "sensitivity": 0.2581,
+      "specificity": 0.9812,
+      "ppv": 0.381
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 21,
+     "auc": 0.8145,
+     "auc_ci95": [
+      0.7038,
+      0.9116
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 21,
+      "tp": 8,
+      "fp": 19,
+      "fn": 13,
+      "tn": 512,
+      "sensitivity": 0.381,
+      "specificity": 0.9642,
+      "ppv": 0.2963
+     }
+    }
+   }
+  },
+  {
+   "code": "LAFB",
+   "name": "Left anterior fascicular block",
+   "train_positives": 1298,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 162,
+     "auc": 0.9889,
+     "auc_ci95": [
+      0.9841,
+      0.9929
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 162,
+      "tp": 143,
+      "fp": 51,
+      "fn": 19,
+      "tn": 1985,
+      "sensitivity": 0.8827,
+      "specificity": 0.975,
+      "ppv": 0.7371
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 74,
+     "auc": 0.9866,
+     "auc_ci95": [
+      0.9772,
+      0.9937
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 74,
+      "tp": 64,
+      "fp": 25,
+      "fn": 10,
+      "tn": 967,
+      "sensitivity": 0.8649,
+      "specificity": 0.9748,
+      "ppv": 0.7191
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 88,
+     "auc": 0.9909,
+     "auc_ci95": [
+      0.986,
+      0.9948
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 88,
+      "tp": 79,
+      "fp": 26,
+      "fn": 9,
+      "tn": 1018,
+      "sensitivity": 0.8977,
+      "specificity": 0.9751,
+      "ppv": 0.7524
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 4,
+     "auc": 0.9991,
+     "auc_ci95": [
+      0.994,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 4,
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "tn": 280,
+      "sensitivity": 0.75,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 30,
+     "auc": 0.9884,
+     "auc_ci95": [
+      0.9801,
+      0.9948
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 30,
+      "tp": 24,
+      "fp": 12,
+      "fn": 6,
+      "tn": 599,
+      "sensitivity": 0.8,
+      "specificity": 0.9804,
+      "ppv": 0.6667
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 57,
+     "auc": 0.9939,
+     "auc_ci95": [
+      0.9896,
+      0.9975
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 57,
+      "tp": 53,
+      "fp": 17,
+      "fn": 4,
+      "tn": 647,
+      "sensitivity": 0.9298,
+      "specificity": 0.9744,
+      "ppv": 0.7571
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 71,
+     "auc": 0.977,
+     "auc_ci95": [
+      0.9581,
+      0.9902
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 71,
+      "tp": 63,
+      "fp": 22,
+      "fn": 8,
+      "tn": 459,
+      "sensitivity": 0.8873,
+      "specificity": 0.9543,
+      "ppv": 0.7412
+     }
+    }
+   }
+  },
+  {
+   "code": "LAO/LAE",
+   "name": "Left atrial overload/enlargement",
+   "train_positives": 341,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 42,
+     "auc": 0.8486,
+     "auc_ci95": [
+      0.7981,
+      0.8989
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 42,
+      "tp": 12,
+      "fp": 75,
+      "fn": 30,
+      "tn": 2081,
+      "sensitivity": 0.2857,
+      "specificity": 0.9652,
+      "ppv": 0.1379
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 22,
+     "auc": 0.7952,
+     "auc_ci95": [
+      0.7145,
+      0.8735
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 22,
+      "tp": 6,
+      "fp": 36,
+      "fn": 16,
+      "tn": 1008,
+      "sensitivity": 0.2727,
+      "specificity": 0.9655,
+      "ppv": 0.1429
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 20,
+     "auc": 0.9039,
+     "auc_ci95": [
+      0.8622,
+      0.9433
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 20,
+      "tp": 6,
+      "fp": 39,
+      "fn": 14,
+      "tn": 1073,
+      "sensitivity": 0.3,
+      "specificity": 0.9649,
+      "ppv": 0.1333
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 11,
+     "auc": 0.9127,
+     "auc_ci95": [
+      0.8666,
+      0.9545
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 11,
+      "tp": 1,
+      "fp": 7,
+      "fn": 10,
+      "tn": 623,
+      "sensitivity": 0.0909,
+      "specificity": 0.9889,
+      "ppv": 0.125
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 16,
+     "auc": 0.8066,
+     "auc_ci95": [
+      0.694,
+      0.8948
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 16,
+      "tp": 3,
+      "fp": 31,
+      "fn": 13,
+      "tn": 674,
+      "sensitivity": 0.1875,
+      "specificity": 0.956,
+      "ppv": 0.0882
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 15,
+     "auc": 0.8035,
+     "auc_ci95": [
+      0.659,
+      0.9359
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 15,
+      "tp": 8,
+      "fp": 37,
+      "fn": 7,
+      "tn": 500,
+      "sensitivity": 0.5333,
+      "specificity": 0.9311,
+      "ppv": 0.1778
+     }
+    }
+   }
+  },
+  {
+   "code": "LMI",
+   "name": "Lateral myocardial infarction",
+   "train_positives": 161,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 20,
+     "auc": 0.9266,
+     "auc_ci95": [
+      0.8818,
+      0.9622
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 20,
+      "tp": 3,
+      "fp": 28,
+      "fn": 17,
+      "tn": 2150,
+      "sensitivity": 0.15,
+      "specificity": 0.9871,
+      "ppv": 0.0968
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 14,
+     "auc": 0.9426,
+     "auc_ci95": [
+      0.8746,
+      0.9828
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 14,
+      "tp": 3,
+      "fp": 10,
+      "fn": 11,
+      "tn": 1042,
+      "sensitivity": 0.2143,
+      "specificity": 0.9905,
+      "ppv": 0.2308
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 6,
+     "auc": 0.8936,
+     "auc_ci95": [
+      0.8435,
+      0.9447
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 6,
+      "tp": 0,
+      "fp": 18,
+      "fn": 6,
+      "tn": 1108,
+      "sensitivity": 0.0,
+      "specificity": 0.984,
+      "ppv": 0.0
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "tn": 281,
+      "sensitivity": null,
+      "specificity": 0.9894,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 4,
+     "auc": 0.936,
+     "auc_ci95": [
+      0.8827,
+      0.9791
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 4,
+      "tp": 0,
+      "fp": 10,
+      "fn": 4,
+      "tn": 627,
+      "sensitivity": 0.0,
+      "specificity": 0.9843,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 10,
+     "auc": 0.9345,
+     "auc_ci95": [
+      0.8419,
+      0.9898
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 10,
+      "tp": 2,
+      "fp": 4,
+      "fn": 8,
+      "tn": 707,
+      "sensitivity": 0.2,
+      "specificity": 0.9944,
+      "ppv": 0.3333
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 6,
+     "auc": 0.9048,
+     "auc_ci95": [
+      0.8302,
+      0.9645
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 6,
+      "tp": 1,
+      "fp": 11,
+      "fn": 5,
+      "tn": 535,
+      "sensitivity": 0.1667,
+      "specificity": 0.9799,
+      "ppv": 0.0833
+     }
+    }
+   }
+  },
+  {
+   "code": "LNGQT",
+   "name": "Long QT-interval",
+   "train_positives": 94,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 11,
+     "auc": 0.9128,
+     "auc_ci95": [
+      0.8169,
+      0.991
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 11,
+      "tp": 4,
+      "fp": 18,
+      "fn": 7,
+      "tn": 2169,
+      "sensitivity": 0.3636,
+      "specificity": 0.9918,
+      "ppv": 0.1818
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 7,
+     "auc": 0.9355,
+     "auc_ci95": [
+      0.8226,
+      0.9956
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 7,
+      "tp": 2,
+      "fp": 12,
+      "fn": 5,
+      "tn": 1047,
+      "sensitivity": 0.2857,
+      "specificity": 0.9887,
+      "ppv": 0.1429
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 4,
+     "auc": 0.8781,
+     "auc_ci95": [
+      0.679,
+      0.9982
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 4,
+      "tp": 2,
+      "fp": 6,
+      "fn": 2,
+      "tn": 1122,
+      "sensitivity": 0.5,
+      "specificity": 0.9947,
+      "ppv": 0.25
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.8551,
+     "auc_ci95": [
+      0.8136,
+      0.894
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "tn": 283,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 4,
+     "auc": 0.9388,
+     "auc_ci95": [
+      0.7854,
+      0.9969
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 4,
+      "tp": 3,
+      "fp": 6,
+      "fn": 1,
+      "tn": 631,
+      "sensitivity": 0.75,
+      "specificity": 0.9906,
+      "ppv": 0.3333
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 4,
+     "auc": 0.9822,
+     "auc_ci95": [
+      0.9493,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 4,
+      "tp": 1,
+      "fp": 4,
+      "fn": 3,
+      "tn": 713,
+      "sensitivity": 0.25,
+      "specificity": 0.9944,
+      "ppv": 0.2
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.87,
+     "auc_ci95": [
+      0.7169,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 2,
+      "tp": 0,
+      "fp": 8,
+      "fn": 2,
+      "tn": 542,
+      "sensitivity": 0.0,
+      "specificity": 0.9855,
+      "ppv": 0.0
+     }
+    }
+   }
+  },
+  {
+   "code": "LOWT",
+   "name": "Low amplitude T-waves",
+   "train_positives": 350,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 44,
+     "auc": 0.9359,
+     "auc_ci95": [
+      0.9162,
+      0.9534
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 44,
+      "tp": 3,
+      "fp": 18,
+      "fn": 41,
+      "tn": 2136,
+      "sensitivity": 0.0682,
+      "specificity": 0.9916,
+      "ppv": 0.1429
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 27,
+     "auc": 0.9345,
+     "auc_ci95": [
+      0.909,
+      0.9567
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 27,
+      "tp": 2,
+      "fp": 15,
+      "fn": 25,
+      "tn": 1024,
+      "sensitivity": 0.0741,
+      "specificity": 0.9856,
+      "ppv": 0.1176
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 17,
+     "auc": 0.9338,
+     "auc_ci95": [
+      0.8995,
+      0.9645
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 17,
+      "tp": 1,
+      "fp": 3,
+      "fn": 16,
+      "tn": 1112,
+      "sensitivity": 0.0588,
+      "specificity": 0.9973,
+      "ppv": 0.25
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 9,
+     "auc": 0.9638,
+     "auc_ci95": [
+      0.9429,
+      0.9822
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 9,
+      "tp": 0,
+      "fp": 2,
+      "fn": 9,
+      "tn": 630,
+      "sensitivity": 0.0,
+      "specificity": 0.9968,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 18,
+     "auc": 0.9298,
+     "auc_ci95": [
+      0.8991,
+      0.9552
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 18,
+      "tp": 2,
+      "fp": 9,
+      "fn": 16,
+      "tn": 694,
+      "sensitivity": 0.1111,
+      "specificity": 0.9872,
+      "ppv": 0.1818
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 17,
+     "auc": 0.8833,
+     "auc_ci95": [
+      0.8053,
+      0.9453
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 17,
+      "tp": 1,
+      "fp": 7,
+      "fn": 16,
+      "tn": 528,
+      "sensitivity": 0.0588,
+      "specificity": 0.9869,
+      "ppv": 0.125
+     }
+    }
+   }
+  },
+  {
+   "code": "LPFB",
+   "name": "Left posterior fascicular block",
+   "train_positives": 141,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 18,
+     "auc": 0.9912,
+     "auc_ci95": [
+      0.9848,
+      0.9968
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 18,
+      "tp": 9,
+      "fp": 8,
+      "fn": 9,
+      "tn": 2172,
+      "sensitivity": 0.5,
+      "specificity": 0.9963,
+      "ppv": 0.5294
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 7,
+     "auc": 0.993,
+     "auc_ci95": [
+      0.985,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 7,
+      "tp": 3,
+      "fp": 2,
+      "fn": 4,
+      "tn": 1057,
+      "sensitivity": 0.4286,
+      "specificity": 0.9981,
+      "ppv": 0.6
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 11,
+     "auc": 0.9902,
+     "auc_ci95": [
+      0.98,
+      0.9975
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 11,
+      "tp": 6,
+      "fp": 6,
+      "fn": 5,
+      "tn": 1115,
+      "sensitivity": 0.5455,
+      "specificity": 0.9946,
+      "ppv": 0.5
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 8,
+     "auc": 0.9955,
+     "auc_ci95": [
+      0.9866,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 6,
+      "tn": 276,
+      "sensitivity": 0.25,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 3,
+     "auc": 0.9911,
+     "auc_ci95": [
+      0.9719,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 3,
+      "tp": 2,
+      "fp": 4,
+      "fn": 1,
+      "tn": 634,
+      "sensitivity": 0.6667,
+      "specificity": 0.9937,
+      "ppv": 0.3333
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 0.9963,
+     "auc_ci95": [
+      0.9899,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 3,
+      "tp": 1,
+      "fp": 3,
+      "fn": 2,
+      "tn": 715,
+      "sensitivity": 0.3333,
+      "specificity": 0.9958,
+      "ppv": 0.25
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.9995,
+     "auc_ci95": [
+      0.9976,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 4,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "tn": 547,
+      "sensitivity": 1.0,
+      "specificity": 0.9982,
+      "ppv": 0.8
+     }
+    }
+   }
+  },
+  {
+   "code": "LPR",
+   "name": "Prolonged PR interval",
+   "train_positives": 272,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 34,
+     "auc": 0.9813,
+     "auc_ci95": [
+      0.9738,
+      0.9876
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 34,
+      "tp": 16,
+      "fp": 32,
+      "fn": 18,
+      "tn": 2132,
+      "sensitivity": 0.4706,
+      "specificity": 0.9852,
+      "ppv": 0.3333
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 16,
+     "auc": 0.9828,
+     "auc_ci95": [
+      0.9731,
+      0.991
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 16,
+      "tp": 7,
+      "fp": 16,
+      "fn": 9,
+      "tn": 1034,
+      "sensitivity": 0.4375,
+      "specificity": 0.9848,
+      "ppv": 0.3043
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 18,
+     "auc": 0.9798,
+     "auc_ci95": [
+      0.9679,
+      0.9906
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 18,
+      "tp": 9,
+      "fp": 16,
+      "fn": 9,
+      "tn": 1098,
+      "sensitivity": 0.5,
+      "specificity": 0.9856,
+      "ppv": 0.36
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9977,
+     "auc_ci95": [
+      0.9922,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 2,
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "tn": 637,
+      "sensitivity": 0.5,
+      "specificity": 0.9969,
+      "ppv": 0.3333
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 9,
+     "auc": 0.9743,
+     "auc_ci95": [
+      0.9555,
+      0.9888
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 9,
+      "tp": 3,
+      "fp": 9,
+      "fn": 6,
+      "tn": 703,
+      "sensitivity": 0.3333,
+      "specificity": 0.9874,
+      "ppv": 0.25
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 23,
+     "auc": 0.9602,
+     "auc_ci95": [
+      0.9429,
+      0.9763
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 23,
+      "tp": 12,
+      "fp": 20,
+      "fn": 11,
+      "tn": 509,
+      "sensitivity": 0.5217,
+      "specificity": 0.9622,
+      "ppv": 0.375
+     }
+    }
+   }
+  },
+  {
+   "code": "LVH",
+   "name": "Left ventricular hypertrophy",
+   "train_positives": 1708,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 214,
+     "auc": 0.9552,
+     "auc_ci95": [
+      0.9433,
+      0.9661
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 214,
+      "tp": 146,
+      "fp": 64,
+      "fn": 68,
+      "tn": 1920,
+      "sensitivity": 0.6822,
+      "specificity": 0.9677,
+      "ppv": 0.6952
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 105,
+     "auc": 0.9596,
+     "auc_ci95": [
+      0.9427,
+      0.9744
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 105,
+      "tp": 75,
+      "fp": 29,
+      "fn": 30,
+      "tn": 932,
+      "sensitivity": 0.7143,
+      "specificity": 0.9698,
+      "ppv": 0.7212
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 109,
+     "auc": 0.9516,
+     "auc_ci95": [
+      0.9339,
+      0.9666
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 109,
+      "tp": 71,
+      "fp": 35,
+      "fn": 38,
+      "tn": 988,
+      "sensitivity": 0.6514,
+      "specificity": 0.9658,
+      "ppv": 0.6698
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 9,
+     "auc": 0.9713,
+     "auc_ci95": [
+      0.9456,
+      0.9904
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 9,
+      "tp": 2,
+      "fp": 1,
+      "fn": 7,
+      "tn": 274,
+      "sensitivity": 0.2222,
+      "specificity": 0.9964,
+      "ppv": 0.6667
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 31,
+     "auc": 0.9323,
+     "auc_ci95": [
+      0.8942,
+      0.965
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 31,
+      "tp": 16,
+      "fp": 10,
+      "fn": 15,
+      "tn": 600,
+      "sensitivity": 0.5161,
+      "specificity": 0.9836,
+      "ppv": 0.6154
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 94,
+     "auc": 0.961,
+     "auc_ci95": [
+      0.9463,
+      0.9747
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 94,
+      "tp": 64,
+      "fp": 25,
+      "fn": 30,
+      "tn": 602,
+      "sensitivity": 0.6809,
+      "specificity": 0.9601,
+      "ppv": 0.7191
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 80,
+     "auc": 0.9437,
+     "auc_ci95": [
+      0.9176,
+      0.9666
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 80,
+      "tp": 64,
+      "fp": 28,
+      "fn": 16,
+      "tn": 444,
+      "sensitivity": 0.8,
+      "specificity": 0.9407,
+      "ppv": 0.6957
+     }
+    }
+   }
+  },
+  {
+   "code": "LVOLT",
+   "name": "Low QRS voltages in the frontal and horizontal leads",
+   "train_positives": 145,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 18,
+     "auc": 0.9592,
+     "auc_ci95": [
+      0.9363,
+      0.9786
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 18,
+      "tp": 1,
+      "fp": 6,
+      "fn": 17,
+      "tn": 2174,
+      "sensitivity": 0.0556,
+      "specificity": 0.9972,
+      "ppv": 0.1429
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 11,
+     "auc": 0.9414,
+     "auc_ci95": [
+      0.9037,
+      0.9727
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 11,
+      "tp": 0,
+      "fp": 4,
+      "fn": 11,
+      "tn": 1051,
+      "sensitivity": 0.0,
+      "specificity": 0.9962,
+      "ppv": 0.0
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 7,
+     "auc": 0.9802,
+     "auc_ci95": [
+      0.9642,
+      0.9938
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 7,
+      "tp": 1,
+      "fp": 2,
+      "fn": 6,
+      "tn": 1123,
+      "sensitivity": 0.1429,
+      "specificity": 0.9982,
+      "ppv": 0.3333
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 2,
+     "auc": 0.9752,
+     "auc_ci95": [
+      0.9557,
+      0.9908
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 2,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "tn": 282,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 4,
+     "auc": 0.9749,
+     "auc_ci95": [
+      0.9496,
+      0.9957
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 4,
+      "tp": 0,
+      "fp": 1,
+      "fn": 4,
+      "tn": 636,
+      "sensitivity": 0.0,
+      "specificity": 0.9984,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 8,
+     "auc": 0.9728,
+     "auc_ci95": [
+      0.9494,
+      0.993
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 8,
+      "tp": 1,
+      "fp": 3,
+      "fn": 7,
+      "tn": 710,
+      "sensitivity": 0.125,
+      "specificity": 0.9958,
+      "ppv": 0.25
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.9393,
+     "auc_ci95": [
+      0.8489,
+      0.9927
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 4,
+      "tp": 0,
+      "fp": 2,
+      "fn": 4,
+      "tn": 546,
+      "sensitivity": 0.0,
+      "specificity": 0.9964,
+      "ppv": 0.0
+     }
+    }
+   }
+  },
+  {
+   "code": "NDT",
+   "name": "Non-diagnostic T abnormalities",
+   "train_positives": 1461,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 182,
+     "auc": 0.9343,
+     "auc_ci95": [
+      0.9194,
+      0.9481
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 182,
+      "tp": 119,
+      "fp": 138,
+      "fn": 63,
+      "tn": 1878,
+      "sensitivity": 0.6538,
+      "specificity": 0.9315,
+      "ppv": 0.463
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 108,
+     "auc": 0.9212,
+     "auc_ci95": [
+      0.8979,
+      0.9423
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 108,
+      "tp": 73,
+      "fp": 77,
+      "fn": 35,
+      "tn": 881,
+      "sensitivity": 0.6759,
+      "specificity": 0.9196,
+      "ppv": 0.4867
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 74,
+     "auc": 0.9457,
+     "auc_ci95": [
+      0.9278,
+      0.9622
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 74,
+      "tp": 46,
+      "fp": 61,
+      "fn": 28,
+      "tn": 997,
+      "sensitivity": 0.6216,
+      "specificity": 0.9423,
+      "ppv": 0.4299
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 13,
+     "auc": 0.9458,
+     "auc_ci95": [
+      0.9067,
+      0.9797
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 13,
+      "tp": 5,
+      "fp": 6,
+      "fn": 8,
+      "tn": 265,
+      "sensitivity": 0.3846,
+      "specificity": 0.9779,
+      "ppv": 0.4545
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 47,
+     "auc": 0.9455,
+     "auc_ci95": [
+      0.9181,
+      0.9695
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 47,
+      "tp": 36,
+      "fp": 33,
+      "fn": 11,
+      "tn": 561,
+      "sensitivity": 0.766,
+      "specificity": 0.9444,
+      "ppv": 0.5217
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 67,
+     "auc": 0.9508,
+     "auc_ci95": [
+      0.9298,
+      0.9681
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 67,
+      "tp": 52,
+      "fp": 53,
+      "fn": 15,
+      "tn": 601,
+      "sensitivity": 0.7761,
+      "specificity": 0.919,
+      "ppv": 0.4952
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 55,
+     "auc": 0.8947,
+     "auc_ci95": [
+      0.8578,
+      0.9259
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 55,
+      "tp": 26,
+      "fp": 46,
+      "fn": 29,
+      "tn": 451,
+      "sensitivity": 0.4727,
+      "specificity": 0.9074,
+      "ppv": 0.3611
+     }
+    }
+   }
+  },
+  {
+   "code": "NORM",
+   "name": "Normal ECG",
+   "train_positives": 7596,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 963,
+     "auc": 0.957,
+     "auc_ci95": [
+      0.9495,
+      0.9643
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 963,
+      "tp": 878,
+      "fp": 183,
+      "fn": 85,
+      "tn": 1052,
+      "sensitivity": 0.9117,
+      "specificity": 0.8518,
+      "ppv": 0.8275
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 447,
+     "auc": 0.9504,
+     "auc_ci95": [
+      0.9391,
+      0.9613
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 447,
+      "tp": 406,
+      "fp": 104,
+      "fn": 41,
+      "tn": 515,
+      "sensitivity": 0.9083,
+      "specificity": 0.832,
+      "ppv": 0.7961
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 516,
+     "auc": 0.9634,
+     "auc_ci95": [
+      0.9537,
+      0.9722
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 516,
+      "tp": 472,
+      "fp": 79,
+      "fn": 44,
+      "tn": 537,
+      "sensitivity": 0.9147,
+      "specificity": 0.8718,
+      "ppv": 0.8566
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 236,
+     "auc": 0.9116,
+     "auc_ci95": [
+      0.8674,
+      0.9461
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 236,
+      "tp": 225,
+      "fp": 24,
+      "fn": 11,
+      "tn": 24,
+      "sensitivity": 0.9534,
+      "specificity": 0.5,
+      "ppv": 0.9036
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 388,
+     "auc": 0.9318,
+     "auc_ci95": [
+      0.911,
+      0.9517
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 388,
+      "tp": 362,
+      "fp": 58,
+      "fn": 26,
+      "tn": 195,
+      "sensitivity": 0.933,
+      "specificity": 0.7708,
+      "ppv": 0.8619
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 267,
+     "auc": 0.9497,
+     "auc_ci95": [
+      0.9349,
+      0.9626
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 267,
+      "tp": 238,
+      "fp": 75,
+      "fn": 29,
+      "tn": 379,
+      "sensitivity": 0.8914,
+      "specificity": 0.8348,
+      "ppv": 0.7604
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 72,
+     "auc": 0.9549,
+     "auc_ci95": [
+      0.9328,
+      0.9733
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 72,
+      "tp": 53,
+      "fp": 26,
+      "fn": 19,
+      "tn": 454,
+      "sensitivity": 0.7361,
+      "specificity": 0.9458,
+      "ppv": 0.6709
+     }
+    }
+   }
+  },
+  {
+   "code": "NST_",
+   "name": "Non-specific ST changes",
+   "train_positives": 615,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 77,
+     "auc": 0.8688,
+     "auc_ci95": [
+      0.8353,
+      0.8998
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 77,
+      "tp": 29,
+      "fp": 104,
+      "fn": 48,
+      "tn": 2017,
+      "sensitivity": 0.3766,
+      "specificity": 0.951,
+      "ppv": 0.218
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 49,
+     "auc": 0.8267,
+     "auc_ci95": [
+      0.7728,
+      0.8743
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 49,
+      "tp": 17,
+      "fp": 61,
+      "fn": 32,
+      "tn": 956,
+      "sensitivity": 0.3469,
+      "specificity": 0.94,
+      "ppv": 0.2179
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 28,
+     "auc": 0.9134,
+     "auc_ci95": [
+      0.875,
+      0.947
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 28,
+      "tp": 12,
+      "fp": 43,
+      "fn": 16,
+      "tn": 1061,
+      "sensitivity": 0.4286,
+      "specificity": 0.9611,
+      "ppv": 0.2182
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 3,
+     "auc": 0.9122,
+     "auc_ci95": [
+      0.7477,
+      0.9929
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 3,
+      "tp": 0,
+      "fp": 1,
+      "fn": 3,
+      "tn": 280,
+      "sensitivity": 0.0,
+      "specificity": 0.9964,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 5,
+     "auc": 0.9396,
+     "auc_ci95": [
+      0.9085,
+      0.9663
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 5,
+      "tp": 1,
+      "fp": 18,
+      "fn": 4,
+      "tn": 618,
+      "sensitivity": 0.2,
+      "specificity": 0.9717,
+      "ppv": 0.0526
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 29,
+     "auc": 0.8695,
+     "auc_ci95": [
+      0.8118,
+      0.9194
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 29,
+      "tp": 12,
+      "fp": 41,
+      "fn": 17,
+      "tn": 651,
+      "sensitivity": 0.4138,
+      "specificity": 0.9408,
+      "ppv": 0.2264
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 40,
+     "auc": 0.7773,
+     "auc_ci95": [
+      0.7047,
+      0.8437
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 40,
+      "tp": 16,
+      "fp": 44,
+      "fn": 24,
+      "tn": 468,
+      "sensitivity": 0.4,
+      "specificity": 0.9141,
+      "ppv": 0.2667
+     }
+    }
+   }
+  },
+  {
+   "code": "NT_",
+   "name": "Non-specific T-wave changes",
+   "train_positives": 340,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 42,
+     "auc": 0.9398,
+     "auc_ci95": [
+      0.9134,
+      0.9618
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 42,
+      "tp": 10,
+      "fp": 17,
+      "fn": 32,
+      "tn": 2139,
+      "sensitivity": 0.2381,
+      "specificity": 0.9921,
+      "ppv": 0.3704
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 29,
+     "auc": 0.9337,
+     "auc_ci95": [
+      0.8973,
+      0.963
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 29,
+      "tp": 6,
+      "fp": 8,
+      "fn": 23,
+      "tn": 1029,
+      "sensitivity": 0.2069,
+      "specificity": 0.9923,
+      "ppv": 0.4286
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 13,
+     "auc": 0.9408,
+     "auc_ci95": [
+      0.8918,
+      0.9819
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 13,
+      "tp": 4,
+      "fp": 9,
+      "fn": 9,
+      "tn": 1110,
+      "sensitivity": 0.3077,
+      "specificity": 0.992,
+      "ppv": 0.3077
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 11,
+     "auc": 0.9739,
+     "auc_ci95": [
+      0.9576,
+      0.9895
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 11,
+      "tp": 3,
+      "fp": 4,
+      "fn": 8,
+      "tn": 626,
+      "sensitivity": 0.2727,
+      "specificity": 0.9937,
+      "ppv": 0.4286
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 13,
+     "auc": 0.9312,
+     "auc_ci95": [
+      0.8728,
+      0.9714
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 13,
+      "tp": 3,
+      "fp": 4,
+      "fn": 10,
+      "tn": 704,
+      "sensitivity": 0.2308,
+      "specificity": 0.9944,
+      "ppv": 0.4286
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 18,
+     "auc": 0.8839,
+     "auc_ci95": [
+      0.8129,
+      0.9436
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 18,
+      "tp": 4,
+      "fp": 9,
+      "fn": 14,
+      "tn": 525,
+      "sensitivity": 0.2222,
+      "specificity": 0.9831,
+      "ppv": 0.3077
+     }
+    }
+   }
+  },
+  {
+   "code": "PAC",
+   "name": "Atrial premature complex",
+   "train_positives": 318,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 40,
+     "auc": 0.9842,
+     "auc_ci95": [
+      0.978,
+      0.9897
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 40,
+      "tp": 28,
+      "fp": 41,
+      "fn": 12,
+      "tn": 2117,
+      "sensitivity": 0.7,
+      "specificity": 0.981,
+      "ppv": 0.4058
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 27,
+     "auc": 0.9829,
+     "auc_ci95": [
+      0.9736,
+      0.9911
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 27,
+      "tp": 19,
+      "fp": 23,
+      "fn": 8,
+      "tn": 1016,
+      "sensitivity": 0.7037,
+      "specificity": 0.9779,
+      "ppv": 0.4524
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 13,
+     "auc": 0.9865,
+     "auc_ci95": [
+      0.9777,
+      0.993
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 13,
+      "tp": 9,
+      "fp": 18,
+      "fn": 4,
+      "tn": 1101,
+      "sensitivity": 0.6923,
+      "specificity": 0.9839,
+      "ppv": 0.3333
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 4,
+     "auc": 0.9964,
+     "auc_ci95": [
+      0.9893,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 4,
+      "tp": 2,
+      "fp": 1,
+      "fn": 2,
+      "tn": 279,
+      "sensitivity": 0.5,
+      "specificity": 0.9964,
+      "ppv": 0.6667
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 4,
+     "auc": 0.9973,
+     "auc_ci95": [
+      0.9922,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 4,
+      "tp": 4,
+      "fp": 2,
+      "fn": 0,
+      "tn": 635,
+      "sensitivity": 1.0,
+      "specificity": 0.9969,
+      "ppv": 0.6667
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 10,
+     "auc": 0.9903,
+     "auc_ci95": [
+      0.9807,
+      0.9981
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 10,
+      "tp": 7,
+      "fp": 8,
+      "fn": 3,
+      "tn": 703,
+      "sensitivity": 0.7,
+      "specificity": 0.9887,
+      "ppv": 0.4667
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 22,
+     "auc": 0.954,
+     "auc_ci95": [
+      0.9304,
+      0.9747
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 22,
+      "tp": 15,
+      "fp": 30,
+      "fn": 7,
+      "tn": 500,
+      "sensitivity": 0.6818,
+      "specificity": 0.9434,
+      "ppv": 0.3333
+     }
+    }
+   }
+  },
+  {
+   "code": "PACE",
+   "name": "Normal functioning artificial pacemaker",
+   "train_positives": 237,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 28,
+     "auc": 0.9717,
+     "auc_ci95": [
+      0.948,
+      0.9925
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 28,
+      "tp": 20,
+      "fp": 0,
+      "fn": 8,
+      "tn": 2170,
+      "sensitivity": 0.7143,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 11,
+     "auc": 0.9811,
+     "auc_ci95": [
+      0.9338,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 11,
+      "tp": 9,
+      "fp": 0,
+      "fn": 2,
+      "tn": 1055,
+      "sensitivity": 0.8182,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 17,
+     "auc": 0.9695,
+     "auc_ci95": [
+      0.9422,
+      0.9931
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 17,
+      "tp": 11,
+      "fp": 0,
+      "fn": 6,
+      "tn": 1115,
+      "sensitivity": 0.6471,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 284,
+      "sensitivity": null,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 0.9625,
+     "auc_ci95": [
+      0.9477,
+      0.9765
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "tn": 640,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 9,
+     "auc": 0.9777,
+     "auc_ci95": [
+      0.9349,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 9,
+      "tp": 7,
+      "fp": 0,
+      "fn": 2,
+      "tn": 712,
+      "sensitivity": 0.7778,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 18,
+     "auc": 0.9445,
+     "auc_ci95": [
+      0.881,
+      0.9996
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 18,
+      "tp": 13,
+      "fp": 0,
+      "fn": 5,
+      "tn": 534,
+      "sensitivity": 0.7222,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    }
+   }
+  },
+  {
+   "code": "PMI",
+   "name": "Posterior myocardial infarction",
+   "train_positives": 13,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.883,
+     "auc_ci95": [
+      0.7611,
+      0.9941
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.9869,
+     "auc_ci95": [
+      0.9793,
+      0.9929
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.8011,
+     "auc_ci95": [
+      0.7778,
+      0.8239
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.7945,
+     "auc_ci95": [
+      0.5815,
+      0.9909
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "PRC(S)",
+   "name": "Premature complex(es)",
+   "train_positives": 8,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "PSVT",
+   "name": "Paroxysmal supraventricular tachycardia",
+   "train_positives": 19,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9998,
+     "auc_ci95": [
+      0.9986,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.9991,
+     "auc_ci95": [
+      0.9973,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 2,
+     "auc": 0.9993,
+     "auc_ci95": [
+      0.9972,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "PVC",
+   "name": "Ventricular premature complex",
+   "train_positives": 915,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 114,
+     "auc": 0.9906,
+     "auc_ci95": [
+      0.9866,
+      0.994
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 114,
+      "tp": 106,
+      "fp": 38,
+      "fn": 8,
+      "tn": 2046,
+      "sensitivity": 0.9298,
+      "specificity": 0.9818,
+      "ppv": 0.7361
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 51,
+     "auc": 0.9909,
+     "auc_ci95": [
+      0.9854,
+      0.9955
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 51,
+      "tp": 46,
+      "fp": 16,
+      "fn": 5,
+      "tn": 999,
+      "sensitivity": 0.902,
+      "specificity": 0.9842,
+      "ppv": 0.7419
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 63,
+     "auc": 0.9901,
+     "auc_ci95": [
+      0.984,
+      0.9946
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 63,
+      "tp": 60,
+      "fp": 22,
+      "fn": 3,
+      "tn": 1047,
+      "sensitivity": 0.9524,
+      "specificity": 0.9794,
+      "ppv": 0.7317
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 3,
+     "auc": 0.9976,
+     "auc_ci95": [
+      0.9894,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 3,
+      "tp": 1,
+      "fp": 1,
+      "fn": 2,
+      "tn": 280,
+      "sensitivity": 0.3333,
+      "specificity": 0.9964,
+      "ppv": 0.5
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 20,
+     "auc": 0.996,
+     "auc_ci95": [
+      0.9909,
+      0.9998
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 20,
+      "tp": 19,
+      "fp": 4,
+      "fn": 1,
+      "tn": 617,
+      "sensitivity": 0.95,
+      "specificity": 0.9936,
+      "ppv": 0.8261
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 36,
+     "auc": 0.9906,
+     "auc_ci95": [
+      0.9834,
+      0.9961
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 36,
+      "tp": 34,
+      "fp": 11,
+      "fn": 2,
+      "tn": 674,
+      "sensitivity": 0.9444,
+      "specificity": 0.9839,
+      "ppv": 0.7556
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 55,
+     "auc": 0.9803,
+     "auc_ci95": [
+      0.9693,
+      0.9902
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 55,
+      "tp": 52,
+      "fp": 22,
+      "fn": 3,
+      "tn": 475,
+      "sensitivity": 0.9455,
+      "specificity": 0.9557,
+      "ppv": 0.7027
+     }
+    }
+   }
+  },
+  {
+   "code": "QWAVE",
+   "name": "Q waves present",
+   "train_positives": 438,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 55,
+     "auc": 0.8708,
+     "auc_ci95": [
+      0.8247,
+      0.9113
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 55,
+      "tp": 16,
+      "fp": 76,
+      "fn": 39,
+      "tn": 2067,
+      "sensitivity": 0.2909,
+      "specificity": 0.9645,
+      "ppv": 0.1739
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 25,
+     "auc": 0.8933,
+     "auc_ci95": [
+      0.837,
+      0.9391
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 25,
+      "tp": 7,
+      "fp": 33,
+      "fn": 18,
+      "tn": 1008,
+      "sensitivity": 0.28,
+      "specificity": 0.9683,
+      "ppv": 0.175
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 30,
+     "auc": 0.8531,
+     "auc_ci95": [
+      0.777,
+      0.923
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 30,
+      "tp": 9,
+      "fp": 43,
+      "fn": 21,
+      "tn": 1059,
+      "sensitivity": 0.3,
+      "specificity": 0.961,
+      "ppv": 0.1731
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.7668,
+     "auc_ci95": [
+      0.7134,
+      0.8156
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 1,
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "tn": 281,
+      "sensitivity": 0.0,
+      "specificity": 0.9929,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 9,
+     "auc": 0.8281,
+     "auc_ci95": [
+      0.6679,
+      0.9595
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 9,
+      "tp": 1,
+      "fp": 12,
+      "fn": 8,
+      "tn": 620,
+      "sensitivity": 0.1111,
+      "specificity": 0.981,
+      "ppv": 0.0769
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 22,
+     "auc": 0.8735,
+     "auc_ci95": [
+      0.7957,
+      0.9376
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 22,
+      "tp": 4,
+      "fp": 20,
+      "fn": 18,
+      "tn": 679,
+      "sensitivity": 0.1818,
+      "specificity": 0.9714,
+      "ppv": 0.1667
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 23,
+     "auc": 0.8467,
+     "auc_ci95": [
+      0.7797,
+      0.9131
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 23,
+      "tp": 11,
+      "fp": 42,
+      "fn": 12,
+      "tn": 487,
+      "sensitivity": 0.4783,
+      "specificity": 0.9206,
+      "ppv": 0.2075
+     }
+    }
+   }
+  },
+  {
+   "code": "RAO/RAE",
+   "name": "Right atrial overload/enlargement",
+   "train_positives": 79,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 10,
+     "auc": 0.9585,
+     "auc_ci95": [
+      0.9028,
+      0.9959
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 10,
+      "tp": 5,
+      "fp": 6,
+      "fn": 5,
+      "tn": 2182,
+      "sensitivity": 0.5,
+      "specificity": 0.9973,
+      "ppv": 0.4545
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 6,
+     "auc": 0.9428,
+     "auc_ci95": [
+      0.8504,
+      0.9972
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 6,
+      "tp": 2,
+      "fp": 4,
+      "fn": 4,
+      "tn": 1056,
+      "sensitivity": 0.3333,
+      "specificity": 0.9962,
+      "ppv": 0.3333
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 4,
+     "auc": 0.9721,
+     "auc_ci95": [
+      0.8961,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 4,
+      "tp": 3,
+      "fp": 2,
+      "fn": 1,
+      "tn": 1126,
+      "sensitivity": 0.75,
+      "specificity": 0.9982,
+      "ppv": 0.6
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 0,
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "tn": 637,
+      "sensitivity": null,
+      "specificity": 0.9938,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 5,
+     "auc": 0.9944,
+     "auc_ci95": [
+      0.9812,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 5,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "tn": 715,
+      "sensitivity": 0.8,
+      "specificity": 0.9986,
+      "ppv": 0.8
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 4,
+     "auc": 0.8536,
+     "auc_ci95": [
+      0.6572,
+      0.9899
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 4,
+      "tp": 0,
+      "fp": 1,
+      "fn": 4,
+      "tn": 547,
+      "sensitivity": 0.0,
+      "specificity": 0.9982,
+      "ppv": 0.0
+     }
+    }
+   }
+  },
+  {
+   "code": "RVH",
+   "name": "Right ventricular hypertrophy",
+   "train_positives": 102,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 12,
+     "auc": 0.9656,
+     "auc_ci95": [
+      0.9152,
+      0.9939
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 12,
+      "tp": 4,
+      "fp": 9,
+      "fn": 8,
+      "tn": 2177,
+      "sensitivity": 0.3333,
+      "specificity": 0.9959,
+      "ppv": 0.3077
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.9812,
+     "auc_ci95": [
+      0.9559,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 2,
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "tn": 1062,
+      "sensitivity": 0.5,
+      "specificity": 0.9981,
+      "ppv": 0.3333
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 10,
+     "auc": 0.961,
+     "auc_ci95": [
+      0.9001,
+      0.993
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 10,
+      "tp": 3,
+      "fp": 7,
+      "fn": 7,
+      "tn": 1115,
+      "sensitivity": 0.3,
+      "specificity": 0.9938,
+      "ppv": 0.3
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 3,
+     "auc": 0.9331,
+     "auc_ci95": [
+      0.8013,
+      0.9984
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 3,
+      "tp": 1,
+      "fp": 3,
+      "fn": 2,
+      "tn": 635,
+      "sensitivity": 0.3333,
+      "specificity": 0.9953,
+      "ppv": 0.25
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 3,
+     "auc": 0.9912,
+     "auc_ci95": [
+      0.9764,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 3,
+      "tp": 2,
+      "fp": 5,
+      "fn": 1,
+      "tn": 713,
+      "sensitivity": 0.6667,
+      "specificity": 0.993,
+      "ppv": 0.2857
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 5,
+     "auc": 0.962,
+     "auc_ci95": [
+      0.9268,
+      0.9924
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 5,
+      "tp": 0,
+      "fp": 1,
+      "fn": 5,
+      "tn": 546,
+      "sensitivity": 0.0,
+      "specificity": 0.9982,
+      "ppv": 0.0
+     }
+    }
+   }
+  },
+  {
+   "code": "SARRH",
+   "name": "Sinus arrhythmia",
+   "train_positives": 618,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 77,
+     "auc": 0.9639,
+     "auc_ci95": [
+      0.9494,
+      0.9773
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 77,
+      "tp": 48,
+      "fp": 34,
+      "fn": 29,
+      "tn": 2087,
+      "sensitivity": 0.6234,
+      "specificity": 0.984,
+      "ppv": 0.5854
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 48,
+     "auc": 0.9606,
+     "auc_ci95": [
+      0.9406,
+      0.9773
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 48,
+      "tp": 30,
+      "fp": 19,
+      "fn": 18,
+      "tn": 999,
+      "sensitivity": 0.625,
+      "specificity": 0.9813,
+      "ppv": 0.6122
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 29,
+     "auc": 0.9668,
+     "auc_ci95": [
+      0.94,
+      0.9873
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 29,
+      "tp": 18,
+      "fp": 15,
+      "fn": 11,
+      "tn": 1088,
+      "sensitivity": 0.6207,
+      "specificity": 0.9864,
+      "ppv": 0.5455
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 31,
+     "auc": 0.9366,
+     "auc_ci95": [
+      0.8795,
+      0.9784
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 31,
+      "tp": 22,
+      "fp": 7,
+      "fn": 9,
+      "tn": 246,
+      "sensitivity": 0.7097,
+      "specificity": 0.9723,
+      "ppv": 0.7586
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 19,
+     "auc": 0.9522,
+     "auc_ci95": [
+      0.9099,
+      0.9862
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 19,
+      "tp": 12,
+      "fp": 6,
+      "fn": 7,
+      "tn": 616,
+      "sensitivity": 0.6316,
+      "specificity": 0.9904,
+      "ppv": 0.6667
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 13,
+     "auc": 0.9833,
+     "auc_ci95": [
+      0.9709,
+      0.9928
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 13,
+      "tp": 8,
+      "fp": 12,
+      "fn": 5,
+      "tn": 696,
+      "sensitivity": 0.6154,
+      "specificity": 0.9831,
+      "ppv": 0.4
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 14,
+     "auc": 0.9559,
+     "auc_ci95": [
+      0.9224,
+      0.9811
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 14,
+      "tp": 6,
+      "fp": 9,
+      "fn": 8,
+      "tn": 529,
+      "sensitivity": 0.4286,
+      "specificity": 0.9833,
+      "ppv": 0.4
+     }
+    }
+   }
+  },
+  {
+   "code": "SBRAD",
+   "name": "Sinus bradycardia",
+   "train_positives": 509,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 64,
+     "auc": 0.9656,
+     "auc_ci95": [
+      0.9472,
+      0.9795
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 64,
+      "tp": 35,
+      "fp": 8,
+      "fn": 29,
+      "tn": 2126,
+      "sensitivity": 0.5469,
+      "specificity": 0.9963,
+      "ppv": 0.814
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 27,
+     "auc": 0.9723,
+     "auc_ci95": [
+      0.9395,
+      0.9933
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 27,
+      "tp": 17,
+      "fp": 4,
+      "fn": 10,
+      "tn": 1035,
+      "sensitivity": 0.6296,
+      "specificity": 0.9962,
+      "ppv": 0.8095
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 37,
+     "auc": 0.9581,
+     "auc_ci95": [
+      0.9385,
+      0.9761
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 37,
+      "tp": 18,
+      "fp": 4,
+      "fn": 19,
+      "tn": 1091,
+      "sensitivity": 0.4865,
+      "specificity": 0.9963,
+      "ppv": 0.8182
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 11,
+     "auc": 0.9997,
+     "auc_ci95": [
+      0.9982,
+      1.0
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 11,
+      "tp": 10,
+      "fp": 0,
+      "fn": 1,
+      "tn": 273,
+      "sensitivity": 0.9091,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 23,
+     "auc": 0.9493,
+     "auc_ci95": [
+      0.9188,
+      0.9756
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 23,
+      "tp": 11,
+      "fp": 2,
+      "fn": 12,
+      "tn": 616,
+      "sensitivity": 0.4783,
+      "specificity": 0.9968,
+      "ppv": 0.8462
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 20,
+     "auc": 0.9758,
+     "auc_ci95": [
+      0.9563,
+      0.9915
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 20,
+      "tp": 11,
+      "fp": 3,
+      "fn": 9,
+      "tn": 698,
+      "sensitivity": 0.55,
+      "specificity": 0.9957,
+      "ppv": 0.7857
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 10,
+     "auc": 0.9423,
+     "auc_ci95": [
+      0.8563,
+      0.9903
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 10,
+      "tp": 3,
+      "fp": 3,
+      "fn": 7,
+      "tn": 539,
+      "sensitivity": 0.3,
+      "specificity": 0.9945,
+      "ppv": 0.5
+     }
+    }
+   }
+  },
+  {
+   "code": "SEHYP",
+   "name": "Septal hypertrophy",
+   "train_positives": 24,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9982,
+     "auc_ci95": [
+      0.9959,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.9969,
+     "auc_ci95": [
+      0.9929,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 1,
+     "auc": 0.9965,
+     "auc_ci95": [
+      0.9893,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "SR",
+   "name": "Sinus rhythm",
+   "train_positives": 13404,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 1674,
+     "auc": 0.9254,
+     "auc_ci95": [
+      0.9103,
+      0.9389
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 1674,
+      "tp": 1621,
+      "fp": 165,
+      "fn": 53,
+      "tn": 359,
+      "sensitivity": 0.9683,
+      "specificity": 0.6851,
+      "ppv": 0.9076
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 796,
+     "auc": 0.9283,
+     "auc_ci95": [
+      0.9073,
+      0.9463
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 796,
+      "tp": 767,
+      "fp": 85,
+      "fn": 29,
+      "tn": 185,
+      "sensitivity": 0.9636,
+      "specificity": 0.6852,
+      "ppv": 0.9002
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 878,
+     "auc": 0.9221,
+     "auc_ci95": [
+      0.9007,
+      0.942
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 878,
+      "tp": 854,
+      "fp": 80,
+      "fn": 24,
+      "tn": 174,
+      "sensitivity": 0.9727,
+      "specificity": 0.685,
+      "ppv": 0.9143
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 229,
+     "auc": 0.9124,
+     "auc_ci95": [
+      0.8642,
+      0.9569
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 229,
+      "tp": 220,
+      "fp": 19,
+      "fn": 9,
+      "tn": 36,
+      "sensitivity": 0.9607,
+      "specificity": 0.6545,
+      "ppv": 0.9205
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 535,
+     "auc": 0.8925,
+     "auc_ci95": [
+      0.8537,
+      0.9253
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 535,
+      "tp": 527,
+      "fp": 52,
+      "fn": 8,
+      "tn": 54,
+      "sensitivity": 0.985,
+      "specificity": 0.5094,
+      "ppv": 0.9102
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 569,
+     "auc": 0.9466,
+     "auc_ci95": [
+      0.9203,
+      0.9698
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 569,
+      "tp": 558,
+      "fp": 41,
+      "fn": 11,
+      "tn": 111,
+      "sensitivity": 0.9807,
+      "specificity": 0.7303,
+      "ppv": 0.9316
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 341,
+     "auc": 0.9178,
+     "auc_ci95": [
+      0.8909,
+      0.9423
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 341,
+      "tp": 316,
+      "fp": 53,
+      "fn": 25,
+      "tn": 158,
+      "sensitivity": 0.9267,
+      "specificity": 0.7488,
+      "ppv": 0.8564
+     }
+    }
+   }
+  },
+  {
+   "code": "STACH",
+   "name": "Sinus tachycardia",
+   "train_positives": 661,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 82,
+     "auc": 0.9943,
+     "auc_ci95": [
+      0.9882,
+      0.9981
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 82,
+      "tp": 69,
+      "fp": 13,
+      "fn": 13,
+      "tn": 2103,
+      "sensitivity": 0.8415,
+      "specificity": 0.9939,
+      "ppv": 0.8415
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 49,
+     "auc": 0.9911,
+     "auc_ci95": [
+      0.9782,
+      0.9983
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 49,
+      "tp": 39,
+      "fp": 6,
+      "fn": 10,
+      "tn": 1011,
+      "sensitivity": 0.7959,
+      "specificity": 0.9941,
+      "ppv": 0.8667
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 33,
+     "auc": 0.998,
+     "auc_ci95": [
+      0.9958,
+      0.9997
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 33,
+      "tp": 30,
+      "fp": 7,
+      "fn": 3,
+      "tn": 1092,
+      "sensitivity": 0.9091,
+      "specificity": 0.9936,
+      "ppv": 0.8108
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 7,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "tn": 277,
+      "sensitivity": 1.0,
+      "specificity": 1.0,
+      "ppv": 1.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 21,
+     "auc": 0.993,
+     "auc_ci95": [
+      0.9797,
+      0.9997
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 21,
+      "tp": 18,
+      "fp": 3,
+      "fn": 3,
+      "tn": 617,
+      "sensitivity": 0.8571,
+      "specificity": 0.9952,
+      "ppv": 0.8571
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 21,
+     "auc": 0.9964,
+     "auc_ci95": [
+      0.9923,
+      0.9994
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 21,
+      "tp": 20,
+      "fp": 7,
+      "fn": 1,
+      "tn": 693,
+      "sensitivity": 0.9524,
+      "specificity": 0.99,
+      "ppv": 0.7407
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 33,
+     "auc": 0.9945,
+     "auc_ci95": [
+      0.9879,
+      0.999
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 33,
+      "tp": 24,
+      "fp": 3,
+      "fn": 9,
+      "tn": 516,
+      "sensitivity": 0.7273,
+      "specificity": 0.9942,
+      "ppv": 0.8889
+     }
+    }
+   }
+  },
+  {
+   "code": "STD_",
+   "name": "Non-specific ST depression",
+   "train_positives": 807,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 101,
+     "auc": 0.8837,
+     "auc_ci95": [
+      0.8551,
+      0.9102
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 101,
+      "tp": 36,
+      "fp": 80,
+      "fn": 65,
+      "tn": 2017,
+      "sensitivity": 0.3564,
+      "specificity": 0.9619,
+      "ppv": 0.3103
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 61,
+     "auc": 0.877,
+     "auc_ci95": [
+      0.8399,
+      0.9113
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 61,
+      "tp": 25,
+      "fp": 51,
+      "fn": 36,
+      "tn": 954,
+      "sensitivity": 0.4098,
+      "specificity": 0.9493,
+      "ppv": 0.3289
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 40,
+     "auc": 0.8853,
+     "auc_ci95": [
+      0.8348,
+      0.9273
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 40,
+      "tp": 11,
+      "fp": 29,
+      "fn": 29,
+      "tn": 1063,
+      "sensitivity": 0.275,
+      "specificity": 0.9734,
+      "ppv": 0.275
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 3,
+     "auc": 0.9075,
+     "auc_ci95": [
+      0.8163,
+      0.9661
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 3,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 281,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "ppv": null
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 14,
+     "auc": 0.8936,
+     "auc_ci95": [
+      0.8412,
+      0.939
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 14,
+      "tp": 0,
+      "fp": 4,
+      "fn": 14,
+      "tn": 623,
+      "sensitivity": 0.0,
+      "specificity": 0.9936,
+      "ppv": 0.0
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 37,
+     "auc": 0.8873,
+     "auc_ci95": [
+      0.8476,
+      0.924
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 37,
+      "tp": 12,
+      "fp": 33,
+      "fn": 25,
+      "tn": 651,
+      "sensitivity": 0.3243,
+      "specificity": 0.9518,
+      "ppv": 0.2667
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 47,
+     "auc": 0.8363,
+     "auc_ci95": [
+      0.7803,
+      0.883
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 47,
+      "tp": 24,
+      "fp": 43,
+      "fn": 23,
+      "tn": 462,
+      "sensitivity": 0.5106,
+      "specificity": 0.9149,
+      "ppv": 0.3582
+     }
+    }
+   }
+  },
+  {
+   "code": "STE_",
+   "name": "Non-specific ST elevation",
+   "train_positives": 22,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 3,
+     "auc": 0.5509,
+     "auc_ci95": [
+      0.3169,
+      0.9679
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.2956,
+     "auc_ci95": [
+      0.2563,
+      0.333
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.9699,
+     "auc_ci95": [
+      0.9602,
+      0.9797
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 2,
+     "auc": 0.5709,
+     "auc_ci95": [
+      0.1702,
+      0.9576
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.3583,
+     "auc_ci95": [
+      0.3222,
+      0.395
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "SVARR",
+   "name": "Supraventricular arrhythmia",
+   "train_positives": 128,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 14,
+     "auc": 0.9625,
+     "auc_ci95": [
+      0.935,
+      0.9883
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 14,
+      "tp": 7,
+      "fp": 20,
+      "fn": 7,
+      "tn": 2164,
+      "sensitivity": 0.5,
+      "specificity": 0.9908,
+      "ppv": 0.2593
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 8,
+     "auc": 0.9531,
+     "auc_ci95": [
+      0.9071,
+      0.9939
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 8,
+      "tp": 3,
+      "fp": 7,
+      "fn": 5,
+      "tn": 1051,
+      "sensitivity": 0.375,
+      "specificity": 0.9934,
+      "ppv": 0.3
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 6,
+     "auc": 0.9772,
+     "auc_ci95": [
+      0.9369,
+      0.9989
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 6,
+      "tp": 4,
+      "fp": 13,
+      "fn": 2,
+      "tn": 1113,
+      "sensitivity": 0.6667,
+      "specificity": 0.9885,
+      "ppv": 0.2353
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 283,
+      "sensitivity": null,
+      "specificity": 0.9965,
+      "ppv": 0.0
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 3,
+     "auc": 0.9969,
+     "auc_ci95": [
+      0.992,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 3,
+      "tp": 3,
+      "fp": 6,
+      "fn": 0,
+      "tn": 632,
+      "sensitivity": 1.0,
+      "specificity": 0.9906,
+      "ppv": 0.3333
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 4,
+     "auc": 0.9718,
+     "auc_ci95": [
+      0.8985,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 4,
+      "tp": 3,
+      "fp": 8,
+      "fn": 1,
+      "tn": 709,
+      "sensitivity": 0.75,
+      "specificity": 0.9888,
+      "ppv": 0.2727
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 7,
+     "auc": 0.8957,
+     "auc_ci95": [
+      0.802,
+      0.9764
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 7,
+      "tp": 1,
+      "fp": 5,
+      "fn": 6,
+      "tn": 540,
+      "sensitivity": 0.1429,
+      "specificity": 0.9908,
+      "ppv": 0.1667
+     }
+    }
+   }
+  },
+  {
+   "code": "SVTAC",
+   "name": "Supraventricular tachycardia",
+   "train_positives": 21,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 3,
+     "auc": 0.9967,
+     "auc_ci95": [
+      0.9934,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.9967,
+     "auc_ci95": [
+      0.9925,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 1,
+     "auc": 0.9973,
+     "auc_ci95": [
+      0.9938,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.9945,
+     "auc_ci95": [
+      0.9855,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "TAB_",
+   "name": "T-wave abnormality",
+   "train_positives": 28,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 3,
+     "auc": 0.4841,
+     "auc_ci95": [
+      0.2976,
+      0.8057
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 1,
+     "auc": 0.8103,
+     "auc_ci95": [
+      0.785,
+      0.8331
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 2,
+     "auc": 0.3265,
+     "auc_ci95": [
+      0.2891,
+      0.3648
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.3694,
+     "auc_ci95": [
+      0.331,
+      0.4028
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.59,
+     "auc_ci95": [
+      0.3339,
+      0.8442
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "TRIGU",
+   "name": "Trigeminal pattern (unknown origin, SV or Ventricular)",
+   "train_positives": 16,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 2,
+     "auc": 0.9964,
+     "auc_ci95": [
+      0.9927,
+      0.9995
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 2,
+     "auc": 0.9944,
+     "auc_ci95": [
+      0.9887,
+      0.9986
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 0,
+     "auc": null,
+     "auc_ci95": [
+      null,
+      null
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 2,
+     "auc": 0.9936,
+     "auc_ci95": [
+      0.9855,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  },
+  {
+   "code": "VCLVH",
+   "name": "Voltage criteria (QRS) for left ventricular hypertrophy",
+   "train_positives": 701,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 87,
+     "auc": 0.9175,
+     "auc_ci95": [
+      0.8931,
+      0.9385
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 2198,
+      "positives": 87,
+      "tp": 43,
+      "fp": 92,
+      "fn": 44,
+      "tn": 2019,
+      "sensitivity": 0.4943,
+      "specificity": 0.9564,
+      "ppv": 0.3185
+     }
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 47,
+     "auc": 0.895,
+     "auc_ci95": [
+      0.855,
+      0.9297
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1066,
+      "positives": 47,
+      "tp": 23,
+      "fp": 53,
+      "fn": 24,
+      "tn": 966,
+      "sensitivity": 0.4894,
+      "specificity": 0.948,
+      "ppv": 0.3026
+     }
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 40,
+     "auc": 0.9471,
+     "auc_ci95": [
+      0.9263,
+      0.9653
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 1132,
+      "positives": 40,
+      "tp": 20,
+      "fp": 39,
+      "fn": 20,
+      "tn": 1053,
+      "sensitivity": 0.5,
+      "specificity": 0.9643,
+      "ppv": 0.339
+     }
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 6,
+     "auc": 0.9574,
+     "auc_ci95": [
+      0.9222,
+      0.9843
+     ],
+     "too_few": true,
+     "at_cutoff": {
+      "n": 284,
+      "positives": 6,
+      "tp": 1,
+      "fp": 4,
+      "fn": 5,
+      "tn": 274,
+      "sensitivity": 0.1667,
+      "specificity": 0.9856,
+      "ppv": 0.2
+     }
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 17,
+     "auc": 0.9108,
+     "auc_ci95": [
+      0.8466,
+      0.9628
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 641,
+      "positives": 17,
+      "tp": 6,
+      "fp": 10,
+      "fn": 11,
+      "tn": 614,
+      "sensitivity": 0.3529,
+      "specificity": 0.984,
+      "ppv": 0.375
+     }
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 39,
+     "auc": 0.9212,
+     "auc_ci95": [
+      0.8856,
+      0.9519
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 721,
+      "positives": 39,
+      "tp": 20,
+      "fp": 37,
+      "fn": 19,
+      "tn": 645,
+      "sensitivity": 0.5128,
+      "specificity": 0.9457,
+      "ppv": 0.3509
+     }
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 25,
+     "auc": 0.8981,
+     "auc_ci95": [
+      0.8387,
+      0.9436
+     ],
+     "too_few": false,
+     "at_cutoff": {
+      "n": 552,
+      "positives": 25,
+      "tp": 16,
+      "fp": 41,
+      "fn": 9,
+      "tn": 486,
+      "sensitivity": 0.64,
+      "specificity": 0.9222,
+      "ppv": 0.2807
+     }
+    }
+   }
+  },
+  {
+   "code": "WPW",
+   "name": "Wolf-Parkinson-White syndrome",
+   "train_positives": 64,
+   "groups": {
+    "all": {
+     "n": 2198,
+     "positives": 8,
+     "auc": 0.9337,
+     "auc_ci95": [
+      0.8338,
+      0.9997
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:female": {
+     "n": 1066,
+     "positives": 5,
+     "auc": 0.9527,
+     "auc_ci95": [
+      0.8355,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "sex:male": {
+     "n": 1132,
+     "positives": 3,
+     "auc": 0.9032,
+     "auc_ci95": [
+      0.7067,
+      0.9991
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:<40": {
+     "n": 284,
+     "positives": 4,
+     "auc": 0.9759,
+     "auc_ci95": [
+      0.9219,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:40-59": {
+     "n": 641,
+     "positives": 2,
+     "auc": 0.9984,
+     "auc_ci95": [
+      0.9937,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:60-74": {
+     "n": 721,
+     "positives": 1,
+     "auc": 0.6861,
+     "auc_ci95": [
+      0.6542,
+      0.7196
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    },
+    "age:75+": {
+     "n": 552,
+     "positives": 1,
+     "auc": 1.0,
+     "auc_ci95": [
+      1.0,
+      1.0
+     ],
+     "too_few": true,
+     "at_cutoff": null
+    }
+   }
+  }
+ ],
+ "macro": {
+  "all": {
+   "n": 2198,
+   "answered": 2198,
+   "statements": 49,
+   "macro_auc": 0.9488,
+   "ci95": [
+    0.9443,
+    0.953
+   ],
+   "light_macro_auc": 0.93,
+   "light_ci95": [
+    0.9244,
+    0.9351
+   ]
+  },
+  "sex:female": {
+   "n": 1066,
+   "answered": 1066,
+   "statements": 40,
+   "macro_auc": 0.9407,
+   "ci95": [
+    0.9349,
+    0.9467
+   ],
+   "light_macro_auc": 0.9236,
+   "light_ci95": [
+    0.9175,
+    0.9306
+   ]
+  },
+  "sex:male": {
+   "n": 1132,
+   "answered": 1132,
+   "statements": 37,
+   "macro_auc": 0.952,
+   "ci95": [
+    0.9467,
+    0.9571
+   ],
+   "light_macro_auc": 0.9282,
+   "light_ci95": [
+    0.9196,
+    0.9362
+   ]
+  },
+  "age:<40": {
+   "n": 284,
+   "answered": 284,
+   "statements": 7,
+   "macro_auc": 0.9265,
+   "ci95": [
+    0.8975,
+    0.9531
+   ],
+   "light_macro_auc": 0.8438,
+   "light_ci95": [
+    0.8108,
+    0.8743
+   ]
+  },
+  "age:40-59": {
+   "n": 641,
+   "answered": 641,
+   "statements": 22,
+   "macro_auc": 0.9306,
+   "ci95": [
+    0.9184,
+    0.942
+   ],
+   "light_macro_auc": 0.91,
+   "light_ci95": [
+    0.897,
+    0.9224
+   ]
+  },
+  "age:60-74": {
+   "n": 721,
+   "answered": 721,
+   "statements": 32,
+   "macro_auc": 0.9435,
+   "ci95": [
+    0.9358,
+    0.9507
+   ],
+   "light_macro_auc": 0.9232,
+   "light_ci95": [
+    0.9125,
+    0.9324
+   ]
+  },
+  "age:75+": {
+   "n": 552,
+   "answered": 552,
+   "statements": 36,
+   "macro_auc": 0.9255,
+   "ci95": [
+    0.9168,
+    0.9341
+   ],
+   "light_macro_auc": 0.9031,
+   "light_ci95": [
+    0.893,
+    0.9132
+   ]
+  }
+ },
+ "common": {
+  "sex": {
+   "statements": [
+    "1AVB",
+    "ABQRS",
+    "AFIB",
+    "AMI",
+    "ASMI",
+    "CLBBB",
+    "CRBBB",
+    "ILMI",
+    "IMI",
+    "INVT",
+    "IRBBB",
+    "ISCAL",
+    "ISCIN",
+    "ISC_",
+    "IVCD",
+    "LAFB",
+    "LAO/LAE",
+    "LOWT",
+    "LPR",
+    "LVH",
+    "NDT",
+    "NORM",
+    "NST_",
+    "NT_",
+    "PAC",
+    "PACE",
+    "PVC",
+    "QWAVE",
+    "SARRH",
+    "SBRAD",
+    "SR",
+    "STACH",
+    "STD_",
+    "VCLVH"
+   ],
+   "by_group": {
+    "sex:female": {
+     "n": 1066,
+     "statements": 34,
+     "macro_auc": 0.9375,
+     "ci95": [
+      0.9317,
+      0.9441
+     ]
+    },
+    "sex:male": {
+     "n": 1132,
+     "statements": 34,
+     "macro_auc": 0.9495,
+     "ci95": [
+      0.944,
+      0.9549
+     ]
+    }
+   },
+   "female_minus_male": {
+    "difference": -0.012,
+    "ci95": [
+     -0.0205,
+     -0.0038
+    ],
+    "n_female": 1066,
+    "n_male": 1132
+   }
+  },
+  "age": {
+   "statements": [
+    "ABQRS",
+    "IRBBB",
+    "NDT",
+    "NORM",
+    "SARRH",
+    "SBRAD",
+    "SR"
+   ],
+   "by_group": {
+    "age:<40": {
+     "n": 284,
+     "statements": 7,
+     "macro_auc": 0.9265,
+     "ci95": [
+      0.8975,
+      0.9531
+     ]
+    },
+    "age:40-59": {
+     "n": 641,
+     "statements": 7,
+     "macro_auc": 0.9256,
+     "ci95": [
+      0.912,
+      0.9382
+     ]
+    },
+    "age:60-74": {
+     "n": 721,
+     "statements": 7,
+     "macro_auc": 0.9494,
+     "ci95": [
+      0.9399,
+      0.9573
+     ]
+    },
+    "age:75+": {
+     "n": 552,
+     "statements": 7,
+     "macro_auc": 0.9316,
+     "ci95": [
+      0.9155,
+      0.945
+     ]
+    }
+   }
+  }
+ },
+ "calibration": {
+  "CD": {
+   "statements": [
+    "1AVB",
+    "2AVB",
+    "3AVB",
+    "CLBBB",
+    "CRBBB",
+    "ILBBB",
+    "IRBBB",
+    "IVCD",
+    "LAFB",
+    "LPFB",
+    "WPW"
+   ],
+   "pairs": 24178,
+   "positives": 577,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 23170,
+     "mean_predicted": 0.0046,
+     "observed": 0.0037
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 290,
+     "mean_predicted": 0.1442,
+     "observed": 0.1655
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 152,
+     "mean_predicted": 0.2487,
+     "observed": 0.3092
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 105,
+     "mean_predicted": 0.3467,
+     "observed": 0.4
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 78,
+     "mean_predicted": 0.4457,
+     "observed": 0.5256
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 64,
+     "mean_predicted": 0.5474,
+     "observed": 0.6875
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 64,
+     "mean_predicted": 0.6539,
+     "observed": 0.6406
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 87,
+     "mean_predicted": 0.7491,
+     "observed": 0.8161
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 68,
+     "mean_predicted": 0.8498,
+     "observed": 0.8971
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 100,
+     "mean_predicted": 0.9499,
+     "observed": 0.97
+    }
+   ]
+  },
+  "HYP": {
+   "statements": [
+    "LAO/LAE",
+    "LVH",
+    "RAO/RAE",
+    "RVH",
+    "SEHYP"
+   ],
+   "pairs": 10990,
+   "positives": 280,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 10361,
+     "mean_predicted": 0.0068,
+     "observed": 0.0056
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 271,
+     "mean_predicted": 0.1419,
+     "observed": 0.1328
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 102,
+     "mean_predicted": 0.2457,
+     "observed": 0.2157
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 83,
+     "mean_predicted": 0.3516,
+     "observed": 0.4217
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 44,
+     "mean_predicted": 0.4473,
+     "observed": 0.6591
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 35,
+     "mean_predicted": 0.5464,
+     "observed": 0.6571
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 33,
+     "mean_predicted": 0.6458,
+     "observed": 0.6667
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 19,
+     "mean_predicted": 0.7353,
+     "observed": 0.8421
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 13,
+     "mean_predicted": 0.8413,
+     "observed": 0.8462
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 29,
+     "mean_predicted": 0.9419,
+     "observed": 0.9655
+    }
+   ]
+  },
+  "MI": {
+   "statements": [
+    "ALMI",
+    "AMI",
+    "ASMI",
+    "ILMI",
+    "IMI",
+    "INJAL",
+    "INJAS",
+    "INJIL",
+    "INJIN",
+    "INJLA",
+    "IPLMI",
+    "IPMI",
+    "LMI",
+    "PMI"
+   ],
+   "pairs": 30772,
+   "positives": 683,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 29414,
+     "mean_predicted": 0.0049,
+     "observed": 0.0038
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 443,
+     "mean_predicted": 0.1394,
+     "observed": 0.1174
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 212,
+     "mean_predicted": 0.248,
+     "observed": 0.3113
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 134,
+     "mean_predicted": 0.3473,
+     "observed": 0.3433
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 129,
+     "mean_predicted": 0.4467,
+     "observed": 0.4419
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 107,
+     "mean_predicted": 0.5507,
+     "observed": 0.6168
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 83,
+     "mean_predicted": 0.644,
+     "observed": 0.6867
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 70,
+     "mean_predicted": 0.7454,
+     "observed": 0.8571
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 99,
+     "mean_predicted": 0.8495,
+     "observed": 0.899
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 81,
+     "mean_predicted": 0.9477,
+     "observed": 0.963
+    }
+   ]
+  },
+  "NORM": {
+   "statements": [
+    "NORM"
+   ],
+   "pairs": 2198,
+   "positives": 963,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 785,
+     "mean_predicted": 0.0217,
+     "observed": 0.0051
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 135,
+     "mean_predicted": 0.1464,
+     "observed": 0.1185
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 77,
+     "mean_predicted": 0.2465,
+     "observed": 0.1948
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 80,
+     "mean_predicted": 0.3563,
+     "observed": 0.3
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 72,
+     "mean_predicted": 0.4456,
+     "observed": 0.4167
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 93,
+     "mean_predicted": 0.5511,
+     "observed": 0.4301
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 102,
+     "mean_predicted": 0.6522,
+     "observed": 0.5294
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 140,
+     "mean_predicted": 0.7546,
+     "observed": 0.7929
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 215,
+     "mean_predicted": 0.8581,
+     "observed": 0.893
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 499,
+     "mean_predicted": 0.9494,
+     "observed": 0.9559
+    }
+   ]
+  },
+  "STTC": {
+   "statements": [
+    "ANEUR",
+    "DIG",
+    "EL",
+    "ISCAL",
+    "ISCAN",
+    "ISCAS",
+    "ISCIL",
+    "ISCIN",
+    "ISCLA",
+    "ISC_",
+    "LNGQT",
+    "NDT",
+    "NST_"
+   ],
+   "pairs": 28574,
+   "positives": 575,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 27103,
+     "mean_predicted": 0.007,
+     "observed": 0.0059
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 683,
+     "mean_predicted": 0.1418,
+     "observed": 0.1567
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 288,
+     "mean_predicted": 0.2449,
+     "observed": 0.2535
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 169,
+     "mean_predicted": 0.3466,
+     "observed": 0.2781
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 108,
+     "mean_predicted": 0.4445,
+     "observed": 0.3981
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 98,
+     "mean_predicted": 0.55,
+     "observed": 0.5102
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 57,
+     "mean_predicted": 0.6495,
+     "observed": 0.6667
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 42,
+     "mean_predicted": 0.7483,
+     "observed": 0.7857
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 21,
+     "mean_predicted": 0.8473,
+     "observed": 0.9048
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 5,
+     "mean_predicted": 0.91,
+     "observed": 1.0
+    }
+   ]
+  },
+  "form": {
+   "statements": [
+    "ABQRS",
+    "HVOLT",
+    "INVT",
+    "LOWT",
+    "LPR",
+    "LVOLT",
+    "NT_",
+    "PAC",
+    "PRC(S)",
+    "PVC",
+    "QWAVE",
+    "STD_",
+    "STE_",
+    "TAB_",
+    "VCLVH"
+   ],
+   "pairs": 32970,
+   "positives": 899,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 30483,
+     "mean_predicted": 0.0097,
+     "observed": 0.0074
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 1194,
+     "mean_predicted": 0.1414,
+     "observed": 0.1424
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 518,
+     "mean_predicted": 0.2437,
+     "observed": 0.2297
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 301,
+     "mean_predicted": 0.3485,
+     "observed": 0.3621
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 197,
+     "mean_predicted": 0.4457,
+     "observed": 0.4518
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 146,
+     "mean_predicted": 0.5402,
+     "observed": 0.637
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 78,
+     "mean_predicted": 0.6476,
+     "observed": 0.7051
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 31,
+     "mean_predicted": 0.7451,
+     "observed": 0.6452
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 20,
+     "mean_predicted": 0.8239,
+     "observed": 0.8
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 2,
+     "mean_predicted": 0.9239,
+     "observed": 1.0
+    }
+   ]
+  },
+  "rhythm": {
+   "statements": [
+    "AFIB",
+    "AFLT",
+    "BIGU",
+    "PACE",
+    "PSVT",
+    "SARRH",
+    "SBRAD",
+    "SR",
+    "STACH",
+    "SVARR",
+    "SVTAC",
+    "TRIGU"
+   ],
+   "pairs": 26376,
+   "positives": 2113,
+   "bins": [
+    {
+     "low": 0.0,
+     "high": 0.1,
+     "n": 23697,
+     "mean_predicted": 0.0045,
+     "observed": 0.0031
+    },
+    {
+     "low": 0.1,
+     "high": 0.2,
+     "n": 234,
+     "mean_predicted": 0.1459,
+     "observed": 0.1197
+    },
+    {
+     "low": 0.2,
+     "high": 0.3,
+     "n": 113,
+     "mean_predicted": 0.2464,
+     "observed": 0.2389
+    },
+    {
+     "low": 0.3,
+     "high": 0.4,
+     "n": 119,
+     "mean_predicted": 0.3506,
+     "observed": 0.2521
+    },
+    {
+     "low": 0.4,
+     "high": 0.5,
+     "n": 121,
+     "mean_predicted": 0.4579,
+     "observed": 0.5207
+    },
+    {
+     "low": 0.5,
+     "high": 0.6,
+     "n": 104,
+     "mean_predicted": 0.5483,
+     "observed": 0.6346
+    },
+    {
+     "low": 0.6,
+     "high": 0.7,
+     "n": 94,
+     "mean_predicted": 0.6516,
+     "observed": 0.6596
+    },
+    {
+     "low": 0.7,
+     "high": 0.8,
+     "n": 176,
+     "mean_predicted": 0.7584,
+     "observed": 0.7614
+    },
+    {
+     "low": 0.8,
+     "high": 0.9,
+     "n": 335,
+     "mean_predicted": 0.8542,
+     "observed": 0.8896
+    },
+    {
+     "low": 0.9,
+     "high": 1.0,
+     "n": 1383,
+     "mean_predicted": 0.9533,
+     "observed": 0.9631
+    }
+   ]
+  }
+ }
+}

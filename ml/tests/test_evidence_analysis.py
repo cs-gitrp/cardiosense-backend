@@ -198,3 +198,12 @@ def test_related_label_uses_the_diagnostic_subclass():
     _, scp = _meta()
     sib = F.subclass_siblings(scp, ["IMI", "ILMI", "LVH", "SR"])
     assert sib["IMI"] == {"ILMI"} and sib["LVH"] == set() and "SR" not in sib
+
+
+def test_served_flags_win_and_only_float32_ties_may_differ():
+    p = np.array([[0.2, 0.9], [0.5, 0.1]], np.float32)
+    thr = np.array([[0.20000001, 0.5], [0.5, np.nan]])
+    served = np.array([[1, 1], [-1, -1]], np.int8)  # row 2 refused: recomputed from the cut-offs
+    assert S.served_flags(p, thr, served).tolist() == [[True, True], [True, False]]
+    with pytest.raises(RuntimeError):
+        S.served_flags(p, thr, np.array([[1, 0], [-1, -1]], np.int8))

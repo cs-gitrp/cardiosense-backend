@@ -1,0 +1,1206 @@
+{
+ "version": 1,
+ "n": 21799,
+ "dims": 128,
+ "k": 15,
+ "glow": 5,
+ "statements": [
+  {
+   "code": "1AVB",
+   "name": "First degree AV block"
+  },
+  {
+   "code": "2AVB",
+   "name": "Second degree AV block"
+  },
+  {
+   "code": "3AVB",
+   "name": "Third degree AV block"
+  },
+  {
+   "code": "ABQRS",
+   "name": "Abnormal QRS"
+  },
+  {
+   "code": "AFIB",
+   "name": "Atrial fibrillation"
+  },
+  {
+   "code": "AFLT",
+   "name": "Atrial flutter"
+  },
+  {
+   "code": "ALMI",
+   "name": "Anterolateral myocardial infarction"
+  },
+  {
+   "code": "AMI",
+   "name": "Anterior myocardial infarction"
+  },
+  {
+   "code": "ANEUR",
+   "name": "ST-T changes compatible with ventricular aneurysm"
+  },
+  {
+   "code": "ASMI",
+   "name": "Anteroseptal myocardial infarction"
+  },
+  {
+   "code": "BIGU",
+   "name": "Bigeminal pattern (unknown origin, SV or Ventricular)"
+  },
+  {
+   "code": "CLBBB",
+   "name": "Complete left bundle branch block"
+  },
+  {
+   "code": "CRBBB",
+   "name": "Complete right bundle branch block"
+  },
+  {
+   "code": "DIG",
+   "name": "Digitalis-effect"
+  },
+  {
+   "code": "EL",
+   "name": "Electrolytic disturbance or drug (former EDIS)"
+  },
+  {
+   "code": "HVOLT",
+   "name": "High QRS voltage"
+  },
+  {
+   "code": "ILBBB",
+   "name": "Incomplete left bundle branch block"
+  },
+  {
+   "code": "ILMI",
+   "name": "Inferolateral myocardial infarction"
+  },
+  {
+   "code": "IMI",
+   "name": "Inferior myocardial infarction"
+  },
+  {
+   "code": "INJAL",
+   "name": "Subendocardial injury in anterolateral leads"
+  },
+  {
+   "code": "INJAS",
+   "name": "Subendocardial injury in anteroseptal leads"
+  },
+  {
+   "code": "INJIL",
+   "name": "Subendocardial injury in inferolateral leads"
+  },
+  {
+   "code": "INJIN",
+   "name": "Subendocardial injury in inferior leads"
+  },
+  {
+   "code": "INJLA",
+   "name": "Subendocardial injury in lateral leads"
+  },
+  {
+   "code": "INVT",
+   "name": "Inverted T-waves"
+  },
+  {
+   "code": "IPLMI",
+   "name": "Inferoposterolateral myocardial infarction"
+  },
+  {
+   "code": "IPMI",
+   "name": "Inferoposterior myocardial infarction"
+  },
+  {
+   "code": "IRBBB",
+   "name": "Incomplete right bundle branch block"
+  },
+  {
+   "code": "ISCAL",
+   "name": "Ischemic in anterolateral leads"
+  },
+  {
+   "code": "ISCAN",
+   "name": "Ischemic in anterior leads"
+  },
+  {
+   "code": "ISCAS",
+   "name": "Ischemic in anteroseptal leads"
+  },
+  {
+   "code": "ISCIL",
+   "name": "Ischemic in inferolateral leads"
+  },
+  {
+   "code": "ISCIN",
+   "name": "Ischemic in inferior leads"
+  },
+  {
+   "code": "ISCLA",
+   "name": "Ischemic in lateral leads"
+  },
+  {
+   "code": "ISC_",
+   "name": "Non-specific ischemic"
+  },
+  {
+   "code": "IVCD",
+   "name": "Non-specific intraventricular conduction disturbance (block)"
+  },
+  {
+   "code": "LAFB",
+   "name": "Left anterior fascicular block"
+  },
+  {
+   "code": "LAO/LAE",
+   "name": "Left atrial overload/enlargement"
+  },
+  {
+   "code": "LMI",
+   "name": "Lateral myocardial infarction"
+  },
+  {
+   "code": "LNGQT",
+   "name": "Long QT-interval"
+  },
+  {
+   "code": "LOWT",
+   "name": "Low amplitude T-waves"
+  },
+  {
+   "code": "LPFB",
+   "name": "Left posterior fascicular block"
+  },
+  {
+   "code": "LPR",
+   "name": "Prolonged PR interval"
+  },
+  {
+   "code": "LVH",
+   "name": "Left ventricular hypertrophy"
+  },
+  {
+   "code": "LVOLT",
+   "name": "Low QRS voltages in the frontal and horizontal leads"
+  },
+  {
+   "code": "NDT",
+   "name": "Non-diagnostic T abnormalities"
+  },
+  {
+   "code": "NORM",
+   "name": "Normal ECG"
+  },
+  {
+   "code": "NST_",
+   "name": "Non-specific ST changes"
+  },
+  {
+   "code": "NT_",
+   "name": "Non-specific T-wave changes"
+  },
+  {
+   "code": "PAC",
+   "name": "Atrial premature complex"
+  },
+  {
+   "code": "PACE",
+   "name": "Normal functioning artificial pacemaker"
+  },
+  {
+   "code": "PMI",
+   "name": "Posterior myocardial infarction"
+  },
+  {
+   "code": "PRC(S)",
+   "name": "Premature complex(es)"
+  },
+  {
+   "code": "PSVT",
+   "name": "Paroxysmal supraventricular tachycardia"
+  },
+  {
+   "code": "PVC",
+   "name": "Ventricular premature complex"
+  },
+  {
+   "code": "QWAVE",
+   "name": "Q waves present"
+  },
+  {
+   "code": "RAO/RAE",
+   "name": "Right atrial overload/enlargement"
+  },
+  {
+   "code": "RVH",
+   "name": "Right ventricular hypertrophy"
+  },
+  {
+   "code": "SARRH",
+   "name": "Sinus arrhythmia"
+  },
+  {
+   "code": "SBRAD",
+   "name": "Sinus bradycardia"
+  },
+  {
+   "code": "SEHYP",
+   "name": "Septal hypertrophy"
+  },
+  {
+   "code": "SR",
+   "name": "Sinus rhythm"
+  },
+  {
+   "code": "STACH",
+   "name": "Sinus tachycardia"
+  },
+  {
+   "code": "STD_",
+   "name": "Non-specific ST depression"
+  },
+  {
+   "code": "STE_",
+   "name": "Non-specific ST elevation"
+  },
+  {
+   "code": "SVARR",
+   "name": "Supraventricular arrhythmia"
+  },
+  {
+   "code": "SVTAC",
+   "name": "Supraventricular tachycardia"
+  },
+  {
+   "code": "TAB_",
+   "name": "T-wave abnormality"
+  },
+  {
+   "code": "TRIGU",
+   "name": "Trigeminal pattern (unknown origin, SV or Ventricular)"
+  },
+  {
+   "code": "VCLVH",
+   "name": "Voltage criteria (QRS) for left ventricular hypertrophy"
+  },
+  {
+   "code": "WPW",
+   "name": "Wolf-Parkinson-White syndrome"
+  }
+ ],
+ "superclasses": [
+  "NORM",
+  "MI",
+  "STTC",
+  "CD",
+  "HYP"
+ ],
+ "embedding": {
+  "model": "ptbxl71-combined ECGFounder (served ONNX), penultimate layer",
+  "dims_raw": 1024,
+  "pca_fit": "folds 1-9",
+  "pca_explained_variance": 0.8594
+ },
+ "quantisation": {
+  "rule": "q = clip(round((z - offset) / scale), -127, 127); z = q * scale + offset",
+  "scale": [
+   0.1432722955942154,
+   0.14402440190315247,
+   0.17585907876491547,
+   0.13079611957073212,
+   0.15400883555412292,
+   0.12077964842319489,
+   0.13306130468845367,
+   0.114958256483078,
+   0.11678481101989746,
+   0.10450135171413422,
+   0.12011729180812836,
+   0.10088425129652023,
+   0.09430582076311111,
+   0.08348312973976135,
+   0.08538659662008286,
+   0.10010887682437897,
+   0.10261466354131699,
+   0.08295464515686035,
+   0.08220648765563965,
+   0.08927077800035477,
+   0.08358490467071533,
+   0.07432344555854797,
+   0.07264548540115356,
+   0.07208346575498581,
+   0.06845812499523163,
+   0.07037550956010818,
+   0.06044667959213257,
+   0.06446847319602966,
+   0.06028738617897034,
+   0.0643855482339859,
+   0.0644775852560997,
+   0.0703582838177681,
+   0.07443862408399582,
+   0.05229812487959862,
+   0.050851140171289444,
+   0.058517590165138245,
+   0.05030488967895508,
+   0.06121277064085007,
+   0.08466797322034836,
+   0.05934412404894829,
+   0.04806811362504959,
+   0.05279836803674698,
+   0.05148037523031235,
+   0.05694175511598587,
+   0.04827393591403961,
+   0.04857475683093071,
+   0.04331526160240173,
+   0.04556944966316223,
+   0.05222858861088753,
+   0.04949922859668732,
+   0.04979278892278671,
+   0.048596639186143875,
+   0.04243705794215202,
+   0.043119724839925766,
+   0.03759511187672615,
+   0.04222875460982323,
+   0.06685525923967361,
+   0.04211277887225151,
+   0.03991030156612396,
+   0.05246001109480858,
+   0.04123563691973686,
+   0.036940839141607285,
+   0.0398566797375679,
+   0.03795485571026802,
+   0.037013355642557144,
+   0.04311736300587654,
+   0.0435570664703846,
+   0.041650328785181046,
+   0.03666555508971214,
+   0.03466096520423889,
+   0.04329635575413704,
+   0.034831564873456955,
+   0.03951318934559822,
+   0.049023181200027466,
+   0.03292590752243996,
+   0.03641166910529137,
+   0.04106976091861725,
+   0.031115697696805,
+   0.03658444434404373,
+   0.04015456885099411,
+   0.029974209144711494,
+   0.03249311074614525,
+   0.03767603263258934,
+   0.035034410655498505,
+   0.030993686988949776,
+   0.029956767335534096,
+   0.04215780273079872,
+   0.02963779866695404,
+   0.03114665485918522,
+   0.030461104586720467,
+   0.035210318863391876,
+   0.03512057289481163,
+   0.042647585272789,
+   0.03654135763645172,
+   0.033416733145713806,
+   0.03186097368597984,
+   0.028765134513378143,
+   0.03371814265847206,
+   0.03220650553703308,
+   0.03202184662222862,
+   0.029477329924702644,
+   0.027476022019982338,
+   0.03036259301006794,
+   0.03204978257417679,
+   0.025087010115385056,
+   0.027816100046038628,
+   0.02733215130865574,
+   0.030092213302850723,
+   0.03371886536478996,
+   0.02585793100297451,
+   0.032128412276506424,
+   0.024982362985610962,
+   0.028557760640978813,
+   0.029525283724069595,
+   0.038036420941352844,
+   0.029840491712093353,
+   0.02848139777779579,
+   0.02770521119236946,
+   0.025316134095191956,
+   0.029305478557944298,
+   0.026115501299500465,
+   0.027750462293624878,
+   0.031297698616981506,
+   0.023817116394639015,
+   0.027133801952004433,
+   0.023771127685904503,
+   0.02684655413031578,
+   0.025334348902106285
+  ],
+  "offset": [
+   -2.376060962677002,
+   -3.535309314727783,
+   9.756034851074219,
+   0.5666303634643555,
+   4.741477966308594,
+   0.4706907272338867,
+   4.285526275634766,
+   3.1732583045959473,
+   -1.4738097190856934,
+   -2.7477002143859863,
+   0.20261430740356445,
+   1.4500532150268555,
+   -3.3193955421447754,
+   0.9576992988586426,
+   -0.5003194808959961,
+   0.8658967018127441,
+   -2.925830841064453,
+   0.12174463272094727,
+   0.2292313575744629,
+   0.6645960807800293,
+   1.5343990325927734,
+   0.3528761863708496,
+   -0.5839896202087402,
+   1.12864351272583,
+   -0.4966573715209961,
+   -1.026280403137207,
+   -0.9369633197784424,
+   -0.09470415115356445,
+   1.6207573413848877,
+   -1.4562442302703857,
+   0.07376956939697266,
+   -1.7120616436004639,
+   -3.552865505218506,
+   0.46291685104370117,
+   0.16680216789245605,
+   -2.1180531978607178,
+   0.1580667495727539,
+   -0.9587113857269287,
+   3.4029195308685303,
+   0.8251004219055176,
+   0.060701608657836914,
+   -0.17106080055236816,
+   -0.5634310245513916,
+   0.990217924118042,
+   0.1341230869293213,
+   1.3096044063568115,
+   -0.04032564163208008,
+   -0.10990118980407715,
+   -1.8320796489715576,
+   -1.3343815803527832,
+   -0.6364398002624512,
+   -0.38474106788635254,
+   -0.07547116279602051,
+   0.3497445583343506,
+   0.5023953914642334,
+   -0.43745946884155273,
+   0.5131270885467529,
+   -0.6504287719726562,
+   0.9036269187927246,
+   0.8139047622680664,
+   -1.1491916179656982,
+   0.24906468391418457,
+   0.7929418087005615,
+   0.18744635581970215,
+   0.4608733654022217,
+   -0.39586448669433594,
+   -0.10060644149780273,
+   0.8769512176513672,
+   -0.11998295783996582,
+   0.15601396560668945,
+   -0.8357083797454834,
+   -0.02037358283996582,
+   0.11380267143249512,
+   -1.240607738494873,
+   0.6401550769805908,
+   -0.11243653297424316,
+   -1.1403677463531494,
+   0.23140573501586914,
+   -0.10576057434082031,
+   0.5072777271270752,
+   0.14958560466766357,
+   -0.1133730411529541,
+   -0.7898411750793457,
+   0.22847819328308105,
+   -0.9456653594970703,
+   0.32033562660217285,
+   0.07678008079528809,
+   -0.029593348503112793,
+   0.3145207166671753,
+   0.1289358139038086,
+   -0.05961465835571289,
+   0.050725698471069336,
+   1.5199220180511475,
+   -0.32953643798828125,
+   0.650958776473999,
+   0.20904648303985596,
+   0.006437897682189941,
+   -0.24113893508911133,
+   -0.2584090232849121,
+   0.7932225465774536,
+   0.2040468454360962,
+   -0.4713197946548462,
+   -0.3000071048736572,
+   -0.6309007406234741,
+   -0.02200913429260254,
+   0.18119597434997559,
+   0.006849169731140137,
+   -0.00204622745513916,
+   -0.6064952611923218,
+   -0.11923623085021973,
+   -0.0718836784362793,
+   -0.23122870922088623,
+   -0.024055957794189453,
+   0.6174324750900269,
+   -0.31240010261535645,
+   0.6038507223129272,
+   -0.4567190408706665,
+   0.3205803632736206,
+   0.0870208740234375,
+   -0.4250824451446533,
+   -0.2304375171661377,
+   0.30677342414855957,
+   -0.9111833572387695,
+   0.2847459316253662,
+   -0.06712663173675537,
+   -0.21766650676727295,
+   0.06137442588806152,
+   -0.38255763053894043
+  ]
+ },
+ "layout": {
+  "method": "umap-learn 0.5.12",
+  "params": {
+   "n_components": 3,
+   "n_neighbors": 15,
+   "min_dist": 0.1,
+   "metric": "euclidean",
+   "random_state": 0
+  },
+  "fit": "folds 1-9",
+  "placement": "distance-weighted mean (w = 1 / (d + 1e-6)) of the k nearest folds 1-9 points",
+  "placement_check": {
+   "n": 2000,
+   "median_shift": 0.0242,
+   "median_nearest_gap": 0.0219,
+   "about": "folds 1-9 points placed from their 15 other neighbours vs their own UMAP position (map units; the map spans [-1, 1])"
+  }
+ },
+ "neighbours": {
+  "search": "exact Euclidean on dequantised int8 vectors",
+  "among": "folds 1-9",
+  "k": 15
+ },
+ "familiarity": {
+  "score": "mean distance to the 15 nearest folds 1-8 points (dequantised int8 space)",
+  "reference": "folds 1-8",
+  "calibration": "fold 9",
+  "n_calibration": 2183,
+  "quantiles": [
+   7.778539657592773,
+   8.931900024414062,
+   9.232659339904785,
+   9.47667407989502,
+   9.666775703430176,
+   9.89073657989502,
+   10.051816940307617,
+   10.15580940246582,
+   10.299369812011719,
+   10.407240867614746,
+   10.530484199523926,
+   10.674448013305664,
+   10.802273750305176,
+   10.925363540649414,
+   11.019793510437012,
+   11.115453720092773,
+   11.207937240600586,
+   11.305408477783203,
+   11.434773445129395,
+   11.51380729675293,
+   11.589875221252441,
+   11.67040729522705,
+   11.788456916809082,
+   11.874553680419922,
+   11.963774681091309,
+   12.045568466186523,
+   12.135750770568848,
+   12.250158309936523,
+   12.334061622619629,
+   12.43535327911377,
+   12.503724098205566,
+   12.575925827026367,
+   12.666459083557129,
+   12.765506744384766,
+   12.834888458251953,
+   12.909743309020996,
+   13.007173538208008,
+   13.114587783813477,
+   13.187408447265625,
+   13.28147029876709,
+   13.391288757324219,
+   13.448609352111816,
+   13.584452629089355,
+   13.639188766479492,
+   13.711042404174805,
+   13.801576614379883,
+   13.903678894042969,
+   13.996092796325684,
+   14.091452598571777,
+   14.216753005981445,
+   14.329684257507324,
+   14.403996467590332,
+   14.51802921295166,
+   14.595500946044922,
+   14.684004783630371,
+   14.751172065734863,
+   14.840962409973145,
+   14.933094024658203,
+   15.03171443939209,
+   15.109313011169434,
+   15.176526069641113,
+   15.294873237609863,
+   15.376261711120605,
+   15.476433753967285,
+   15.571532249450684,
+   15.634642601013184,
+   15.743812561035156,
+   15.842696189880371,
+   15.957874298095703,
+   16.032249450683594,
+   16.15374183654785,
+   16.30282974243164,
+   16.365827560424805,
+   16.485382080078125,
+   16.569395065307617,
+   16.6829833984375,
+   16.795692443847656,
+   16.891244888305664,
+   16.971054077148438,
+   17.10049057006836,
+   17.210783004760742,
+   17.335451126098633,
+   17.472909927368164,
+   17.618013381958008,
+   17.775596618652344,
+   18.02071189880371,
+   18.18136215209961,
+   18.3916015625,
+   18.544145584106445,
+   18.701189041137695,
+   18.851499557495117,
+   18.99757194519043,
+   19.250226974487305,
+   19.5616397857666,
+   19.7331600189209,
+   20.14925193786621,
+   20.4372615814209,
+   20.72759246826172,
+   21.450193405151367,
+   22.065776824951172,
+   25.12316131591797
+  ],
+  "unfamiliar_above_percentile": 99,
+  "thresholds": {
+   "p95": 20.14925193786621,
+   "p99": 22.065776824951172
+  },
+  "fold10": {
+   "n": 2198,
+   "median_percentile": 48.4714
+  },
+  "power": {
+   "damaged_white_noise_mV": {
+    "n_probe": 2198,
+    "n_clean": 2198,
+    "auc": 0.8088,
+    "auc_ci95": [
+     0.7948,
+     0.8234
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.0091,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.0,
+      "clean": 0.0068
+     }
+    }
+   },
+   "damaged_wander_mV": {
+    "n_probe": 2198,
+    "n_clean": 2198,
+    "auc": 0.4989,
+    "auc_ci95": [
+     0.4828,
+     0.5153
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.0346,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.0068,
+      "clean": 0.0068
+     }
+    }
+   },
+   "damaged_leads_off": {
+    "n_probe": 2198,
+    "n_clean": 2198,
+    "auc": 0.5895,
+    "auc_ci95": [
+     0.5738,
+     0.6061
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.0541,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.01,
+      "clean": 0.0068
+     }
+    }
+   },
+   "external_georgia": {
+    "n_probe": 497,
+    "n_clean": 2198,
+    "auc": 0.69,
+    "auc_ci95": [
+     0.6663,
+     0.7139
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.1187,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.0463,
+      "clean": 0.0068
+     }
+    }
+   },
+   "external_cpsc2018": {
+    "n_probe": 500,
+    "n_clean": 2198,
+    "auc": 0.642,
+    "auc_ci95": [
+     0.6173,
+     0.6633
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.074,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.014,
+      "clean": 0.0068
+     }
+    }
+   },
+   "external_shaoxing": {
+    "n_probe": 500,
+    "n_clean": 2198,
+    "auc": 0.5847,
+    "auc_ci95": [
+     0.5576,
+     0.6112
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.094,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.036,
+      "clean": 0.0068
+     }
+    }
+   },
+   "external_all": {
+    "n_probe": 1497,
+    "n_clean": 2198,
+    "auc": 0.6388,
+    "auc_ci95": [
+     0.6207,
+     0.6549
+    ],
+    "flagged_share": {
+     "p95": {
+      "probe": 0.0955,
+      "clean": 0.0346
+     },
+     "p99": {
+      "probe": 0.0321,
+      "clean": 0.0068
+     }
+    }
+   }
+  }
+ },
+ "agreement_fold10": {
+  "k": 15,
+  "glow": 5,
+  "superclass_top1": {
+   "n": 2158,
+   "agreement": 0.7289,
+   "majority_class_rate": 0.4249,
+   "shuffled_labels": 0.3828
+  },
+  "dominant_in_nearest5": {
+   "n": 2198,
+   "mean_share": 0.5986,
+   "any_of_5": 0.8198
+  },
+  "knn_label_auc": {
+   "statements": 49,
+   "min_positives": 10,
+   "macro_auc": 0.8412,
+   "per_statement": {
+    "1AVB": {
+     "auc": 0.9264,
+     "positives": 79,
+     "n": 2198
+    },
+    "ABQRS": {
+     "auc": 0.7855,
+     "positives": 322,
+     "n": 2198
+    },
+    "AFIB": {
+     "auc": 0.9636,
+     "positives": 152,
+     "n": 2198
+    },
+    "ALMI": {
+     "auc": 0.8581,
+     "positives": 27,
+     "n": 2198
+    },
+    "AMI": {
+     "auc": 0.8571,
+     "positives": 35,
+     "n": 2198
+    },
+    "ANEUR": {
+     "auc": 0.6865,
+     "positives": 10,
+     "n": 2198
+    },
+    "ASMI": {
+     "auc": 0.9682,
+     "positives": 234,
+     "n": 2198
+    },
+    "CLBBB": {
+     "auc": 0.9895,
+     "positives": 54,
+     "n": 2198
+    },
+    "CRBBB": {
+     "auc": 0.9976,
+     "positives": 54,
+     "n": 2198
+    },
+    "DIG": {
+     "auc": 0.7784,
+     "positives": 18,
+     "n": 2198
+    },
+    "ILMI": {
+     "auc": 0.8438,
+     "positives": 48,
+     "n": 2198
+    },
+    "IMI": {
+     "auc": 0.8947,
+     "positives": 267,
+     "n": 2198
+    },
+    "INJAL": {
+     "auc": 0.8817,
+     "positives": 14,
+     "n": 2198
+    },
+    "INJAS": {
+     "auc": 0.9433,
+     "positives": 22,
+     "n": 2198
+    },
+    "INVT": {
+     "auc": 0.7811,
+     "positives": 29,
+     "n": 2198
+    },
+    "IRBBB": {
+     "auc": 0.9423,
+     "positives": 112,
+     "n": 2198
+    },
+    "ISCAL": {
+     "auc": 0.8743,
+     "positives": 66,
+     "n": 2198
+    },
+    "ISCAS": {
+     "auc": 0.7729,
+     "positives": 17,
+     "n": 2198
+    },
+    "ISCIL": {
+     "auc": 0.8046,
+     "positives": 18,
+     "n": 2198
+    },
+    "ISCIN": {
+     "auc": 0.809,
+     "positives": 22,
+     "n": 2198
+    },
+    "ISCLA": {
+     "auc": 0.6976,
+     "positives": 13,
+     "n": 2198
+    },
+    "ISC_": {
+     "auc": 0.9263,
+     "positives": 128,
+     "n": 2198
+    },
+    "IVCD": {
+     "auc": 0.6937,
+     "positives": 79,
+     "n": 2198
+    },
+    "LAFB": {
+     "auc": 0.9722,
+     "positives": 162,
+     "n": 2198
+    },
+    "LAO/LAE": {
+     "auc": 0.6147,
+     "positives": 42,
+     "n": 2198
+    },
+    "LMI": {
+     "auc": 0.6183,
+     "positives": 20,
+     "n": 2198
+    },
+    "LNGQT": {
+     "auc": 0.7063,
+     "positives": 11,
+     "n": 2198
+    },
+    "LOWT": {
+     "auc": 0.7782,
+     "positives": 44,
+     "n": 2198
+    },
+    "LPFB": {
+     "auc": 0.91,
+     "positives": 18,
+     "n": 2198
+    },
+    "LPR": {
+     "auc": 0.9113,
+     "positives": 34,
+     "n": 2198
+    },
+    "LVH": {
+     "auc": 0.8691,
+     "positives": 214,
+     "n": 2198
+    },
+    "LVOLT": {
+     "auc": 0.6516,
+     "positives": 18,
+     "n": 2198
+    },
+    "NDT": {
+     "auc": 0.8966,
+     "positives": 182,
+     "n": 2198
+    },
+    "NORM": {
+     "auc": 0.9472,
+     "positives": 963,
+     "n": 2198
+    },
+    "NST_": {
+     "auc": 0.782,
+     "positives": 77,
+     "n": 2198
+    },
+    "NT_": {
+     "auc": 0.8304,
+     "positives": 42,
+     "n": 2198
+    },
+    "PAC": {
+     "auc": 0.9718,
+     "positives": 40,
+     "n": 2198
+    },
+    "PACE": {
+     "auc": 0.8733,
+     "positives": 28,
+     "n": 2198
+    },
+    "PVC": {
+     "auc": 0.9836,
+     "positives": 114,
+     "n": 2198
+    },
+    "QWAVE": {
+     "auc": 0.7182,
+     "positives": 55,
+     "n": 2198
+    },
+    "RAO/RAE": {
+     "auc": 0.6902,
+     "positives": 10,
+     "n": 2198
+    },
+    "RVH": {
+     "auc": 0.8212,
+     "positives": 12,
+     "n": 2198
+    },
+    "SARRH": {
+     "auc": 0.9015,
+     "positives": 77,
+     "n": 2198
+    },
+    "SBRAD": {
+     "auc": 0.8806,
+     "positives": 64,
+     "n": 2198
+    },
+    "SR": {
+     "auc": 0.9021,
+     "positives": 1674,
+     "n": 2198
+    },
+    "STACH": {
+     "auc": 0.9784,
+     "positives": 82,
+     "n": 2198
+    },
+    "STD_": {
+     "auc": 0.7874,
+     "positives": 101,
+     "n": 2198
+    },
+    "SVARR": {
+     "auc": 0.7689,
+     "positives": 14,
+     "n": 2198
+    },
+    "VCLVH": {
+     "auc": 0.7784,
+     "positives": 87,
+     "n": 2198
+    }
+   }
+  }
+ },
+ "files": {
+  "embeddings_int8.bin": {
+   "dtype": "i1",
+   "shape": [
+    21799,
+    128
+   ],
+   "bytes": 2790272,
+   "sha256": "644a0130ad161fefcab253b1f5e41ba4e2c6f28042c1661fd7c1d9d4fda3e844",
+   "about": "PCA-128 of ECGFounder embeddings, int8; z = q * scale + offset"
+  },
+  "coords_f32.bin": {
+   "dtype": "f4",
+   "shape": [
+    21799,
+    3
+   ],
+   "bytes": 261588,
+   "sha256": "a47523491f10b7b2b8de133501de5e877284b4008f096773f26eb34ed5745156",
+   "about": "3D position in [-1, 1]; fold 10 placed by its 15 neighbours"
+  },
+  "ecg_id_i32.bin": {
+   "dtype": "i4",
+   "shape": [
+    21799
+   ],
+   "bytes": 87196,
+   "sha256": "078288a2a022498a22f72c1013cb7918fa1d65c8c6920f11b0c552139b359b4c",
+   "about": "PTB-XL ecg_id"
+  },
+  "fold_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799
+   ],
+   "bytes": 21799,
+   "sha256": "e7b43d93c1caaa72d0fa5cfd7ec6f6c146a9e2388611c6d971b6b47ef68c9b2e",
+   "about": "PTB-XL strat_fold (1-8 train, 9 calibration, 10 test)"
+  },
+  "dominant_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799
+   ],
+   "bytes": 21799,
+   "sha256": "bf05ed2675d9768817cb82b5de709adef12d5d06b6df5e54a3efaa5a7e88f181",
+   "about": "index into statements of the dominant statement; 255 none"
+  },
+  "superclass_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799
+   ],
+   "bytes": 21799,
+   "sha256": "82af3c193a02927de7aee98f23a1f11a26b8d9d983095d00d299f6b7132e8fc3",
+   "about": "index into superclasses; 255 none (no diagnostic statement)"
+  },
+  "labels_bits_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799,
+    9
+   ],
+   "bytes": 196191,
+   "sha256": "def327119334c46c9d2172a4ad3deb00ba178c721f195a1f42e573952186515b",
+   "about": "all statements per record, packed bits (little bit order): bit j of the row = statement j"
+  },
+  "age_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799
+   ],
+   "bytes": 21799,
+   "sha256": "8ff5f1357833f667be6c0e0dfa1f59343893207f0923e88937cd69ebc5234713",
+   "about": "age in years, 90 = 90 or older (PTB-XL hides ages above 89), 255 unknown"
+  },
+  "sex_u8.bin": {
+   "dtype": "u1",
+   "shape": [
+    21799
+   ],
+   "bytes": 21799,
+   "sha256": "75109afadea05f530b1d06cd0c857cbe46e3cc1dfd08fcefaa678c2c407bca8c",
+   "about": "0 male, 1 female, 255 unknown"
+  },
+  "projection.npz": {
+   "bytes": 494001,
+   "for": "server",
+   "about": "1024 -> 128 projection, int8 scale and offset, for embedding a new ECG"
+  }
+ },
+ "total_bytes": 3938243,
+ "preregistration": "ml/cardiosense_ml/evidence/mapping.py docstring (17 Dec 2026)",
+ "license": "PTB-XL (CC BY 4.0): Wagner et al., Scientific Data 2020; labels shown with credit"
+}

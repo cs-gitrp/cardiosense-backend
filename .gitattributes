@@ -16,3 +16,5 @@
 # files read by Linux builds keep LF
 Dockerfile text eol=lf
 *.sh text eol=lf
+# map assets (results/evidence/map): raw little-endian arrays
+*.bin binary
