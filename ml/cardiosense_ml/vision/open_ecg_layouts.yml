@@ -1,0 +1,134 @@
+# Layouts the served digitiser matches a page against. Built from Open-ECG-Digitizer's own layout files
+# (Ahus-AIM/Open-ECG-Digitizer @ 345f44e, CC BY-SA 4.0, src/config/lead_layouts_george-moody-2024.yml and
+# lead_layouts_all.yml), so this file is shared under CC BY-SA 4.0 too. Changes from those files:
+# - the three 3x4 layouts come from the george-moody file (rhythm rows named, so a 3x4 + II strip always files the
+#   strip as lead II; the "all" file's wildcard rhythm rows were dropped when the cosine match failed); "6x4" is
+#   renamed "3x4+3R_V1_II_V5" so a "3x4" hint finds it;
+# - standard_3x4 (no rhythm strip), 6x2, 12x1 and 6x1 layouts come from the "all" file;
+# - standard_6x2_with_r1 there lists V2 twice (III/V2); here the third row is III/V3.
+3x4+1R:
+  description: "3×4 standard layout with lead II as rhythm lead"
+  layout:
+    rows: 3
+    cols: 4
+  leads:
+    - ["I", "aVR", "V1", "V4"]
+    - ["II", "aVL", "V2", "V5"]
+    - ["III", "aVF", "V3", "V6"]
+    - ["II", "II", "II", "II"]
+  rhythm_leads: []
+  total_rows: 4
+
+3x4+3R_V1_II_V5:
+  description: "3×4 standard layout with 3 rhythm leads"
+  layout:
+    rows: 6
+    cols: 4
+  leads:
+    - ["I", "aVR", "V1", "V4"]
+    - ["II", "aVL", "V2", "V5"]
+    - ["III", "aVF", "V3", "V6"]
+    - ["V1", "V1", "V1", "V1"]
+    - ["II", "II", "II", "II"]
+    - ["V5", "V5", "V5", "V5"]
+  rhythm_leads: []
+  total_rows: 6
+
+3x4+3R:
+  description: "3×4 standard layout with 3 wildcard rhythm leads"
+  layout:
+    rows: 3
+    cols: 4
+  leads:
+    - ["I", "aVR", "V1", "V4"]
+    - ["II", "aVL", "V2", "V5"]
+    - ["III", "aVF", "V3", "V6"]
+  total_rows: 6
+
+standard_3x4:
+  description: "3×4 standard layout"
+  layout:
+    rows: 3
+    cols: 4
+  leads:
+    - ["I", "aVR", "V1", "V4"]
+    - ["II", "aVL", "V2", "V5"]
+    - ["III", "aVF", "V3", "V6"]
+  rhythm_leads: []
+  total_rows: 3
+
+standard_6x2:
+  description: "6×2 standard layout"
+  layout:
+    rows: 6
+    cols: 2
+  leads:
+    - ["I", "V1"]
+    - ["II", "V2"]
+    - ["III", "V3"]
+    - ["aVR", "V4"]
+    - ["aVL", "V5"]
+    - ["aVF", "V6"]
+  rhythm_leads: []
+  total_rows: 6
+
+standard_6x2_with_r1:
+  description: "6×2 standard layout with 1 wildcard rhythm lead"
+  layout:
+    rows: 6
+    cols: 2
+  leads:
+    - ["I", "V1"]
+    - ["II", "V2"]
+    - ["III", "V3"]
+    - ["aVR", "V4"]
+    - ["aVL", "V5"]
+    - ["aVF", "V6"]
+  rhythm_leads: ["Any"]
+  total_rows: 7
+
+standard_12x1:
+  description: "12×1 standard layout"
+  layout:
+    rows: 12
+    cols: 1
+  leads: ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
+  rhythm_leads: []
+  total_rows: 12
+
+cabrera_12x1:
+  description: "12×1 cabrera layout"
+  layout:
+    rows: 12
+    cols: 1
+  leads: ["aVL", "I", "-aVR", "II", "aVF", "III", "V1", "V2", "V3", "V4", "V5", "V6"]
+  rhythm_leads: []
+  total_rows: 12
+
+precordial_6x1:
+  description: "6×1 layout with V1–V6 leads"
+  layout:
+    rows: 6
+    cols: 1
+  leads: ["V1", "V2", "V3", "V4", "V5", "V6"]
+  rhythm_leads: []
+  total_rows: 6
+
+standard_6x1_limb:
+  description: "6×1 standard layout with limb leads"
+  layout:
+    rows: 6
+    cols: 1
+  leads: ["I", "II", "III", "aVR", "aVL", "aVF"]
+  rhythm_leads: []
+  total_rows: 6
+
+cabrera_6x1_limb:
+  description: "6×1 cabrera layout with limb leads"
+  layout:
+    rows: 6
+    cols: 1
+  leads: ["aVL", "I", "-aVR", "II", "aVF", "III"]
+  rhythm_leads: []
+  total_rows: 6
+

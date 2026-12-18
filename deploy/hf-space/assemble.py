@@ -1,9 +1,14 @@
 """Assemble the Hugging Face Space folder for the CardioSense API (a Gradio Space on ZeroGPU: what free accounts
 can host; the FastAPI app is the host and every model runs on the CPU, see app.py).
 
-Usage: python deploy/hf-space/assemble.py <out-folder>
+Usage: python deploy/hf-space/assemble.py <out-folder> [--digitiser <Open-ECG-Digitizer checkout>]
 Copies only what the running API needs, checks every model file is real (not a git LFS pointer) and matches its
 bundle, and writes the Space card. Pushing the folder to Hugging Face is a separate, deliberate step.
+
+--digitiser adds photo reading: the tool's code, LICENSE and README unchanged (CC BY-SA 4.0 asks for attribution and
+for changes to be marked: there are none; our layout list is a separate, marked file), its two weight files checked
+against the pinned SHA-256, the photo requirements, and packages.txt (libGL for OpenCV). app.py turns photo reading on
+when `digitiser/open-ecg-digitizer` is present.
 """
 from __future__ import annotations
 
@@ -33,7 +38,27 @@ def _check_bundle(folder: Path) -> None:
             raise SystemExit(f"{folder / f} does not match its bundle.json")
 
 
-def assemble(out: Path) -> None:
+def add_digitiser(out: Path, tool: Path) -> None:
+    sys.path.insert(0, str(REPO / "ml" / "cardiosense_ml" / "vision"))
+    import open_ecg_runner  # numpy only at import
+
+    open_ecg_runner.check_tool(tool)  # pinned weights (SHA-256) and the LICENSE file present
+    head = (tool / ".git" / "HEAD")
+    if head.exists() and open_ecg_runner.COMMIT not in head.read_text():
+        raise SystemExit(f"{tool} is not checked out at {open_ecg_runner.COMMIT}")
+    dst = out / "digitiser" / "open-ecg-digitizer"
+    shutil.copytree(tool / "src", dst / "src", ignore=SKIP)
+    for f in ("LICENSE", "README.md"):
+        shutil.copy(tool / f, dst / f)
+    (dst / "weights").mkdir()
+    for rel in open_ecg_runner.WEIGHTS:
+        shutil.copy(tool / rel, dst / rel)
+    (dst / "PINNED.txt").write_text(f"Ahus-AIM/Open-ECG-Digitizer @ {open_ecg_runner.COMMIT}, unchanged.\n"
+                                    "Licence: CC BY-SA 4.0 (LICENSE). Stenhede et al., npj Digital Medicine 2026.\n")
+    (out / "packages.txt").write_text("libgl1\nlibglib2.0-0\n")
+
+
+def assemble(out: Path, digitiser: Path | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     (out / "ml").mkdir(parents=True)
@@ -58,12 +83,15 @@ def assemble(out: Path) -> None:
     # the platform installs gradio, spaces and huggingface_hub itself: pinning them breaks the Space runtime.
     # The card asks for Python 3.12 (ZeroGPU builds 3.10 or 3.12; any other value silently becomes 3.10, where
     # several of these pins do not exist), so the Space runs exactly the versions the tests run on.
-    reqs = [l for l in (REPO / "api" / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    req_files = ["requirements.txt"] + (["requirements-photo.txt"] if digitiser else [])
+    reqs = [l for f in req_files for l in (REPO / "api" / f).read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.startswith("#")]
+    if digitiser:
+        add_digitiser(out, Path(digitiser))
     (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
     # The Hub stores every binary file in LFS whatever .gitattributes says; the Space's build clones the repo with
     # these attributes, so a binary file without an LFS rule arrives as a 130-byte pointer (the demo ECGs once did).
-    lfs = ("onnx", "joblib", "dat")
+    lfs = ("onnx", "joblib", "dat", "pt", "png")  # png: the digitiser's own training overlays (src/transform)
     (out / ".gitattributes").write_text("".join(f"*.{e} filter=lfs diff=lfs merge=lfs -text\n" for e in lfs)
                                         + "*.hea text eol=lf\n")
     for p in out.rglob("*"):
@@ -77,4 +105,10 @@ def assemble(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    assemble(Path(sys.argv[1]))
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--digitiser", default=None, help="Open-ECG-Digitizer checkout (pinned commit, weights pulled)")
+    a = ap.parse_args()
+    assemble(Path(a.out), Path(a.digitiser) if a.digitiser else None)

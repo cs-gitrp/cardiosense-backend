@@ -1,0 +1,20 @@
+# Photo reading (POST /v1/ecg/image), on top of api/requirements.txt. Optional: without these the endpoint answers
+# 503 "not available" (digitiser) or reads without the printed text (OCR).
+# Text: RapidOCR (Apache-2.0) with PaddleOCR PP-OCRv4 models (Apache-2.0) inside the wheel; PDFs: pypdfium2
+# (Apache-2.0 / BSD-3); HEIC: pi-heif (BSD-3, decoder only: libheif/libde265 LGPL, no x265 encoder).
+rapidocr_onnxruntime==1.4.4   # pulls opencv-python (needs libGL on Linux: deploy/hf-space/packages.txt)
+pypdfium2==5.15.2
+pi-heif==0.21.0
+pyclipper==1.4.0
+shapely==2.2.0
+PyYAML==6.0.5
+psutil
+# The digitiser, Open-ECG-Digitizer @ 345f44e (CC BY-SA 4.0), in the same process on the Space (ZeroGPU). On a
+# small machine run it in its own venv instead (CARDIOSENSE_DIGITISER=subprocess; api/README.md).
+torch==2.16.0
+torchvision==0.31.0
+scikit-image
+yacs
+torch-tps
+networkx
+matplotlib

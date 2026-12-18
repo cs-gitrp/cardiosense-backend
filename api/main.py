@@ -17,6 +17,10 @@ Endpoints so far:
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
                                    (every full 12-lead analysis also says where that ECG lands: "map")
+  POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
+                                   the image (boxes, traced lines, image quality per lead), the printed text (statements
+                                   in plain words, header, printed vs measured), then the normal reading
+  GET  /v1/image/status            whether photo reading and text reading are available here, layouts, licences
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
@@ -349,6 +353,83 @@ def watch(files: dict[str, bytes]) -> dict:
     return _clean(res)
 
 
+# ---------------------------------------------------------------------------------------------- photo reading
+
+IMAGE_MAX_BYTES = 20 * 1024 * 1024
+_DIGITISER: dict = {}
+
+
+def set_digitiser(d) -> None:
+    """Use this digitiser for /v1/ecg/image (the Space installs its ZeroGPU one; tests install a fake)."""
+    _DIGITISER["d"] = d
+
+
+def photo_digitiser():
+    """The digitiser set by set_digitiser, else the one CARDIOSENSE_DIGITISER configures; None when photo reading
+    is off on this server."""
+    if "d" not in _DIGITISER:
+        from cardiosense_ml.vision.photo import digitiser_from_env
+
+        try:
+            _DIGITISER["d"] = digitiser_from_env()
+        except Exception:
+            log.exception("digitiser could not be set up")
+            _DIGITISER["d"] = None
+    return _DIGITISER["d"]
+
+
+def read_image(data: bytes, layout: str | None = None) -> dict:
+    """One image or PDF page -> analyze() of the digitised signal, plus "image" and "printout"."""
+    import time
+
+    from cardiosense_ml.vision import ocr, photo
+
+    t0 = time.time()
+    page = photo.load_page(data)
+    dig = photo_digitiser()
+    if dig is None:
+        raise photo.PhotoError("digitiser_unavailable", "Reading photos is not available on this server right "
+                                                        "now. You can upload an ECG file instead.", status=503)
+    out = photo.digitise(dig, page, layout)
+    t_dig = time.time()
+    reading = photo.read_page(page, out, layout)
+    try:  # the printed text: never fails the reading
+        printout = ocr.read_printout(page.rgb, page.pdf_text)
+    except Exception:
+        log.exception("reading the printout's text failed")
+        printout = {"available": False, "reason": "The printed text could not be read from this image.",
+                    "statements": [], "header": None}
+    t_ocr = time.time()
+    header = printout.get("header") or {}
+    notes = list(reading.notes)
+    age, sex = header.get("age_years"), header.get("sex")
+    if age is not None or sex is not None:
+        notes.append("Age and sex were read from the printout's header.")
+    ecg = ECG(signal=reading.signal, fs=reading.fs, source="photo", notes=notes, age=age, sex=sex)
+    res = analyze(ecg)
+    calls = {st["code"]: st for st in (res["diagnosis"].get("statements") or [])}
+
+    def ours(code):
+        st = calls.get(code) if code else None
+        return None if st is None else {"code": code, "name": st.get("name"), "call": st.get("call"),
+                                        "probability": st.get("probability")}
+
+    for st in printout.get("statements") or []:
+        st["our_call"] = ours(st.get("ptbxl"))
+        for part in st.get("parts") or []:
+            part["our_call"] = ours(part.get("ptbxl"))
+    if printout.get("available"):
+        printout["measured_vs_printed"] = ocr.measured_vs_printed(header, res.get("measurements"))
+        from cardiosense_ml.vision.statements import dictionary
+
+        printout["general_overrule"] = dictionary()["general_overrule"]
+    res["image"] = reading.image
+    res["printout"] = _clean(printout)
+    res["timings"] = {"digitiser_s": round(t_dig - t0, 2), "text_s": round(t_ocr - t_dig, 2),
+                      "reading_s": round(time.time() - t_ocr, 2), "total_s": round(time.time() - t0, 2)}
+    return res
+
+
 class WatchUploadError(Exception):
     def __init__(self, errors: list[dict]):
         super().__init__("No watch ECG could be read from this upload.")
@@ -406,6 +487,15 @@ def create_app() -> FastAPI:
     @app.exception_handler(ECGInputError)
     async def _input_error(_: Request, exc: ECGInputError):
         return JSONResponse(status_code=422, content={"error": str(exc)})
+
+    from cardiosense_ml.vision.photo import PhotoError
+
+    @app.exception_handler(PhotoError)
+    async def _photo_error(_: Request, exc: PhotoError):
+        extra = dict(exc.extra)
+        if "detail" in extra:  # the tool's own message: for the server log only (it can name server paths)
+            log.warning("photo reading failed (%s): %s", exc.code, extra.pop("detail"))
+        return JSONResponse(status_code=exc.status, content=_clean({"error": str(exc), "code": exc.code, **extra}))
 
     @app.exception_handler(WatchUploadError)
     async def _watch_error(_: Request, exc: WatchUploadError):
@@ -557,6 +647,32 @@ def create_app() -> FastAPI:
         out = await run_in_threadpool(analyze, damaged)
         out["perturbation"] = {"sample": name, "seed": seed, "damage": spec}
         return out
+
+    @app.post("/v1/ecg/image")
+    async def image_upload(request: Request, file: UploadFile = File(...), layout: str | None = Form(None)):
+        """A photo (PNG, JPG, HEIC, WebP) or PDF of a paper ECG: digitised, its text read, then read like a file."""
+        from cardiosense_ml.vision.photo import LAYOUTS_OFFERED
+
+        if layout and layout not in (*LAYOUTS_OFFERED, "6x1"):
+            raise HTTPException(422, f"Unknown layout {layout!r}; choose one of {', '.join(LAYOUTS_OFFERED)}.")
+        body = await file.read(IMAGE_MAX_BYTES + 1)
+        if len(body) > IMAGE_MAX_BYTES:
+            raise HTTPException(413, f"The image is larger than {IMAGE_MAX_BYTES // (1024 * 1024)} MB.")
+        if not body:
+            raise HTTPException(422, "The file is empty.")
+        return await run_in_threadpool(read_image, body, layout or None)
+
+    @app.get("/v1/image/status")
+    def image_status():
+        from cardiosense_ml.vision import ocr, photo
+
+        d = photo_digitiser()
+        return {"photo_reading": d is not None, "digitiser": getattr(d, "name", None) if d else None,
+                "text_reading": ocr.engine() is not None, "layouts": list(photo.LAYOUTS_OFFERED),
+                "formats": ["png", "jpeg", "heic", "webp", "pdf"], "max_bytes": IMAGE_MAX_BYTES,
+                "licences": {"digitiser": "Open-ECG-Digitizer (Stenhede et al., Akershus University Hospital), "
+                                          "CC BY-SA 4.0, https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+                             "ocr": "RapidOCR (Apache-2.0) with PaddleOCR PP-OCRv4 models (Apache-2.0)"}}
 
     @app.post("/v1/ecg/watch")
     async def watch_upload(request: Request, files: list[UploadFile] = File(...)):

@@ -20,3 +20,8 @@ intervals with a learned wave-boundary model, and gives each of 71 PTB-XL statem
 
 All models run on the CPU (ONNX Runtime); the ZeroGPU hardware is only what free accounts host Gradio Spaces on.
 API docs: `/docs`.
+
+Photo reading (`POST /v1/ecg/image`, when this Space was assembled with `--digitiser`) uses
+[Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (Stenhede et al., Akershus University Hospital,
+npj Digital Medicine 2026), pinned at commit 345f44e, unchanged, under CC BY-SA 4.0 (`digitiser/open-ecg-digitizer/LICENSE`).
+The printed text is read with RapidOCR and PaddleOCR's PP-OCRv4 models (both Apache-2.0).

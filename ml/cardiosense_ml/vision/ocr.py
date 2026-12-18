@@ -1,0 +1,304 @@
+"""Read the printed text of an ECG printout: the header (date, time, age, sex, rate, intervals, axis) and the
+machine's statements, then compare the printed measurements with ours.
+
+Engine: RapidOCR (`rapidocr_onnxruntime` 1.4.4, Apache-2.0): PaddleOCR's PP-OCRv4 detection and recognition models
+(Apache-2.0) converted to ONNX and shipped inside the wheel (no download at run time), run on ONNX Runtime on the
+CPU. Chosen because the plan names PaddleOCR (B3.10), the API already serves every model with ONNX Runtime, it needs
+no system binary (Tesseract would need one on the Space and on Windows), and it holds about 120 MB while reading a
+whole page (measured 18 Dec 2026: 5 s on a 2200 x 1700 page on this PC's CPU). A PDF with a text layer is read from
+that layer instead.
+
+Nothing here can fail a reading: every caller wraps it, and an engine that cannot load gives `available: false`.
+"""
+from __future__ import annotations
+
+import calendar
+import datetime as dt
+import re
+import threading
+
+import numpy as np
+
+from .statements import looks_like_statement, match
+
+MAX_SIDE = 2400   # the page is scaled down to this before OCR (printed header text stays legible)
+MIN_SCORE = 0.5   # recognised pieces below this confidence are dropped
+
+# printed vs measured: a difference above these is flagged as a possible reading problem (ours or the printout's).
+# Fixed rules, not fitted: they allow for our learned boundaries' error against GE 12SL on files (median 2.6-3.8 ms,
+# ml/FINDINGS.md) plus the digitiser's own error on a photo, which has not been measured per interval yet.
+TOLERANCE = {"heart_rate_bpm": ("max(5 bpm, 10%)", lambda v: max(5.0, 0.10 * v)),
+             "pr_ms": ("30 ms", lambda v: 30.0), "qrs_ms": ("20 ms", lambda v: 20.0),
+             "qt_ms": ("40 ms", lambda v: 40.0), "qtc_ms": ("40 ms", lambda v: 40.0),
+             "qrs_axis_deg": ("30 degrees", lambda v: 30.0)}
+OURS = {"heart_rate_bpm": "heart_rate_bpm", "pr_ms": "pr_ms", "qrs_ms": "qrs_ms", "qt_ms": "qt_ms",
+        "qtc_ms": "qtc_bazett_ms", "qrs_axis_deg": "qrs_axis_deg"}
+
+_ENGINE = None
+_ENGINE_LOCK = threading.Lock()
+
+
+def engine():
+    """The OCR engine, loaded once; None if it cannot be loaded on this server."""
+    global _ENGINE
+    with _ENGINE_LOCK:
+        if _ENGINE is None:
+            try:
+                from rapidocr_onnxruntime import RapidOCR
+
+                _ENGINE = RapidOCR()
+            except Exception:
+                _ENGINE = False
+        return _ENGINE or None
+
+
+def read_lines(rgb: np.ndarray) -> list[dict]:
+    """OCR one page -> text lines, top to bottom: [{"text", "box": [x0, y0, x1, y1], "score"}] in page pixels."""
+    eng = engine()
+    if eng is None:
+        raise RuntimeError("OCR engine not available")
+    h, w = rgb.shape[:2]
+    s = min(1.0, MAX_SIDE / max(h, w))
+    img = rgb
+    if s < 1.0:
+        from PIL import Image
+
+        img = np.asarray(Image.fromarray(rgb).resize((round(w * s), round(h * s)), Image.BILINEAR))
+    with _ENGINE_LOCK:  # one OCR at a time (memory)
+        result, _ = eng(img)
+    pieces = []
+    for box, text, score in result or []:
+        if float(score) < MIN_SCORE or not str(text).strip():
+            continue
+        b = np.asarray(box, float) / s
+        pieces.append({"text": str(text).strip(), "box": [b[:, 0].min(), b[:, 1].min(), b[:, 0].max(), b[:, 1].max()],
+                       "score": float(score)})
+    return group_lines(pieces)
+
+
+def group_lines(pieces: list[dict]) -> list[dict]:
+    """Join pieces that sit on the same printed line (vertical overlap > half the smaller height), left to right.
+    Pieces far apart on one line (a gap of more than 3 text heights) stay separate: printouts set fields in columns."""
+    pieces = sorted(pieces, key=lambda p: (p["box"][1] + p["box"][3]) / 2)
+    rows: list[list[dict]] = []
+    for p in pieces:
+        y0, y1 = p["box"][1], p["box"][3]
+        for row in rows:
+            r0 = np.median([q["box"][1] for q in row])
+            r1 = np.median([q["box"][3] for q in row])
+            if min(y1, r1) - max(y0, r0) > 0.5 * min(y1 - y0, r1 - r0):
+                row.append(p)
+                break
+        else:
+            rows.append([p])
+    lines = []
+    for row in rows:
+        row.sort(key=lambda q: q["box"][0])
+        cur = [row[0]]
+        for q in row[1:]:
+            hgt = cur[-1]["box"][3] - cur[-1]["box"][1]
+            if q["box"][0] - cur[-1]["box"][2] > 3 * max(hgt, 1):
+                lines.append(cur)
+                cur = [q]
+            else:
+                cur.append(q)
+        lines.append(cur)
+    out = []
+    for ln in lines:
+        out.append({"text": " ".join(q["text"] for q in ln),
+                    "box": [round(min(q["box"][0] for q in ln), 1), round(min(q["box"][1] for q in ln), 1),
+                            round(max(q["box"][2] for q in ln), 1), round(max(q["box"][3] for q in ln), 1)],
+                    "score": round(float(np.mean([q["score"] for q in ln])), 3)})
+    out.sort(key=lambda l: (round(l["box"][1] / 10), l["box"][0]))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ header
+
+_MONTHS = {m.lower(): i for i, m in enumerate(calendar.month_abbr) if m}
+_MONTHS.update({m.lower(): i for i, m in enumerate(calendar.month_name) if m})
+_MONTHS["sept"] = 9
+_MON = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+
+
+def _year(y: str, today: dt.date) -> int:
+    v = int(y)
+    if len(y) == 2:
+        v += 2000 if v <= today.year % 100 else 1900
+    return v
+
+
+def _valid(y: int, m: int, d: int, today: dt.date):
+    try:
+        x = dt.date(y, m, d)
+    except ValueError:
+        return None
+    return x if dt.date(1950, 1, 1) <= x <= today + dt.timedelta(days=1) else None
+
+
+def _unglue(t: str) -> str:
+    """OCR drops spaces: "12/11/202610:41" -> "12/11/2026 10:41"."""
+    return re.sub(r"(\d{1,2}[\-/.]\d{1,2}[\-/.]\d{4}|\d{4}[\-/.]\d{1,2}[\-/.]\d{1,2})(?=\d{1,2}:\d{2})", r"\1 ", t)
+
+
+def parse_date(text: str, today: dt.date | None = None) -> dict | None:
+    """The first date in the text. Numeric dates are read day first (dd/mm/yyyy, dd-mm-yy: the Indian and
+    European order) unless the year comes first (yyyy-mm-dd); a numeric date that is valid both ways and whose
+    two first numbers are both 12 or under is marked ambiguous. Month names in either order ("12 Dec 2026",
+    "Dec 12, 2026", "12-DEC-26")."""
+    today = today or dt.date.today()
+    t = _unglue(text.lower())
+    pats = [
+        ("yyyy-mm-dd", r"(?<!\d)(\d{4})[\-/.](\d{1,2})[\-/.](\d{1,2})(?!\d)", lambda g: (_year(g[0], today), int(g[1]), int(g[2]))),
+        ("dd-mon-yyyy", r"(?<!\d)(\d{1,2})(?:st|nd|rd|th)?[\s\-/.,]*" + _MON + r"[\s\-/.,]*(\d{4}|\d{2})(?!\d)",
+         lambda g: (_year(g[2], today), _MONTHS[g[1][:4] if g[1][:4] == "sept" else g[1][:3]], int(g[0]))),
+        ("mon-dd-yyyy", _MON + r"[\s\-/.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-/.]+(\d{4}|\d{2})(?!\d)",
+         lambda g: (_year(g[2], today), _MONTHS[g[0][:4] if g[0][:4] == "sept" else g[0][:3]], int(g[1]))),
+        ("dd/mm/yyyy", r"(?<!\d)(\d{1,2})[\-/.](\d{1,2})[\-/.](\d{4}|\d{2})(?!\d)", lambda g: (_year(g[2], today), int(g[1]), int(g[0]))),
+    ]
+    best = None
+    for fmt, pat, conv in pats:
+        for m in re.finditer(pat, t):
+            try:
+                y, mo, d = conv(m.groups())
+            except (KeyError, ValueError):
+                continue
+            x = _valid(y, mo, d, today)
+            if x is None:
+                continue
+            if best is None or m.start() < best[0]:
+                amb = fmt == "dd/mm/yyyy" and int(m.group(1)) <= 12 and int(m.group(2)) <= 12 and m.group(1) != m.group(2)
+                f = fmt if not (fmt == "dd/mm/yyyy" and len(m.group(3)) == 2) else "dd/mm/yy"
+                best = (m.start(), {"iso": x.isoformat(), "text": text[m.start():m.end()], "format": f,
+                                    "ambiguous": bool(amb)})
+            break
+    return best[1] if best else None
+
+
+def _num(pat: str, text: str, lo: float, hi: float) -> float | None:
+    m = re.search(pat, text, flags=re.I)
+    if not m:
+        return None
+    try:
+        v = float(m.group(1))
+    except (TypeError, ValueError):
+        return None
+    return v if lo <= v <= hi else None
+
+
+def parse_header(lines: list[str], today: dt.date | None = None) -> dict:
+    """Header fields from the printout's text lines. Absent fields are None; nothing else (no names, no IDs)."""
+    text = "\n".join(lines)
+    flat = _unglue(re.sub(r"[ \t]+", " ", text))
+    h: dict = {"date": None, "time": None, "age_years": None, "sex": None, "heart_rate_bpm": None, "pr_ms": None,
+               "qrs_ms": None, "qt_ms": None, "qtc_ms": None, "axes_deg": None}
+    dated = [l for l in lines if re.search(r"date|dt\b|recorded|acq", l, re.I)]
+    for cand in [*dated, *lines]:
+        d = parse_date(cand, today)
+        if d:
+            h["date"] = d
+            break
+    for m in re.finditer(r"(?<![\d:/\-])([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?\s*(am|pm)?\b", flat, re.I):
+        hh, mm = int(m.group(1)), int(m.group(2))
+        if m.group(4):
+            hh = hh % 12 + (12 if m.group(4).lower() == "pm" else 0)
+        h["time"] = f"{hh:02d}:{mm:02d}" + (f":{int(m.group(3)):02d}" if m.group(3) else "")
+        break
+    h["age_years"] = (_num(r"\bage\s*[:\-]?\s*(\d{1,3})", flat, 0, 120)
+                      or _num(r"(?<!\d)(\d{1,3})\s*(?:yrs?|years?|y)\b(?!\s*[a-z]{3})", flat, 0, 120))
+    sx = re.search(r"\b(?:sex|gender)\s*[:\-]?\s*(male|female|m|f)\b", flat, re.I) or \
+        re.search(r"\b(male|female)\b", flat, re.I) or re.search(r"(?<=\d)\s*(?:y|yrs?)?\s*/\s*(m|f)\b", flat, re.I)
+    if sx:
+        h["sex"] = "f" if sx.group(1).lower().startswith("f") else "m"
+    h["heart_rate_bpm"] = (_num(r"(?:vent\.?\s*rate|heart\s*rate|\bhr|\brate|\bv\.?\s*rate)\s*[:\-]?\s*(\d{2,3})", flat, 15, 350)
+                           or _num(r"(?<!\d)(\d{2,3})\s*(?:bpm|/min|b\.?p\.?m)", flat, 15, 350))
+    qq = re.search(r"\bqt\s*/\s*qtc[a-z]*\s*[:\-]?\s*(\d{3})\s*/\s*(\d{3})", flat, re.I)
+    if qq:
+        h["qt_ms"], h["qtc_ms"] = float(qq.group(1)), float(qq.group(2))
+    h["pr_ms"] = _num(r"\bpr(?:\s*int(?:erval)?)?\.?\s*[:\-]?\s*(\d{2,3})\s*(?:ms)?\b(?!\s*/)", flat, 40, 600)
+    h["qrs_ms"] = _num(r"\bqrs(?:d|\s*dur(?:ation)?)?\.?\s*[:\-]?\s*(\d{2,3})\s*(?:ms)?\b(?!\s*/)(?!\s*(?:deg|°))", flat, 30, 300)
+    if h["qt_ms"] is None:
+        h["qt_ms"] = _num(r"\bqt(?:\s*int(?:erval)?)?\s*[:\-]?\s*(\d{3})\b", flat, 150, 800)
+    if h["qtc_ms"] is None:
+        h["qtc_ms"] = _num(r"\bqtc[a-z]*\s*[:\-]?\s*(\d{3})\b", flat, 150, 800)
+    ax = (re.search(r"p\s*[-/]?\s*r\s*[-/]?\s*t\s*axes?\s*[:\-]?\s*(-?\d{1,3})\s*[ /]\s*(-?\d{1,3})\s*[ /]\s*(-?\d{1,3})", flat, re.I)
+          or re.search(r"\bp\s*/\s*qrs\s*/\s*t\s*(?:axes?)?\s*[:\-]?\s*(-?\d{1,3})\s*/\s*(-?\d{1,3})\s*/\s*(-?\d{1,3})", flat, re.I))
+    if ax:
+        p, qrs, t = (int(g) for g in ax.groups())
+        if all(-180 <= v <= 360 for v in (p, qrs, t)):
+            h["axes_deg"] = {"p": p, "qrs": qrs, "t": t}
+    elif (a := _num(r"\b(?:qrs\s*)?axis\s*[:\-]?\s*(-?\d{1,3})", flat, -180, 360)) is not None:
+        h["axes_deg"] = {"p": None, "qrs": int(a), "t": None}
+    return h
+
+
+# lines that are header, labels or settings, never statements (and never returned: names and IDs stay out)
+_NOT_STATEMENT = re.compile(
+    r"\b(name|id|uhid|mrn|ip\s*no|op\s*no|reg|dob|birth|age|sex|gender|height|weight|ht|wt|bp|room|loc|ward|dept|"
+    r"bed|hospital|clinic|centre|center|referred|ref\.?\s*by|confirmed|reviewed|technician|operator|tech|physician|"
+    r"doctor|dr|date|time|page|speed|gain|filter|hz|mm/s|mm/mv|vent\.?\s*rate|pr\s*int|qrs\s*dur|qt/qtc|axes|"
+    r"rate|bpm|ms|model|version|device|serial|order|acct|account|location|patient|race|med|medications?|"
+    r"indication|history|comments?)\b", re.I)
+_SETTINGS = re.compile(r"\d\s*(mm\s*/\s*s|mm\s*/\s*mv|hz|ms|bpm|sec)\b|~|\bmm/(s|mv)\b", re.I)
+_LEADS = {"i", "ii", "iii", "avr", "avl", "avf", "v1", "v2", "v3", "v4", "v5", "v6"}
+
+
+def statement_lines(lines: list[dict]) -> list[str]:
+    out = []
+    for ln in lines:
+        t = ln["text"].strip()
+        words = re.findall(r"[A-Za-z0-9]+", t)
+        if not words or all(w.lower() in _LEADS for w in words):
+            continue
+        if (_NOT_STATEMENT.search(t) or _SETTINGS.search(t)) and not match(t)["matched"]:
+            continue
+        if looks_like_statement(t) or match(t)["matched"]:
+            out.append(t)
+    return out
+
+
+def measured_vs_printed(header: dict, measurements: dict | None) -> list[dict]:
+    """Per interval present on the printout: printed value, ours, difference, the tolerance and whether it is
+    exceeded. Ours: our learned measurements on the digitised signal (QTc: Bazett)."""
+    m = measurements or {}
+    printed = {"heart_rate_bpm": header.get("heart_rate_bpm"), "pr_ms": header.get("pr_ms"),
+               "qrs_ms": header.get("qrs_ms"), "qt_ms": header.get("qt_ms"), "qtc_ms": header.get("qtc_ms"),
+               "qrs_axis_deg": (header.get("axes_deg") or {}).get("qrs")}
+    rows = []
+    for k, pv in printed.items():
+        if pv is None:
+            continue
+        ov = m.get(OURS[k]) if m.get("ok", True) else None
+        ov = float(ov) if isinstance(ov, (int, float)) and np.isfinite(ov) else None
+        said, tol = TOLERANCE[k]
+        diff = None if ov is None else ov - float(pv)
+        if diff is not None and k == "qrs_axis_deg":
+            diff = (diff + 180) % 360 - 180
+        rows.append({"field": k, "printed": float(pv), "ours": None if ov is None else round(ov, 1),
+                     "difference": None if diff is None else round(diff, 1), "tolerance": said,
+                     "flag": bool(diff is not None and abs(diff) > tol(float(pv))),
+                     "note": None if ov is not None else "we could not measure this from the photo"})
+    return rows
+
+
+def read_printout(rgb: np.ndarray | None, pdf_text: str | None = None, today: dt.date | None = None) -> dict:
+    """The `printout` block without measured_vs_printed (the API adds it once the reading exists)."""
+    if pdf_text and len(re.findall(r"[A-Za-z]{3,}", pdf_text)) >= 3:
+        lines = [{"text": l.strip(), "box": None, "score": None} for l in pdf_text.splitlines() if l.strip()]
+        source = "pdf text"
+    else:
+        if rgb is None or engine() is None:
+            return {"available": False, "reason": "Text reading is not available on this server.",
+                    "statements": [], "header": None}
+        lines = read_lines(rgb)
+        source = "ocr"
+    texts = [l["text"] for l in lines]
+    header = parse_header(texts, today)
+    statements = [match(t) for t in statement_lines(lines)]
+    return {"available": True, "text_source": source, "engine": None if source != "ocr" else
+            "RapidOCR 1.4.4 (PP-OCRv4, ONNX Runtime)", "lines_read": len(lines), "header": header,
+            "statements": statements,
+            "unmatched": sum(1 for s in statements if s["matched"] is None),
+            "note": ("Each printed statement is the machine's opinion, shown with plain words where we have them. "
+                     "Lines we do not recognise are shown as printed. Handwriting is not read.")}
+

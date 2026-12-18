@@ -1,0 +1,224 @@
+"""Photo reading, product side (no torch): reading uploads, geometry back to the photo, lead regions and image
+quality, refusals, and the signal handed to the model (NaN where a lead is not printed)."""
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from cardiosense_ml.io.ecg import LEADS
+from cardiosense_ml.io.readers import read_ecg
+from cardiosense_ml.vision import photo
+from cardiosense_ml.vision.render import render_printout
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "ml" / "samples"
+RECORDED = ROOT / "api" / "tests" / "data" / "photo_recorded_1avb.npz"
+
+
+def _demo(name="ptbxl00057_norm"):
+    h = SAMPLES / f"{name}.hea"
+    return read_ecg({h.name: h.read_bytes(), h.with_suffix(".dat").name: h.with_suffix(".dat").read_bytes()})
+
+
+def _png(im, fmt="PNG", **kw) -> bytes:
+    b = io.BytesIO()
+    im.save(b, fmt, **kw)
+    return b.getvalue()
+
+
+@pytest.fixture(scope="module")
+def printout():
+    e = _demo()
+    return e, render_printout(e.signal, e.fs)
+
+
+def test_sniff():
+    assert photo.sniff(b"\x89PNG\r\n\x1a\n....") == "png"
+    assert photo.sniff(b"\xff\xd8\xff\xe0....") == "jpeg"
+    assert photo.sniff(b"RIFF\x00\x00\x00\x00WEBPVP8 ") == "webp"
+    assert photo.sniff(b"\x00\x00\x00\x18ftypheic\x00\x00") == "heic"
+    assert photo.sniff(b"%PDF-1.7\n") == "pdf"
+    assert photo.sniff(b"hello") is None and photo.sniff(b"") is None
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "WEBP"])
+def test_load_page_formats(printout, fmt):
+    _, im = printout
+    p = photo.load_page(_png(im, fmt))
+    assert (p.width, p.height) == im.size and p.rgb.shape == (im.size[1], im.size[0], 3) and p.rgb.dtype == np.uint8
+
+
+def test_load_page_pdf(printout):
+    pytest.importorskip("pypdfium2")
+    _, im = printout
+    pdf = io.BytesIO()
+    im.save(pdf, "PDF", resolution=200)
+    two = io.BytesIO()
+    im.save(two, "PDF", resolution=200, save_all=True, append_images=[im])
+    p = photo.load_page(pdf.getvalue())
+    assert p.kind == "pdf" and p.rgb.shape[2] == 3 and min(p.rgb.shape[:2]) > 1000
+    assert "page 1 was read" in " ".join(photo.load_page(two.getvalue()).notes)
+
+
+def test_load_page_exif_rotation(printout):
+    _, im = printout
+    small = im.resize((im.width // 2, im.height // 2))
+    exif = small.getexif()
+    exif[0x0112] = 6  # camera held sideways: viewers turn it 90 degrees
+    p = photo.load_page(_png(small.rotate(90, expand=True), "JPEG", exif=exif))
+    assert (p.width, p.height) == small.size  # turned upright before anything else
+
+
+def test_load_page_refusals(printout):
+    _, im = printout
+    with pytest.raises(photo.PhotoError) as e:
+        photo.load_page(b"just some text, not an image")
+    assert e.value.code == "unsupported" and e.value.status == 415
+    with pytest.raises(photo.PhotoError) as e:
+        photo.load_page(_png(im.resize((200, 140))))
+    assert e.value.code == "unreadable"
+    with pytest.raises(photo.PhotoError) as e:
+        photo.load_page(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+    assert e.value.code == "not_image"
+
+
+def test_large_image_is_scaled_but_coordinates_stay_in_upload_pixels(printout):
+    _, im = printout
+    big = im.resize((5000, 3535))
+    p = photo.load_page(_png(big))
+    assert (p.width, p.height) == (5000, 3535) and max(p.rgb.shape[:2]) == photo.MAX_SIDE
+
+
+def test_homography_and_geometry():
+    src = np.array([[100, 50], [900, 80], [950, 700], [60, 680]], float)
+    dst = np.array([[0, 0], [1000, 0], [1000, 700], [0, 700]], float)
+    H = photo._homography(src, dst)
+    p = H @ np.c_[src, np.ones(4)].T
+    assert np.allclose((p[:2] / p[2]).T, dst, atol=1e-6)
+    out = {"crop_y": 10, "rotated": False, "pre_rotation_hw": [700, 1000], "resampled_hw": [700, 1000],
+           "source_points": src, "dest_points": dst}
+    g = photo.Geometry(out, 2000, 1400)  # the upload was twice the size the tool worked at
+    x, y = g(np.array([0.0, 1000.0]), np.array([-10.0, 690.0]))  # aligned corners (crop_y added back)
+    assert np.allclose(np.c_[x, y], [[200, 100], [1900, 1400]], atol=1e-6)
+
+
+def test_geometry_rotation():
+    # a portrait page turned 90 degrees clockwise by torch.rot90(k=3): turned (x, y) came from (y, H0 - 1 - x)
+    H0, W0 = 800, 600
+    corners = np.array([[0, 0], [W0, 0], [W0, H0], [0, H0]], float)
+    out = {"crop_y": 0, "rotated": True, "pre_rotation_hw": [H0, W0], "resampled_hw": [H0, W0],
+           "source_points": corners, "dest_points": corners}
+    g = photo.Geometry(out, W0, H0)
+    x, y = g(np.array([0.0]), np.array([0.0]))
+    assert (x[0], y[0]) == pytest.approx((0.0, H0 - 1))
+
+
+def test_synthetic_output_regions_quality_and_overlay(printout):
+    e, im = printout
+    out = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+    reg = photo.lead_regions(out)
+    assert set(reg) == set(LEADS)
+    assert any(g["win0"] == 0 and g["win1"] == 4000 for g in reg["II"])  # the rhythm strip: the whole row
+    assert all(g["win1"] - g["win0"] == 1000 for g in reg["V3"])  # a 3x4 cell: a quarter of the width
+    page = photo.load_page(_png(im))
+    r = photo.read_page(page, out)
+    q = r.image["quality"]["leads"]
+    assert all(v["level"] == "good" and v["recovered"] == 1.0 for v in q.values())
+    # the V1 box sits where the renderer drew V1: third column (x from 20 + 125 to 20 + 187.5 mm), first row (70 mm)
+    box = np.array(r.image["leads"]["V1"]["boxes"][0])
+    assert box[:, 0].min() == pytest.approx(145 * 8, abs=8) and box[:, 0].max() == pytest.approx(207.5 * 8, abs=8)
+    assert box[:, 1].min() < 70 * 8 < box[:, 1].max()
+    trace = np.array(r.image["leads"]["V1"]["traces"][0])
+    assert len(trace) <= photo.POLYLINE_POINTS and abs(np.median(trace[:, 1]) - 70 * 8) < 3 * 8
+
+
+def test_signal_has_nan_where_not_printed(printout):
+    e, im = printout
+    out = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+    r = photo.read_page(photo.load_page(_png(im)), out)
+    sig = r.signal
+    assert sig.shape == (5000, 12) and r.fs == 500
+    fin = np.isfinite(sig).mean(axis=0)
+    assert fin[LEADS.index("II")] == pytest.approx(1.0) and np.allclose(np.delete(fin, 1), 0.25, atol=0.01)
+    assert np.isnan(sig).mean() > 0.6  # far beyond the 20% the file-upload check allows: never sent through it
+    v1 = LEADS.index("V1")
+    win = slice(2600, 3700)  # inside V1's printed quarter
+    assert np.corrcoef(sig[win, v1], e.signal[win, v1])[0, 1] > 0.98
+
+
+def test_refusals_from_digitiser_output(printout):
+    e, im = printout
+    page = photo.load_page(_png(im))
+    base = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+    empty = {**base, "rows_px": np.full((0, 100), np.nan), "n_detected": 0}
+    with pytest.raises(photo.PhotoError) as x:
+        photo.read_page(page, empty)
+    assert x.value.code == "not_ecg"
+    lost = {**base, "n_detected": 1, "layout_cost": float("inf")}
+    with pytest.raises(photo.PhotoError) as x:
+        photo.read_page(page, lost)
+    assert x.value.code == "layout_unknown" and x.value.extra["layouts"] == ["3x4", "6x2", "12x1"]
+    r = photo.read_page(page, lost, layout_hint="3x4")  # the person picked the layout: read it
+    assert r.image["layout_detail"]["picked_by_person"] == "3x4" and "as you chose" in " ".join(r.notes)
+    blank = {**base, "canonical_uv": np.full_like(base["canonical_uv"], np.nan)}
+    with pytest.raises(photo.PhotoError) as x:
+        photo.read_page(page, blank)
+    assert x.value.code == "unreadable"
+
+
+def test_overlay_failure_degrades(printout, monkeypatch):
+    e, im = printout
+    out = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+
+    def boom(*a, **k):
+        raise RuntimeError("geometry broke")
+
+    monkeypatch.setattr(photo, "overlay_and_quality", boom)
+    r = photo.read_page(photo.load_page(_png(im)), out)
+    assert np.isfinite(r.signal).any() and "overlay could not be drawn" in " ".join(r.notes)
+    assert all(v["boxes"] == [] for v in r.image["leads"].values())
+
+
+def test_page_seconds():
+    assert photo.page_seconds({"first": 0, "last": 1999, "px_per_mm": 8.0}) == (10.0, pytest.approx(10.0))
+    s, m = photo.page_seconds({"first": 0, "last": 999, "px_per_mm": 8.0})  # 125 mm: a 5 s strip
+    assert s == pytest.approx(5.0) and m == pytest.approx(5.0)
+
+
+def test_layout_family():
+    assert photo.layout_family("3x4+1R") == "3x4" and photo.layout_family("3x4+3R_V1_II_V5") == "3x4"
+    assert photo.layout_family("standard_6x2_with_r1") == "6x2" and photo.layout_family("cabrera_12x1") == "12x1"
+    assert photo.layout_family("precordial_6x1") == "6x1" and photo.layout_family("standard_3x1") == "unknown"
+
+
+@pytest.mark.skipif(not RECORDED.exists(), reason="recorded digitiser output not present")
+def test_recorded_real_digitiser_output():
+    """The real tool's output (Open-ECG-Digitizer 345f44e, resample 1000) for our rendered 1AVB printout."""
+    e = _demo("ptbxl00218_1avb")
+    im = render_printout(e.signal, e.fs, header=["Age: 61 Yrs   Sex: Male", "Date: 05-03-24  09:15"],
+                         statements=["Sinus rhythm with 1st degree A-V block", "Borderline ECG"])
+    out = photo.load_output(RECORDED)
+    assert out["layout_name"] == "3x4+1R" and int(out["x_offset"]) > 0
+    r = photo.read_page(photo.load_page(_png(im)), out)
+    assert r.image["layout"] == "3x4" and r.image["scale"]["seconds"] == 10.0
+    ii = LEADS.index("II")
+    a, b = r.signal[:, ii], e.signal[:, ii]
+    ok = np.isfinite(a)
+    assert ok.mean() > 0.95
+    lags = range(-40, 41, 2)  # the tool's trace starts at the calibration pulse: allow a small shift, as the
+    best = max(np.corrcoef(np.roll(a, k)[np.isfinite(np.roll(a, k))], b[np.isfinite(np.roll(a, k))])[0, 1]
+               for k in lags)  # Challenge SNR does
+    # recorded at resample 1000 (all a 16 GB PC can hold): the 1 mm grid is at the edge of what the tool can
+    # resolve there (it measured 3.66 px/mm where the truth is 3.37), so amplitude and time are a few percent off and
+    # the match is loose; the Space runs at 3000 (the benchmark's setting). This pins the recorded behaviour.
+    assert best > 0.45
+    assert out["px_per_mm"] == pytest.approx(3.66, abs=0.05)
+    # the overlay lands on the rendered lead: V2's traced line sits on its row (105 mm, at 8 px/mm)
+    tr = np.array(r.image["leads"]["V2"]["traces"][0])
+    assert abs(np.median(tr[:, 1]) - 105 * 8) < 5 * 8
+    assert 145 * 8 - 40 < tr[:, 0].min() and tr[:, 0].max() < 207.5 * 8 + 40
+    assert json.dumps(r.image)  # JSON-safe
