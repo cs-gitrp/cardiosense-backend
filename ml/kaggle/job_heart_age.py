@@ -48,6 +48,16 @@ External checks (reported honestly whether they pass or fail; not used for any c
 Product rule: the API shows the range (rounded outwards, floored at 16) as the main thing; the bundle is shipped only
   if the CODE-15% acceptance passes. If it fails, the result is still reported (FINDINGS) and heart age stays off.
 
+AMENDMENT (18 Dec 2026, after a 0.12-hour smoke run that checked the pipeline end to end; its model was not
+  used for anything, but note that it did read the test part once, with a barely trained model):
+  - Only 38% of CODE-15% recordings are 10 s long (the rest are 7 s), so about 105k training ECGs, not 276k. The
+    step plan now counts the 10-s recordings (found from where the zero padding ends, before training) so that the
+    cosine schedule ends where training ends, and the cap becomes 10 epochs of those ECGs (3 epochs of 105k would be
+    46 minutes of a 7-hour budget). Nothing else changes: same model, loss, checkpoint rule, conformal method,
+    acceptance targets.
+  - The Ningbo folder is not in the attached Shaoxing/Ningbo mirror; Chapman-Shaoxing (China) from the same mirror
+    is used as the second secondary external set (Ningbo too, if found).
+
 Outputs (/kaggle/working/heart_age): heart_age.onnx (+ parity against PyTorch), results.json, predictions_*.npz.
 """
 # %% Setup
@@ -77,7 +87,7 @@ from cardiosense_ml import heart_age as H  # noqa: E402
 from cardiosense_ml.runner import fetch_ecgfounder  # noqa: E402
 
 TRAIN_HOURS = float(os.environ.get("HA_TRAIN_HOURS", "7.0"))
-MAX_EPOCHS, BATCH, LR, WD, WARMUP, N_VAL, N_EVALS = 3, 64, 3e-4, 1e-4, 500, 5000, 8
+MAX_EPOCHS, BATCH, LR, WD, WARMUP, N_VAL, N_EVALS = 10, 64, 3e-4, 1e-4, 500, 5000, 8
 print("code build:", open(os.path.join(CODE, "cardiosense_ml", "BUILD")).read().strip(),
       "| CPUs", os.cpu_count(), "| GPUs", torch.cuda.device_count(), [torch.cuda.get_device_name(i)
                                                                      for i in range(torch.cuda.device_count())])
@@ -128,6 +138,19 @@ print(json.dumps({k: v for k, v in integrity.items() if not isinstance(v, dict)}
 ex = ex[ex.age >= H.MIN_AGE].copy()
 ex["split"] = [H.split_of(p) for p in ex.patient_id]
 ex["row"] = [FILES[t]["row"][int(e)] for t, e in zip(ex.trace_file, ex.exam_id)]
+# 10-s recordings fill the 4096 rows from row 48, 7-s ones from about row 648: samples 60-67 tell them apart (the
+# exact check, code15_signal, still runs on every ECG read)
+ten = {}
+for t, info in FILES.items():
+    with h5py.File(info["path"], "r") as f:
+        head = np.abs(f["tracings"][:, 60:68, :]).sum(axis=(1, 2)) > 0
+    ten[t] = head
+ex["ten_s"] = [bool(ten[t][r]) for t, r in zip(ex.trace_file, ex.row)]
+print("10-s share by split:", ex.groupby("split").ten_s.mean().round(4).to_dict(), f"| {time.time() - T0:.0f} s")
+ALL_EXAMS = {k: int(v) for k, v in ex.groupby("split").size().items()}
+ALL_PATIENTS = {k: int(v) for k, v in ex.groupby("split").patient_id.nunique().items()}
+TEN_SHARE = float(ex.ten_s.mean())
+ex = ex[ex.ten_s]
 ex["is_male"] = ex.is_male.astype(bool)
 print(ex.groupby("split").agg(exams=("exam_id", "size"), patients=("patient_id", "nunique"),
                               age=("age", "mean"), male=("is_male", "mean")))
@@ -326,8 +349,11 @@ acc = H.acceptance(test)
 abs_cov = float((np.abs(t["age"] - t["q"][:, 1]) <= abs_qhat).mean())
 results = {
     "created": time.strftime("%Y-%m-%d"), "integrity": integrity,
-    "data": {"listed": {s: int((ex.split == s).sum()) for s in ("train", "val", "calib", "test")},
-             "ten_second_share_calib_test": (len(c["id"]) + len(t["id"])) / (c["n_listed"] + t["n_listed"]),
+    "data": {"all_exams_age16": ALL_EXAMS, "all_patients_age16": ALL_PATIENTS, "ten_second_share": TEN_SHARE,
+             "ten_second": {s: int((ex.split == s).sum()) for s in ("train", "val", "calib", "test")},
+             "ten_second_patients": {s: int(ex[ex.split == s].patient_id.nunique())
+                                     for s in ("train", "val", "calib", "test")},
+             "exact_check_kept_calib_test": (len(c["id"]) + len(t["id"])) / (c["n_listed"] + t["n_listed"]),
              "calib_n": int(len(c["id"])), "test_n": int(len(t["id"]))},
     "training": {"steps": step, "ecgs_seen": seen, "best": best, "history": history, "batch": BATCH, "lr": LR,
                  "train_hours_budget": TRAIN_HOURS, "planned_steps": plan["total"]},
@@ -343,7 +369,7 @@ print(json.dumps({"acceptance": acc, "mae": test["overall"]["mae"], "width": tes
                   "lima_mae": results["reference_nn_predicted_age_mae_test"]}, indent=1))
 (OUT / "results.json").write_text(json.dumps(results, indent=1, default=float))
 
-# %% External: PTB-XL fold 10 (Germany), then Georgia and Ningbo (secondary), through the served input path
+# %% External: PTB-XL fold 10 (Germany), then Georgia, Shaoxing and Ningbo (secondary), through the served input path
 from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 
 from cardiosense_ml.data.challenge import parse_comments  # noqa: E402
@@ -390,7 +416,7 @@ if db is not None:
                                             f10.age.to_numpy(), (f10.sex == 0).to_numpy())
     np.savez_compressed(OUT / "predictions_ptbxl_fold10.npz", q=q, age=a, male=m)
 rng = np.random.default_rng(0)
-for name, pat in (("georgia", "Georgia"), ("ningbo", "WFDB_Ningbo")):
+for name, pat in (("georgia", "Georgia"), ("shaoxing", "WFDB_ShaoxingUniv"), ("ningbo", "WFDB_Ningbo")):
     root = one(pat)
     if root is None:
         continue
