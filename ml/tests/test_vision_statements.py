@@ -104,3 +104,17 @@ def test_normalise_and_statement_shape():
     assert normalise("1st degree A-V block") == "first degree av block"
     assert normalise("Non-specific ST T changes") == "nonspecific st-t changes"
     assert looks_like_statement("Sinus rhythm") and not looks_like_statement("12345 678")
+
+
+def test_a_line_whose_spaces_ocr_dropped_still_splits_into_known_statements():
+    from cardiosense_ml.vision.statements import match
+
+    r = match("Sinusrhythmwith1stdegreeA-Vblock")
+    assert r["matched"] is not None and len(r["parts"]) == 2
+    assert all(p["matched"] for p in r["parts"])
+
+
+def test_squashed_splitting_never_matches_a_word_that_only_contains_with():
+    from cardiosense_ml.vision.statements import match
+
+    assert match("Withoutanychangeswhatsoever")["matched"] is None

@@ -55,8 +55,9 @@ def _strip_qualifier(t: str) -> tuple[str, str | None]:
 
 
 def _squash(t: str) -> str:
-    """Without spaces: OCR often drops the spaces of printed text ("PossibleLeft atrial enlargement")."""
-    return re.sub(r"[\s,]+", "", t)
+    """Without spaces or hyphens: OCR often drops the spaces of printed text ("PossibleLeft atrial enlargement"), and
+    "A-V" / "AV" then differ only by the hyphen."""
+    return re.sub(r"[\s,\-]+", "", t)
 
 
 @lru_cache(maxsize=1)
@@ -138,6 +139,21 @@ def match(text: str) -> dict:
                           "match_score": round(ps, 3), "overrule": None, "urgent": False})
         if any(p["matched"] for p in parts):
             first = next(p for p in parts if p["matched"])
+            return {"text": text, "matched": first["matched"], "ptbxl": first["ptbxl"], "plain": first["plain"],
+                    "machine_unsure": first["machine_unsure"], "match_score": first["match_score"],
+                    "overrule": first["overrule"], "urgent": any(p["urgent"] for p in parts), "parts": parts}
+    # OCR that drops every space ("Sinusrhythmwith1stdegreeA-Vblock") hides the split words: split the squashed text
+    # at "with" or ";" and accept it only when EVERY piece is a known statement, so a word merely containing "with"
+    # can never produce a match
+    sq = _squash(n)
+    for sep in ("with", ";"):
+        pieces = [p for p in sq.split(sep) if p]
+        if len(pieces) < 2:
+            continue
+        found = [(_match_one(p), p) for p in pieces]
+        if all(m[0] is not None for m, _ in found):
+            parts = [_render(m[0], m[1], m[2], p) for m, p in found]
+            first = parts[0]
             return {"text": text, "matched": first["matched"], "ptbxl": first["ptbxl"], "plain": first["plain"],
                     "machine_unsure": first["machine_unsure"], "match_score": first["match_score"],
                     "overrule": first["overrule"], "urgent": any(p["urgent"] for p in parts), "parts": parts}
