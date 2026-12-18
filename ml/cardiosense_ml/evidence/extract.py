@@ -43,9 +43,9 @@ _W: dict = {}
 
 
 # ------------------------------------------------------------------------------------------------ the embedding model
-def embedding_model(src: str | Path, dst: str | Path) -> str:
-    """Copy of the served ECGFounder ONNX with the input of its final dense layer as an extra output. Returns the
-    name of that output. Weights and every other node are unchanged."""
+def embedding_graph(src: str | Path):
+    """(model, output name): the served ECGFounder ONNX with the input of its final dense layer as an extra output.
+    Weights and every other node are unchanged."""
     import onnx
 
     m = onnx.load(str(src))
@@ -55,6 +55,15 @@ def embedding_model(src: str | Path, dst: str | Path) -> str:
     name = dense[0].input[0]
     if name not in [o.name for o in m.graph.output]:
         m.graph.output.append(onnx.helper.make_tensor_value_info(name, onnx.TensorProto.FLOAT, None))
+    return m, name
+
+
+def embedding_model(src: str | Path, dst: str | Path) -> str:
+    """Copy of the served ECGFounder ONNX with the embedding as an extra output (embedding_graph), saved to dst.
+    Returns the name of that output."""
+    import onnx
+
+    m, name = embedding_graph(src)
     onnx.save(m, str(dst))
     return name
 

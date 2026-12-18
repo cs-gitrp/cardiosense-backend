@@ -11,11 +11,12 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def ort_session(path: str | Path, threads: int = 2):
-    """threads: intra-op threads; 0 leaves ONNX Runtime's default."""
+def ort_session(path: str | Path | bytes, threads: int = 2):
+    """path: a model file, or a serialised model (bytes). threads: intra-op threads; 0 leaves ONNX Runtime's
+    default."""
     import onnxruntime as ort
 
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = threads
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
-    return ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(path if isinstance(path, bytes) else str(path), opts, providers=["CPUExecutionProvider"])

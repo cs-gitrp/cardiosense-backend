@@ -22,7 +22,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/samples`, `GET /v1/samples/{name}` | demo ECGs (PTB-XL fold 10, CC BY 4.0), inspected |
 | `GET /v1/samples/{name}/analyze` | a demo ECG, inspected and read by the model, with the textbook criteria |
 | `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
-| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings` and `criteria` (below) |
+| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria` and `map` (below) |
 | `POST /v1/ecg/perturb` | break it yourself: JSON `{"sample": "<demo name>", "seed": 0, "damage": {...}}` with any of `white_noise_mV` (0-1), `mains_50hz_mV` (0-1), `emg_burst_mV` (0-1), `wander_mV` (0-4), `leads_off` (flat), `leads_missing` (not recorded), `swap` (`LA-RA`, `RA-LL`, `LA-LL`); the damage functions are the ones the quality gate and swap check were validated with. Returns the analysis plus `perturbation` (the validated request) |
 | `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
 | `GET /v1/clinical/form`, `POST /v1/clinical/predict`, `GET /v1/clinical/model` | Clinical Risk Lab (UCI, four hospitals, 1980s angiography referrals) |
@@ -181,6 +181,29 @@ quantise with `projection.npz`, then in the browser: exact Euclidean search on d
 distance-weighted mean (w = 1 / (d + 1e-6)) of the 15 nearest fold 1-9 points; familiarity = mean distance to the 15
 nearest fold 1-8 points, as a percentile through `meta.familiarity.quantiles` ("doesn't look like the ones we learned
 from" above the 99th). Built by `python -m cardiosense_ml.evidence.build` (rules in `evidence/mapping.py`).
+
+### Where a new ECG lands (`map` in every analysis)
+
+Every analysis of a full 12-lead ECG read by the combined bundle (or its wander twin) carries `map`, computed on the
+server by `cardiosense_ml/evidence/place.py` with exactly the rules above (the combined bundle's ECGFounder, whichever
+bundle reads the ECG; the committed `projection.npz`; every asset checked against `meta.json`'s SHA-256 on load):
+
+```
+"map": {"version": 1, "k": 15, "glow": 5,
+        "position": [x, y, z],                       # in map units, [-1, 1]; the five nearest "glow"
+        "neighbours": [{"ecg_id": 1234, "fold": 3, "distance": 9.81, "dominant": "AFIB", "superclass": "CD",
+                        "labels": ["AFIB", "..."]}, ...15, nearest first, folds 1-9 only],
+        "familiarity": {"score": 11.2, "percentile": 57.1, "unfamiliar": false, "unfamiliar_above_percentile": 99}}
+```
+
+`null` for anything else (light or partial readings, refused readings, a server without the map) and if the placement
+fails: it never fails or changes the reading. It runs alongside the model's reading in its own thread (one extra
+ECGFounder pass, about 0.13 s on CPU, plus 0.04 s of search); on the PC the median analysis of the 11 demos went from
+0.369 s to 0.382 s. The embedding model is a second ONNX Runtime session of ECGFounder (about 130 MB of memory).
+Checked against the evidence job: the demo ECGs (fold 10) give the job's int8 vectors and positions exactly, and 100
+random fold-10 records are placed where the job placed them (`ml/tests/test_evidence_place.py`). Familiarity is weak
+(AUC 0.64 for external hospitals, 0.50 for baseline wander: `ml/FINDINGS.md`, 17 Dec 2026): show it as a rare extra
+signal, never as the reason for "can't tell".
 
 ## Watch ECGs: `POST /v1/ecg/watch`
 

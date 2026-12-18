@@ -1,7 +1,9 @@
 """The production bundles (git LFS, large): load, route and read real demo ECGs. Skips when not checked out."""
 from __future__ import annotations
 
+import json
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -88,8 +90,27 @@ def _served(reg) -> dict:
         out[k] = {"model": r["model"]["name"], "status": r["status"], "routed": r.get("routing") is not None,
                   "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
                   "call": {s["code"]: s["call"] for s in r.get("statements", [])},
-                  "criteria": _criteria(ecg, r)}
+                  "criteria": _criteria(ecg, r), "map": _map(ecg, r)}
     return out
+
+
+@lru_cache(maxsize=1)
+def _placer():
+    from api.main import map_placer_for
+
+    return map_placer_for(REG / "ptbxl71-combined-v1")
+
+
+def _map(ecg, diagnosis) -> dict | None:
+    """Where the ECG lands on the model's map, by the API's rule (api.main.reading_map): full 12-lead readings of the
+    combined bundle or its wander twin only."""
+    from api.main import MAP_BUNDLE
+
+    if diagnosis["status"] == "refused" or not diagnosis["model"]["name"].startswith(MAP_BUNDLE):
+        return None
+    m = _placer()(ecg)
+    return {"neighbours": [n["ecg_id"] for n in m["neighbours"]], "percentile": m["familiarity"]["percentile"],
+            "position": m["position"]}
 
 
 def _criteria(ecg, diagnosis) -> dict:
@@ -119,21 +140,45 @@ def test_served_outputs_match_the_golden_readings(reg):
         for code, p in want[k]["p"].items():
             assert got[k]["p"][code] == pytest.approx(p, abs=1e-5), (k, code)
         assert got[k]["criteria"] == want[k]["criteria"], k
+        assert (got[k]["map"] is None) == (want[k]["map"] is None), k
+        if want[k]["map"]:
+            assert got[k]["map"]["neighbours"] == want[k]["map"]["neighbours"], k
+            assert got[k]["map"]["percentile"] == pytest.approx(want[k]["map"]["percentile"], abs=0.05), k
+            assert got[k]["map"]["position"] == pytest.approx(want[k]["map"]["position"], abs=1e-3), k
 
 
 # SHA-256 of the golden file as it was before the criteria were added (commit 76bece5), every case without "criteria"
 GOLDEN_BEFORE_CRITERIA = "b54c5ee3db4b06d333a46daa1ce4d65f80031d0e91183cf6698301b8e0f4b0b5"
 
 
-def test_golden_file_only_gained_the_criteria():
-    """The golden file was updated only by adding "criteria": every field it had before is byte-for-byte the same."""
+# ... and before the map was added (commit bb38931), every case without "map"
+GOLDEN_BEFORE_MAP = "c31751d4df768b528d4e50eb5c8d45c638aeb0d443b63cbeb1f1ff1576b1608d"
+
+
+def test_golden_file_only_gained_the_criteria_then_the_map():
+    """The golden file was updated only by adding "criteria", then "map": every field it had before is the same."""
     import hashlib
     import json
 
     want = json.loads(GOLDEN.read_text())
-    before = {k: {f: v for f, v in case.items() if f != "criteria"} for k, case in want.items()}
-    assert hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest() == GOLDEN_BEFORE_CRITERIA
-    assert all(set(case) == {"call", "model", "p", "routed", "status", "criteria"} for case in want.values())
+
+    def sha(drop):
+        before = {k: {f: v for f, v in case.items() if f not in drop} for k, case in want.items()}
+        return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
+
+    assert sha({"criteria", "map"}) == GOLDEN_BEFORE_CRITERIA
+    assert sha({"map"}) == GOLDEN_BEFORE_MAP
+    assert all(set(case) == {"call", "model", "p", "routed", "status", "criteria", "map"} for case in want.values())
+
+
+def test_demo_map_cases():
+    """Every demo (full 12-lead, combined bundle) has a map; the 6-s and limb-lead readings have none."""
+    import json
+
+    want = json.loads(GOLDEN.read_text())
+    assert want["light:ptbxl00057_norm"]["map"] is None and want["partial:ptbxl00057_norm"]["map"] is None
+    demos = [k for k in want if ":" not in k]
+    assert demos and all(len(want[k]["map"]["neighbours"]) == 15 for k in demos)
 
 
 def test_demo_criteria_textbook_cases():
@@ -145,6 +190,51 @@ def test_demo_criteria_textbook_cases():
     assert want["ptbxl00598_clbbb"]["criteria"]["rules"]["complete_lbbb"] == "met"
     assert want["ptbxl00172_crbbb"]["criteria"]["agreement"]["CRBBB"] == "agree"
 
+
+
+@pytest.fixture()
+def served_api(reg, monkeypatch):
+    """api.main serving the production registry (the API tests otherwise use the small pilot bundle)."""
+    import api.main as m
+
+    monkeypatch.setattr(m, "diagnoser", lambda: reg)
+    m.map_placer.cache_clear()
+    yield m
+    m.map_placer.cache_clear()
+
+
+def test_the_reading_gains_the_map_and_nothing_else(served_api, monkeypatch):
+    m = served_api
+    ecg = _demo("ptbxl08215_afib")
+    with_map = m.analyze(ecg)
+    mp = with_map["map"]
+    assert mp["k"] == 15 and len(mp["neighbours"]) == 15 and len(mp["position"]) == 3
+    want = json.loads(GOLDEN.read_text())["ptbxl08215_afib"]["map"]["neighbours"]
+    assert [n["ecg_id"] for n in mp["neighbours"]] == want
+    monkeypatch.setattr(m, "reading_map", lambda *a: None)
+    without = m.analyze(ecg)
+    assert {k: v for k, v in with_map.items() if k != "map"} == {k: v for k, v in without.items() if k != "map"}
+
+
+def test_the_map_never_fails_the_reading(served_api, monkeypatch):
+    from cardiosense_ml.evidence.place import MapPlacer
+
+    def boom(*a, **k):
+        raise RuntimeError("x")
+
+    ecg = _demo("ptbxl00057_norm")
+    good = served_api.analyze(ecg)
+    monkeypatch.setattr(MapPlacer, "__call__", boom)
+    r = served_api.analyze(ecg)
+    assert r["map"] is None and r["diagnosis"] == good["diagnosis"] and r["criteria"] == good["criteria"]
+    monkeypatch.setattr(served_api, "EVIDENCE_DIR", Path("does-not-exist"))
+    served_api.map_placer.cache_clear()
+    assert served_api.analyze(ecg)["map"] is None
+
+
+def test_no_map_for_readings_of_other_bundles(served_api):
+    e = _demo("ptbxl00057_norm")
+    assert served_api.analyze(replace(e, signal=e.signal[:3000]))["map"] is None  # 6 s: the light model
 
 
 def test_perturbed_demos_route_like_the_evaluations_said(reg):
@@ -180,3 +270,11 @@ if __name__ == "__main__":
         GOLDEN.write_text(json.dumps({k: {**old[k], "criteria": new[k]["criteria"]} for k in old}, indent=1,
                                      sort_keys=True) + "\n")
         print("updated criteria in", GOLDEN)
+    elif sys.argv[1:] == ["--map"]:  # add only "map", keeping every other field exactly as it is
+        from cardiosense_ml.diagnose import Registry
+
+        old, new = json.loads(GOLDEN.read_text()), _served(Registry([REG / n for n in NAMES]))
+        assert old.keys() == new.keys()
+        GOLDEN.write_text(json.dumps({k: {**old[k], "map": new[k]["map"]} for k in old}, indent=1,
+                                     sort_keys=True) + "\n")
+        print("updated map in", GOLDEN)

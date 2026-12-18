@@ -16,6 +16,7 @@ Endpoints so far:
   GET  /v1/evidence/subgroups      every finding's fold-10 numbers by sex and age band, with intervals and n
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
+                                   (every full 12-lead analysis also says where that ECG lands: "map")
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
@@ -32,6 +33,7 @@ import json
 import logging
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -132,8 +134,10 @@ def diagnoser() -> Registry | None:
 
 def analyze(ecg: ECG) -> dict:
     """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
-    base = inspect(ecg)
     d = diagnoser()
+    # where the ECG lands on the model's map: computed alongside the reading (its own ECGFounder pass)
+    placing = _MAP_POOL.submit(_place, ecg) if d is not None and _map_applies(d, ecg) else None
+    base = inspect(ecg)
     if d is None:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
     else:
@@ -144,7 +148,8 @@ def analyze(ecg: ECG) -> dict:
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
     return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
-            "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis)}
+            "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
+            "map": reading_map(placing, diagnosis)}
 
 
 def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
@@ -159,6 +164,66 @@ def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
         log.exception("criteria failed")
         return {"version": criteria.VERSION, "rules": [], "statements": [], "morphology": {"ok": False,
                 "reason": "the criteria could not be computed for this recording"}}
+
+
+MAP_BUNDLE = "ptbxl71-combined"  # the bundle whose ECGFounder made the map (meta.json "embedding")
+_MAP_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="map")
+
+
+def _map_bundle(reg: Registry) -> Diagnoser | None:
+    return next((m for m in reg.models if m.bundle["name"] == MAP_BUNDLE), None)
+
+
+def _map_applies(reg: Registry, ecg: ECG) -> bool:
+    """The map is for full 12-lead ECGs the combined bundle (or its wander twin) reads."""
+    try:
+        m = _map_bundle(reg)
+        return m is not None and m.can_read(ecg) is None
+    except Exception:  # the map must never take the reading down
+        log.exception("map check failed")
+        return False
+
+
+@lru_cache(maxsize=1)
+def map_placer():
+    """The map's data and embedding model (cardiosense_ml/evidence/place.py), loaded once; None if unavailable."""
+    reg = diagnoser()
+    m = _map_bundle(reg) if reg is not None else None
+    founder = next((x for x in m.members if x.get("prep") == "ecgfounder"), None) if m is not None else None
+    if founder is None:
+        return None
+    try:
+        return map_placer_for(m.dir, founder["file"])
+    except Exception:
+        log.exception("the model's map could not be loaded")
+        return None
+
+
+def map_placer_for(bundle_dir: Path, founder_file: str = "ecgfounder.onnx"):
+    from cardiosense_ml.evidence.place import MapPlacer
+
+    return MapPlacer(EVIDENCE_DIR / "map", Path(bundle_dir) / founder_file)
+
+
+def _place(ecg: ECG) -> dict | None:
+    p = map_placer()
+    return None if p is None else p(ecg)
+
+
+def reading_map(placing, diagnosis: dict) -> dict | None:
+    """Where the ECG lands on the model's map, or None (no full 12-lead combined reading, no map on this server, or
+    it failed). Added next to everything else; it never changes another field and never fails the reading."""
+    if placing is None:
+        return None
+    try:
+        out = placing.result(timeout=60)
+    except Exception:
+        log.exception("map placement failed")
+        return None
+    name = (diagnosis.get("model") or {}).get("name", "")
+    if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+        return None
+    return _clean(out)
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
@@ -297,6 +362,12 @@ def warm_up() -> dict:
     t0, done = time.time(), {}
     done["models"] = diagnoser() is not None
     done["clinical"] = clinical_model() is not None
+    try:
+        p = map_placer()
+        done["map"] = p is not None and p.session() is not None
+    except Exception:
+        log.exception("map warm-up failed")
+        done["map"] = False
     try:
         names = [s["name"] for s in json.loads((SAMPLES / "index.json").read_text())]
         if names:

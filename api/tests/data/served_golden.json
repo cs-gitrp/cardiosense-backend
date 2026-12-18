@@ -146,6 +146,7 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": null,
   "model": "ptbxl71-light",
   "p": {
    "1AVB": 0.0002556133474575246,
@@ -370,6 +371,7 @@
     "st_elevation_lateral": "not_measurable"
    }
   },
+  "map": null,
   "model": "ptbxl71-partial",
   "p": {
    "1AVB": 0.0009705175781202251,
@@ -593,6 +595,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    14974,
+    9820,
+    19522,
+    2007,
+    19512,
+    4764,
+    12188,
+    9960,
+    20495,
+    17628,
+    4718,
+    6301,
+    62,
+    5345,
+    14866
+   ],
+   "percentile": 0.87,
+   "position": [
+    0.22171,
+    0.7953,
+    -0.30911
+   ]
   },
   "model": "ptbxl71-combined",
   "p": {
@@ -818,6 +845,31 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": {
+   "neighbours": [
+    16126,
+    17679,
+    13695,
+    18668,
+    12098,
+    16330,
+    19108,
+    957,
+    8292,
+    3532,
+    18717,
+    9906,
+    19823,
+    6976,
+    12669
+   ],
+   "percentile": 51.44,
+   "position": [
+    -0.19086,
+    -0.27238,
+    0.28125
+   ]
+  },
   "model": "ptbxl71-combined-wander",
   "p": {
    "1AVB": 0.02417964417638275,
@@ -1041,6 +1093,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    11459,
+    17224,
+    9028,
+    15524,
+    14652,
+    15553,
+    4416,
+    4976,
+    14723,
+    17027,
+    19133,
+    20978,
+    15465,
+    5307,
+    15923
+   ],
+   "percentile": 29.67,
+   "position": [
+    0.29909,
+    0.78603,
+    -0.27939
+   ]
   },
   "model": "ptbxl71-combined-wander",
   "p": {
@@ -1266,6 +1343,31 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": {
+   "neighbours": [
+    18711,
+    4143,
+    13148,
+    3380,
+    7181,
+    10874,
+    5821,
+    6877,
+    17351,
+    18807,
+    12388,
+    17569,
+    21040,
+    1469,
+    11326
+   ],
+   "percentile": 92.36,
+   "position": [
+    0.41314,
+    -0.07515,
+    -0.08299
+   ]
+  },
   "model": "ptbxl71-combined-wander",
   "p": {
    "1AVB": 0.02486444281228234,
@@ -1489,6 +1591,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    15583,
+    20745,
+    19354,
+    15571,
+    20725,
+    15040,
+    19938,
+    7145,
+    13724,
+    15568,
+    21096,
+    4409,
+    3295,
+    11510,
+    20683
+   ],
+   "percentile": 33.47,
+   "position": [
+    0.18722,
+    -0.74979,
+    0.71221
+   ]
   },
   "model": "ptbxl71-combined-wander",
   "p": {
@@ -1714,6 +1841,31 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": {
+   "neighbours": [
+    17653,
+    20590,
+    14473,
+    12286,
+    10411,
+    4839,
+    21568,
+    1439,
+    13230,
+    1419,
+    13019,
+    16935,
+    16930,
+    7358,
+    5132
+   ],
+   "percentile": 79.66,
+   "position": [
+    0.10447,
+    -0.77813,
+    0.60886
+   ]
+  },
   "model": "ptbxl71-combined",
   "p": {
    "1AVB": 0.00563499204222972,
@@ -1937,6 +2089,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    11621,
+    3835,
+    20945,
+    11329,
+    17410,
+    8408,
+    11330,
+    19216,
+    14744,
+    2066,
+    19974,
+    14593,
+    17823,
+    21735,
+    15793
+   ],
+   "percentile": 71.26,
+   "position": [
+    0.01262,
+    -0.80187,
+    0.44552
+   ]
   },
   "model": "ptbxl71-combined",
   "p": {
@@ -2162,6 +2339,31 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": {
+   "neighbours": [
+    12233,
+    14656,
+    17509,
+    750,
+    5062,
+    9999,
+    19991,
+    9847,
+    9945,
+    21557,
+    14211,
+    10138,
+    17656,
+    5619,
+    5861
+   ],
+   "percentile": 92.81,
+   "position": [
+    0.47192,
+    0.1437,
+    0.00992
+   ]
+  },
   "model": "ptbxl71-combined",
   "p": {
    "1AVB": 0.1701928436251699,
@@ -2385,6 +2587,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    12167,
+    2457,
+    17393,
+    17566,
+    21529,
+    20922,
+    17221,
+    17407,
+    2485,
+    17802,
+    5397,
+    6203,
+    5444,
+    12398,
+    3664
+   ],
+   "percentile": 70.52,
+   "position": [
+    0.28869,
+    -0.13177,
+    -0.20462
+   ]
   },
   "model": "ptbxl71-combined",
   "p": {
@@ -2610,6 +2837,31 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "map": {
+   "neighbours": [
+    20059,
+    5510,
+    20319,
+    286,
+    9400,
+    19131,
+    17382,
+    6842,
+    16189,
+    17287,
+    9628,
+    19155,
+    20040,
+    19995,
+    13182
+   ],
+   "percentile": 85.96,
+   "position": [
+    0.18022,
+    -0.84739,
+    -0.74253
+   ]
+  },
   "model": "ptbxl71-combined-wander",
   "p": {
    "1AVB": 0.06878486737854704,
@@ -2833,6 +3085,31 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "map": {
+   "neighbours": [
+    20440,
+    14221,
+    6713,
+    8448,
+    4409,
+    759,
+    2032,
+    16016,
+    4899,
+    20448,
+    13976,
+    10407,
+    15039,
+    6152,
+    10659
+   ],
+   "percentile": 57.1,
+   "position": [
+    0.17509,
+    -0.70604,
+    0.72334
+   ]
   },
   "model": "ptbxl71-combined",
   "p": {
