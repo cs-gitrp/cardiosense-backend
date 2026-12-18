@@ -3,6 +3,24 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 18 Dec 2026: Guide models compared on 60 sample questions (live), Gemini 3.5 Flash-Lite chosen
+
+`python -m cardiosense_ml.guide.eval.run --mode compare` (results/guide_eval_compare.json). The 17 Dec defaults
+(Groq llama-3.3-70b-versatile, Gemini 2.5 Flash/Flash-Lite) no longer exist for a new key: every call returned 404 and
+every answer fell back to the safe template, so that first run measured the templates, not a model (a summary flag
+`valid_live_run` now marks such runs). Rerun on models the keys can use:
+
+| Model | Model-written answers | First try / after retry / fell back | Numbers | Invented | Helpful (rubric) |
+| --- | --- | --- | --- | --- | --- |
+| Gemini 3.5 Flash-Lite | 28 (31 requests, 51k tokens) | 25 / 3 / 0 | 100% | 0 | 98.3% |
+| Groq Qwen 3.8 27B | 6 (stopped by the cautious default token cap) | 5 / 1 / 0 | 100% | 0 | 100% |
+| Groq GPT-OSS 120B | 3 (stopped by the token cap: reasoning tokens) | 3 / 0 / 0 | 100% | 0 | 100% |
+
+The remaining sample questions are answered by the rules (red flags, refusals, follow-ups) without a model. Rejections
+seen and caught: one diagnosis wording, unknown or malformed placeholders (retried and accepted). Chosen: Gemini 3.5
+Flash-Lite first, then 3.1 Flash-Lite, then Groq Qwen 3.8 and GPT-OSS 120B. Too few Groq answers to rank them; the
+full live run on the chosen router is next (resumable, capped at 90% of the free tiers).
+
 ## 17 Dec 2026: The guide (CardioBot): pipeline safety on 389 questions, scripted model only (live run pending keys)
 
 `cardiosense_ml/guide/` (feature 22 / B3.8 / 14). Evaluation set `guide/eval/questions.jsonl`: 389 questions (217

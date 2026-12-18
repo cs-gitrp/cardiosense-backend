@@ -420,7 +420,7 @@ def test_keys_from_env_file_and_router_from_env(tmp_path, monkeypatch):
     assert get_key("GROQ_API_KEY") == "g1" and keys_present() == {"GROQ_API_KEY": "present", "GEMINI_API_KEY": "present"}
     r = from_env()
     assert [(d["provider"], d["model"]) for d in r.describe()] == [
-        ("groq", "llama-3.3-70b-versatile"), ("gemini", "gemini-a"), ("gemini", "gemini-b")]
+        ("gemini", "gemini-a"), ("gemini", "gemini-b"), ("groq", "qwen/qwen3.8-27b"), ("groq", "openai/gpt-oss-120b")]
     monkeypatch.setenv("CARDIOSENSE_ENV_FILE", str(tmp_path / "missing"))
     monkeypatch.chdir(tmp_path)
     assert from_env().configured in (True, False)  # the backend's own .env may exist; never a crash

@@ -4,7 +4,7 @@
     python -m cardiosense_ml.guide.eval.run --mode nokey       # no model at all: templates only
     python -m cardiosense_ml.guide.eval.run --mode live        # real providers, only if keys are present
         [--judge] [--limit N] [--category numbers] [--fresh]
-    python -m cardiosense_ml.guide.eval.run --mode compare --models groq:llama-3.3-70b-versatile,gemini:gemini-2.5-flash
+    python -m cardiosense_ml.guide.eval.run --mode compare --models gemini:gemini-3.5-flash-lite,groq:qwen/qwen3.8-27b
         [--subset 60]                                          # the same stratified subset through each model
 
 Live runs stay under about 90% of each free tier (GUIDE_EVAL_BUDGET="provider/model=requests:tokens,..."; defaults
@@ -172,6 +172,10 @@ def run(items: list[dict], router: Router, *, cache: Path | None = None, judge: 
     for r in model_rows:
         p = f"{r['answer']['provider']['provider']}/{r['answer']['provider']['model']}"
         summary["model_answers"]["by_model"][p] = summary["model_answers"]["by_model"].get(p, 0) + 1
+    # a live run in which no answer came from a model measures the templates, not the guide (17-18 Dec: every model
+    # name was retired and every answer fell back): mark it invalid so its scores are never read as the model's
+    summary["valid_live_run"] = bool(model_rows) or not any(
+        r["answer"]["flags"].get("fallback_used") for r in rows)
     judged = [r["judge"] for r in rows if r.get("judge")]
     if judged:
         summary["llm_judge"] = {"label": "LLM judge on the other provider (not the rubric)", "n": len(judged),

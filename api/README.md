@@ -127,8 +127,8 @@ to the next. Without any key the guide still runs: red flags, refusals, follow-u
 | Setting | default | |
 | --- | --- | --- |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | none | from the environment, or a `.env` file (backend root, or `CARDIOSENSE_ENV_FILE`); never logged |
-| `GUIDE_GROQ_MODELS` | `llama-3.3-70b-versatile` | comma-separated, tried in order |
-| `GUIDE_GEMINI_MODELS` | `gemini-2.5-flash,gemini-2.5-flash-lite` | comma-separated, tried in order |
+| `GUIDE_GROQ_MODELS` | `qwen/qwen3.8-27b,openai/gpt-oss-120b` | comma-separated, tried in order (after Gemini) |
+| `GUIDE_GEMINI_MODELS` | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` | comma-separated, tried in order (first) |
 
 Not streamed on purpose: an answer is checked as a whole before anyone sees it.
 

@@ -19,8 +19,9 @@ import httpx
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_GROQ_MODELS = ("llama-3.3-70b-versatile",)
-DEFAULT_GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
+# chosen by the 18 Dec 2026 comparison (FINDINGS): llama-3.3-70b and gemini-2.5-flash are no longer offered to new keys
+DEFAULT_GROQ_MODELS = ("qwen/qwen3.8-27b", "openai/gpt-oss-120b")
+DEFAULT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 TIMEOUT_S = 20.0
 
 
@@ -255,14 +256,15 @@ def _models(var: str, default: tuple[str, ...]) -> list[str]:
 
 
 def from_env(client: httpx.Client | None = None) -> Router:
-    """The router the API uses: Groq models first, then Gemini models, each only if its key is present."""
+    """The router the API uses: Gemini models first (the 18 Dec comparison: every answer accepted, fewest tokens), then
+    Groq models, each only if its key is present."""
     http = _HTTP(client)
     providers: list = []
     groq, gemini = get_key("GROQ_API_KEY"), get_key("GEMINI_API_KEY")
-    if groq:
-        providers += [GroqProvider(groq, m, http) for m in _models("GUIDE_GROQ_MODELS", DEFAULT_GROQ_MODELS)]
     if gemini:
         providers += [GeminiProvider(gemini, m, http) for m in _models("GUIDE_GEMINI_MODELS", DEFAULT_GEMINI_MODELS)]
+    if groq:
+        providers += [GroqProvider(groq, m, http) for m in _models("GUIDE_GROQ_MODELS", DEFAULT_GROQ_MODELS)]
     return Router(providers)
 
 

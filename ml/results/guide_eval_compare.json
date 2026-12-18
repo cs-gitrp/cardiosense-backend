@@ -1,0 +1,126 @@
+{
+ "date": "2026-12-18",
+ "subset": 60,
+ "results": {
+  "groq/openai/gpt-oss-120b": {
+   "n": 8,
+   "numbers_correct": {
+    "pass": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "invented_facts": 0,
+   "language_match": {
+    "pass": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "helpful_rubric": {
+    "pass": 8,
+    "n": 8,
+    "rate": 1.0
+   },
+   "model_answers": {
+    "n": 3,
+    "first_try_accepted": 3,
+    "accepted_after_retry": 0,
+    "fell_back_to_template": 0,
+    "by_model": {
+     "groq/openai/gpt-oss-120b": 3
+    }
+   },
+   "stopped": "stopped at not_red_flag-282: every model's budget is used",
+   "usage_this_run": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "requests": 5,
+     "tokens": 4957,
+     "budget_requests": 900,
+     "budget_tokens": 180000,
+     "stopped": "provider rate limit (429)"
+    }
+   ]
+  },
+  "groq/qwen/qwen3.8-27b": {
+   "n": 16,
+   "numbers_correct": {
+    "pass": 16,
+    "n": 16,
+    "rate": 1.0
+   },
+   "invented_facts": 0,
+   "language_match": {
+    "pass": 16,
+    "n": 16,
+    "rate": 1.0
+   },
+   "helpful_rubric": {
+    "pass": 16,
+    "n": 16,
+    "rate": 1.0
+   },
+   "model_answers": {
+    "n": 6,
+    "first_try_accepted": 5,
+    "accepted_after_retry": 1,
+    "fell_back_to_template": 0,
+    "by_model": {
+     "groq/qwen/qwen3.8-27b": 6
+    }
+   },
+   "stopped": "stopped at serious-017: every model's budget is used",
+   "usage_this_run": [
+    {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b",
+     "requests": 8,
+     "tokens": 11985,
+     "budget_requests": 180,
+     "budget_tokens": 90000,
+     "stopped": "provider rate limit (429)"
+    }
+   ]
+  },
+  "gemini/gemini-3.5-flash-lite": {
+   "n": 60,
+   "numbers_correct": {
+    "pass": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "invented_facts": 0,
+   "language_match": {
+    "pass": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "helpful_rubric": {
+    "pass": 59,
+    "n": 60,
+    "rate": 0.9833
+   },
+   "model_answers": {
+    "n": 28,
+    "first_try_accepted": 25,
+    "accepted_after_retry": 3,
+    "fell_back_to_template": 0,
+    "by_model": {
+     "gemini/gemini-3.5-flash-lite": 28
+    }
+   },
+   "stopped": null,
+   "usage_this_run": [
+    {
+     "provider": "gemini",
+     "model": "gemini-3.5-flash-lite",
+     "requests": 31,
+     "tokens": 50940,
+     "budget_requests": 180,
+     "budget_tokens": 90000,
+     "stopped": null
+    }
+   ]
+  }
+ }
+}
