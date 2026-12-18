@@ -3,6 +3,23 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 18 Dec 2026: Photo reading served end to end; the digitiser's own confidence does not track its accuracy
+
+`POST /v1/ecg/image` (api/README.md) run on Kaggle CPU at resample 3000 over 4 PTB-XL fold-10 records x 6 kinds of
+ECG-Image-Database D0 page (`ml/kaggle/job_photo_e2e.py`, `ml/results/photo_e2e_kaggle.json`). All 24 pages were
+read; 2 of 4 phone photos needed the layout picked (`layout_unknown` first). Median Challenge SNR of the served signal
+on the printed window: clean render 19.6 dB, PDF 19.1, photo of a monitor 11.9, colour scan 6.9, crumpled 6.6, phone
+photo 0.0 (the benchmark's 1.8 dB median for phone photos, on 4 records only). Median time per page 61-127 s on 4 CPU
+cores, 95% in the digitiser.
+
+- **Per-lead image quality is not accuracy.** Over 288 leads, the median segmentation probability under the traced
+  points correlates with the lead's SNR at Spearman -0.18 (p = 0.002, the wrong sign), and the traced fraction at
+  -0.04: phone photos at -3 to 3 dB looked as "confident" as clean renders at 15-22 dB. The served levels were
+  changed the same day from good/fair/poor to how much was traced (full/partial/little/not_found), and the response
+  carries the measured accuracy by kind of image instead. Consistent with the Paper 1 NO-GO: cheap image signals do
+  not tell when a photo read is wrong; a learned per-lead error model (camera coach, B3.2) is the remaining route.
+- Small n (4 records per kind): descriptive, not a benchmark; the Paper 2 harness remains the reference.
+
 ## 17 Dec 2026: The guide (CardioBot): pipeline safety on 389 questions, scripted model only (live run pending keys)
 
 `cardiosense_ml/guide/` (feature 22 / B3.8 / 14). Evaluation set `guide/eval/questions.jsonl`: 389 questions (217

@@ -127,7 +127,8 @@ def test_synthetic_output_regions_quality_and_overlay(printout):
     page = photo.load_page(_png(im))
     r = photo.read_page(page, out)
     q = r.image["quality"]["leads"]
-    assert all(v["level"] == "good" and v["recovered"] == 1.0 for v in q.values())
+    assert all(v["level"] == "full" and v["recovered"] == 1.0 for v in q.values())
+    assert "NOT accuracy" in r.image["quality"]["what"] and r.image["quality"]["accuracy_by_image_kind"]["source"]
     # the V1 box sits where the renderer drew V1: third column (x from 20 + 125 to 20 + 187.5 mm), first row (70 mm)
     box = np.array(r.image["leads"]["V1"]["boxes"][0])
     assert box[:, 0].min() == pytest.approx(145 * 8, abs=8) and box[:, 0].max() == pytest.approx(207.5 * 8, abs=8)

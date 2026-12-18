@@ -104,8 +104,8 @@ def test_photo_reading_end_to_end_with_synthetic_output(served):
     img = j["image"]
     assert (img["width"], img["height"]) == im.size and img["layout"] == "3x4" and img["kind"] == "png"
     assert set(img["leads"]) == set(LEADS) and all(img["leads"][l]["boxes"] for l in LEADS)
-    assert img["quality"]["leads"]["V1"] == {"recovered": 1.0, "confidence": 0.8, "level": "good"}
-    assert "not a calibrated doubt" in img["quality"]["what"]
+    assert img["quality"]["leads"]["V1"] == {"recovered": 1.0, "confidence": 0.8, "level": "full"}
+    assert "not a doubt about the reading" in img["quality"]["what"]
     assert img["digitiser"]["licence"] == "CC BY-SA 4.0"
     assert set(j["timings"]) == {"digitiser_s", "text_s", "reading_s", "total_s"}
     p = j["printout"]
@@ -135,7 +135,7 @@ def test_recorded_real_digitiser_output_through_the_endpoint(served):
     j = r.json()
     assert j["diagnosis"]["model"]["name"].startswith("ptbxl71-partial")
     assert j["image"]["layout_detail"]["tool_layout"] == "3x4+1R"
-    assert j["image"]["quality"]["leads"]["V4"]["level"] == "poor"  # half of V4 was not traced in that run
+    assert j["image"]["quality"]["leads"]["V4"]["level"] == "little"  # half of V4 was not traced in that run
     if j["printout"]["available"]:
         st = j["printout"]["statements"][0]
         assert [p["matched"] for p in st["parts"]] == ["SINUS_RHYTHM", "FIRST_DEGREE_AVB"]

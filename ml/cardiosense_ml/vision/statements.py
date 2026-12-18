@@ -149,4 +149,4 @@ def looks_like_statement(text: str) -> bool:
     """A line that could be a machine statement (at least two letters-words, not mostly digits)."""
     words = re.findall(r"[A-Za-z]{2,}", text)
     digits = sum(ch.isdigit() for ch in text)
-    return len(words) >= 2 and digits <= len(text) * 0.3 or (len(words) == 1 and len(words[0]) >= 5 and digits == 0)
+    return len(words) >= 2 and digits <= len(text) * 0.3  # a lone word ("enovo": a misread logo) is not passed on

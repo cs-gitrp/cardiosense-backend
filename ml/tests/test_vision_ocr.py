@@ -65,7 +65,9 @@ def test_header_empty():
 def test_statement_lines_keep_statements_only():
     lines = [{"text": t} for t in ["Name: Ramesh Kumar", "ID: 10806", "City Heart Clinic", "25mm/s 10mm/mV",
                                    "0.05-150 Hz", "aVR", "II", "Vent. rate 72 BPM", "Sinus rhythm",
-                                   "Borderline ECG", "Unconfirmed report", "Repeat after two weeks"]]
+                                   "Borderline ECG", "Unconfirmed report", "Repeat after two weeks",
+                                   # misreads seen on real D0 photos (Kaggle, 18 Dec 2026)
+                                   "enovo", "Height163.cm", "Weiohta72 Kg", "Sexn Male", "10mm/ml", "WeiohtE Zokg"]]
     got = ocr.statement_lines(lines)
     assert got == ["Sinus rhythm", "Borderline ECG", "Unconfirmed report", "Repeat after two weeks"]
 

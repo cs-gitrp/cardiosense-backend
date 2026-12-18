@@ -239,7 +239,9 @@ _NOT_STATEMENT = re.compile(
     r"doctor|dr|date|time|page|speed|gain|filter|hz|mm/s|mm/mv|vent\.?\s*rate|pr\s*int|qrs\s*dur|qt/qtc|axes|"
     r"rate|bpm|ms|model|version|device|serial|order|acct|account|location|patient|race|med|medications?|"
     r"indication|history|comments?)\b", re.I)
-_SETTINGS = re.compile(r"\d\s*(mm\s*/\s*s|mm\s*/\s*mv|hz|ms|bpm|sec)\b|~|\bmm/(s|mv)\b", re.I)
+_SETTINGS = re.compile(r"\d\s*(mm|hz|ms|bpm|sec|kg|cm|lbs?)\b|~|\bmm/(s|mv)\b|\d\s*mm\s*/", re.I)
+# header labels at the start of a word even when OCR glued or misspelt the rest ("Sexn Male", "Weiohta72 Kg")
+_HEADER_PREFIX = re.compile(r"\b(sex|age|name|gender|h[ae]i?ght|we[il1][a-z]?h?t|dob|id[:.#]|pat)", re.I)
 _LEADS = {"i", "ii", "iii", "avr", "avl", "avf", "v1", "v2", "v3", "v4", "v5", "v6"}
 
 
@@ -250,7 +252,7 @@ def statement_lines(lines: list[dict]) -> list[str]:
         words = re.findall(r"[A-Za-z0-9]+", t)
         if not words or all(w.lower() in _LEADS for w in words):
             continue
-        if (_NOT_STATEMENT.search(t) or _SETTINGS.search(t)) and not match(t)["matched"]:
+        if (_NOT_STATEMENT.search(t) or _SETTINGS.search(t) or _HEADER_PREFIX.search(t)) and not match(t)["matched"]:
             continue
         if looks_like_statement(t) or match(t)["matched"]:
             out.append(t)

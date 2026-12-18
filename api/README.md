@@ -175,7 +175,8 @@ decides some thresholds), and a note says so.
   "scale": {"px_per_mm", "mm_per_s": 25, "mm_per_mV": 10, "seconds": 10, "measured_seconds": 9.97},
   "leads": {"V1": {"boxes": [[[x, y] x4 corners]], "traces": [[[x, y], ... up to 400 points]]}, ...12 leads},
   "quality": {"what": "...", "thresholds": {...},
-              "leads": {"V1": {"recovered": 0.99, "confidence": 0.54, "level": "good" | "fair" | "poor" | "not_found" | "unknown"}}},
+              "leads": {"V1": {"recovered": 0.99, "confidence": 0.54, "level": "full" | "partial" | "little" | "not_found" | "unknown"}},
+              "levels": {...}, "accuracy_by_image_kind": {"median_snr_db": {"clean render": 19.6, "phone photo": 0.0, ...}}},
   "digitiser": {"tool": "Open-ECG-Digitizer", "commit", "licence": "CC BY-SA 4.0", "seconds", "device"}
 },
 "printout": {
@@ -196,12 +197,15 @@ decides some thresholds), and a note says so.
 "timings": {"digitiser_s", "text_s", "reading_s", "total_s"}
 ```
 
-- **Per-lead quality** is image quality from the digitiser's own outputs, NOT a calibrated doubt (the Paper 1 pilot
-  was a NO-GO: image doubt did not beat the classifier's own confidence, FINDINGS 17 Dec). `recovered` = fraction of
-  the lead's printed window (its layout cell; the whole width for a rhythm strip) where a trace was found;
-  `confidence` = median segmentation probability (the tool's normalised signal map, 0-1) under the traced points.
-  `good`: recovered >= 0.9 and confidence >= 0.35; `poor`: recovered < 0.6 or confidence < 0.15; else `fair`. Fixed
-  thresholds (clean pages sit at 0.45-0.58), not fitted to any outcome.
+- **Per-lead quality** says how much of each lead the digitiser traced, from its own outputs. It is NOT accuracy and
+  NOT a doubt about the reading (the Paper 1 pilot was a NO-GO, FINDINGS 17 Dec; and measured 18 Dec on 288 leads of
+  24 real D0 pages, `confidence` did not track the per-lead SNR: Spearman -0.18; `recovered` -0.04).
+  `recovered` = fraction of the lead's printed window (its layout cell; the whole width for a rhythm strip) where a
+  trace was found; `confidence` = median segmentation probability (the tool's normalised signal map, 0-1) under the
+  traced points; `level`: `full` (recovered >= 0.9), `partial` (>= 0.5), `little`, `not_found`. How good a photo
+  read is depends on the kind of image: `accuracy_by_image_kind` carries the measured median SNR per kind
+  (`ml/results/photo_e2e_kaggle.json`) for the page-level wording; a learned per-lead error model is the camera
+  coach's job (plan B3.2).
 - **Overlay**: `boxes` are the lead's layout cell, `traces` the line the digitiser followed, both mapped back through
   the tool's crop, 90 degree turn and perspective warp to the uploaded image (checked: the warped image correlates
   0.95 with the aligned image at zero offset; overlay drawn over a real D0 page lands on the printed traces).
@@ -260,12 +264,19 @@ Install: `pip install -r api/requirements-photo.txt` for OCR/PDF/HEIC; for the d
 this PC, `E:\chandan\.tools\digit-photo\venv`, Python 3.12, torch 2.16 CPU): torch, torchvision, numpy, scipy,
 scikit-image, scikit-learn, matplotlib, tqdm, yacs, pyyaml, pillow, opencv-python-headless, torch-tps, networkx.
 
-Memory and time, measured 18 Dec 2026: at resample 3000 the tool needs well over 3.5 GB on the CPU (stopped by the
-memory guard on this 16 GB PC); at resample 1000 it peaks at 1.8-2.2 GB and takes 10-13 s per page on 4 CPU threads,
-plus 2-6 s of OCR and under 1 s of reading once the models are warm. At 1000 the 1 mm grid is at the edge of what it
-resolves (it measured 3.66 px/mm on a page whose truth is 3.37), so clean renders, scans and PDFs read but phone
-photos, monitor photos and crumpled pages fail (no lead labels found): use 3000 anywhere real photos are read (the
-Space; the Kaggle check `ml/kaggle/job_photo_e2e.py`).
+Memory and time, measured 18 Dec 2026:
+
+- This PC (16 GB, CPU): at resample 3000 the tool needs well over 3.5 GB (stopped by the memory guard); at 1000 it
+  peaks at 1.8-2.2 GB and takes 10-13 s per page on 4 threads, plus 2-6 s of OCR and under 1 s of reading once the
+  models are warm. At 1000 the 1 mm grid is at the edge of what it resolves (3.66 px/mm measured where the truth is
+  3.37): D0_010806's clean render, colour scan and PDF read end to end (200, partial model, `print3x4`, 13-17 s), but
+  its phone photo, monitor photo and crumpled page were refused (`layout_unknown`, then `unreadable` with layout=3x4).
+- Kaggle CPU (4 cores), resample 3000, through this endpoint, 4 PTB-XL fold-10 records x 6 kinds
+  (`ml/kaggle/job_photo_e2e.py` -> `ml/results/photo_e2e_kaggle.json`): every page was read (2 of 4 phone photos only
+  after layout=3x4); median per page 61-63 s for clean renders, scans and PDFs, 108 s for phone and crumpled photos,
+  127 s for monitor photos (the digitiser is 95% of it). Median Challenge SNR: clean 19.6 dB, PDF 19.1, monitor photo
+  11.9, colour scan 6.9, crumpled 6.6, phone photo 0.0. Two readings were refused by the quality gate (a scan, a phone
+  photo); the date was read on 22 of 24 pages. The plan's "under 20 s on the Space" needs the GPU: not measured yet.
 
 Tests: `api/tests/test_photo.py` (fake digitiser: synthetic outputs, the real tool's recorded output for a rendered
 printout `api/tests/data/photo_recorded_1avb.npz`, and a benchmark signal when `E:\chandan\.tools\kaggle\digit` is

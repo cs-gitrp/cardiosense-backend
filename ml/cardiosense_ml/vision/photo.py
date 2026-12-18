@@ -21,9 +21,14 @@ does not beat the classifier's own confidence, FINDINGS 17 Dec 2026):
   on a 3x4 page, the whole width for a rhythm strip) where the digitiser traced a line.
 - `confidence`: the median, over the traced points, of the segmentation network's signal probability under the
   point (the tool's own normalised map, 0 to 1): how sure the network was that the pixels it followed are trace.
-- `level`: "good" (recovered >= 0.9 and confidence >= 0.35), "poor" (recovered < 0.6 or confidence < 0.15), else
-  "fair"; "not_found" when nothing was traced for the lead. Fixed thresholds (see GOOD / POOR), not fitted to any
-  outcome; whether they track the real digitisation error is for the camera-coach work (plan B3.2) to measure.
+- `level`: how much of the lead was traced: "full" (recovered >= 0.9), "partial" (>= 0.5), "little" (below),
+  "not_found" (nothing). It says where the digitiser found a line, NOT how accurate the line is.
+
+Measured 18 Dec 2026 (ml/results/photo_e2e_kaggle.json; 24 D0 pages of 4 PTB-XL fold-10 records, resample 3000): on
+288 leads, `confidence` does not track the digitisation accuracy (Spearman -0.18 with the lead's Challenge SNR; phone
+photos at -3 to 3 dB had the same 0.5 confidence as clean renders at 15-22 dB), and `recovered` was >= 0.9 on almost
+every lead whatever its SNR. So neither may be shown as doubt about the reading; how good a photo is comes from what
+kind of image it is (the page-level note) until a learned per-lead error model exists (plan B3.2, camera coach).
 """
 from __future__ import annotations
 
@@ -60,10 +65,12 @@ MIN_ROWS = 2                     # traced rows that span at least MIN_ROW_WIDTH 
 MIN_ROW_WIDTH = 0.3
 MAX_LAYOUT_COST = 1.0            # the tool's layout-matching cost above which the layout is "not recognised"
 MIN_LEADS_READ = 3               # leads with recovered >= 0.5, else "unreadable"
-# confidence: on clean pages (a D0 render, our own rendered printout; 18 Dec 2026) the traced points sit at 0.45-0.58
-# of the tool's normalised map, so "good" starts at 0.35 and "poor" below 0.15. Not fitted to any outcome.
-GOOD = {"recovered": 0.9, "confidence": 0.35}
-POOR = {"recovered": 0.6, "confidence": 0.15}
+TRACED = {"full": 0.9, "partial": 0.5}
+# median Challenge SNR (dB) of the served signal against the true one, by kind of image (ml/results/
+# photo_e2e_kaggle.json, 4 records each, resample 3000, 18 Dec 2026): what the page-level wording can lean on
+PHOTO_ACCURACY = {"source": "ml/results/photo_e2e_kaggle.json", "n_records_per_kind": 4,
+                  "median_snr_db": {"clean render": 19.6, "PDF": 19.1, "photo of a monitor": 11.9,
+                                    "crumpled paper": 6.6, "colour scan": 6.9, "phone photo": 0.0}}  # recovered fraction -> level (see the module docstring)
 
 
 class PhotoError(Exception):
@@ -453,12 +460,8 @@ def overlay_and_quality(out: dict, page_w: int, page_h: int) -> dict[str, dict]:
         conf = float(np.nanmedian(np.concatenate(probs))) if probs and np.concatenate(probs).size else None
         if conf is not None and not math.isfinite(conf):
             conf = None
-        if recovered >= GOOD["recovered"] and conf is not None and conf >= GOOD["confidence"]:
-            level = "good"
-        elif recovered < POOR["recovered"] or conf is None or conf < POOR["confidence"]:
-            level = "poor"
-        else:
-            level = "fair"
+        level = ("full" if recovered >= TRACED["full"] else "partial" if recovered >= TRACED["partial"] else
+                 "little" if recovered > 0 else "not_found")
         res[lead] = {"boxes": boxes, "traces": traces,
                      "quality": {"recovered": round(recovered, 3), "confidence": None if conf is None else round(conf, 3),
                                  "level": level}}
@@ -549,10 +552,14 @@ def read_page(page: Page, out: dict, layout_hint: str | None = None) -> PageRead
         "scale": {"px_per_mm": _num(out.get("px_per_mm"), 3), "mm_per_s": PAPER_MM_PER_S, "mm_per_mV": 10.0,
                   "seconds": seconds, "measured_seconds": _num(measured, 2)},
         "leads": {l: {"boxes": v["boxes"], "traces": v["traces"]} for l, v in leads.items()},
-        "quality": {"what": "image quality per lead from the digitiser's own outputs, not a calibrated doubt: "
-                            "recovered = fraction of the lead's printed window traced; confidence = median "
-                            "segmentation probability under the traced points",
-                    "thresholds": {"good": GOOD, "poor": POOR},
+        "quality": {"what": "how much of each lead the digitiser traced, from its own outputs: recovered = fraction "
+                            "of the lead's printed window traced; confidence = median segmentation probability "
+                            "under the traced points. NOT accuracy and not a doubt about the reading: on 288 "
+                            "leads of 24 real pages, confidence did not track the digitisation error (Spearman "
+                            "-0.18 with per-lead SNR).",
+                    "levels": {"full": f"recovered >= {TRACED['full']}", "partial": f"recovered >= {TRACED['partial']}",
+                               "little": "less", "not_found": "nothing traced"},
+                    "accuracy_by_image_kind": PHOTO_ACCURACY,
                     "leads": {l: v["quality"] for l, v in leads.items()}},
         "digitiser": {"tool": "Open-ECG-Digitizer", "commit": str(out.get("commit") or "345f44e"),
                       "licence": "CC BY-SA 4.0", "seconds": _num(out.get("seconds"), 2),
