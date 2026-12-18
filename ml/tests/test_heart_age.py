@@ -126,3 +126,36 @@ def test_served_wrapper_rounds_the_range_outwards_and_checks_the_file(tmp_path):
     (tmp_path / "bundle.json").write_text(json.dumps(bundle))
     with pytest.raises(ValueError, match="SHA-256"):
         H.HeartAge(tmp_path)
+
+
+def _results(tmp_path, passed=True):
+    (tmp_path / "heart_age.onnx").write_bytes(b"model bytes")
+    cov = {"overall": 0.901, "male": 0.899, "female": 0.903}
+    age, q = _toy(3000, 5)
+    test = H.coverage_table(age, q, 3.0, np.arange(3000) % 2 == 0)
+    r = {"created": "2026-12-18", "data": {"test_n": 3000}, "test": test,
+         "acceptance": {"coverage": cov, "all_passed": passed},
+         "conformal": {"alpha": 0.1, "qhat_years": 3.0, "n_calib": 15000},
+         "external": {"ptbxl_fold10": {"n_listed": 10, "n_read": 9, **test}},
+         "comparison_absolute_residual": {"qhat_years": 15.0}, "reference_nn_predicted_age_mae_test": 7.0,
+         "export": {"sha256": H._sha256(tmp_path / "heart_age.onnx"), "parity_max_abs_years": 0.001}}
+    (tmp_path / "results.json").write_text(json.dumps(r))
+    return tmp_path / "results.json", tmp_path / "heart_age.onnx"
+
+
+def test_make_bundle_ships_only_what_passed_and_was_measured(tmp_path):
+    res, onnx = _results(tmp_path)
+    b = H.make_bundle(res, onnx, tmp_path / "out")
+    assert (tmp_path / "out" / "heart_age.onnx").read_bytes() == b"model bytes"
+    assert b["conformal"]["qhat_years"] == 3.0 and "15,000" in b["conformal"]["calibrated_on"]
+    assert b["results"]["external"]["ptbxl_fold10"]["n_read"] == 9 and b["card"]["limits"]
+    assert H.HeartAge(tmp_path / "out").qhat == 3.0  # loads: the SHA-256 matches
+    res, onnx = _results(tmp_path / "failed", passed=False) if (tmp_path / "failed").mkdir() is None else (None, None)
+    with pytest.raises(ValueError, match="stays off"):
+        H.make_bundle(res, onnx, tmp_path / "out2")
+    onnx.write_bytes(b"other")
+    r = json.loads(res.read_text())
+    r["acceptance"]["all_passed"] = True
+    res.write_text(json.dumps(r))
+    with pytest.raises(ValueError, match="not the file"):
+        H.make_bundle(res, onnx, tmp_path / "out3")

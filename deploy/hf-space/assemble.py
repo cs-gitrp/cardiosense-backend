@@ -16,6 +16,7 @@ REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1",
            "ptbxl71-light-wander-v1"]
+OPTIONAL = ["heart-age-v1"]  # shipped only if it passed its pre-registered checks; the API serves null without it
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests")
 
 
@@ -23,8 +24,9 @@ def _check_bundle(folder: Path) -> None:
     import hashlib
 
     b = json.loads((folder / "bundle.json").read_text())
-    files = [m["file"] for m in b["models"]] if "models" in b else ["model.onnx"]
-    shas = [m["sha256"] for m in b["models"]] if "models" in b else [b["model_sha256"]]
+    models = b["models"] if "models" in b else [b["model"]] if "model" in b else None  # heart age: one "model"
+    files = [m["file"] for m in models] if models else ["model.onnx"]
+    shas = [m["sha256"] for m in models] if models else [b["model_sha256"]]
     for f, sha in zip(files, shas):
         data = (folder / f).read_bytes()
         if data[:40].startswith(b"version https://git-lfs"):
@@ -49,6 +51,13 @@ def assemble(out: Path) -> None:
             raise SystemExit(f"bundle {name} is not in ml/registry yet")
         _check_bundle(src)
         shutil.copytree(src, out / "ml" / "registry" / name)
+    for name in OPTIONAL:
+        src = REPO / "ml" / "registry" / name
+        if src.exists():
+            _check_bundle(src)
+            shutil.copytree(src, out / "ml" / "registry" / name)
+        else:
+            print(f"optional bundle {name} is not in ml/registry: the Space serves without it")
     w = out / "ml" / "cardiosense_ml" / "delineation" / "weights" / "delinnet.onnx"
     if w.read_bytes()[:40].startswith(b"version https://git-lfs"):
         raise SystemExit("delinnet.onnx is a git LFS pointer: run `git lfs pull` first")

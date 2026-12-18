@@ -17,6 +17,8 @@ Endpoints so far:
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
                                    (every full 12-lead analysis also says where that ECG lands: "map")
+  GET  /v1/heart-age/model         heart age's card: data, conformal 90% range, test and external coverage, limits
+                                   (every full 12-lead analysis also has "heart_age": a 90% range, or null)
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
@@ -33,6 +35,7 @@ import json
 import logging
 import math
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -69,6 +72,8 @@ EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
 BEAT_MODEL_DIR = Path(os.environ.get("CARDIOSENSE_BEAT_MODEL", REGISTRY / "beats-mitbih-v1"))
 WATCH_RHYTHM_DIR = Path(os.environ.get("CARDIOSENSE_WATCH_RHYTHM_MODEL", REGISTRY / "ptbxl71-partial-v1"))
 MAX_WATCH_FILES = 200
+# heart age (cardiosense_ml/heart_age.py): ECGFounder fine-tuned on CODE-15%, a conformal 90% range; absent = null
+HEART_AGE_DIR = Path(os.environ.get("CARDIOSENSE_HEART_AGE_MODEL", REGISTRY / "heart-age-v1"))
 
 
 def _clean(v):
@@ -136,7 +141,9 @@ def analyze(ecg: ECG) -> dict:
     """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
     d = diagnoser()
     # where the ECG lands on the model's map: computed alongside the reading (its own ECGFounder pass)
-    placing = _MAP_POOL.submit(_place, ecg) if d is not None and _map_applies(d, ecg) else None
+    full = d is not None and _map_applies(d, ecg)
+    placing = _MAP_POOL.submit(_place, ecg) if full else None
+    aging = _MAP_POOL.submit(_heart_age, ecg) if full else None  # heart age: the same full 12-lead readings
     base = inspect(ecg)
     if d is None:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
@@ -149,7 +156,7 @@ def analyze(ecg: ECG) -> dict:
     measured = _clean(findings(base["measurements"], ecg.sex))
     return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
             "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
-            "map": reading_map(placing, diagnosis)}
+            "map": reading_map(placing, diagnosis), "heart_age": reading_heart_age(aging, diagnosis)}
 
 
 def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
@@ -167,7 +174,7 @@ def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
 
 
 MAP_BUNDLE = "ptbxl71-combined"  # the bundle whose ECGFounder made the map (meta.json "embedding")
-_MAP_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="map")
+_MAP_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="map")  # the map and heart age
 
 
 def _map_bundle(reg: Registry) -> Diagnoser | None:
@@ -224,6 +231,65 @@ def reading_map(placing, diagnosis: dict) -> dict | None:
     if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
         return None
     return _clean(out)
+
+
+_HEART_AGE_LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=1)
+def _load_heart_age():
+    from cardiosense_ml.heart_age import HeartAge
+
+    if not (HEART_AGE_DIR / "bundle.json").exists():
+        log.info("no heart-age bundle at %s: heart_age is null", HEART_AGE_DIR)
+        return None
+    try:
+        return HeartAge(HEART_AGE_DIR)
+    except Exception:
+        log.exception("heart-age bundle at %s could not be loaded", HEART_AGE_DIR)
+        return None
+
+
+def heart_age_model():
+    """The heart-age model, loaded once (one thread at a time); None if this server has none (or its file does not
+    match bundle.json)."""
+    with _HEART_AGE_LOCK:
+        return _load_heart_age()
+
+
+heart_age_model.cache_clear = _load_heart_age.cache_clear
+
+
+def _heart_age(ecg: ECG) -> dict | None:
+    m = heart_age_model()
+    return None if m is None else m(ecg)
+
+
+def reading_heart_age(aging, diagnosis: dict) -> dict | None:
+    """The age this ECG looks typical for, as a 90% range, or None (not a full 12-lead reading of the combined
+    bundle, no model on this server, or it failed). Added next to everything else; it never changes another field
+    and never fails the reading."""
+    if aging is None:
+        return None
+    try:
+        out = aging.result(timeout=60)
+    except Exception:
+        log.exception("heart age failed")
+        return None
+    name = (diagnosis.get("model") or {}).get("name", "")
+    if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+        return None
+    return _clean(out)
+
+
+def heart_age_card() -> dict | None:
+    """What the evidence page shows about heart age: data, method, numbers on held-out and external data, limits."""
+    m = heart_age_model()
+    if m is None:
+        return None
+    b = m.bundle
+    return _clean({k: b[k] for k in ("name", "version", "created", "note", "card", "data", "conformal", "results",
+                                     "intended_use") if k in b})
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
@@ -363,6 +429,12 @@ def warm_up() -> dict:
     done["models"] = diagnoser() is not None
     done["clinical"] = clinical_model() is not None
     try:
+        h = heart_age_model()
+        done["heart_age"] = h is not None and h.session() is not None
+    except Exception:
+        log.exception("heart-age warm-up failed")
+        done["heart_age"] = False
+    try:
         p = map_placer()
         done["map"] = p is not None and p.session() is not None
     except Exception:
@@ -465,6 +537,13 @@ def create_app() -> FastAPI:
                         if m.bundle["input"]["accepts_missing"] else "extra"} for i, m in enumerate(d.models)]
                       + [{**m.info(), "role": f"routed: replaces {m.route['replaces']} above "
                                               f"{m.route['above']:g} mV of baseline wander"} for m in d.routed])
+
+    @app.get("/v1/heart-age/model")
+    def heart_age_model_card():
+        card = heart_age_card()
+        if card is None:
+            raise HTTPException(503, "Heart age is not available on this server.")
+        return card
 
     @app.get("/v1/clinical/form")
     def clinical_form():

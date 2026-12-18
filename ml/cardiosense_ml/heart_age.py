@@ -135,7 +135,7 @@ def age_net(checkpoint: str | None = None):
 
 
 def pinball(pred_years, age_years):
-    """Mean pinball loss over the three quantiles, in units of SCALE years (so 1.0 = 20 years)."""
+    """Pinball loss summed over the three quantiles (mean over ECGs), in units of SCALE years (1.0 = 20 years)."""
     import torch
 
     taus = torch.tensor(TAUS, device=pred_years.device, dtype=pred_years.dtype)
@@ -234,12 +234,16 @@ class HeartAge:
             raise ValueError(f"{path} does not match its SHA-256 in bundle.json (a git LFS pointer?)")
         self.qhat = float(self.bundle["conformal"]["qhat_years"])
         self._path, self._threads, self._sess = path, threads, None
+        import threading
+
+        self._lock = threading.Lock()
 
     def session(self):
-        if self._sess is None:
-            from .ort_session import ort_session
+        with self._lock:  # called from the API's thread pool: one session, never two
+            if self._sess is None:
+                from .ort_session import ort_session
 
-            self._sess = ort_session(self._path, threads=self._threads)
+                self._sess = ort_session(self._path, threads=self._threads)
         return self._sess
 
     def quantiles(self, x: np.ndarray) -> np.ndarray:
@@ -250,9 +254,71 @@ class HeartAge:
         q = self.quantiles(founder_input(ecg))
         b = self.bundle
         lo, hi = q[0] - self.qhat, q[2] + self.qhat
-        return {"estimate_years": int(round(float(q[1]))),
+        return {"estimate_years": max(MIN_AGE, int(math.floor(float(q[1]) + 0.5))),
                 "interval_90": [max(MIN_AGE, math.floor(lo)), max(MIN_AGE, math.ceil(hi))],
                 "calibrated_on": b["conformal"]["calibrated_on"],
                 "coverage_test": b["results"]["test"]["overall"]["coverage"],
                 "model": {"name": b["name"], "version": b["version"]},
                 "note": b["note"]}
+
+
+NOTE = ("A range, not a diagnosis: the ages whose ECGs usually look like this one. A heart age above your age is a "
+        "risk marker studied in large groups of people, not a finding about you; it moves with many things "
+        "(medicines, the electrode placement, the device) and is not a reason to worry on its own.")
+
+LIMITS = [
+    "Trained on ECGs from Brazilian primary care (CODE-15%), ages 17-100: not for children or teenagers.",
+    "Needs a full 12-lead ECG of at least 10 s (the same recordings the combined model reads).",
+    "The 90% range is calibrated on held-out CODE-15% patients; on other hospitals and devices its coverage is what the "
+    "external checks measured, not a guarantee.",
+    "A gap between heart age and calendar age is a population-level risk marker, not a diagnosis; it says nothing "
+    "about any one disease.",
+    "Not a medical device; research demonstration only.",
+]
+
+
+def make_bundle(results_json: str | Path, onnx_path: str | Path, out_dir: str | Path, version: str = "1.0.0") -> dict:
+    """ml/registry/heart-age-v1 from the Kaggle job's results.json and heart_age.onnx. Refuses to build when the
+    pre-registered acceptance failed (the product rule: heart age then stays off) or the file is not the one the job
+    measured."""
+    import shutil
+
+    r = json.loads(Path(results_json).read_text())
+    if not r["acceptance"]["all_passed"]:
+        raise ValueError(f"acceptance failed, heart age stays off: {r['acceptance']['coverage']}")
+    onnx_path, out = Path(onnx_path), Path(out_dir)
+    sha = _sha256(onnx_path)
+    if sha != r["export"]["sha256"]:
+        raise ValueError("heart_age.onnx is not the file the job measured")
+    out.mkdir(parents=True, exist_ok=True)
+    if onnx_path.resolve() != (out / "heart_age.onnx").resolve():
+        shutil.copy(onnx_path, out / "heart_age.onnx")
+
+    bundle = {
+        "name": "heart-age", "version": version, "task": "age", "created": r["created"],
+        "model": {"file": "heart_age.onnx", "sha256": sha, "bytes": (out / "heart_age.onnx").stat().st_size,
+                  "arch": "ecgfounder", "prep": "ecgfounder", "fs": FOUNDER_FS, "input": INPUT_NAME,
+                  "input_shape": [1, 12, FOUNDER_SAMPLES], "output": "years [1, 3]: 5%, 50%, 95% quantiles",
+                  "parity_max_abs_years": r["export"]["parity_max_abs_years"]},
+        "input": {"leads": ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"],
+                  "min_seconds": 10.0, "accepts_missing": False},
+        "data": {"source": "CODE-15% (Ribeiro et al., Zenodo 4916206, CC BY 4.0), Brazilian primary care, ages 17-100",
+                 "mirror": "kaggle ccf002/code-15-ecg-complete; exams.csv MD5 matches Zenodo, HDF5s checked by "
+                           "structure (Zenodo lists MD5s of the zipped parts only)",
+                 "split": "by patient: 80% train, 5% validation, 5% calibration, 10% test",
+                 "used": r["data"], "pretrained_from": "PKUDigitalHealth/ECGFounder (10M ECGs)"},
+        "conformal": {"method": "CQR (conformalized quantile regression), one correction for everyone",
+                      "alpha": r["conformal"]["alpha"], "qhat_years": r["conformal"]["qhat_years"],
+                      "n_calib": r["conformal"]["n_calib"],
+                      "calibrated_on": f"{r['conformal']['n_calib']:,} held-out CODE-15% ECGs (Brazil)"},
+        "results": {"test": r["test"], "acceptance": r["acceptance"],
+                    "external": r.get("external", {}),
+                    "comparison_absolute_residual": r["comparison_absolute_residual"],
+                    "reference_nn_predicted_age_mae_test": r["reference_nn_predicted_age_mae_test"]},
+        "note": NOTE,
+        "card": {"what": "The age range whose ECGs usually look like this one (90% range).", "limits": LIMITS,
+                 "preregistered": "ml/kaggle/job_heart_age.py docstring (18 Dec 2026)"},
+        "intended_use": "Research demonstration, not a medical device, not for clinical use.",
+    }
+    (out / "bundle.json").write_text(json.dumps(bundle, indent=1))
+    return bundle
