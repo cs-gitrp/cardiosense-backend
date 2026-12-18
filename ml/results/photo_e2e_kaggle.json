@@ -1,0 +1,3692 @@
+{
+ "what": "POST /v1/ecg/image end to end on Kaggle CPU (4 cores), real digitiser at resample 3000 (subprocess), ECG-Image-Database D0, PTB-XL fold-10 records D0_010806, D0_011788, D0_012618, D0_012785; SNR = Challenge 2024 SNR of the served 500 Hz signal against the true signal on the printed window; job ml/kaggle/job_photo_e2e.py, run 18 Dec 2026 (kernel chandan294/cardiosense-photo-e2e v3, 44.8 min)",
+ "by_kind": {
+  "clean render": {
+   "n": 4,
+   "median_snr_db": 19.6,
+   "median_seconds": 63.2,
+   "median_digitiser_s": 60.6,
+   "layout_needed_picking": 0,
+   "statuses": {
+    "caution": 4
+   },
+   "date_read": 3
+  },
+  "colour scan": {
+   "n": 4,
+   "median_snr_db": 6.9,
+   "median_seconds": 60.3,
+   "median_digitiser_s": 57.8,
+   "layout_needed_picking": 0,
+   "statuses": {
+    "refused": 1,
+    "caution": 3
+   },
+   "date_read": 4
+  },
+  "phone photo": {
+   "n": 4,
+   "median_snr_db": 0.0,
+   "median_seconds": 108.7,
+   "median_digitiser_s": 105.9,
+   "layout_needed_picking": 2,
+   "statuses": {
+    "refused": 1,
+    "caution": 3
+   },
+   "date_read": 3
+  },
+  "photo of a monitor": {
+   "n": 4,
+   "median_snr_db": 11.9,
+   "median_seconds": 126.8,
+   "median_digitiser_s": 124.1,
+   "layout_needed_picking": 0,
+   "statuses": {
+    "caution": 4
+   },
+   "date_read": 4
+  },
+  "crumpled paper": {
+   "n": 4,
+   "median_snr_db": 6.6,
+   "median_seconds": 108.5,
+   "median_digitiser_s": 105.5,
+   "layout_needed_picking": 0,
+   "statuses": {
+    "caution": 4
+   },
+   "date_read": 4
+  },
+  "PDF": {
+   "n": 4,
+   "median_snr_db": 19.1,
+   "median_seconds": 61.4,
+   "median_digitiser_s": 60.7,
+   "layout_needed_picking": 0,
+   "statuses": {
+    "caution": 4
+   },
+   "date_read": 4
+  }
+ },
+ "requests": 26,
+ "layout_unknown_refusals": 2,
+ "per_lead": {
+  "n": 288,
+  "spearman_confidence_vs_snr": -0.184,
+  "p": 0.0017174521313820686,
+  "spearman_recovered_vs_snr": -0.038
+ },
+ "rows": [
+  {
+   "record": "D0_010806",
+   "variant": "02",
+   "kind": "clean render",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 77.5,
+   "timings": {
+    "digitiser_s": 69.6,
+    "text_s": 3.8,
+    "reading_s": 3.79,
+    "total_s": 77.19
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0724,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.409,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.426,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.998,
+     "confidence": 0.4,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.406,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.999,
+     "confidence": 0.378,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.373,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.997,
+     "confidence": 0.407,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.999,
+     "confidence": 0.371,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.396,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.997,
+     "confidence": 0.399,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.995,
+     "confidence": 0.376,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.392,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    15.797433028601867,
+    15.3224254284552,
+    21.656593701542967,
+    18.11979214546253,
+    20.04687267852358,
+    18.374047400303944,
+    18.661479939323126,
+    21.731221268261972,
+    22.291997144601115,
+    19.15942313591052,
+    16.966563766427065,
+    18.831785834861737
+   ],
+   "snr_mean_db": 18.91330295602297,
+   "recovered_mean": 0.9985333333333334,
+   "top": [
+    [
+     "SR",
+     0.544,
+     "unlikely"
+    ],
+    [
+     "IMI",
+     0.437,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.431,
+     "can't tell"
+    ],
+    [
+     "SBRAD",
+     0.386,
+     "likely"
+    ],
+    [
+     "ASMI",
+     0.15,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08-10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": 53.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_010806",
+   "variant": "04",
+   "kind": "colour scan",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 57.9,
+   "timings": {
+    "digitiser_s": 55.24,
+    "text_s": 2.1,
+    "reading_s": 0.28,
+    "total_s": 57.62
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2236,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.52,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.998,
+     "confidence": 0.509,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.998,
+     "confidence": 0.517,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.518,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.503,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.527,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.503,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.5,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.517,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.506,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.505,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.501,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    5.570516421674993,
+    3.1299581289178575,
+    10.952572603469315,
+    13.164967996739426,
+    15.112820162164788,
+    15.983195943738165,
+    6.3150389775020335,
+    10.867194220810518,
+    8.61072759197091,
+    2.9351182754053116,
+    3.3578734533657677,
+    3.2041532883216757
+   ],
+   "snr_mean_db": 8.26701142200673,
+   "recovered_mean": 0.9996499999999999,
+   "top": [
+    [
+     "SR",
+     0.539,
+     "unlikely"
+    ],
+    [
+     "SBRAD",
+     0.409,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.378,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.287,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.179,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08-10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": 53.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_010806",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 116.1,
+   "timings": {
+    "digitiser_s": 108.69,
+    "text_s": 6.74,
+    "reading_s": 0.4,
+    "total_s": 115.82
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2197,
+    "lead_labels_found": 11,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.992,
+     "confidence": 0.565,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.545,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.544,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.562,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.547,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.556,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.56,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.544,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.545,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.998,
+     "confidence": 0.552,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.54,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.997,
+     "confidence": 0.548,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    7.090584422765928,
+    -2.9081472451475796,
+    0.4884995267263031,
+    0.8974101669696656,
+    2.2151678848730376,
+    2.8418766322843534,
+    4.587866694952468,
+    10.782704920267804,
+    6.564655604703247,
+    1.1912474769138506,
+    2.1450063664772108,
+    1.1002611375956428
+   ],
+   "snr_mean_db": 3.0830944657818278,
+   "recovered_mean": 0.9989333333333335,
+   "top": [
+    [
+     "SR",
+     0.616,
+     "unlikely"
+    ],
+    [
+     "ABQRS",
+     0.344,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.296,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.295,
+     "can't tell"
+    ],
+    [
+     "SBRAD",
+     0.284,
+     "likely"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08-10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": 53.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_010806",
+   "variant": "07",
+   "kind": "photo of a monitor",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 118.2,
+   "timings": {
+    "digitiser_s": 115.59,
+    "text_s": 2.03,
+    "reading_s": 0.3,
+    "total_s": 117.92
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.1989,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.545,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.546,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.998,
+     "confidence": 0.551,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.576,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.569,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.563,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.586,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.562,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.566,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.574,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.569,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.569,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    13.542589302736575,
+    6.848233067397686,
+    11.769295835297426,
+    9.985156480536496,
+    14.010822864003083,
+    7.696965213618978,
+    8.004807345931166,
+    13.684267385669163,
+    18.746513567206392,
+    6.668758584033678,
+    9.407346397551985,
+    11.73387290996045
+   ],
+   "snr_mean_db": 11.008219079495257,
+   "recovered_mean": 0.9998,
+   "top": [
+    [
+     "SR",
+     0.577,
+     "unlikely"
+    ],
+    [
+     "IMI",
+     0.474,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.457,
+     "can't tell"
+    ],
+    [
+     "SBRAD",
+     0.349,
+     "likely"
+    ],
+    [
+     "ASMI",
+     0.289,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08.10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_010806",
+   "variant": "10",
+   "kind": "crumpled paper",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 108.0,
+   "timings": {
+    "digitiser_s": 105.44,
+    "text_s": 2.04,
+    "reading_s": 0.28,
+    "total_s": 107.76
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0565,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.586,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.995,
+     "confidence": 0.559,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.985,
+     "confidence": 0.573,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.593,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.581,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.576,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.598,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.588,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.576,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.582,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.998,
+     "confidence": 0.576,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.985,
+     "confidence": 0.57,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    6.18356819385684,
+    -1.0609044891696229,
+    4.984401614543065,
+    9.21187965779739,
+    6.349124659235431,
+    8.864211341430657,
+    9.072050151361623,
+    8.82526009051657,
+    13.231777770113402,
+    1.9693671434919229,
+    2.8411169060531143,
+    1.2714276611544977
+   ],
+   "snr_mean_db": 5.978606725032075,
+   "recovered_mean": 0.9969166666666668,
+   "top": [
+    [
+     "SR",
+     0.587,
+     "unlikely"
+    ],
+    [
+     "ABQRS",
+     0.46,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.376,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.347,
+     "can't tell"
+    ],
+    [
+     "SBRAD",
+     0.299,
+     "likely"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08-10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": 53.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_010806",
+   "variant": "01",
+   "kind": "PDF",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 60.7,
+   "timings": {
+    "digitiser_s": 60.16,
+    "text_s": 0.06,
+    "reading_s": 0.28,
+    "total_s": 60.5
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0954,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.406,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.426,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.998,
+     "confidence": 0.396,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.403,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.373,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.371,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.997,
+     "confidence": 0.405,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.999,
+     "confidence": 0.365,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.999,
+     "confidence": 0.395,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.997,
+     "confidence": 0.395,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.997,
+     "confidence": 0.376,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.995,
+     "confidence": 0.39,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    15.881853399202035,
+    14.765185449770303,
+    21.67816578580434,
+    17.451800759373377,
+    19.417391415340784,
+    16.473877248394338,
+    18.385441836711276,
+    21.676189881443406,
+    21.827064827136688,
+    17.644010584491706,
+    16.234341663561025,
+    17.442458393535695
+   ],
+   "snr_mean_db": 18.239815103730415,
+   "recovered_mean": 0.9982666666666669,
+   "top": [
+    [
+     "SR",
+     0.542,
+     "unlikely"
+    ],
+    [
+     "ABQRS",
+     0.422,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.401,
+     "can't tell"
+    ],
+    [
+     "SBRAD",
+     0.394,
+     "likely"
+    ],
+    [
+     "ASMI",
+     0.163,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1993-08-10",
+     "text": "1993-08-10",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:02:12",
+    "age_years": 53.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "02",
+   "kind": "clean render",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 63.0,
+   "timings": {
+    "digitiser_s": 60.51,
+    "text_s": 1.93,
+    "reading_s": 0.3,
+    "total_s": 62.74
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0735,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.562,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.476,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.996,
+     "confidence": 0.586,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 0.974,
+     "confidence": 0.551,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.569,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.972,
+     "confidence": 0.569,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.998,
+     "confidence": 0.524,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.996,
+     "confidence": 0.52,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.996,
+     "confidence": 0.563,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.918,
+     "confidence": 0.548,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.998,
+     "confidence": 0.592,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.6,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    17.53228473679777,
+    13.097176377537346,
+    12.565977257704471,
+    15.222053816499209,
+    17.652432085204055,
+    12.887526271957265,
+    17.898412400351322,
+    16.20656295800346,
+    14.833762995750673,
+    14.474869288451828,
+    15.909450966731738,
+    16.67335752419392
+   ],
+   "snr_mean_db": 15.412822223265254,
+   "recovered_mean": 0.9868666666666668,
+   "top": [
+    [
+     "SR",
+     0.76,
+     "unlikely"
+    ],
+    [
+     "NDT",
+     0.516,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.176,
+     "can't tell"
+    ],
+    [
+     "NST_",
+     0.134,
+     "can't tell"
+    ],
+    [
+     "NORM",
+     0.126,
+     "unlikely"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "04",
+   "kind": "colour scan",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 60.3,
+   "timings": {
+    "digitiser_s": 57.84,
+    "text_s": 1.92,
+    "reading_s": 0.29,
+    "total_s": 60.05
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.145,
+    "lead_labels_found": 9,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.472,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.998,
+     "confidence": 0.475,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.471,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.467,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.465,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.466,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.472,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.475,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.462,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.947,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.943,
+     "confidence": 0.463,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.471,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    4.007903341559851,
+    2.8699058222251237,
+    4.232974517718603,
+    9.412103460507204,
+    10.757269738868217,
+    8.432038162431263,
+    9.266162285043745,
+    9.492036945789184,
+    8.125501476247896,
+    0.49214056642324094,
+    0.9161780321588958,
+    -0.3341501538718277
+   ],
+   "snr_mean_db": 5.639172016258449,
+   "recovered_mean": 0.9903833333333334,
+   "top": [
+    [
+     "SR",
+     0.763,
+     "unlikely"
+    ],
+    [
+     "NDT",
+     0.528,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.153,
+     "can't tell"
+    ],
+    [
+     "NST_",
+     0.138,
+     "can't tell"
+    ],
+    [
+     "NORM",
+     0.127,
+     "unlikely"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 108.3,
+   "timings": {
+    "digitiser_s": 105.77,
+    "text_s": 1.97,
+    "reading_s": 0.3,
+    "total_s": 108.03
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2888,
+    "lead_labels_found": 8,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.993,
+     "confidence": 0.535,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.997,
+     "confidence": 0.523,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.538,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.54,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.521,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.525,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.529,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.527,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.526,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.539,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.523,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.994,
+     "confidence": 0.538,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    3.009464970749176,
+    -2.0808600035798226,
+    -2.7532406644458125,
+    2.808934812721638,
+    3.8293861899244335,
+    1.5491147268944854,
+    0.6487634576084618,
+    1.0824028451628,
+    1.5372030696030234,
+    8.991378949383904,
+    10.335032062444647,
+    3.790264052314012
+   ],
+   "snr_mean_db": 2.728987039065079,
+   "recovered_mean": 0.9986166666666666,
+   "top": [
+    [
+     "SR",
+     0.765,
+     "unlikely"
+    ],
+    [
+     "ABQRS",
+     0.342,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.329,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.185,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.131,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "07",
+   "kind": "photo of a monitor",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 117.2,
+   "timings": {
+    "digitiser_s": 110.8,
+    "text_s": 5.34,
+    "reading_s": 0.61,
+    "total_s": 116.75
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.1661,
+    "lead_labels_found": 8,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.996,
+     "confidence": 0.501,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.506,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.511,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.501,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.514,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.515,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.525,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.52,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.515,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.996,
+     "confidence": 0.527,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.517,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.994,
+     "confidence": 0.51,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    14.410997065402313,
+    2.3284267322698127,
+    10.030503293935006,
+    2.393697996765383,
+    5.789270138296493,
+    4.1911254473412765,
+    9.946462817921635,
+    8.002202412831554,
+    7.568825736271485,
+    11.24217942975443,
+    12.347484066831774,
+    11.03206991566873
+   ],
+   "snr_mean_db": 8.273603754440824,
+   "recovered_mean": 0.9986666666666668,
+   "top": [
+    [
+     "SR",
+     0.733,
+     "unlikely"
+    ],
+    [
+     "NDT",
+     0.38,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.325,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.202,
+     "can't tell"
+    ],
+    [
+     "STACH",
+     0.104,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "10",
+   "kind": "crumpled paper",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 111.6,
+   "timings": {
+    "digitiser_s": 109.15,
+    "text_s": 1.91,
+    "reading_s": 0.29,
+    "total_s": 111.35
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.319,
+    "lead_labels_found": 8,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.545,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.522,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.996,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.553,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.539,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.541,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.546,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.536,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.534,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.532,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.998,
+     "confidence": 0.532,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.996,
+     "confidence": 0.539,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    2.0623918975953237,
+    1.8208431770683404,
+    1.811025000943698,
+    3.7944371527006626,
+    6.995635596167652,
+    8.091828834564017,
+    1.305740592837135,
+    5.0263223282029355,
+    7.053679918109247,
+    6.682119396713399,
+    0.1198623184662787,
+    -0.18346143439650883
+   ],
+   "snr_mean_db": 3.7150353982476823,
+   "recovered_mean": 0.9989666666666667,
+   "top": [
+    [
+     "SR",
+     0.717,
+     "unlikely"
+    ],
+    [
+     "ABQRS",
+     0.454,
+     "can't tell"
+    ],
+    [
+     "IMI",
+     0.361,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.222,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.154,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_011788",
+   "variant": "01",
+   "kind": "PDF",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 61.2,
+   "timings": {
+    "digitiser_s": 60.53,
+    "text_s": 0.06,
+    "reading_s": 0.33,
+    "total_s": 60.92
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.1369,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.996,
+     "confidence": 0.574,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.484,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.996,
+     "confidence": 0.586,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 0.996,
+     "confidence": 0.559,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.582,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.972,
+     "confidence": 0.58,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.525,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.996,
+     "confidence": 0.525,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.988,
+     "confidence": 0.567,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.551,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.998,
+     "confidence": 0.604,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.62,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    17.0428212730086,
+    12.956097030448877,
+    12.543542071984412,
+    15.225874257928853,
+    16.849898533239443,
+    13.12012498096138,
+    17.329902384417952,
+    15.667791894211385,
+    13.997693932463173,
+    15.772722703862,
+    15.70391175065473,
+    16.53800651066223
+   ],
+   "snr_mean_db": 15.229032276986919,
+   "recovered_mean": 0.9947333333333334,
+   "top": [
+    [
+     "SR",
+     0.735,
+     "unlikely"
+    ],
+    [
+     "NDT",
+     0.521,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.17,
+     "can't tell"
+    ],
+    [
+     "NST_",
+     0.137,
+     "can't tell"
+    ],
+    [
+     "NORM",
+     0.13,
+     "unlikely"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-02-05",
+     "text": "1994-02-05",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "17:32:40",
+    "age_years": 77.0,
+    "sex": "f",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "02",
+   "kind": "clean render",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 63.3,
+   "timings": {
+    "digitiser_s": 60.71,
+    "text_s": 2.07,
+    "reading_s": 0.28,
+    "total_s": 63.06
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2148,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.544,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.467,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.992,
+     "confidence": 0.55,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.513,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.974,
+     "confidence": 0.556,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.561,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.996,
+     "confidence": 0.549,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.998,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.559,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.998,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.559,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.964,
+     "confidence": 0.576,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    21.70306952443968,
+    12.168944941732839,
+    19.567811453601294,
+    17.075161193311935,
+    18.83786326316527,
+    15.83553389327173,
+    26.188578298653752,
+    24.32080648911308,
+    25.709328445054254,
+    22.593281775864153,
+    19.795513615034352,
+    20.139454849546908
+   ],
+   "snr_mean_db": 20.327945645232436,
+   "recovered_mean": 0.9932166666666667,
+   "top": [
+    [
+     "SR",
+     0.889,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.847,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.68,
+     "likely"
+    ],
+    [
+     "IMI",
+     0.255,
+     "can't tell"
+    ],
+    [
+     "ILMI",
+     0.176,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": null,
+    "time": "10:46:59",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "04",
+   "kind": "colour scan",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 60.6,
+   "timings": {
+    "digitiser_s": 58.24,
+    "text_s": 1.94,
+    "reading_s": 0.22,
+    "total_s": 60.4
+   },
+   "status": "refused",
+   "model": "ptbxl71-partial",
+   "scenario": null,
+   "quality_verdict": "unreadable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2293,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.498,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.5,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.996,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.506,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.505,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.507,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.524,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.475,
+     "confidence": 0.491,
+     "level": "poor"
+    },
+    "V4": {
+     "recovered": 0.961,
+     "confidence": 0.514,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.959,
+     "confidence": 0.481,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.525,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    6.690713098427642,
+    -2.2122363755590735,
+    4.721785287017879,
+    12.700543324107247,
+    12.470325734289103,
+    9.746125359488007,
+    14.06790459792297,
+    11.608261933254807,
+    7.996926440590402,
+    2.461819511052969,
+    0.668356448186555,
+    1.0888107563786713
+   ],
+   "snr_mean_db": 6.8341113429297655,
+   "recovered_mean": 0.9487666666666666,
+   "top": [],
+   "header": {
+    "date": {
+     "iso": "1994-07-30",
+     "text": "1994-07-30",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "10:46:59",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": null,
+   "http": 422,
+   "seconds": 105.7,
+   "code": "layout_unknown",
+   "error": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+  },
+  {
+   "record": "D0_012618",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": "3x4",
+   "http": 200,
+   "seconds": 109.0,
+   "timings": {
+    "digitiser_s": 105.97,
+    "text_s": 2.58,
+    "reading_s": 0.22,
+    "total_s": 108.77
+   },
+   "status": "refused",
+   "model": "ptbxl71-partial",
+   "scenario": null,
+   "quality_verdict": "unreadable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 1.5829,
+    "lead_labels_found": 8,
+    "picked_by_person": "3x4"
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.424,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.992,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.48,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.449,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.929,
+     "confidence": 0.482,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.502,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.994,
+     "confidence": 0.474,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.982,
+     "confidence": 0.484,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.503,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.49,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.995,
+     "confidence": 0.499,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.472,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    0.13774807441789014,
+    -8.905181797997807,
+    -1.7198729003187798,
+    -6.674073672364502,
+    -5.235531948353048,
+    -8.997893274900672,
+    -0.20774617049604183,
+    -0.6282011226779196,
+    -1.0523895305146018,
+    -0.37392469416942975,
+    -3.8668315731384353,
+    -0.7560380524801043
+   ],
+   "snr_mean_db": -3.1899947219161215,
+   "recovered_mean": 0.9908000000000001,
+   "top": [],
+   "header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [
+    {
+     "text": "10mm/ml",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.25,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    }
+   ],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "07",
+   "kind": "photo of a monitor",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 135.3,
+   "timings": {
+    "digitiser_s": 132.61,
+    "text_s": 2.09,
+    "reading_s": 0.31,
+    "total_s": 135.0
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2873,
+    "lead_labels_found": 9,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.497,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.997,
+     "confidence": 0.489,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.464,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.5,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.498,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.495,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.993,
+     "confidence": 0.509,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.506,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.52,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.514,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.514,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    16.92429800305319,
+    8.490022747540266,
+    12.637342416095276,
+    12.051816583396212,
+    14.554306305350416,
+    13.582257159785787,
+    15.765783999901231,
+    13.277183591562585,
+    17.35621285443812,
+    13.358556221787099,
+    12.85425396676967,
+    13.554530165323753
+   ],
+   "snr_mean_db": 13.7005470012503,
+   "recovered_mean": 0.9991666666666666,
+   "top": [
+    [
+     "SR",
+     0.889,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.818,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.689,
+     "likely"
+    ],
+    [
+     "IMI",
+     0.312,
+     "can't tell"
+    ],
+    [
+     "ILMI",
+     0.19,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-07-30",
+     "text": "1994-07-30",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "10:46:59",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [
+    {
+     "text": "enovo",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.4,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    },
+    {
+     "text": "Height163.cm",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.32,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    },
+    {
+     "text": "Weiohta72 Kg",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.476,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    },
+    {
+     "text": "Sexn Male",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.588,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    }
+   ],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "10",
+   "kind": "crumpled paper",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 109.0,
+   "timings": {
+    "digitiser_s": 105.63,
+    "text_s": 2.81,
+    "reading_s": 0.29,
+    "total_s": 108.73
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "other",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2188,
+    "lead_labels_found": 11,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.538,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.996,
+     "confidence": 0.499,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.993,
+     "confidence": 0.512,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.548,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.526,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.525,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.532,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.521,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.479,
+     "confidence": 0.524,
+     "level": "poor"
+    },
+    "V4": {
+     "recovered": 0.967,
+     "confidence": 0.52,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.964,
+     "confidence": 0.517,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.994,
+     "confidence": 0.523,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    11.886476377872883,
+    -3.0539573106081237,
+    9.444550316461518,
+    6.769798867373377,
+    3.3600574028778087,
+    9.672430847013572,
+    6.908717798376783,
+    9.058396925222397,
+    9.283580490562613,
+    10.75319907045154,
+    8.78803532422342,
+    3.118220577721226
+   ],
+   "snr_mean_db": 7.165792223962417,
+   "recovered_mean": 0.9492833333333334,
+   "top": [
+    [
+     "SR",
+     0.871,
+     null
+    ],
+    [
+     "ASMI",
+     0.814,
+     null
+    ],
+    [
+     "ABQRS",
+     0.602,
+     null
+    ],
+    [
+     "IMI",
+     0.231,
+     null
+    ],
+    [
+     "ILMI",
+     0.141,
+     null
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-07-30",
+     "text": "1994-07-30",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "10:46:59",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012618",
+   "variant": "01",
+   "kind": "PDF",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 61.7,
+   "timings": {
+    "digitiser_s": 60.93,
+    "text_s": 0.06,
+    "reading_s": 0.31,
+    "total_s": 61.3
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2246,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.556,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.478,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.566,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.527,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.974,
+     "confidence": 0.563,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.571,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 0.998,
+     "confidence": 0.557,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.998,
+     "confidence": 0.547,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.572,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 0.998,
+     "confidence": 0.547,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.574,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.964,
+     "confidence": 0.585,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    21.859294764358964,
+    12.029398511353332,
+    19.44047064142784,
+    17.182167578378674,
+    18.47498750259092,
+    15.715755669214598,
+    25.20187889781426,
+    23.82314751821897,
+    23.741289848822166,
+    22.185835077530307,
+    19.656078570523423,
+    19.77407765713238
+   ],
+   "snr_mean_db": 19.923698519780487,
+   "recovered_mean": 0.9940833333333333,
+   "top": [
+    [
+     "SR",
+     0.889,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.846,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.677,
+     "likely"
+    ],
+    [
+     "IMI",
+     0.254,
+     "can't tell"
+    ],
+    [
+     "ILMI",
+     0.175,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-07-30",
+     "text": "1994-07-30",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "10:46:59",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "02",
+   "kind": "clean render",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 63.1,
+   "timings": {
+    "digitiser_s": 60.5,
+    "text_s": 2.07,
+    "reading_s": 0.27,
+    "total_s": 62.84
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0466,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.997,
+     "confidence": 0.394,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.369,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.385,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 0.999,
+     "confidence": 0.377,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.993,
+     "confidence": 0.402,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.996,
+     "confidence": 0.4,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.37,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.998,
+     "confidence": 0.416,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.984,
+     "confidence": 0.448,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.41,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.431,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.455,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    20.13173471323657,
+    19.560309239049527,
+    22.136949766055956,
+    21.784176074653175,
+    24.453388952486634,
+    20.874079878465032,
+    23.20404547574282,
+    22.082702821437245,
+    19.458989528137174,
+    22.46613851315138,
+    23.323776501409586,
+    23.810716821797794
+   ],
+   "snr_mean_db": 21.940584023801907,
+   "recovered_mean": 0.9969999999999999,
+   "top": [
+    [
+     "SR",
+     0.882,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.238,
+     "can't tell"
+    ],
+    [
+     "LAFB",
+     0.199,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.147,
+     "can't tell"
+    ],
+    [
+     "LVH",
+     0.144,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05:43",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "04",
+   "kind": "colour scan",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 60.3,
+   "timings": {
+    "digitiser_s": 57.84,
+    "text_s": 1.98,
+    "reading_s": 0.27,
+    "total_s": 60.1
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0607,
+    "lead_labels_found": 9,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.55,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.522,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.497,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.499,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.968,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.968,
+     "confidence": 0.49,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.531,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.986,
+     "confidence": 0.534,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.99,
+     "confidence": 0.553,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.534,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.508,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.513,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    6.135451318801268,
+    3.39198486887007,
+    7.919231776240608,
+    5.9356727546300565,
+    8.691158950308829,
+    8.101597484155542,
+    15.159112591937324,
+    11.287802862522858,
+    14.998587059488342,
+    1.1931822860328036,
+    0.42331552393483135,
+    0.5321725573229567
+   ],
+   "snr_mean_db": 6.9807725028537915,
+   "recovered_mean": 0.9924166666666666,
+   "top": [
+    [
+     "SR",
+     0.879,
+     "can't tell"
+    ],
+    [
+     "LAFB",
+     0.267,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.195,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.165,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.165,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05:43",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": null,
+   "http": 422,
+   "seconds": 105.2,
+   "code": "layout_unknown",
+   "error": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+  },
+  {
+   "record": "D0_012785",
+   "variant": "06",
+   "kind": "phone photo",
+   "layout_given": "3x4",
+   "http": 200,
+   "seconds": 107.7,
+   "timings": {
+    "digitiser_s": 105.15,
+    "text_s": 2.02,
+    "reading_s": 0.27,
+    "total_s": 107.45
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 1.3972,
+    "lead_labels_found": 9,
+    "picked_by_person": "3x4"
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.535,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.998,
+     "confidence": 0.536,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.529,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.99,
+     "confidence": 0.534,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.991,
+     "confidence": 0.533,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.544,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.536,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.535,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.539,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 0.985,
+     "confidence": 0.537,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.545,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    -0.12801854793800443,
+    -5.320215410852802,
+    -6.500522919240592,
+    -4.112499482640948,
+    -2.400845892517166,
+    -1.819827364884424,
+    -1.8184692860441192,
+    -3.8836073599644094,
+    -2.863607512540833,
+    -1.6419568996626803,
+    -0.8937090829734069,
+    -0.940910220565967
+   ],
+   "snr_mean_db": -2.693682498318779,
+   "recovered_mean": 0.9967,
+   "top": [
+    [
+     "ASMI",
+     0.689,
+     "likely"
+    ],
+    [
+     "ABQRS",
+     0.434,
+     "can't tell"
+    ],
+    [
+     "AFIB",
+     0.357,
+     "unlikely"
+    ],
+    [
+     "SR",
+     0.204,
+     "unlikely"
+    ],
+    [
+     "ILMI",
+     0.155,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05:43",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "07",
+   "kind": "photo of a monitor",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 138.9,
+   "timings": {
+    "digitiser_s": 136.18,
+    "text_s": 2.18,
+    "reading_s": 0.27,
+    "total_s": 138.63
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "usable",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.2227,
+    "lead_labels_found": 9,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 1.0,
+     "confidence": 0.517,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.999,
+     "confidence": 0.493,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 0.996,
+     "confidence": 0.494,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.521,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.491,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.508,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.507,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.512,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.997,
+     "confidence": 0.498,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.53,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.535,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.998,
+     "confidence": 0.51,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    21.37434097978806,
+    6.936133888308838,
+    8.633212916376802,
+    10.431546918489094,
+    9.608368027846502,
+    14.506908186965234,
+    6.820250887136357,
+    13.09842132460473,
+    9.558875080272875,
+    17.693264570340915,
+    17.802071761265843,
+    17.343911025563347
+   ],
+   "snr_mean_db": 12.817275463913218,
+   "recovered_mean": 0.9991333333333334,
+   "top": [
+    [
+     "SR",
+     0.881,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.207,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.204,
+     "can't tell"
+    ],
+    [
+     "LAFB",
+     0.2,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.162,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [
+    {
+     "text": "WeiohtE Zokg",
+     "matched": null,
+     "ptbxl": null,
+     "plain": null,
+     "machine_unsure": null,
+     "match_score": 0.385,
+     "overrule": null,
+     "urgent": false,
+     "parts": [],
+     "our_call": null
+    }
+   ],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "10",
+   "kind": "crumpled paper",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 107.3,
+   "timings": {
+    "digitiser_s": 103.6,
+    "text_s": 3.15,
+    "reading_s": 0.31,
+    "total_s": 107.07
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.1804,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.998,
+     "confidence": 0.563,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 0.997,
+     "confidence": 0.529,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.532,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 1.0,
+     "confidence": 0.577,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 1.0,
+     "confidence": 0.549,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 1.0,
+     "confidence": 0.54,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.57,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 1.0,
+     "confidence": 0.556,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 1.0,
+     "confidence": 0.554,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.535,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.558,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 0.994,
+     "confidence": 0.552,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    17.466251644839907,
+    8.757347806991975,
+    18.35047640140663,
+    6.033753969525954,
+    6.119041714324343,
+    9.801854905474787,
+    4.339419783381318,
+    12.577258811711808,
+    15.877530916489086,
+    9.572787161189945,
+    9.210490362339502,
+    9.159189347249027
+   ],
+   "snr_mean_db": 10.605450235410357,
+   "recovered_mean": 0.9990833333333334,
+   "top": [
+    [
+     "SR",
+     0.882,
+     "can't tell"
+    ],
+    [
+     "LAFB",
+     0.316,
+     "can't tell"
+    ],
+    [
+     "ASMI",
+     0.291,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.193,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.145,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05:43",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  },
+  {
+   "record": "D0_012785",
+   "variant": "01",
+   "kind": "PDF",
+   "layout_given": null,
+   "http": 200,
+   "seconds": 61.5,
+   "timings": {
+    "digitiser_s": 60.94,
+    "text_s": 0.06,
+    "reading_s": 0.27,
+    "total_s": 61.27
+   },
+   "status": "caution",
+   "model": "ptbxl71-partial",
+   "scenario": "print3x4",
+   "quality_verdict": "good",
+   "layout": "3x4",
+   "layout_detail": {
+    "tool_layout": "3x4+1R",
+    "matching_cost": 0.0517,
+    "lead_labels_found": 10,
+    "picked_by_person": null
+   },
+   "lead_quality": {
+    "I": {
+     "recovered": 0.997,
+     "confidence": 0.392,
+     "level": "good"
+    },
+    "II": {
+     "recovered": 1.0,
+     "confidence": 0.372,
+     "level": "good"
+    },
+    "III": {
+     "recovered": 1.0,
+     "confidence": 0.384,
+     "level": "good"
+    },
+    "aVR": {
+     "recovered": 0.999,
+     "confidence": 0.38,
+     "level": "good"
+    },
+    "aVL": {
+     "recovered": 0.995,
+     "confidence": 0.401,
+     "level": "good"
+    },
+    "aVF": {
+     "recovered": 0.996,
+     "confidence": 0.403,
+     "level": "good"
+    },
+    "V1": {
+     "recovered": 1.0,
+     "confidence": 0.372,
+     "level": "good"
+    },
+    "V2": {
+     "recovered": 0.998,
+     "confidence": 0.417,
+     "level": "good"
+    },
+    "V3": {
+     "recovered": 0.984,
+     "confidence": 0.449,
+     "level": "good"
+    },
+    "V4": {
+     "recovered": 1.0,
+     "confidence": 0.416,
+     "level": "good"
+    },
+    "V5": {
+     "recovered": 1.0,
+     "confidence": 0.437,
+     "level": "good"
+    },
+    "V6": {
+     "recovered": 1.0,
+     "confidence": 0.464,
+     "level": "good"
+    }
+   },
+   "snr_db": [
+    20.52708777758314,
+    18.95092045842241,
+    21.488920036754102,
+    21.620951115373156,
+    22.150841703950924,
+    20.717513917685594,
+    22.106442273609098,
+    21.98353548817457,
+    19.415008754962038,
+    21.7401627885133,
+    16.755604388717376,
+    21.255992298606376
+   ],
+   "snr_mean_db": 20.726081750196006,
+   "recovered_mean": 0.9972,
+   "top": [
+    [
+     "SR",
+     0.88,
+     "can't tell"
+    ],
+    [
+     "NDT",
+     0.233,
+     "can't tell"
+    ],
+    [
+     "LAFB",
+     0.211,
+     "can't tell"
+    ],
+    [
+     "ABQRS",
+     0.151,
+     "can't tell"
+    ],
+    [
+     "LVH",
+     0.14,
+     "can't tell"
+    ]
+   ],
+   "header": {
+    "date": {
+     "iso": "1994-08-13",
+     "text": "1994-08-13",
+     "format": "yyyy-mm-dd",
+     "ambiguous": false
+    },
+    "time": "16:05:43",
+    "age_years": 69.0,
+    "sex": "m",
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "statements": [],
+   "measured_vs_printed": []
+  }
+ ]
+}

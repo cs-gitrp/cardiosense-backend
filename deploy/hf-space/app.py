@@ -28,7 +28,39 @@ import spaces  # noqa: E402,I001  (must be imported before gradio)
 import gradio as gr  # noqa: E402
 import uvicorn  # noqa: E402
 
-from api.main import SAMPLES, _sample_analysis, app as api  # noqa: E402
+from api.main import SAMPLES, _sample_analysis, app as api, set_digitiser  # noqa: E402
+
+# Photo reading (POST /v1/ecg/image): Open-ECG-Digitizer on the ZeroGPU GPU when assemble.py --digitiser added it.
+# The model is put on "cuda" at start-up (ZeroGPU allows that outside a GPU function and moves it in on each call);
+# a call that cannot get a GPU (quota used up) runs on the CPU instead, slower.
+DIGITISER_DIR = ROOT / "digitiser" / "open-ecg-digitizer"
+if DIGITISER_DIR.exists():
+    from cardiosense_ml.vision import open_ecg_runner  # noqa: E402
+    from cardiosense_ml.vision.photo import PhotoError  # noqa: E402
+
+    RESAMPLE = int(os.environ.get("CARDIOSENSE_DIGITISER_RESAMPLE", "3000"))
+    try:
+        open_ecg_runner.load(DIGITISER_DIR, "cuda", RESAMPLE)
+    except Exception:
+        logging.exception("digitiser could not be loaded on cuda at start-up")
+
+    @spaces.GPU(duration=60)
+    def _digitise_gpu(rgb, layout_hint=None):
+        return open_ecg_runner.run(rgb, DIGITISER_DIR, "cuda", RESAMPLE, layout_hint)
+
+    def _digitise(rgb, layout_hint=None):
+        try:
+            return _digitise_gpu(rgb, layout_hint)
+        except Exception:
+            logging.exception("GPU digitisation failed; trying the CPU")
+        try:
+            return open_ecg_runner.run(rgb, DIGITISER_DIR, "cpu", RESAMPLE, layout_hint)
+        except Exception as e:
+            raise PhotoError("digitiser_failed", "The digitiser could not read this image.",
+                             detail=f"{type(e).__name__}: {e}"[:300]) from None
+
+    _digitise.name = f"open-ecg-digitizer (ZeroGPU, resample {RESAMPLE})"
+    set_digitiser(_digitise)
 
 PORT = int(os.getenv("PORT", "7860"))
 BOOTED = time.time()
