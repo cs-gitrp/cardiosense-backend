@@ -19,6 +19,10 @@ Endpoints so far:
                                    (every full 12-lead analysis also says where that ECG lands: "map")
   GET  /v1/heart-age/model         heart age's card: data, conformal 90% range, test and external coverage, limits
                                    (every full 12-lead analysis also has "heart_age": a 90% range, or null)
+  POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
+                                   the image (boxes, traced lines, image quality per lead), the printed text (statements
+                                   in plain words, header, printed vs measured), then the normal reading
+  GET  /v1/image/status            whether photo reading and text reading are available here, layouts, licences
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
@@ -36,6 +40,7 @@ import logging
 import math
 import os
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -151,12 +156,14 @@ def analyze(ecg: ECG) -> dict:
         diagnosis = d(ecg)
     from cardiosense_ml.measured_findings import findings
 
+    deadline = time.monotonic() + SIDE_WAIT_S  # one wait for the map and heart age together, not one each
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
     return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
             "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
-            "map": reading_map(placing, diagnosis), "heart_age": reading_heart_age(aging, diagnosis)}
+            "map": reading_map(placing, diagnosis, deadline),
+            "heart_age": reading_heart_age(aging, diagnosis, deadline)}
 
 
 def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
@@ -174,6 +181,7 @@ def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
 
 
 MAP_BUNDLE = "ptbxl71-combined"  # the bundle whose ECGFounder made the map (meta.json "embedding")
+SIDE_WAIT_S = 60.0
 _MAP_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="map")  # the map and heart age
 
 
@@ -217,20 +225,28 @@ def _place(ecg: ECG) -> dict | None:
     return None if p is None else p(ecg)
 
 
-def reading_map(placing, diagnosis: dict) -> dict | None:
+def reading_map(placing, diagnosis: dict, deadline: float | None = None) -> dict | None:
     """Where the ECG lands on the model's map, or None (no full 12-lead combined reading, no map on this server, or
     it failed). Added next to everything else; it never changes another field and never fails the reading."""
-    if placing is None:
-        return None
-    try:
-        out = placing.result(timeout=60)
-    except Exception:
-        log.exception("map placement failed")
+    out = _side_result(placing, diagnosis, deadline, "map placement")
+    return None if out is None else _clean(out)
+
+
+def _side_result(future, diagnosis: dict, deadline: float | None, what: str) -> dict | None:
+    """The result of work done alongside the reading, or None: not asked for, the reading is refused or came from
+    another bundle (then nothing is waited for), it failed, or the deadline the side results share has passed."""
+    if future is None:
         return None
     name = (diagnosis.get("model") or {}).get("name", "")
-    if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+    if diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+        future.cancel()
         return None
-    return _clean(out)
+    try:
+        left = SIDE_WAIT_S if deadline is None else max(0.0, deadline - time.monotonic())
+        return future.result(timeout=left)
+    except Exception:
+        log.exception("%s failed", what)
+        return None
 
 
 _HEART_AGE_LOCK = threading.Lock()
@@ -262,24 +278,25 @@ heart_age_model.cache_clear = _load_heart_age.cache_clear
 
 def _heart_age(ecg: ECG) -> dict | None:
     m = heart_age_model()
-    return None if m is None else m(ecg)
+    if m is None or not _heart_age_applies(ecg):
+        return None
+    return m(ecg)
 
 
-def reading_heart_age(aging, diagnosis: dict) -> dict | None:
+def _heart_age_applies(ecg: ECG) -> bool:
+    """Not for a signal traced from a photo or scan (heart age was only tested on recorded signals), and not for
+    anyone younger than the people the model learned from."""
+    from cardiosense_ml.heart_age import MIN_TRAINED_AGE
+
+    return ecg.source != "photo" and (ecg.age is None or ecg.age >= MIN_TRAINED_AGE)
+
+
+def reading_heart_age(aging, diagnosis: dict, deadline: float | None = None) -> dict | None:
     """The age this ECG looks typical for, as a 90% range, or None (not a full 12-lead reading of the combined
     bundle, no model on this server, or it failed). Added next to everything else; it never changes another field
     and never fails the reading."""
-    if aging is None:
-        return None
-    try:
-        out = aging.result(timeout=60)
-    except Exception:
-        log.exception("heart age failed")
-        return None
-    name = (diagnosis.get("model") or {}).get("name", "")
-    if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
-        return None
-    return _clean(out)
+    out = _side_result(aging, diagnosis, deadline, "heart age")
+    return None if out is None else _clean(out)
 
 
 def heart_age_card() -> dict | None:
@@ -415,6 +432,83 @@ def watch(files: dict[str, bytes]) -> dict:
     return _clean(res)
 
 
+# ---------------------------------------------------------------------------------------------- photo reading
+
+IMAGE_MAX_BYTES = 20 * 1024 * 1024
+_DIGITISER: dict = {}
+
+
+def set_digitiser(d) -> None:
+    """Use this digitiser for /v1/ecg/image (the Space installs its ZeroGPU one; tests install a fake)."""
+    _DIGITISER["d"] = d
+
+
+def photo_digitiser():
+    """The digitiser set by set_digitiser, else the one CARDIOSENSE_DIGITISER configures; None when photo reading
+    is off on this server."""
+    if "d" not in _DIGITISER:
+        from cardiosense_ml.vision.photo import digitiser_from_env
+
+        try:
+            _DIGITISER["d"] = digitiser_from_env()
+        except Exception:
+            log.exception("digitiser could not be set up")
+            _DIGITISER["d"] = None
+    return _DIGITISER["d"]
+
+
+def read_image(data: bytes, layout: str | None = None) -> dict:
+    """One image or PDF page -> analyze() of the digitised signal, plus "image" and "printout"."""
+    import time
+
+    from cardiosense_ml.vision import ocr, photo
+
+    t0 = time.time()
+    page = photo.load_page(data)
+    dig = photo_digitiser()
+    if dig is None:
+        raise photo.PhotoError("digitiser_unavailable", "Reading photos is not available on this server right "
+                                                        "now. You can upload an ECG file instead.", status=503)
+    out = photo.digitise(dig, page, layout)
+    t_dig = time.time()
+    reading = photo.read_page(page, out, layout)
+    try:  # the printed text: never fails the reading
+        printout = ocr.read_printout(page.rgb, page.pdf_text)
+    except Exception:
+        log.exception("reading the printout's text failed")
+        printout = {"available": False, "reason": "The printed text could not be read from this image.",
+                    "statements": [], "header": None}
+    t_ocr = time.time()
+    header = printout.get("header") or {}
+    notes = list(reading.notes)
+    age, sex = header.get("age_years"), header.get("sex")
+    if age is not None or sex is not None:
+        notes.append("Age and sex were read from the printout's header.")
+    ecg = ECG(signal=reading.signal, fs=reading.fs, source="photo", notes=notes, age=age, sex=sex)
+    res = analyze(ecg)
+    calls = {st["code"]: st for st in (res["diagnosis"].get("statements") or [])}
+
+    def ours(code):
+        st = calls.get(code) if code else None
+        return None if st is None else {"code": code, "name": st.get("name"), "call": st.get("call"),
+                                        "probability": st.get("probability")}
+
+    for st in printout.get("statements") or []:
+        st["our_call"] = ours(st.get("ptbxl"))
+        for part in st.get("parts") or []:
+            part["our_call"] = ours(part.get("ptbxl"))
+    if printout.get("available"):
+        printout["measured_vs_printed"] = ocr.measured_vs_printed(header, res.get("measurements"))
+        from cardiosense_ml.vision.statements import dictionary
+
+        printout["general_overrule"] = dictionary()["general_overrule"]
+    res["image"] = reading.image
+    res["printout"] = _clean(printout)
+    res["timings"] = {"digitiser_s": round(t_dig - t0, 2), "text_s": round(t_ocr - t_dig, 2),
+                      "reading_s": round(time.time() - t_ocr, 2), "total_s": round(time.time() - t0, 2)}
+    return res
+
+
 class WatchUploadError(Exception):
     def __init__(self, errors: list[dict]):
         super().__init__("No watch ECG could be read from this upload.")
@@ -478,6 +572,15 @@ def create_app() -> FastAPI:
     @app.exception_handler(ECGInputError)
     async def _input_error(_: Request, exc: ECGInputError):
         return JSONResponse(status_code=422, content={"error": str(exc)})
+
+    from cardiosense_ml.vision.photo import PhotoError
+
+    @app.exception_handler(PhotoError)
+    async def _photo_error(_: Request, exc: PhotoError):
+        extra = dict(exc.extra)
+        if "detail" in extra:  # the tool's own message: for the server log only (it can name server paths)
+            log.warning("photo reading failed (%s): %s", exc.code, extra.pop("detail"))
+        return JSONResponse(status_code=exc.status, content=_clean({"error": str(exc), "code": exc.code, **extra}))
 
     @app.exception_handler(WatchUploadError)
     async def _watch_error(_: Request, exc: WatchUploadError):
@@ -636,6 +739,32 @@ def create_app() -> FastAPI:
         out = await run_in_threadpool(analyze, damaged)
         out["perturbation"] = {"sample": name, "seed": seed, "damage": spec}
         return out
+
+    @app.post("/v1/ecg/image")
+    async def image_upload(request: Request, file: UploadFile = File(...), layout: str | None = Form(None)):
+        """A photo (PNG, JPG, HEIC, WebP) or PDF of a paper ECG: digitised, its text read, then read like a file."""
+        from cardiosense_ml.vision.photo import LAYOUTS_OFFERED
+
+        if layout and layout not in (*LAYOUTS_OFFERED, "6x1"):
+            raise HTTPException(422, f"Unknown layout {layout!r}; choose one of {', '.join(LAYOUTS_OFFERED)}.")
+        body = await file.read(IMAGE_MAX_BYTES + 1)
+        if len(body) > IMAGE_MAX_BYTES:
+            raise HTTPException(413, f"The image is larger than {IMAGE_MAX_BYTES // (1024 * 1024)} MB.")
+        if not body:
+            raise HTTPException(422, "The file is empty.")
+        return await run_in_threadpool(read_image, body, layout or None)
+
+    @app.get("/v1/image/status")
+    def image_status():
+        from cardiosense_ml.vision import ocr, photo
+
+        d = photo_digitiser()
+        return {"photo_reading": d is not None, "digitiser": getattr(d, "name", None) if d else None,
+                "text_reading": ocr.engine() is not None, "layouts": list(photo.LAYOUTS_OFFERED),
+                "formats": ["png", "jpeg", "heic", "webp", "pdf"], "max_bytes": IMAGE_MAX_BYTES,
+                "licences": {"digitiser": "Open-ECG-Digitizer (Stenhede et al., Akershus University Hospital), "
+                                          "CC BY-SA 4.0, https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+                             "ocr": "RapidOCR (Apache-2.0) with PaddleOCR PP-OCRv4 models (Apache-2.0)"}}
 
     @app.post("/v1/ecg/watch")
     async def watch_upload(request: Request, files: list[UploadFile] = File(...)):

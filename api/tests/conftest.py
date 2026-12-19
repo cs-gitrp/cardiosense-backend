@@ -11,3 +11,7 @@ os.environ.setdefault("CARDIOSENSE_RATE_PER_MINUTE", "100000")
 # when they are not checked out
 os.environ.setdefault("CARDIOSENSE_MODEL", str(ROOT / "ml" / "registry" / "superdiag-pilot-v0"))
 os.environ.setdefault("CARDIOSENSE_EXTRA_MODELS", "")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: runs the real digitiser (needs CARDIOSENSE_DIGITISER set up)")

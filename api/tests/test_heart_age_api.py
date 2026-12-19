@@ -116,3 +116,25 @@ def test_missing_bundle_is_none_not_an_error(monkeypatch, tmp_path):
         assert m.heart_age_model() is None
     finally:
         m.heart_age_model.cache_clear()
+
+
+def test_no_heart_age_from_photos_or_for_children(full):
+    from dataclasses import replace
+
+    e = m._sample_ecg("ptbxl00057_norm")
+    assert m.analyze(replace(e, source="photo"))["heart_age"] is None
+    assert m.analyze(replace(e, age=12))["heart_age"] is None
+    assert full.calls == 0
+    assert m.analyze(replace(e, age=40))["heart_age"] == RESULT
+
+
+def test_a_refused_reading_does_not_wait_for_the_side_results():
+    import time
+    from concurrent.futures import Future
+
+    t = time.monotonic()
+    refused = {"status": "refused", "model": {"name": m.MAP_BUNDLE}}
+    assert m.reading_map(Future(), refused) is None and m.reading_heart_age(Future(), refused) is None
+    late = {"status": "ok", "model": {"name": m.MAP_BUNDLE}}  # and both share one deadline
+    assert m.reading_heart_age(Future(), late, time.monotonic() - 1) is None
+    assert time.monotonic() - t < 2

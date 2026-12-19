@@ -30,6 +30,7 @@ import numpy as np
 TAUS = (0.05, 0.5, 0.95)
 ALPHA = 0.10                    # 90% ranges
 CENTER, SCALE = 50.0, 20.0      # the networks see (age - 50) / 20
+MIN_TRAINED_AGE = 17            # the youngest age in CODE-15%
 MIN_AGE = 16                    # CODE-15% ages 17-100; the model is not for children
 SPLITS = (("train", 0.80), ("val", 0.85), ("calib", 0.90), ("test", 1.0))
 CODE15_FS = 400.0
@@ -250,14 +251,38 @@ class HeartAge:
         """x: [5000, 12] from founder_input -> [3] years (q05, q50, q95)."""
         return self.session().run(None, {INPUT_NAME: x.T[None].astype(np.float32)})[0][0]
 
+    def for_age(self, age) -> dict | None:
+        """What the test showed for people of this calendar age. Any age model pulls towards the middle of its
+        training ages, so the young read older and the old read younger: the gap only means something next to the
+        usual gap at that age."""
+        if age is None or not MIN_AGE <= float(age) <= 110:
+            return None
+        for lo, hi in AGE_BANDS:
+            if lo <= float(age) < hi:
+                name = f"{lo}-{hi - 1}" if hi < 200 else f"{lo}+"
+                t = self.bundle["results"]["test"].get("by_age", {}).get(name)
+                return None if not t else {
+                    "band": name, "coverage_test": t["coverage"], "usual_gap_years": t["gap_percentiles"]["50"],
+                    "middle_90_gap_years": [t["gap_percentiles"]["5"], t["gap_percentiles"]["95"]], "n": t["n"]}
+        return None
+
     def __call__(self, ecg) -> dict:
+        age = getattr(ecg, "age", None)
+        from .io.ecg import ECGInputError
+
+        if age is not None and float(age) < MIN_TRAINED_AGE:
+            raise ECGInputError(f"heart age is not for under-{MIN_TRAINED_AGE}s: the model never saw their ECGs")
         q = self.quantiles(founder_input(ecg))
         b = self.bundle
+        external = [v["overall"]["coverage"] for v in b["results"].get("external", {}).values()
+                    if "coverage" in v.get("overall", {})]
         lo, hi = q[0] - self.qhat, q[2] + self.qhat
         return {"estimate_years": max(MIN_AGE, int(math.floor(float(q[1]) + 0.5))),
                 "interval_90": [max(MIN_AGE, math.floor(lo)), max(MIN_AGE, math.ceil(hi))],
                 "calibrated_on": b["conformal"]["calibrated_on"],
                 "coverage_test": b["results"]["test"]["overall"]["coverage"],
+                "coverage_external": [min(external), max(external)] if external else None,
+                "for_your_age": self.for_age(age),
                 "model": {"name": b["name"], "version": b["version"]},
                 "note": b["note"]}
 
@@ -271,6 +296,9 @@ LIMITS = [
     "Needs a full 12-lead ECG of at least 10 s (the same recordings the combined model reads).",
     "The 90% range is calibrated on held-out CODE-15% patients; on other hospitals and devices its coverage is what the "
     "external checks measured, not a guarantee.",
+    "It leans towards middle age, like any age model: in the test, people of 75 and over read about 6 years too young "
+    "(median) and people under 30 about 3 years too old. Compare a gap with the usual gap at that age.",
+    "The range is wide (28 years on average in the test) because hearts of the same age differ a lot.",
     "A gap between heart age and calendar age is a population-level risk marker, not a diagnosis; it says nothing "
     "about any one disease.",
     "Not a medical device; research demonstration only.",

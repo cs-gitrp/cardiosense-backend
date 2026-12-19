@@ -3,6 +3,73 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 19 Dec 2026: Heart age passes its pre-registered check, with a wide range and weaker coverage elsewhere
+
+`ml/kaggle/job_heart_age.py` (rules in its docstring, 18 Dec; Kaggle `cardiosense-heart-age`, T4 x2, 5.7 h) ->
+`ml/registry/heart-age-v1` (all numbers in `bundle.json`). ECGFounder fine-tuned on CODE-15% (Brazilian primary care) to
+predict the 5%, 50% and 95% age quantiles; the 90% range is corrected on 6,640 held-out ECGs (CQR, +-1.84 years).
+Test part, read once by the final model: 13,105 ECGs of 9,114 patients. Intervals resample patients (2,000 draws).
+
+| Test part (CODE-15%) | n | Coverage of the 90% range | Average error, years | Median gap (heart age - age) |
+| --- | --- | --- | --- | --- |
+| All (target 88-92%) | 13,105 | **90.1%** (89.5-90.7) | 6.9 (6.8-7.1) | -0.2 |
+| Men (target 88-92%) | 5,306 | **90.0%** (89.1-91.0) | 7.0 | -0.4 |
+| Women (target 88-92%) | 7,799 | **90.2%** (89.4-90.9) | 6.9 | -0.1 |
+| 16-29 | 2,159 | 91.8% | 5.5 | +3.3 |
+| 30-44 | 2,644 | 90.9% | 7.0 | +0.4 |
+| 45-59 | 2,884 | 88.6% | 7.8 | +1.4 |
+| 60-74 | 3,142 | 93.7% | 6.7 | -0.3 |
+| 75 and over | 2,276 | 84.8% (82.9-86.6) | 7.4 | **-6.2** |
+
+| Other hospitals (reported, not targets) | n | Coverage | Average error | Coverage at 75+ |
+| --- | --- | --- | --- | --- |
+| PTB-XL fold 10 (Germany) | 2,161 | 86.5% | 7.8 | 73.9% |
+| Georgia (USA) | 2,986 | 83.8% | 9.2 | 72.1% |
+| Chapman-Shaoxing (China) | 3,000 | 84.0% | 8.8 | 77.3% |
+
+**What it means.** The promise holds where it was calibrated. On other hospitals the 90% range holds about 84-87% of the
+time, so the reading carries that number (`coverage_external`) next to the test's.
+
+**The range is wide:** 28 years on average, not the 11-year example in the plan ("ages 38-49"). Guessing the calibration
+part's median age for everyone is off by 17.0 years; the model by 6.9. A plain residual range would be 29.4 years wide.
+
+**It leans towards middle age,** as age models do: people of 75 and over read about 6 years too young, people under 30
+about 3 too old. A gap only means something next to the usual gap at that age, so when the file states the age the
+reading carries it (`for_your_age`). The lean also explains most of the missing coverage at 75+.
+
+**It moves between two ECGs of the same person.** In PTB-XL fold 10, 88 patients recorded twice within a week read a
+median of 3.9 years apart (95% interval 3.2-4.9), and 1 in 10 moved by more than 10 years (`ml/tools/heart_age_repeat.py`
+-> `results/heart_age_repeat.json`; a description made after the test, not pre-registered). They are hospital patients, so
+part of the change may be real. The screen says a small change between two ECGs means nothing.
+
+**Guards in the product:** full 12-lead recordings only; null for under-17s (none in the training data), for signals
+traced from photos (never tested), and for refused readings.
+
+**For the record:** only 38% of CODE-15% recordings last 10 s, so 105,615 ECGs trained it, not 276k. The best checkpoint
+came early (step 4,124 of 16,502): more steps did not help. It was chosen on the first 5,000 validation ECGs, not a
+random 5,000. The smoke run had read the test part once with a barely trained model, before the full run. Lima et al.'s
+own prediction in the CODE-15% file is off by 8.7 years on the same ECGs, a reference only: that model read other
+inputs and may have trained on some of these people.
+
+**What this does not show:** that heart age says anything about one person's health. The published link to mortality is
+about groups, and we did not test it.
+
+## 18 Dec 2026: Photo reading served end to end; the digitiser's own confidence does not track its accuracy
+
+`POST /v1/ecg/image` (api/README.md) run on Kaggle CPU at resample 3000 over 4 PTB-XL fold-10 records x 6 kinds of
+ECG-Image-Database D0 page (`ml/kaggle/job_photo_e2e.py`, `ml/results/photo_e2e_kaggle.json`). All 24 pages were
+read; 2 of 4 phone photos needed the layout picked (`layout_unknown` first). Median Challenge SNR of the served signal
+on the printed window: clean render 19.6 dB, PDF 19.1, photo of a monitor 11.9, colour scan 6.9, crumpled 6.6, phone
+photo 0.0 (the benchmark's 1.8 dB median for phone photos, on 4 records only). Median time per page 61-127 s on 4 CPU
+cores, 95% in the digitiser.
+
+- **Per-lead image quality is not accuracy.** Over 288 leads, the median segmentation probability under the traced
+  points correlates with the lead's SNR at Spearman -0.18 (p = 0.002, the wrong sign), and the traced fraction at
+  -0.04: phone photos at -3 to 3 dB looked as "confident" as clean renders at 15-22 dB. The served levels were
+  changed the same day from good/fair/poor to how much was traced (full/partial/little/not_found), and the response
+  carries the measured accuracy by kind of image instead. Consistent with the Paper 1 NO-GO: cheap image signals do
+  not tell when a photo read is wrong; a learned per-lead error model (camera coach, B3.2) is the remaining route.
+- Small n (4 records per kind): descriptive, not a benchmark; the Paper 2 harness remains the reference.
 ## 18 Dec 2026: Guide models compared on 60 sample questions (live), Gemini 3.5 Flash-Lite chosen
 
 `python -m cardiosense_ml.guide.eval.run --mode compare` (results/guide_eval_compare.json). The 17 Dec defaults

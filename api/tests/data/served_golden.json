@@ -146,6 +146,7 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": null,
   "map": null,
   "model": "ptbxl71-light",
   "p": {
@@ -371,6 +372,7 @@
     "st_elevation_lateral": "not_measurable"
    }
   },
+  "heart_age": null,
   "map": null,
   "model": "ptbxl71-partial",
   "p": {
@@ -595,6 +597,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 29,
+   "interval_90": [
+    17,
+    42
+   ],
+   "quantiles": [
+    19.72,
+    28.576,
+    39.361
+   ]
   },
   "map": {
    "neighbours": [
@@ -845,6 +859,18 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": {
+   "estimate_years": 71,
+   "interval_90": [
+    51,
+    84
+   ],
+   "quantiles": [
+    53.565,
+    71.055,
+    81.348
+   ]
+  },
   "map": {
    "neighbours": [
     16126,
@@ -1093,6 +1119,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 45,
+   "interval_90": [
+    27,
+    64
+   ],
+   "quantiles": [
+    29.347,
+    45.458,
+    61.708
+   ]
   },
   "map": {
    "neighbours": [
@@ -1343,6 +1381,18 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": {
+   "estimate_years": 72,
+   "interval_90": [
+    50,
+    85
+   ],
+   "quantiles": [
+    52.765,
+    71.7,
+    82.262
+   ]
+  },
   "map": {
    "neighbours": [
     18711,
@@ -1591,6 +1641,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 67,
+   "interval_90": [
+    48,
+    80
+   ],
+   "quantiles": [
+    50.183,
+    66.588,
+    77.87
+   ]
   },
   "map": {
    "neighbours": [
@@ -1841,6 +1903,18 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": {
+   "estimate_years": 77,
+   "interval_90": [
+    62,
+    87
+   ],
+   "quantiles": [
+    63.845,
+    77.244,
+    84.735
+   ]
+  },
   "map": {
    "neighbours": [
     17653,
@@ -2089,6 +2163,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 71,
+   "interval_90": [
+    55,
+    80
+   ],
+   "quantiles": [
+    56.964,
+    70.938,
+    78.15
+   ]
   },
   "map": {
    "neighbours": [
@@ -2339,6 +2425,18 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": {
+   "estimate_years": 77,
+   "interval_90": [
+    65,
+    85
+   ],
+   "quantiles": [
+    67.652,
+    77.361,
+    82.55
+   ]
+  },
   "map": {
    "neighbours": [
     12233,
@@ -2587,6 +2685,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 73,
+   "interval_90": [
+    53,
+    83
+   ],
+   "quantiles": [
+    55.831,
+    73.335,
+    80.789
+   ]
   },
   "map": {
    "neighbours": [
@@ -2837,6 +2947,18 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": {
+   "estimate_years": 75,
+   "interval_90": [
+    56,
+    85
+   ],
+   "quantiles": [
+    58.324,
+    75.032,
+    82.826
+   ]
+  },
   "map": {
    "neighbours": [
     20059,
@@ -3085,6 +3207,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 57,
+   "interval_90": [
+    33,
+    78
+   ],
+   "quantiles": [
+    35.282,
+    56.802,
+    75.236
+   ]
   },
   "map": {
    "neighbours": [

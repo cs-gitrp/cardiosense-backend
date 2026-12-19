@@ -33,6 +33,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
 | `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
+| `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
 
 ### Textbook criteria (`criteria` in every analysis)
 
@@ -67,6 +68,23 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
   is flagged); `null` when no model read the ECG or the model has no such statement.
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
+
+### Heart age
+
+`heart_age` in full 12-lead readings of the combined bundle (model, rules and results: `ml/FINDINGS.md`, 19 Dec 2026):
+
+```
+{"estimate_years": 71, "interval_90": [51, 84],        the range is the answer; the estimate (the median) is secondary
+ "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+ "coverage_test": 0.901, "coverage_external": [0.838, 0.865],      how often the range held: test, other hospitals
+ "for_your_age": {"band": "75+", "coverage_test": 0.848, "usual_gap_years": -6.2, "middle_90_gap_years": [-18.5, 2.0],
+                  "n": 2276} | null,                                       null when the file does not state an age
+ "model": {"name": "heart-age", "version": "1.0.0"}, "note": "..."}
+```
+
+`null`: not a full 12-lead 10 s recording, a refused reading, a stated age under 17, a signal traced from a photo, no
+bundle on this server, or it failed (it never fails the reading). The card (`GET /v1/heart-age/model`) has every age
+band, so a page that knows the person's age another way can show the usual gap itself.
 
 ### The guide (CardioBot)
 
@@ -142,6 +160,146 @@ snapshot (`data/library.json`) is refreshed with `node ml/cardiosense_ml/guide/e
 
 Every error has the same shape: `{"error": "...", "problems": [...]}` (`problems` when there are several).
 Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or logged.
+
+## Photo reading: `POST /v1/ecg/image`
+
+Multipart: `file` (one PNG, JPG, HEIC, WebP, or a PDF: its first page), optional `layout` (`3x4`, `6x2`, `12x1`,
+`6x1`; sent after a `layout_unknown` refusal, when the person picked their layout). At most 20 MB and 50 megapixels;
+same rate limit as the other POSTs. Nothing is stored. `GET /v1/image/status` says whether photo and text reading are
+available on this server, the layouts and formats, and the licences.
+
+Code: `ml/cardiosense_ml/vision/photo.py` (uploads, geometry, quality, refusals), `open_ecg_runner.py` (the digitiser,
+torch side), `ocr.py` (text, header, printed vs measured), `statements.py` + `statements.json` (the translator),
+`open_ecg_layouts.yml` (layouts), `render.py` (test printouts).
+
+Steps: decode (EXIF orientation applied; a PDF page rendered at 200 dpi, its text layer kept) -> the digitiser
+(Open-ECG-Digitizer, below: perspective correction, grid and pixel size, segmentation, trace extraction, layout
+matching) -> the 12-lead signal at 500 Hz with **NaN wherever the page does not show a lead** (a 3x4 page shows each
+lead for 2.5 s and lead II for 10 s: about 69% of the grid is empty by design) -> `analyze()`, exactly as for a file.
+The signal never goes through the file-upload check that refuses more than 20% missing samples (FINDINGS, 17 Dec):
+the lead-presence-aware model (`ptbxl71-partial`) reads it, and the reading says `"leads": {"scenario": "print3x4"}`
+with that model's test AUC on printouts. Age and sex read from the printout's header are given to the reading (sex
+decides some thresholds), and a note says so.
+
+`200`: everything `/v1/ecg/analyze` returns (`summary.source` = `"photo"`), plus:
+
+```
+"image": {
+  "width", "height",                     the uploaded image's pixels (after EXIF orientation): every coordinate below
+  "kind": "png" | "jpeg" | "webp" | "heic" | "pdf",
+  "layout": "3x4" | "6x2" | "12x1" | "6x1" | "unknown",
+  "layout_detail": {"tool_layout": "3x4+1R", "matching_cost": 0.08, "lead_labels_found": 8, "picked_by_person": null},
+  "rotation": {"turned_90": false, "upside_down": false, "perspective_corrected": true},
+  "scale": {"px_per_mm", "mm_per_s": 25, "mm_per_mV": 10, "seconds": 10, "measured_seconds": 9.97},
+  "leads": {"V1": {"boxes": [[[x, y] x4 corners]], "traces": [[[x, y], ... up to 400 points]]}, ...12 leads},
+  "quality": {"what": "...", "thresholds": {...},
+              "leads": {"V1": {"recovered": 0.99, "confidence": 0.54, "level": "full" | "partial" | "little" | "not_found" | "unknown"}},
+              "levels": {...}, "accuracy_by_image_kind": {"median_snr_db": {"clean render": 19.6, "phone photo": 0.0, ...}}},
+  "digitiser": {"tool": "Open-ECG-Digitizer", "commit", "licence": "CC BY-SA 4.0", "seconds", "device"}
+},
+"printout": {
+  "available": true, "text_source": "ocr" | "pdf text", "engine", "lines_read",
+  "header": {"date": {"iso": "2026-11-12", "text": "12/11/2026", "format": "dd/mm/yyyy", "ambiguous": true} | null,
+             "time": "10:41", "age_years", "sex": "m" | "f", "heart_rate_bpm", "pr_ms", "qrs_ms", "qt_ms", "qtc_ms",
+             "axes_deg": {"p", "qrs", "t"}},                     never names or IDs
+  "statements": [{"text": "Possible Left atrial enlargement", "matched": "LAE" | null, "ptbxl": "LAO/LAE" | null,
+                  "plain": {"en", "hinglish"} | null, "machine_unsure": "possible" | null, "match_score",
+                  "overrule": {"source", "rate", "says", "reference", "reference_status"} | null, "urgent",
+                  "our_call": {"code", "name", "call", "probability"} | null,
+                  "parts": [...the same, per part, for "Sinus rhythm with 1st degree A-V block"]}],
+  "unmatched", "general_overrule": {"rate": 0.313, ...},
+  "measured_vs_printed": [{"field": "pr_ms", "printed": 164, "ours": 210.0, "difference": 46.0,
+                           "tolerance": "30 ms", "flag": true, "note": null}],
+  "note"
+},
+"timings": {"digitiser_s", "text_s", "reading_s", "total_s"}
+```
+
+- **Per-lead quality** says how much of each lead the digitiser traced, from its own outputs. It is NOT accuracy and
+  NOT a doubt about the reading (the Paper 1 pilot was a NO-GO, FINDINGS 17 Dec; and measured 18 Dec on 288 leads of
+  24 real D0 pages, `confidence` did not track the per-lead SNR: Spearman -0.18; `recovered` -0.04).
+  `recovered` = fraction of the lead's printed window (its layout cell; the whole width for a rhythm strip) where a
+  trace was found; `confidence` = median segmentation probability (the tool's normalised signal map, 0-1) under the
+  traced points; `level`: `full` (recovered >= 0.9), `partial` (>= 0.5), `little`, `not_found`. How good a photo
+  read is depends on the kind of image: `accuracy_by_image_kind` carries the measured median SNR per kind
+  (`ml/results/photo_e2e_kaggle.json`) for the page-level wording; a learned per-lead error model is the camera
+  coach's job (plan B3.2).
+- **Overlay**: `boxes` are the lead's layout cell, `traces` the line the digitiser followed, both mapped back through
+  the tool's crop, 90 degree turn and perspective warp to the uploaded image (checked: the warped image correlates
+  0.95 with the aligned image at zero offset; overlay drawn over a real D0 page lands on the printed traces).
+- **Printed vs measured**: flagged when |ours - printed| exceeds rate max(5 bpm, 10%), PR 30 ms, QRS 20 ms, QT and
+  QTc 40 ms (ours: Bazett), QRS axis 30 degrees. Fixed rules, not measured on photos yet: they allow for our learned
+  boundaries' error against GE 12SL on files (2.6-3.8 ms median) plus an unmeasured digitisation error.
+- **Dates** are read day first (dd/mm/yyyy, dd-mm-yy, dd.mm.yyyy: the Indian order) unless the year comes first;
+  month names either way ("12 Dec 2026", "Dec 12, 2026", "12-DEC-26"). Valid both ways with both numbers <= 12 ->
+  `ambiguous: true` (the website should ask). Dates after today or before 1950 are ignored.
+- **Statements**: lines that are not header fields, lead labels or settings, matched to the dictionary (exact, then
+  without spaces, then fuzzy >= 0.86, then split at "with", ";", "and", ","); an unknown line comes back verbatim with
+  `matched: null`. Lines with names, IDs, hospital or doctor fields are never returned. Overrule numbers are from the
+  GE 12SL study of 159,630 reports (31.3% modified; "anterior infarct" deleted in 44.6%; prolonged QT most often
+  added) and a Weill Cornell rhythm study (13.2% wrong, paced rhythms 45.7% of errors), as summarised in
+  `plans/product-research-2026-12-16.md`: `reference_status: "secondary"` until the primary papers are cited.
+
+Refusals (`{"error", "code", ...}`): `415 unsupported` (not PNG/JPG/HEIC/WebP/PDF), `422 not_image` (damaged),
+`413 too_large`, `422 not_ecg` (fewer than 2 traced rows across 30% of the page and at most 2 lead labels found),
+`422 layout_unknown` with `"layouts": ["3x4", "6x2", "12x1"]` (at most 2 lead labels found or matching cost > 1.0;
+resend with `layout`), `422 unreadable` with per-lead `leads` (fewer than 3 leads recovered at >= 50%),
+`422 digitiser_failed`, `503 digitiser_unavailable`. The refusal rules are provisional: not yet checked on a set of
+ordinary non-ECG photos (plan A6.1 asks for 99% on 200). OCR or overlay problems never fail the reading:
+`printout.available` is false with a reason, or the boxes are empty with a note.
+
+### The digitiser and its licence
+
+[Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (Stenhede et al., Akershus University Hospital,
+npj Digital Medicine 2026), pinned at 345f44e (v1.9.4), weights checked by SHA-256 on load. **Licence: CC BY-SA 4.0**
+(the repository's LICENSE file, checked 18 Dec 2026): use, including serving and commercial use, is allowed with
+attribution and an indication of changes; adaptations of the tool must be shared under the same licence. We run the
+tool unchanged (the runner follows its `InferenceWrapper.forward` step by step to keep the geometry and records one
+crop offset its `SignalExtractor` drops, without changing any output); `open_ecg_layouts.yml` is built from the
+tool's two layout files, marked as such, and is CC BY-SA 4.0 too. The authors' 3x4 config is used
+(`inference_wrapper_george-moody-2024.yml`: resample 3000, no dewarping), with every layout in
+`open_ecg_layouts.yml` (3x4 with 0, 1 or 3 rhythm rows, 6x2, 12x1, 6x1).
+
+**Text: RapidOCR** (`rapidocr_onnxruntime` 1.4.4, Apache-2.0) with PaddleOCR's PP-OCRv4 detection and recognition
+models (Apache-2.0) shipped in the wheel: no download at run time, ONNX Runtime on the CPU like every other model
+here, about 120 MB while reading a page, 2-6 s per page on this PC. Chosen over Tesseract (Apache-2.0 too), which
+needs a system binary (on the Space and on Windows) and reads photographed text worse; it is also the engine the plan
+names (PaddleOCR). PDFs: pypdfium2 (Apache-2.0 / BSD-3). HEIC: pi-heif (BSD-3; decoder only, its libheif/libde265
+are LGPL, no GPL x265 encoder, unlike pillow-heif).
+
+### Running it
+
+| Setting | default | |
+| --- | --- | --- |
+| `CARDIOSENSE_DIGITISER` | `off` | `off` (503 on photos), `subprocess` (the tool in its own venv, one child process per image: all of torch's memory is freed after each image), `inprocess` (torch in the API process: the Space) |
+| `CARDIOSENSE_DIGITISER_DIR` | none | the tool's checkout at 345f44e with its two weight files |
+| `CARDIOSENSE_DIGITISER_PYTHON` | this Python | subprocess: the tool's venv interpreter |
+| `CARDIOSENSE_DIGITISER_RESAMPLE` | 3000 | the tool's working size (longer side, px). 3000 is the authors' and the benchmark's setting |
+| `CARDIOSENSE_DIGITISER_DEVICE` | cpu | inprocess: `cpu` or `cuda` |
+| `CARDIOSENSE_DIGITISER_THREADS`, `_TIMEOUT` | torch default, 300 s | subprocess: torch threads; the child is stopped after the timeout or if free memory drops under 800 MB |
+
+Install: `pip install -r api/requirements-photo.txt` for OCR/PDF/HEIC; for the digitiser in its own venv (as on
+this PC, `E:\chandan\.tools\digit-photo\venv`, Python 3.12, torch 2.16 CPU): torch, torchvision, numpy, scipy,
+scikit-image, scikit-learn, matplotlib, tqdm, yacs, pyyaml, pillow, opencv-python-headless, torch-tps, networkx.
+
+Memory and time, measured 18 Dec 2026:
+
+- This PC (16 GB, CPU): at resample 3000 the tool needs well over 3.5 GB (stopped by the memory guard); at 1000 it
+  peaks at 1.8-2.2 GB and takes 10-13 s per page on 4 threads, plus 2-6 s of OCR and under 1 s of reading once the
+  models are warm. At 1000 the 1 mm grid is at the edge of what it resolves (3.66 px/mm measured where the truth is
+  3.37): D0_010806's clean render, colour scan and PDF read end to end (200, partial model, `print3x4`, 13-17 s), but
+  its phone photo, monitor photo and crumpled page were refused (`layout_unknown`, then `unreadable` with layout=3x4).
+- Kaggle CPU (4 cores), resample 3000, through this endpoint, 4 PTB-XL fold-10 records x 6 kinds
+  (`ml/kaggle/job_photo_e2e.py` -> `ml/results/photo_e2e_kaggle.json`): every page was read (2 of 4 phone photos only
+  after layout=3x4); median per page 61-63 s for clean renders, scans and PDFs, 108 s for phone and crumpled photos,
+  127 s for monitor photos (the digitiser is 95% of it). Median Challenge SNR: clean 19.6 dB, PDF 19.1, monitor photo
+  11.9, colour scan 6.9, crumpled 6.6, phone photo 0.0. Two readings were refused by the quality gate (a scan, a phone
+  photo); the date was read on 22 of 24 pages. The plan's "under 20 s on the Space" needs the GPU: not measured yet.
+
+Tests: `api/tests/test_photo.py` (fake digitiser: synthetic outputs, the real tool's recorded output for a rendered
+printout `api/tests/data/photo_recorded_1avb.npz`, and a benchmark signal when `E:\chandan\.tools\kaggle\digit` is
+present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_statements.py`. The real digitiser:
+`CARDIOSENSE_DIGITISER=subprocess ... pytest -m slow api/tests/test_photo.py` (about 17 s here at resample 1000).
 
 ## Settings (environment)
 

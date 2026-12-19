@@ -159,3 +159,25 @@ def test_make_bundle_ships_only_what_passed_and_was_measured(tmp_path):
     res.write_text(json.dumps(r))
     with pytest.raises(ValueError, match="not the file"):
         H.make_bundle(res, onnx, tmp_path / "out3")
+
+
+def test_a_reading_says_what_the_test_showed_at_that_age_and_refuses_children(tmp_path):
+    from dataclasses import replace
+
+    from cardiosense_ml.io.ecg import ECGInputError
+
+    res, onnx = _results(tmp_path)
+    H.make_bundle(res, onnx, tmp_path / "out")
+    ha = H.HeartAge(tmp_path / "out")
+    ha._sess = _Sess()
+    e = ECG(signal=realistic(fs=500, seconds=10).astype(np.float32), fs=500.0, source="t")
+    r = ha(e)
+    assert r["for_your_age"] is None  # age unknown: nothing to compare with
+    cov = ha.bundle["results"]["external"]["ptbxl_fold10"]["overall"]["coverage"]
+    assert r["coverage_external"] == [cov, cov]
+    old = ha(replace(e, age=80))["for_your_age"]
+    want = ha.bundle["results"]["test"]["by_age"]["75+"]
+    assert old["band"] == "75+" and old["usual_gap_years"] == want["gap_percentiles"]["50"]
+    assert ha(replace(e, age=300))["for_your_age"] is None  # PTB-XL writes 300 for "over 89"
+    with pytest.raises(ECGInputError, match="under-17"):
+        ha(replace(e, age=12))
