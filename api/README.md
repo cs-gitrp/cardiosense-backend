@@ -23,7 +23,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/samples/{name}/analyze` | a demo ECG, inspected and read by the model, with the textbook criteria |
 | `GET /v1/ecg/formats` | the formats an upload may have: name, extensions, how to export it, limits, and `checked_on` (what its reader was really checked on) |
 | `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, GE MUSE XML, Philips ECG XML, HL7 aECG XML, DICOM, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
-| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria` and `map` (below) |
+| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria`, `map` and `heart_age`, and `in_testing` per statement (below) |
 | `POST /v1/ecg/perturb` | break it yourself: JSON `{"sample": "<demo name>", "seed": 0, "damage": {...}}` with any of `white_noise_mV` (0-1), `mains_50hz_mV` (0-1), `emg_burst_mV` (0-1), `wander_mV` (0-4), `leads_off` (flat), `leads_missing` (not recorded), `swap` (`LA-RA`, `RA-LL`, `LA-LL`); the damage functions are the ones the quality gate and swap check were validated with. Returns the analysis plus `perturbation` (the validated request) |
 | `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
 | `GET /v1/clinical/form`, `POST /v1/clinical/predict`, `GET /v1/clinical/model` | Clinical Risk Lab (UCI, four hospitals, 1980s angiography referrals) |
@@ -32,6 +32,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
+| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 | `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
 
@@ -68,6 +69,37 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
   is flagged); `null` when no model read the ECG or the model has no such statement.
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
+
+### Likely or possible (`in_testing`)
+
+Every entry of `diagnosis.statements` also has `in_testing`: what its "likely" call was worth on the test ECGs.
+
+```
+{"word": "possible", "right": 1, "calls": 19, "share": 0.0526, "ci95": [0.0094, 0.2464]}
+```
+
+- A `likely` call limits false alarms per ECG, so for a rare finding most of them can still be wrong. Say "likely" only
+  when `word` is `likely` (26 findings); otherwise say "possible" (45). `call` is never changed.
+- `share` and `ci95` are `null` under 10 calls (too few to judge). `right` and `calls` are `null` too for the light and
+  partial bundles, which were not measured this way; `word` still applies.
+- Rule, numbers and limits: `ml/cardiosense_ml/evidence/calls.py`, `ml/results/evidence/call_accuracy.json`.
+
+### Heart age
+
+`heart_age` in full 12-lead readings of the combined bundle (model, rules and results: `ml/FINDINGS.md`, 19 Dec 2026):
+
+```
+{"estimate_years": 71, "interval_90": [51, 84],        the range is the answer; the estimate (the median) is secondary
+ "calibrated_on": "6,640 held-out CODE-15% ECGs (Brazil)",
+ "coverage_test": 0.901, "coverage_external": [0.838, 0.865],      how often the range held: test, other hospitals
+ "for_your_age": {"band": "75+", "coverage_test": 0.848, "usual_gap_years": -6.2, "middle_90_gap_years": [-18.5, 2.0],
+                  "n": 2276} | null,                                       null when the file does not state an age
+ "model": {"name": "heart-age", "version": "1.0.0"}, "note": "..."}
+```
+
+`null`: not a full 12-lead 10 s recording, a refused reading, a stated age under 17, a signal traced from a photo, no
+bundle on this server, or it failed (it never fails the reading). The card (`GET /v1/heart-age/model`) has every age
+band, so a page that knows the person's age another way can show the usual gap itself.
 
 ### The guide (CardioBot)
 
@@ -324,6 +356,7 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
 | `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
+| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 
 If the model file is missing or is a git LFS pointer, the API stays up and says no model is loaded (503 on

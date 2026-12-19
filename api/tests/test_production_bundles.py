@@ -90,8 +90,35 @@ def _served(reg) -> dict:
         out[k] = {"model": r["model"]["name"], "status": r["status"], "routed": r.get("routing") is not None,
                   "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
                   "call": {s["code"]: s["call"] for s in r.get("statements", [])},
-                  "criteria": _criteria(ecg, r), "map": _map(ecg, r)}
+                  "criteria": _criteria(ecg, r), "map": _map(ecg, r),
+                  "heart_age": _heart_age(ecg, r) if AGE_READY else None}
     return out
+
+
+HEART_AGE = REG / "heart-age-v1"
+# heart age ships only if it passed its pre-registered checks: without it every other production test still runs
+AGE_READY = _real(HEART_AGE / "bundle.json") and _real(HEART_AGE / "heart_age.onnx")
+needs_age = pytest.mark.skipif(not AGE_READY, reason="heart-age bundle not in ml/registry (or a git LFS pointer)")
+
+
+@lru_cache(maxsize=1)
+def _age_model():
+    from cardiosense_ml.heart_age import HeartAge
+
+    return HeartAge(HEART_AGE)
+
+
+def _heart_age(ecg, diagnosis) -> dict | None:
+    """Heart age by the API's rule (api.main.reading_heart_age): full 12-lead combined readings only."""
+    from api.main import MAP_BUNDLE
+
+    if diagnosis["status"] == "refused" or not diagnosis["model"]["name"].startswith(MAP_BUNDLE):
+        return None
+    from cardiosense_ml.heart_age import founder_input
+
+    r = _age_model()(ecg)
+    return {"estimate_years": r["estimate_years"], "interval_90": r["interval_90"],
+            "quantiles": [round(float(v), 3) for v in _age_model().quantiles(founder_input(ecg))]}
 
 
 @lru_cache(maxsize=1)
@@ -145,6 +172,13 @@ def test_served_outputs_match_the_golden_readings(reg):
             assert got[k]["map"]["neighbours"] == want[k]["map"]["neighbours"], k
             assert got[k]["map"]["percentile"] == pytest.approx(want[k]["map"]["percentile"], abs=0.05), k
             assert got[k]["map"]["position"] == pytest.approx(want[k]["map"]["position"], abs=1e-3), k
+        if not AGE_READY:
+            continue
+        assert (got[k]["heart_age"] is None) == (want[k]["heart_age"] is None), k
+        if want[k]["heart_age"]:
+            g, w = got[k]["heart_age"], want[k]["heart_age"]
+            assert (g["estimate_years"], g["interval_90"]) == (w["estimate_years"], w["interval_90"]), k
+            assert g["quantiles"] == pytest.approx(w["quantiles"], abs=0.01), k
 
 
 # SHA-256 of the golden file as it was before the criteria were added (commit 76bece5), every case without "criteria"
@@ -155,8 +189,13 @@ GOLDEN_BEFORE_CRITERIA = "b54c5ee3db4b06d333a46daa1ce4d65f80031d0e91183cf6698301
 GOLDEN_BEFORE_MAP = "c31751d4df768b528d4e50eb5c8d45c638aeb0d443b63cbeb1f1ff1576b1608d"
 
 
-def test_golden_file_only_gained_the_criteria_then_the_map():
-    """The golden file was updated only by adding "criteria", then "map": every field it had before is the same."""
+# ... and before heart age was added (commit 2331dba), every case without "heart_age"
+GOLDEN_BEFORE_HEART_AGE = "934e3a1c7015f179d64d8c8398aee335d3f1bae6f28d88eb33b665ecb921dca1"
+
+
+def test_golden_file_only_gained_the_criteria_then_the_map_then_heart_age():
+    """The golden file was updated only by adding "criteria", then "map", then "heart_age": every field it had before
+    is the same."""
     import hashlib
     import json
 
@@ -166,9 +205,23 @@ def test_golden_file_only_gained_the_criteria_then_the_map():
         before = {k: {f: v for f, v in case.items() if f not in drop} for k, case in want.items()}
         return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
 
-    assert sha({"criteria", "map"}) == GOLDEN_BEFORE_CRITERIA
-    assert sha({"map"}) == GOLDEN_BEFORE_MAP
-    assert all(set(case) == {"call", "model", "p", "routed", "status", "criteria", "map"} for case in want.values())
+    assert sha({"criteria", "map", "heart_age"}) == GOLDEN_BEFORE_CRITERIA
+    assert sha({"map", "heart_age"}) == GOLDEN_BEFORE_MAP
+    assert sha({"heart_age"}) == GOLDEN_BEFORE_HEART_AGE
+    fields = {"call", "model", "p", "routed", "status", "criteria", "map"} | ({"heart_age"} if AGE_READY else set())
+    assert all(set(case) == fields for case in want.values())
+
+
+@needs_age
+def test_demo_heart_age_cases():
+    """Every demo (full 12-lead, combined bundle) has heart age, a range around its estimate; 6-s and limb-lead
+    readings have none."""
+    want = json.loads(GOLDEN.read_text())
+    assert want["light:ptbxl00057_norm"]["heart_age"] is None and want["partial:ptbxl00057_norm"]["heart_age"] is None
+    demos = [k for k in want if ":" not in k]
+    for k in demos:
+        h = want[k]["heart_age"]
+        assert h["interval_90"][0] <= h["estimate_years"] <= h["interval_90"][1], k
 
 
 def test_demo_map_cases():
@@ -237,6 +290,29 @@ def test_no_map_for_readings_of_other_bundles(served_api):
     assert served_api.analyze(replace(e, signal=e.signal[:3000]))["map"] is None  # 6 s: the light model
 
 
+@needs_age
+def test_the_reading_gains_heart_age_and_nothing_else(served_api, monkeypatch):
+    m = served_api
+    monkeypatch.setattr(m, "heart_age_model", _age_model)
+    ecg = _demo("ptbxl08215_afib")
+    with_age = m.analyze(ecg)
+    want = json.loads(GOLDEN.read_text())["ptbxl08215_afib"]["heart_age"]
+    h = with_age["heart_age"]
+    assert (h["estimate_years"], h["interval_90"]) == (want["estimate_years"], want["interval_90"])
+    assert h["model"]["name"] == "heart-age" and 0.88 <= h["coverage_test"] <= 0.92 and h["note"]
+    monkeypatch.setattr(m, "reading_heart_age", lambda *a: None)
+    without = m.analyze(ecg)
+    assert {k: v for k, v in with_age.items() if k != "heart_age"} == \
+           {k: v for k, v in without.items() if k != "heart_age"}
+
+
+@needs_age
+def test_heart_age_is_null_for_light_and_partial_readings(served_api, monkeypatch):
+    monkeypatch.setattr(served_api, "heart_age_model", _age_model)
+    e = _demo("ptbxl00057_norm")
+    assert served_api.analyze(replace(e, signal=e.signal[:3000]))["heart_age"] is None  # 6 s: the light model
+
+
 def test_perturbed_demos_route_like_the_evaluations_said(reg):
     """Break it yourself, on the production registry: wander goes to the wander-trained twin, missing chest leads to
     the partial model, a limb swap raises the swap warning."""
@@ -302,3 +378,11 @@ if __name__ == "__main__":
         GOLDEN.write_text(json.dumps({k: {**old[k], "map": new[k]["map"]} for k in old}, indent=1,
                                      sort_keys=True) + "\n")
         print("updated map in", GOLDEN)
+    elif sys.argv[1:] == ["--heart-age"]:  # add only "heart_age", keeping every other field exactly as it is
+        from cardiosense_ml.diagnose import Registry
+
+        old, new = json.loads(GOLDEN.read_text()), _served(Registry([REG / n for n in NAMES]))
+        assert old.keys() == new.keys()
+        GOLDEN.write_text(json.dumps({k: {**old[k], "heart_age": new[k]["heart_age"]} for k in old}, indent=1,
+                                     sort_keys=True) + "\n")
+        print("updated heart_age in", GOLDEN)
