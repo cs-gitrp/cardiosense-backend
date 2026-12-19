@@ -160,10 +160,23 @@ def analyze(ecg: ECG) -> dict:
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
-    return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
+    return {**base, "diagnosis": with_testing(_clean(diagnosis)), "measured_findings": measured,
             "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
             "map": reading_map(placing, diagnosis, deadline),
             "heart_age": reading_heart_age(aging, diagnosis, deadline)}
+
+
+def with_testing(diagnosis: dict) -> dict:
+    """Each statement's "in_testing": the word its "likely" call has earned ("likely" or "possible") and how often that
+    call was right on test ECGs (ml/cardiosense_ml/evidence/calls.py). The call itself is untouched."""
+    from cardiosense_ml.evidence.calls import in_testing, shipped
+
+    try:
+        report = shipped()
+        return diagnosis if report is None else in_testing(report, diagnosis)
+    except Exception:  # a note beside the reading must never take the reading down
+        log.exception("in_testing failed")
+        return diagnosis
 
 
 def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:

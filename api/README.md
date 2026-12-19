@@ -69,6 +69,20 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
 
+### Likely or possible (`in_testing`)
+
+Every entry of `diagnosis.statements` also has `in_testing`: what its "likely" call was worth on the test ECGs.
+
+```
+{"word": "possible", "right": 1, "calls": 19, "share": 0.0526, "ci95": [0.0094, 0.2464]}
+```
+
+- A `likely` call limits false alarms per ECG, so for a rare finding most of them can still be wrong. Say "likely" only
+  when `word` is `likely` (26 findings); otherwise say "possible" (45). `call` is never changed.
+- `share` and `ci95` are `null` under 10 calls (too few to judge). `right` and `calls` are `null` too for the light and
+  partial bundles, which were not measured this way; `word` still applies.
+- Rule, numbers and limits: `ml/cardiosense_ml/evidence/calls.py`, `ml/results/evidence/call_accuracy.json`.
+
 ### Heart age
 
 `heart_age` in full 12-lead readings of the combined bundle (model, rules and results: `ml/FINDINGS.md`, 19 Dec 2026):

@@ -70,6 +70,8 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
     (out / "ml" / "results" / "clinical").mkdir(parents=True)
     for f in ("clinical_model.joblib", "model_card.md"):
         shutil.copy(REPO / "ml" / "results" / "clinical" / f, out / "ml" / "results" / "clinical" / f)
+    # what the evidence endpoints, the map and the "likely or possible" wording read
+    shutil.copytree(REPO / "ml" / "results" / "evidence", out / "ml" / "results" / "evidence", ignore=SKIP)
     for name in BUNDLES:
         src = REPO / "ml" / "registry" / name
         if not src.exists():
@@ -100,7 +102,7 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
     (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
     # The Hub stores every binary file in LFS whatever .gitattributes says; the Space's build clones the repo with
     # these attributes, so a binary file without an LFS rule arrives as a 130-byte pointer (the demo ECGs once did).
-    lfs = ("onnx", "joblib", "dat", "pt", "png")  # png: the digitiser's own training overlays (src/transform)
+    lfs = ("onnx", "joblib", "dat", "pt", "png", "bin", "npz")  # png: the digitiser's overlays; bin, npz: the map
     (out / ".gitattributes").write_text("".join(f"*.{e} filter=lfs diff=lfs merge=lfs -text\n" for e in lfs)
                                         + "*.hea text eol=lf\n")
     for p in out.rglob("*"):

@@ -16,6 +16,10 @@ W = {
         "status_none": "The models did not give a reading for this recording, so I can only talk about its measurements.",
         "likely": "Called likely ({n} in all): {items}.",
         "likely_none": "No finding was called likely.",
+        "possible": "Possible, but in testing such calls were often wrong: {items}.",
+        "testing": "In testing, this call was right {t} times.",
+        "model_only_possible": "The models call it possible, but the textbook rules for it are not met on the measurements: worth asking a doctor to look.",
+        "care_possible": "Possible findings, often a false alarm: {items}. Worth showing to a doctor, and not a reason to worry on their own.",
         "cant": "Can't tell: {items}.",
         "cant_other": "{n} more findings, mostly rare ones, could not be ruled out either; that is usual and not a warning.",
         "outside": "Outside the usual range: {items}.",
@@ -61,6 +65,10 @@ W = {
         "status_none": "Models ne is recording ki reading nahi di, isliye main sirf iske measurements ki baat kar sakta hoon.",
         "likely": "Likely kaha gaya (kul {n}): {items}.",
         "likely_none": "Kisi finding ko likely nahi kaha gaya.",
+        "possible": "Possible, par testing mein aise calls aksar galat nikle: {items}.",
+        "testing": "Testing mein yeh call {t} baar sahi tha.",
+        "model_only_possible": "Models ise possible kehte hain, par measurements par iske textbook rules poore nahi hote: doctor se ek baar dekhne ko kahein.",
+        "care_possible": "Possible findings, jo aksar galat alarm hote hain: {items}. Doctor ko dikha dein; sirf inki wajah se chinta ki baat nahi.",
         "cant": "Can't tell: {items}.",
         "cant_other": "{n} aur findings, zyada-tar rare, bhi rule out nahi ho payin; yeh aam baat hai, warning nahi.",
         "outside": "Usual range se bahar: {items}.",
@@ -165,6 +173,8 @@ def summary(sh: FactSheet, lang: str, *, short: bool = False, lead: bool = True)
             out.append(w(lang, "likely", n="{n1}", items=", ".join(finding_ref(sh, c) for c in sh.likely)))
         else:
             out.append(w(lang, "likely_none"))
+        if sh.possible:
+            out.append(w(lang, "possible", items=", ".join(finding_ref(sh, c) for c in sh.possible)))
         if sh.cant_tell:
             out.append(w(lang, "cant", items=", ".join(finding_ref(sh, c) for c in sh.cant_tell)))
         if sh.cant_tell_other and not short:
@@ -197,6 +207,8 @@ def finding(sh: FactSheet, code: str, lang: str, lens: str = "me", chunk_key: st
     plain = _plain(code, lang)
     if plain:
         out.append(plain + cite)
+    if code in sh.testing_keys:
+        out.append(w(lang, "testing", t=f"{{{sh.testing_keys[code]}}}"))
     if f.call == "likely" and _care_text(code, lang):
         out.append(_care_text(code, lang) + cite)
     ak = sh.auc_keys.get(code)
@@ -204,7 +216,8 @@ def finding(sh: FactSheet, code: str, lang: str, lens: str = "me", chunk_key: st
         out.append(w(lang, "finding_auc", a=f"{{{ak}}}"))
     for d in sh.disagreements:
         if d["code"] == code:
-            out.append(w(lang, d["agreement"]))
+            out.append(w(lang, "model_only_possible" if d["agreement"] == "model_only" and f.word == "possible"
+                         else d["agreement"]))
     return " ".join(out)
 
 
@@ -239,11 +252,11 @@ def tapped(sh: FactSheet, lang: str) -> str:
 
 
 def care(sh: FactSheet, lang: str) -> str:
-    if not sh.likely:
-        return w(lang, "care_none") + " " + w(lang, "call112")
-    out = [w(lang, "care_intro")]
+    out = [w(lang, "care_intro") if sh.likely else w(lang, "care_none")]
     for c in sh.likely:
         out.append(f"{{{sh.finding_keys[c]}}}: {_care_text(c, lang)}")
+    if sh.possible:
+        out.append(w(lang, "care_possible", items=", ".join(f"{{{sh.finding_keys[c]}}}" for c in sh.possible)))
     out.append(w(lang, "call112"))
     return " ".join(out)
 
@@ -267,7 +280,7 @@ def greeting(sh: FactSheet, lang: str) -> str:
 
 
 def starters(sh: FactSheet, lang: str) -> list[str]:
-    first = (sh.likely + sh.cant_tell)[:1]
+    first = (sh.likely + sh.possible + sh.cant_tell)[:1]
     out = []
     for s in STARTERS["hinglish" if lang == "hinglish" else "en"]:
         if "{f}" in s:
