@@ -13,6 +13,8 @@ from .locked import unknown_numbers
 Q = {
     "en": {
         "likely": "The reading called {f} likely ({p}). What does it mean for me, and is any further test needed?",
+        "possible": "The reading called {f} possible, which in testing was often a false alarm. Could you check it on the ECG?",
+        "model_only_possible": "The models called {f} possible, but the textbook rules for it weren't met. Could you look at this on the ECG?",
         "cant": "The reading couldn't tell about {f}. Would another test help to check it?",
         "rules_only": "The textbook rules for {f} were met on my measurements, but the models didn't call it likely. Could you look at this on the ECG?",
         "model_only": "The models called {f} likely, but the textbook rules for it weren't met. Could you look at this on the ECG?",
@@ -25,6 +27,8 @@ Q = {
     },
     "hinglish": {
         "likely": "Reading ne {f} ko likely kaha ({p}). Mere liye iska kya matlab hai, aur kya koi aur test chahiye?",
+        "possible": "Reading ne {f} ko possible kaha, jo testing mein aksar galat alarm nikla. Kya aap ise ECG par check kar sakte hain?",
+        "model_only_possible": "Models ne {f} ko possible kaha, par iske textbook rules poore nahi hue. Kya aap ECG par ise dekh sakte hain?",
         "cant": "Reading {f} ke baare mein can't tell thi. Kya koi aur test isse check karne mein madad karega?",
         "rules_only": "Mere measurements par {f} ke textbook rules poore hue, par models ne ise likely nahi kaha. Kya aap ECG par ise dekh sakte hain?",
         "model_only": "Models ne {f} ko likely kaha, par iske textbook rules poore nahi hue. Kya aap ECG par ise dekh sakte hain?",
@@ -56,7 +60,13 @@ def questions(reading: dict, language: str = "en", lens: str = "me") -> dict:
     for c in likely[:2]:
         raw.append((f"likely:{c}", t["likely"].format(f=fref(c), p=pref(c))))
     for d in sh.disagreements[:1]:
-        raw.append((f"{d['agreement']}:{d['code']}", t[d["agreement"]].format(f=fref(d["code"]))))
+        soft = d["agreement"] == "model_only" and sh.statements[d["code"]].word == "possible"
+        raw.append((f"{d['agreement']}:{d['code']}", t["model_only_possible" if soft else d["agreement"]].format(f=fref(d["code"]))))
+    asked = {b.split(":", 1)[-1] for b, _ in raw}
+    possible = sorted((c for c in sh.possible if sh.statements[c].care != "calm" and c not in asked),
+                      key=lambda c: CARE_RANK[sh.statements[c].care])
+    for c in possible[:1]:
+        raw.append((f"possible:{c}", t["possible"].format(f=fref(c))))
     cant = sorted(sh.cant_tell, key=lambda c: (CARE_RANK[sh.statements[c].care], -(sh.statements[c].probability or 0)))
     for c in [c for c in cant if sh.statements[c].care != "calm"][:1]:
         raw.append((f"cant_tell:{c}", t["cant"].format(f=fref(c))))

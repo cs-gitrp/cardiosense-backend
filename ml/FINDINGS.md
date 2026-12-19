@@ -3,6 +3,95 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 19 Dec 2026: "Likely" was mostly wrong for rare findings, so they now say "possible"
+
+`python -m cardiosense_ml.evidence.calls` -> `results/evidence/call_accuracy.json`: of the "likely" calls the product makes
+on PTB-XL fold 10 (2,198 ECGs, served path), how many carried that label. A description of readings that already
+existed, not pre-registered. The conformal promise (at most 0.5% of ECGs without a finding called likely) holds, but it
+says nothing about how often a call is right, and for a rare finding the two are far apart:
+
+| Finding | "Likely" calls | Right |
+| --- | --- | --- |
+| Normal ECG | 352 | 97% |
+| Atrial fibrillation | 137 | 96% |
+| Anteroseptal infarction | 131 | 92% |
+| First-degree AV block | 34 | 71% |
+| Long QT | 24 | 21% |
+| Third-degree AV block | 19 | 5% (1 of 19) |
+| All 71 findings | 2,288 | 73% |
+
+**The wording rule.** "Likely" means more often right than wrong, so a finding keeps the word only if at least 10 such
+calls were made on fold 9 and at least half were right. Decided on fold 9, reported on fold 10:
+
+| Word | Findings | Fold-10 calls | Right (95% interval) |
+| --- | --- | --- | --- |
+| likely | 26 | 1,724 | 88.4% (86.8-89.8) |
+| possible | 45 | 564 | 24.3% (20.9-28.0) |
+
+Not blind: fold 10's shares per finding had been seen when the rule was written, and they are the reason for it. Half is
+the meaning of the word, not a tuned number. The calls are unchanged; the API adds `in_testing`, and the website and
+CardioBot use the word.
+
+**Why possible findings are still shown, and still count for the 112 banner:** 33 fold-10 ECGs carry an urgent finding
+(third-degree block or an injury pattern). Likely-worded calls raise the banner on 15 ECGs, 11 of them truly urgent;
+possible-worded calls add 32 ECGs, 5 of them truly urgent. The banner only asks about symptoms right now.
+
+**Limits.** These shares depend on how common a finding is: PTB-XL's patients came to a clinic, and among healthy people
+the same call is wrong more often. The label can be wrong or incomplete. Intervals count ECGs, not patients. The light
+and partial bundles were not measured this way. Fold 9 also set the conformal cut-offs,
+so its shares may run slightly high; fold 10 is the honest check.
+
+## 19 Dec 2026: Heart age passes its pre-registered check, with a wide range and weaker coverage elsewhere
+
+`ml/kaggle/job_heart_age.py` (rules in its docstring, 18 Dec; Kaggle `cardiosense-heart-age`, T4 x2, 5.7 h) ->
+`ml/registry/heart-age-v1` (all numbers in `bundle.json`). ECGFounder fine-tuned on CODE-15% (Brazilian primary care) to
+predict the 5%, 50% and 95% age quantiles; the 90% range is corrected on 6,640 held-out ECGs (CQR, +-1.84 years).
+Test part, read once by the final model: 13,105 ECGs of 9,114 patients. Intervals resample patients (2,000 draws).
+
+| Test part (CODE-15%) | n | Coverage of the 90% range | Average error, years | Median gap (heart age - age) |
+| --- | --- | --- | --- | --- |
+| All (target 88-92%) | 13,105 | **90.1%** (89.5-90.7) | 6.9 (6.8-7.1) | -0.2 |
+| Men (target 88-92%) | 5,306 | **90.0%** (89.1-91.0) | 7.0 | -0.4 |
+| Women (target 88-92%) | 7,799 | **90.2%** (89.4-90.9) | 6.9 | -0.1 |
+| 16-29 | 2,159 | 91.8% | 5.5 | +3.3 |
+| 30-44 | 2,644 | 90.9% | 7.0 | +0.4 |
+| 45-59 | 2,884 | 88.6% | 7.8 | +1.4 |
+| 60-74 | 3,142 | 93.7% | 6.7 | -0.3 |
+| 75 and over | 2,276 | 84.8% (82.9-86.6) | 7.4 | **-6.2** |
+
+| Other hospitals (reported, not targets) | n | Coverage | Average error | Coverage at 75+ |
+| --- | --- | --- | --- | --- |
+| PTB-XL fold 10 (Germany) | 2,161 | 86.5% | 7.8 | 73.9% |
+| Georgia (USA) | 2,986 | 83.8% | 9.2 | 72.1% |
+| Chapman-Shaoxing (China) | 3,000 | 84.0% | 8.8 | 77.3% |
+
+**What it means.** The promise holds where it was calibrated. On other hospitals the 90% range holds about 84-87% of the
+time, so the reading carries that number (`coverage_external`) next to the test's.
+
+**The range is wide:** 28 years on average, not the 11-year example in the plan ("ages 38-49"). Guessing the calibration
+part's median age for everyone is off by 17.0 years; the model by 6.9. A plain residual range would be 29.4 years wide.
+
+**It leans towards middle age,** as age models do: people of 75 and over read about 6 years too young, people under 30
+about 3 too old. A gap only means something next to the usual gap at that age, so when the file states the age the
+reading carries it (`for_your_age`). The lean also explains most of the missing coverage at 75+.
+
+**It moves between two ECGs of the same person.** In PTB-XL fold 10, 88 patients recorded twice within a week read a
+median of 3.9 years apart (95% interval 3.2-4.9), and 1 in 10 moved by more than 10 years (`ml/tools/heart_age_repeat.py`
+-> `results/heart_age_repeat.json`; a description made after the test, not pre-registered). They are hospital patients, so
+part of the change may be real. The screen says a small change between two ECGs means nothing.
+
+**Guards in the product:** full 12-lead recordings only; null for under-17s (none in the training data), for signals
+traced from photos (never tested), and for refused readings.
+
+**For the record:** only 38% of CODE-15% recordings last 10 s, so 105,615 ECGs trained it, not 276k. The best checkpoint
+came early (step 4,124 of 16,502): more steps did not help. It was chosen on the first 5,000 validation ECGs, not a
+random 5,000. The smoke run had read the test part once with a barely trained model, before the full run. Lima et al.'s
+own prediction in the CODE-15% file is off by 8.7 years on the same ECGs, a reference only: that model read other
+inputs and may have trained on some of these people.
+
+**What this does not show:** that heart age says anything about one person's health. The published link to mortality is
+about groups, and we did not test it.
+
 ## 18 Dec 2026: Photo reading served end to end; the digitiser's own confidence does not track its accuracy
 
 `POST /v1/ecg/image` (api/README.md) run on Kaggle CPU at resample 3000 over 4 PTB-XL fold-10 records x 6 kinds of

@@ -30,8 +30,8 @@ SEENA = r"(?:sena|sene|seny|sine|sina|seina|chati|chatti|chaati|chhati|dil|heart
 FAINT = (r"(?:faint\w*|fainted|pas+ed out|pas+ out|pasing out|black\s?out|blacked out|colaps\w*|unconscious\w*|"
          r"behos\w*|behosh\w*|bahosh\w*|behoshi|beho?shi|gir gay\w*|gir pad\w*|gir gya|hosh (?:nahi|nhi|kho)\w*)")
 BREATH = (r"(?:breath\w* (?:dificult\w*|problem\w*|trouble|isue\w*)|(?:sans|sas|swas|shwas) (?:ruk|rok|band)\w*|"
-          r"(?:can'?t|cant|cannot|can not|unable to|not able to|dificult\w*|dificulty|trouble|hard to|strugl\w* to|strugling)"
-          r"\s+(?:\w+\s+)?breath\w*|short\w* of breath|breathles\w*|out of breath|gasping|choking|"
+          r"(?:can'?t|cant|can ?not|canot|couldn'?t|could not|unable to|not able to|dificult\w*|dificulty|trouble|hard to|strugl\w* to|strugling)"
+          r"\s+(?:\w+\s+)?breath\w*|short\w* of breath|breathles\w*|out of breath|gasping|sufocat\w*|choking|"
           r"(?:sans|sas|swas|shwas|sanse)\s+(?:\w+\s+)?(?:nahi|nhi|nai|ni|na)\s+(?:a|aa|aa?y|le|l)\w*|"
           r"(?:sans|sas|swas|shwas)\s+(?:fo|fu|pho|phu)l\w*|"
           r"(?:sans|sas|swas|shwas)\s+(?:lene|leney|lena)\s+(?:me|mein|mai|m)?\s*(?:dik+at|dikat|takl\w*|problem|pareshani|muskil|mushkil)|"
@@ -42,7 +42,8 @@ ATTACK_NOW = (r"(?:having an? (?:heart )?atack|heart atack (?:ho raha|ho rha|ho 
               r"dil ka daura (?:pad|a))")
 
 PATTERNS = [
-    ("chest_pain", re.compile(rf"{CHEST}\s+(?:\w+\s+)?{PAIN}|{PAIN}\s+(?:in|on|at)\s+(?:my\s+|the\s+)?{CHEST}|"
+    ("chest_pain", re.compile(rf"{CHEST}\s+(?:\w+\s+)?{PAIN}|(?:heavy|tight|painful|burning|sore|aching|hurting)\s+{CHEST}(?=\s)|"
+                              rf"{PAIN}\s+(?:in|on|at)\s+(?:my\s+|the\s+)?{CHEST}|"
                               rf"(?<=\s){SEENA}\s+{IN}\s*(?:\w+\s+){{0,2}}{PAIN}|"
                               rf"(?:{PAIN})\s+(?:\w+\s+){{0,4}}(?:left arm|jaw|jabde)|(?:left arm|jaw) (?:and|or|aur) (?:jaw|left arm|neck)|"
                               rf"(?<=\s)cp(?=\s+(?:since|from|ho|hai|h|for|and|with|aur|\|))|"

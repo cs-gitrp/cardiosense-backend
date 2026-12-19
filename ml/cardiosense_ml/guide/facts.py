@@ -174,6 +174,9 @@ class Finding:
     test_auc: float | None
     care: str | None
     group: str | None
+    word: str | None = None     # the call as it is said: "possible" for a "likely" that testing showed is often wrong
+    right: int | None = None    # of the "likely" calls on test ECGs, how many were right ...
+    calls: int | None = None    # ... out of how many (None: not measured for the model that read this ECG)
 
 
 @dataclass
@@ -186,7 +189,8 @@ class FactSheet:
     lines: list[str] = field(default_factory=list)
     numbers: set[float] = field(default_factory=set)
     statements: dict[str, Finding] = field(default_factory=dict)
-    likely: list[str] = field(default_factory=list)
+    likely: list[str] = field(default_factory=list)          # called likely, and the word has earned it
+    possible: list[str] = field(default_factory=list)        # called likely, worded "possible" (evidence/calls.py)
     cant_tell: list[str] = field(default_factory=list)       # the notable ones (flagged), most probable first
     cant_tell_other: int = 0                                 # can't-tells below their cut-off (mostly rare findings)
     unlikely: int = 0
@@ -194,6 +198,7 @@ class FactSheet:
     finding_keys: dict[str, str] = field(default_factory=dict)  # code -> "f3"
     call_keys: dict[str, str] = field(default_factory=dict)     # code -> "c2"
     prob_keys: dict[str, str] = field(default_factory=dict)     # code -> "n7"
+    testing_keys: dict[str, str] = field(default_factory=dict)  # code -> "n9" ("24 of 34")
     auc_keys: dict[str, str] = field(default_factory=dict)      # code -> "n8"
     measurement_keys: dict[str, str] = field(default_factory=dict)  # "qrs" -> "n4"
     measurements: dict[str, dict] = field(default_factory=dict)
@@ -250,11 +255,18 @@ def _group(code: str) -> str | None:
 
 
 def _statements(reading: dict) -> dict[str, Finding]:
+    from ..evidence.calls import earned
+
     out: dict[str, Finding] = {}
+    model = reading["diagnosis"]["model"]["name"]
     for s in reading["diagnosis"]["statements"]:
         code = s["code"]
-        out[code] = Finding(code, library.name_of(code), s["call"], s["probability"], s["threshold"], s["flagged"],
-                            s["test_auc"], _care(code), _group(code))
+        f = Finding(code, library.name_of(code), s["call"], s["probability"], s["threshold"], s["flagged"],
+                    s["test_auc"], _care(code), _group(code), word=s["call"])
+        if f.call == "likely":  # from our own results, never from what the browser sent
+            e = earned(code, model)
+            f.word, f.right, f.calls = e["word"], e["right"], e["calls"]
+        out[code] = f
     return out
 
 
@@ -264,14 +276,19 @@ def _add_finding(sh: FactSheet, code: str, why: str) -> None:
     f = sh.statements[code]
     # the name, call and probability of one statement share one citation: the statement in the reading
     cite = {"kind": "finding", "code": code, "label": f.name, "field": f"diagnosis.statements.{code}",
-            "call": f.call, "probability": pct(f.probability) if f.probability is not None else None}
+            "call": f.word, "probability": pct(f.probability) if f.probability is not None else None}
     fk = sh.add("f", f.name, cite)
     sh.finding_keys[code] = fk
     parts = [f"finding ({why})"]
-    if f.call:
-        ck = sh.add("c", f.call, {**cite, "part": "call"})
+    if f.word:
+        ck = sh.add("c", f.word, {**cite, "part": "call"})
         sh.call_keys[code] = ck
-        parts.append(f"call {{{ck}}} = {f.call}")
+        parts.append(f"call {{{ck}}} = {f.word}")
+        if f.calls:
+            tk = sh.add("n", f"{f.right} of {f.calls}", {"kind": "model_card", "field": f"call_accuracy.{code}.likely",
+                                                         "bundle": sh.model.get("name"), "label": f"{f.name}: calls right in testing"})
+            sh.testing_keys[code] = tk
+            parts.append(f"in testing, this call was right {{{tk}}} times")
     if f.probability is not None:
         pk = sh.add("n", pct(f.probability), {**cite, "part": "probability"})
         sh.prob_keys[code] = pk
@@ -343,10 +360,13 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
     sh.allow(EMERGENCY_NUMBER, 12)
 
     # the overall picture
-    likely = sorted([f for f in sh.statements.values() if f.call == "likely"], key=lambda f: -(f.probability or 0))
+    called = sorted([f for f in sh.statements.values() if f.call == "likely"], key=lambda f: -(f.probability or 0))
+    likely = [f for f in called if f.word == "likely"]
+    possible = [f for f in called if f.word != "likely"]
     ct = sorted([f for f in sh.statements.values() if f.call == "can't tell"], key=lambda f: -(f.probability or 0))
     notable = [f for f in ct if f.flagged][:MAX_CANT_TELL]
     sh.likely = [f.code for f in likely]
+    sh.possible = [f.code for f in possible]
     sh.cant_tell = [f.code for f in notable]
     sh.cant_tell_other = len(ct) - len(notable)
     sh.unlikely = sum(f.call == "unlikely" for f in sh.statements.values())
@@ -370,6 +390,8 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
 
     for f in likely:
         _add_finding(sh, f.code, "called likely")
+    for f in possible:
+        _add_finding(sh, f.code, "called possible: the models flagged it, but in testing such flags were often wrong")
     for f in notable:
         _add_finding(sh, f.code, "can't tell, at or above its cut-off")
     sh.asked = [c for c in codes if c in sh.statements]
@@ -409,7 +431,7 @@ def build(reading: dict, *, lens: str = "me", language: str = "en", codes: list[
             _add_finding(sh, code, "textbook rules and model disagree")
             sh.lines.append(f"{{{sh.finding_keys[code]}}}: " + (
                 "the textbook rules are met but the models do not call it likely" if ag == "rules_only"
-                else "the models call it likely but the textbook rules are not met"))
+                else f"the models call it {sh.statements[code].word} but the textbook rules are not met"))
 
     q = reading["quality"]
     sh.quality = q

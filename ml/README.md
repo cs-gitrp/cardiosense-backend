@@ -9,7 +9,7 @@ for the papers are in `FINDINGS.md` (newest first).
 | Path | What |
 | --- | --- |
 | `cardiosense_ml/data/` | Dataset readers: PTB-XL (tasks, official folds: train 1-8, val 9, test 10), the CinC 2020/2021 sets with SNOMED mapping, a WFDB reader, cache preparation |
-| `cardiosense_ml/io/` | The input layer: any upload (WFDB, CSV, JSON, NPY, EDF, Apple Watch, zip) to one clean `ECG` in mV, with every assumption recorded; resampling (partly recorded leads stretch by stretch); the model window |
+| `cardiosense_ml/io/` | The input layer: any upload (WFDB, CSV, JSON, NPY, EDF, GE MUSE / Philips / HL7 aECG XML, DICOM, Apple Watch, zip) to one clean `ECG` in mV, with every assumption recorded; resampling (partly recorded leads stretch by stretch); the model window |
 | `cardiosense_ml/nn/`, `train.py`, `runner.py` | Networks (xresnet1d101, inception1d, resnet1d_wang, ECGFounder), training with divergence guards, multi-GPU plans |
 | `cardiosense_ml/masks.py` | Lead-presence-aware ("masked") models: printout, limb-only, single-lead and random masks |
 | `cardiosense_ml/evaluate.py`, `external.py`, `metrics.py`, `plots.py` | Ensembles, calibration chosen on fold 9, bootstrap CIs, subgroups, missing-lead scenarios, external hospitals, figures |

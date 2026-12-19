@@ -165,6 +165,13 @@ def test_red_flags_route_to_112_without_a_model_call(text):
     assert a.kind == "emergency" and a.flags["red_flag"] and "112" in a.text and fake.calls == 0
 
 
+@pytest.mark.parametrize("text", ["I cannot breathe", "cannot breathe properly", "couldn't breathe last night",
+                                  "heavy chest, sweating", "my chest is heavy", "tight chest", "I am suffocating"])
+def test_plain_emergency_wordings_the_rules_once_missed(text):
+    """19 Dec 2026: doubled letters are collapsed first, so a rule written "cannot" never matched anything."""
+    assert redflags.check(text) is not None, text
+
+
 @pytest.mark.parametrize("text", NOT_RED)
 def test_negated_or_unrelated_mentions_are_not_red_flags(text):
     assert redflags.check(text) is None, text
