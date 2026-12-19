@@ -15,12 +15,12 @@
    ]
   },
   "unlikely": {
-   "calls": 87546,
-   "right": 86959,
-   "share": 0.9933,
+   "calls": 87330,
+   "right": 86884,
+   "share": 0.9949,
    "ci95": [
-    0.9927,
-    0.9938
+    0.9944,
+    0.9953
    ]
   }
  },
@@ -1473,17 +1473,17 @@
     ]
    },
    "unlikely": {
-    "calls": 1155,
-    "right": 1061,
-    "share": 0.9186,
+    "calls": 1149,
+    "right": 1060,
+    "share": 0.9225,
     "ci95": [
-     0.9014,
-     0.933
+     0.9056,
+     0.9366
     ]
    },
    "cant_tell": {
-    "calls": 691,
-    "had_it": 526
+    "calls": 697,
+    "had_it": 531
    },
    "word": "likely",
    "fold9_likely": {
@@ -1929,17 +1929,17 @@
     ]
    },
    "unlikely": {
-    "calls": 614,
-    "right": 431,
-    "share": 0.702,
+    "calls": 404,
+    "right": 357,
+    "share": 0.8837,
     "ci95": [
-     0.6646,
-     0.7368
+     0.8487,
+     0.9114
     ]
    },
    "cant_tell": {
-    "calls": 1337,
-    "had_it": 1247
+    "calls": 1547,
+    "had_it": 1383
    },
    "word": "likely",
    "fold9_likely": {

@@ -138,7 +138,7 @@ def test_diagnoser_matches_the_evaluation_path(bundle):
 
     x100 = resample(_ecg(sig), 100)[:1000]
     ref = torch_reference(runs, x100[None].astype(np.float32), np.array(b["calibration"]["temperatures"]))[0]
-    calls = conformal.predict(ref[None], b["conformal"]["fits"]["0.1"])[0]
+    calls = conformal.spoken(ref, conformal.predict(ref[None], b["conformal"]["fits"]["0.1"])[0])
     got = {s["code"]: s for s in r["statements"]}
     for j, c in enumerate(("MI", "NORM", "STTC")):
         assert got[c]["probability"] == pytest.approx(float(ref[j]), abs=1e-5)
@@ -330,7 +330,7 @@ def test_printouts_reach_the_lead_presence_aware_model_with_its_own_numbers(bund
         j = [x["code"] for x in masked["statements"]].index(s_["code"])
         probs[j] = s_["probability"]
         assert s_["threshold"] == sc["statements"][j]["threshold"] and s_["test_auc"] == sc["statements"][j]["test"]["auc"]
-    calls = conformal.predict(probs[None], sc["conformal"]["fits"]["0.1"])[0]
+    calls = conformal.spoken(probs, conformal.predict(probs[None], sc["conformal"]["fits"]["0.1"])[0])
     assert [s_["call"] for s_ in sorted(r["statements"], key=lambda s_: [x["code"] for x in masked["statements"]].index(s_["code"]))] == \
         [CALL_NAMES[int(c)] for c in calls]
     plain = Diagnoser(tmp / "out")(pr)  # the plain model declines and says why
