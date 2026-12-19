@@ -21,7 +21,8 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /health` | status and version |
 | `GET /v1/samples`, `GET /v1/samples/{name}` | demo ECGs (PTB-XL fold 10, CC BY 4.0), inspected |
 | `GET /v1/samples/{name}/analyze` | a demo ECG, inspected and read by the model, with the textbook criteria |
-| `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
+| `GET /v1/ecg/formats` | the formats an upload may have: name, extensions, how to export it, limits, and `checked_on` (what its reader was really checked on) |
+| `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, GE MUSE XML, Philips ECG XML, HL7 aECG XML, DICOM, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
 | `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria` and `map` (below) |
 | `POST /v1/ecg/perturb` | break it yourself: JSON `{"sample": "<demo name>", "seed": 0, "damage": {...}}` with any of `white_noise_mV` (0-1), `mains_50hz_mV` (0-1), `emg_burst_mV` (0-1), `wander_mV` (0-4), `leads_off` (flat), `leads_missing` (not recorded), `swap` (`LA-RA`, `RA-LL`, `LA-LL`); the damage functions are the ones the quality gate and swap check were validated with. Returns the analysis plus `perturbation` (the validated request) |
 | `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
@@ -142,6 +143,34 @@ snapshot (`data/library.json`) is refreshed with `node ml/cardiosense_ml/guide/e
 
 Every error has the same shape: `{"error": "...", "problems": [...]}` (`problems` when there are several).
 Uploads: 25 MB, enforced while the bytes arrive. Nothing uploaded is stored or logged.
+
+## Hospital files: GE MUSE, Philips, HL7 aECG, DICOM
+
+Sent to `/v1/ecg/inspect` or `/v1/ecg/analyze` like any other file, recognised by what they hold, not by their name.
+`summary.source` is `muse-xml`, `philips-xml`, `hl7-aecg` or `dicom`. `fs` and `units` sent with them are ignored: the
+file states both, and one that does not is refused. Readers: `ml/cardiosense_ml/io/` (`hospital.py`, `xli.py`,
+`dicom_ecg.py`, `xmltree.py`); the list the API serves: `formats.py`.
+
+| | Read | Checked on |
+| --- | --- | --- |
+| GE MUSE XML | the Rhythm waveform; 8 stored leads, III, aVR, aVL, aVF computed; each lead's CRC-32 checked | a real MUSE 9 / MAC 55 export: checksums of all stored leads, the machine's own averaged beat |
+| Philips ECG XML 1.03, 1.04 | XLI (LZW + second differences) or plain; the limb leads stored as differences restored; the calibration pulse at the end cut off | four real recordings, three of them in the test suite (HeartStart MRx, PageWriter Touch, PageWriter TC): the machine's 1 mV pulse comes out as 1 mV in all 12 leads, and its averaged beats match |
+| HL7 aECG | the RHYTHM series; origin, scale and units per lead | **only the standard's own example** (Mortara ELI 250). No export from a hospital system was found |
+| DICOM | the rhythm group with the most leads; sensitivity, correction factor, baseline, padding; leads by SCP-ECG or MDC code, else by name; implicit, explicit and big-endian | three real files (Mortara EL250, GE Marquette MACLAB, BioSignal converter), against pydicom's own scaling |
+
+All four were also checked with the demo ECGs written in each format and read back: every sample within half a step of
+the format's resolution (computed MUSE leads within 6.4 uV), probabilities within 0.01, the same calls except one that sits exactly on its
+cut-off (`ptbxl00057_norm`, sinus rhythm). Big-endian DICOM, uncompressed Philips files and MDC lead codes were checked
+only on files we wrote.
+
+Refused, with the reason: files with only averaged beats or no waveform, leads that start at different times,
+compressed or deflated DICOM, DICOM that holds a PDF or picture, GE CardioSoft XML, anything without a stated rate, gain
+or unit. If a file holds several recordings, the one with the most standard leads is read and a note says so.
+
+Age (years, also from months, weeks or days) and sex are read when stated; without an age it is worked out from the
+birth date. Philips' `defaultage` is a machine setting and is ignored. Names, identifiers, dates and free text are
+dropped inside the parser, so no response, error or log can hold them. Uploads are untrusted: no XML entities or
+external references, limits on elements, nesting, single tags, samples and DICOM elements, strict base64.
 
 ## Photo reading: `POST /v1/ecg/image`
 

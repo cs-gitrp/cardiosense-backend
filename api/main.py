@@ -5,6 +5,7 @@ Endpoints so far:
   GET  /v1/samples                 demo ECGs (PTB-XL fold 10) with their cardiologist labels
   GET  /v1/samples/{name}          a demo ECG, inspected
   GET  /v1/samples/{name}/analyze  a demo ECG, inspected and diagnosed (with the textbook criteria)
+  GET  /v1/ecg/formats             the file formats an upload may have, and what each reader was checked on
   POST /v1/ecg/inspect             upload an ECG (one or more files); returns the clean signal for the viewer, every
                                    assumption made while reading it, the quality check and the measurements
   POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
@@ -617,6 +618,12 @@ def create_app() -> FastAPI:
     @app.get("/v1/map/meta")
     def map_meta():
         return _evidence_or_503("map/meta.json")
+
+    @app.get("/v1/ecg/formats")
+    def ecg_formats():
+        from cardiosense_ml.io.formats import describe
+
+        return describe(MAX_UPLOAD_BYTES // (1024 * 1024))
 
     @app.post("/v1/ecg/inspect")
     async def inspect_upload(request: Request, files: list[UploadFile] = File(...),

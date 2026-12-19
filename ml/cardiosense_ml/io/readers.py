@@ -1,7 +1,9 @@
 """Read an uploaded ECG, in any supported format, into an `ECG` (see ecg.py).
 
 Formats: WFDB (.hea with .dat/.mat, or a .zip), CSV/TSV/TXT (with or without a header row, either orientation),
-JSON (several common shapes), NumPy .npy, EDF/EDF+, Apple Watch ECG export (CSV).
+JSON (several common shapes), NumPy .npy, EDF/EDF+, Apple Watch ECG export (CSV), and hospital exports: GE MUSE XML,
+Philips ECG XML, HL7 aECG XML (hospital.py) and DICOM ECG waveforms (dicom_ecg.py). formats.py describes each one and
+says what it was checked on.
 
 Rules: nothing is guessed silently (every assumption goes into ecg.notes); a sampling rate is never invented except
 for exact 10-second lengths, and then it is stated; personal fields in files (names, birth dates) are never kept.
@@ -49,6 +51,9 @@ def read_ecg(files: dict[str, bytes], fs: float | None = None, units: str | None
     ext = Path(name).suffix.lower()
     if not data.strip():
         raise ECGInputError("The file is empty.")
+    hospital = _hospital_reader(data, ext)
+    if hospital:
+        return _read_hospital(hospital, data)
     if ext == ".edf" or data[:8] == b"0       ":
         return _read_edf(data, units)
     if ext == ".npy" or data[:6] == b"\x93NUMPY":
@@ -61,10 +66,40 @@ def read_ecg(files: dict[str, bytes], fs: float | None = None, units: str | None
         if re.search(r"^\s*sample rate\s*,", text[:3000], re.I | re.M):
             return _read_apple_watch(text)
         return _read_table(text, fs, units)
-    raise ECGInputError(f"Unsupported file type '{ext}'. Use WFDB, CSV, JSON, NumPy (.npy), EDF or an Apple Watch export.")
+    raise ECGInputError(f"Unsupported file type '{ext}'. Use WFDB, CSV, JSON, NumPy (.npy), EDF, GE MUSE XML, Philips "
+                        "ECG XML, HL7 aECG XML, DICOM or an Apple Watch export.")
 
 
 # ----------------------------------------------------------------------------------------------- helpers
+
+def _hospital_reader(data: bytes, ext: str) -> str | None:
+    """'xml' or 'dicom' by what the file holds, whatever it is called; None for every other format."""
+    from .dicom_ecg import looks_like_dicom
+    from .xmltree import looks_like_xml
+
+    if looks_like_xml(data):
+        return "xml"
+    if data[:8] != b"0       " and data[:6] != b"\x93NUMPY" and looks_like_dicom(data):
+        return "dicom"
+    if ext in (".xml", ".dcm"):
+        raise ECGInputError("The file does not hold XML, whatever its name says." if ext == ".xml" else
+                            "The file does not hold DICOM data, whatever its name says.")
+    return None
+
+
+def _read_hospital(kind: str, data: bytes) -> ECG:
+    from .dicom_ecg import read_dicom
+    from .hospital import read_xml
+
+    if len(data) > MAX_UPLOAD_BYTES:  # out of a .zip, which may unpack to more
+        raise ECGInputError(f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+    try:
+        return read_xml(data) if kind == "xml" else read_dicom(data)
+    except (ECGInputError, ImportError):  # a library missing on the server is not the file's fault
+        raise
+    except Exception:  # a broken file must never end as a server error, nor its content in a log
+        raise ECGInputError("The file is damaged: its parts do not fit together.") from None
+
 
 def _decode(data: bytes) -> str:
     for enc in ("utf-8-sig", "utf-16", "latin-1"):

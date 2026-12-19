@@ -251,6 +251,30 @@ def test_perturbed_demos_route_like_the_evaluations_said(reg):
     assert any(n.startswith("Lead I looks inverted") for n in reg(swapped)["notes"])
 
 
+@pytest.mark.parametrize("kind", ["muse-xml", "philips-xml", "hl7-aecg", "dicom"])
+def test_every_demo_reads_the_same_from_a_hospital_file(reg, kind):
+    """Each demo ECG written as a hospital file and read back: same model, same top finding, probabilities within 0.01.
+    A call may move by one step (likely / can't tell) only where the probability sits on its cut-off: ptbxl00057_norm's
+    sinus rhythm does (0.9761), and the format's rounding is enough to tip it."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "ml" / "tests"))
+    from hospital_files import WRITERS
+
+    from cardiosense_ml.io.readers import read_ecg
+
+    moved = []
+    for s in json.loads((ROOT / "ml" / "samples" / "index.json").read_text()):
+        ecg = _demo(s["name"])
+        a, b = reg(ecg), reg(read_ecg({"upload": WRITERS[kind](ecg.signal)}))
+        assert (a["model"]["name"], a["status"]) == (b["model"]["name"], b["status"]), s["name"]
+        assert a["statements"][0]["code"] == b["statements"][0]["code"], s["name"]
+        p, q = ({x["code"]: x for x in r["statements"]} for r in (a, b))
+        assert max(abs(p[c]["probability"] - q[c]["probability"]) for c in p) < 0.01, s["name"]
+        moved += [(s["name"], c, p[c]["call"], q[c]["call"]) for c in p if p[c]["call"] != q[c]["call"]]
+    assert moved in ([], [("ptbxl00057_norm", "SR", "likely", "can't tell")])
+
+
 if __name__ == "__main__":
     import json
     import sys
