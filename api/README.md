@@ -291,6 +291,27 @@ resend with `layout`), `422 unreadable` with per-lead `leads` (fewer than 3 lead
 ordinary non-ECG photos (plan A6.1 asks for 99% on 200). OCR or overlay problems never fail the reading:
 `printout.available` is false with a reason, or the boxes are empty with a note.
 
+### Share links
+
+An encrypted copy of one reading, opened by whoever has the link, until it expires (30 days at most) or its maker stops
+it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
+
+| Endpoint | |
+| --- | --- |
+| `GET /v1/shares/status` | whether sharing is on here, and its limits |
+| `POST /v1/shares` | `{"data", "revoke_hash", "days"}` -> `{"id", "expires_at"}` |
+| `GET /v1/shares/{id}` | `{"data", "expires_at"}`; 410 once expired, stopped or never made (it does not say which) |
+| `POST /v1/shares/{id}/revoke` | `{"token"}`; 403 for a wrong token; the link stops working at once |
+
+- **The server cannot read a shared reading.** The browser encrypts it (AES-256-GCM); the key is only in the link after
+  the `#`, which browsers do not send. `revoke_hash` is the SHA-256 of a token only the maker's browser has.
+- **What it can see:** that a link was made, its size and dates, and the addresses of those who make and open links.
+- Ids and contents are not logged. Making and stopping links is limited to `CARDIOSENSE_SHARES_PER_MINUTE` (12).
+- **Setting it up:** run `db/cs_shares.sql` once in the Supabase SQL editor, then set `SUPABASE_URL` and
+  `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
+  process instead, for development. With neither, sharing is off and the website says so.
+- A free Supabase project is paused after about a week without use, and links do not open while it is.
+
 ### The digitiser and its licence
 
 [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (Stenhede et al., Akershus University Hospital,

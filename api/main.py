@@ -23,6 +23,8 @@ Endpoints so far:
   POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
                                    the image (boxes, traced lines, image quality per lead), the printed text (statements
                                    in plain words, header, printed vs measured), then the normal reading
+  GET  /v1/shares/status, POST /v1/shares, GET /v1/shares/{id}, POST /v1/shares/{id}/revoke
+                                   share links: a reading encrypted in the browser, expiring, stoppable
   GET  /v1/image/status            whether photo reading and text reading are available here, layouts, licences
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
@@ -56,6 +58,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.limits import BodyLimit, RateLimit
+from api import shares
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
@@ -577,6 +580,8 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=2048)  # signals compress about 4x
     app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000,  # files + multipart overhead
                        message=f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+    app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_SHARES_PER_MINUTE", "12")),
+                       prefixes=("/v1/shares",), trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
                        prefixes=("/v1/ecg/", "/v1/clinical/predict", "/v1/guide/"),
                        trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
@@ -813,6 +818,7 @@ def create_app() -> FastAPI:
     from api.guide import create_router
 
     app.include_router(create_router(_sample_analysis))
+    app.include_router(shares.create_router())
     return app
 
 
