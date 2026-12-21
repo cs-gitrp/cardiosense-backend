@@ -64,6 +64,7 @@ class Chunk:
     cite: dict
     codes: list[str] = field(default_factory=list)
     numbers_text: str = ""          # the text whose numbers become allowed when the chunk is used
+    aliases: list[str] = field(default_factory=list)  # what people call it (site pages and general topics only)
 
 
 def _finding_chunks() -> list[Chunk]:
@@ -128,9 +129,24 @@ def _model_card_chunks() -> list[Chunk]:
     return out
 
 
-@lru_cache(maxsize=1)
-def corpus() -> tuple[Chunk, ...]:
-    return tuple(_finding_chunks() + _habit_chunks() + _glossary_chunks() + _model_card_chunks())
+def _site_chunks() -> list[Chunk]:
+    out = [Chunk(f"site:{e['id']}", "site", {"en": e["en"], "hinglish": e["hinglish"]},
+                 {"kind": "site", "id": e["id"], "label": e["title"], "url": e["path"]}, [],
+                 " ".join([e["title"], *e["aliases"], e["en"], e["hinglish"]]), e["aliases"]) for e in library.site()["pages"]]
+    for t in library.site()["topics"]:
+        out.append(Chunk(f"{t['kind']}:{t['id']}", t["kind"], {"en": t["en"], "hinglish": t["hinglish"]},
+                         {"kind": t["kind"], "id": t["id"], "label": t["title"], "sources": t["sources"],
+                          "url": t["sources"][0]["url"]}, t["codes"],
+                         " ".join([t["title"], *t["aliases"], t["en"], t["hinglish"]]), t["aliases"]))
+    return out
+
+
+@lru_cache(maxsize=2)
+def corpus(site: bool = False) -> tuple[Chunk, ...]:
+    """The reading's corpus; with `site`, also the website's pages and the general topics (kept apart so that answers
+    about a reading rank exactly as before)."""
+    return tuple(_finding_chunks() + _habit_chunks() + _glossary_chunks() + _model_card_chunks()
+                 + (_site_chunks() if site else []))
 
 
 class BM25:
@@ -152,24 +168,29 @@ class BM25:
         return s
 
 
-@lru_cache(maxsize=1)
-def _index() -> BM25:
-    return BM25([tokens(c.numbers_text + " " + " ".join(c.codes)) for c in corpus()])
+@lru_cache(maxsize=2)
+def _index(site: bool = False) -> BM25:
+    return BM25([tokens(c.numbers_text + " " + " ".join(c.codes)) for c in corpus(site)])
 
 
 HABIT_TERMS = {"sleep", "salt", "food", "diet", "vegetables", "alcohol", "tobacco", "smoking", "smok", "walk", "move",
                "activity", "exercise", "stress", "blood", "pressure", "diabetes", "sugar", "habit", "lifestyle", "yoga"}
 
 
-def search(query: str, k: int = 4, codes: list[str] | tuple = (), min_score: float = 1.0) -> list[tuple[Chunk, float]]:
+def search(query: str, k: int = 4, codes: list[str] | tuple = (), min_score: float = 1.0,
+           site: bool = False) -> list[tuple[Chunk, float]]:
     """The k best chunks for a question; chunks of the findings it names (codes) come first. A question about an
     everyday habit (sleep, salt, walking...) prefers the habit pages over findings that merely mention the word."""
-    chunks, idx = corpus(), _index()
+    chunks, idx = corpus(site), _index(site)
     q = tokens(query)
     habit_q = bool(HABIT_TERMS & set(q))
     pinned = [(c, 99.0) for code in codes for c in chunks if code in c.codes][:k]
     seen = {c.id for c, _ in pinned}
     scored = sorted(((chunks[i], idx.score(q, i) * (1.5 if habit_q and chunks[i].kind == "habit" else 1.0))
                      for i in range(len(chunks))), key=lambda r: -r[1])
+    if site:  # a phrase people use for a page ("where are my readings") says more than its separate words
+        said = library.norm_text(query)
+        scored = sorted(((c, s + 6.0 * any(" " in a and f" {a} " in said for a in c.aliases)) for c, s in scored),
+                        key=lambda r: -r[1])
     rest = [(c, s) for c, s in scored if s >= min_score and c.id not in seen]
     return (pinned + rest)[:k]

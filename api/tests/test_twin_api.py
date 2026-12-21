@@ -108,6 +108,18 @@ def test_no_p_comparison_in_fibrillation(demos):
     assert not t["segments"][0]["compared"] and not any(d["segment"] == "P" for d in t["differences"])
 
 
+def test_a_rhythm_that_is_only_suspected_is_not_named(client):
+    """Over its cut-off but "can't tell": P waves are left out, and the answer does not name a rhythm the reading does
+    not claim."""
+    ecg = main._sample_ecg("ptbxl08215_afib")
+    base, d = main.inspect(ecg), main.diagnoser()(ecg)
+    d = {**d, "statements": [{**s, "call": "can't tell", "flagged": True} if s["code"] == "AFIB" else s
+                             for s in d["statements"]]}
+    t = twin.finish(ecg, base, d, [], main._place(ecg), main.MAP_BUNDLE)
+    assert not t["p_wave"]["compared"] and "could not be sure" in t["p_wave"]["reason"]
+    assert "fibrillation" not in json.dumps(t)
+
+
 def test_a_recognised_pacemaker_has_no_p_comparison_and_a_note(client):
     """The paced demo's pacing is missed by the model (probability 0.01), so here the call is set by hand."""
     ecg = main._sample_ecg("ptbxl01717_pace")

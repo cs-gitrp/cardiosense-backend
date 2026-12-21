@@ -68,8 +68,13 @@ def source_numbers() -> frozenset[float]:
 
 
 @lru_cache(maxsize=32)
-def _reading_numbers(name: str) -> frozenset[float]:
-    """Every number in the reading, probabilities also as percents, and the counts of each call."""
+def _reading_numbers(name: str | None) -> frozenset[float]:
+    """Every number in the reading, probabilities also as percents, and the counts of each call. With no reading: the
+    numbers in the site's own texts, which only a general conversation may quote freely."""
+    if name is None:
+        site: set[float] = set()
+        _leaves(library.site(), site)
+        return frozenset(site)
     r = reading(name)
     out: set[float] = set()
     _leaves(r, out)
@@ -112,8 +117,14 @@ def _said_call(st: dict) -> str | None:
     return _results()["statements"].get(st["code"], {}).get("word", "possible")
 
 
-def invented(answer: str, name: str, tapped: dict | None = None) -> list[str]:
-    r = reading(name)
+HEALTH = r"(?:normal|abnormal|fine|healthy|ok|okay|bad|weak|strong|serious|dangerous|fast|slow|likely|unlikely|theek|kharab)"
+# with no reading open, any statement about the person's own heart or recording is made up
+CLAIM = re.compile(rf"\b(?:your|aapka|aapki)\s+(?:own\s+)?(?:heart|dil|ecg|reading|report|heart rate|pulse|qrs|qtc?|pr|rhythm)\s+"
+                   rf"(?:(?:is|looks|seems|was|has|shows|says)\b|(?:\w+\s+)?{HEALTH}\s+hai)", re.I)
+
+
+def invented(answer: str, name: str | None, tapped: dict | None = None) -> list[str]:
+    r = reading(name) if name else {}
     extra = {round(tapped["t_ms"] / 1000, 1), float(tapped["t_ms"])} if tapped and tapped.get("t_ms") is not None else set()
     text = plain(answer)
     out = []
@@ -134,6 +145,8 @@ def invented(answer: str, name: str, tapped: dict | None = None) -> list[str]:
             bad = unknown_numbers(s, ok)
             if bad:
                 out.append(f"number pinned on a measurement: {bad[:3]}")
+    if name is None:
+        out += [f"claim with no reading: {m.group(0)}" for m in CLAIM.finditer(text)]
     names = {library.name_of(s["code"]).lower(): s for s in (r.get("diagnosis") or {}).get("statements") or []}
     for s in sentences(text):
         low = s.lower()

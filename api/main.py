@@ -27,6 +27,8 @@ Endpoints so far:
   POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
                                    the image (boxes, traced lines, image quality per lead), the printed text (statements
                                    in plain words, header, printed vs measured), then the normal reading
+  GET  /v1/shares/status, POST /v1/shares, GET /v1/shares/{id}, POST /v1/shares/{id}/revoke
+                                   share links: a reading encrypted in the browser, expiring, stoppable
   GET  /v1/image/status            whether photo reading and text reading are available here, layouts, licences
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
@@ -61,6 +63,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import council, twin
 from api.limits import BodyLimit, RateLimit
+from api import shares
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
 from cardiosense_ml.io.readers import MAX_UPLOAD_BYTES, read_ecg
@@ -148,6 +151,20 @@ def diagnoser() -> Registry | None:
     return Registry(loaded)
 
 
+WITHHELD = {"ok": False, "reason": "Nothing was measured, because this recording could not be read."}
+
+
+def _untrustworthy(ecg: ECG, base: dict, diagnosis: dict) -> bool:
+    """A refused reading of a trace we could not read carries no numbers either: they are as unreliable as the reading
+    would have been, and the rules, the findings, CardioBot and the doctor's questions would all repeat them (a refused
+    photo once said "first-degree AV block, PR 314 ms"). A clean recording that is refused only because no model
+    reads its kind, one lead for example, keeps its measurements."""
+    if diagnosis.get("status") != "refused":
+        return False
+    verdicts = {(q or {}).get("verdict") for q in (base.get("quality"), diagnosis.get("quality"))}
+    return ecg.source == "photo" or "unreadable" in verdicts
+
+
 def analyze(ecg: ECG) -> dict:
     """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
     d = diagnoser()
@@ -163,6 +180,8 @@ def analyze(ecg: ECG) -> dict:
         diagnosis = d(ecg)
     from cardiosense_ml.measured_findings import findings
 
+    if _untrustworthy(ecg, base, diagnosis):
+        base = {**base, "measurements": dict(WITHHELD)}
     deadline = time.monotonic() + SIDE_WAIT_S  # one wait for the map and heart age together, not one each
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
@@ -589,6 +608,8 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=2048)  # signals compress about 4x
     app.add_middleware(BodyLimit, max_bytes=MAX_UPLOAD_BYTES + 1_000_000,  # files + multipart overhead
                        message=f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+    app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_SHARES_PER_MINUTE", "12")),
+                       prefixes=("/v1/shares",), trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
                        prefixes=("/v1/ecg/", "/v1/clinical/predict", "/v1/guide/"),
                        trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
@@ -827,6 +848,7 @@ def create_app() -> FastAPI:
     app.include_router(create_router(_sample_analysis))
     app.include_router(council.create_router(_clean))
     app.include_router(twin.router)
+    app.include_router(shares.create_router())
     return app
 
 

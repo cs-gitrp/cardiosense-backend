@@ -60,6 +60,10 @@ def _p_wave(m: dict, pr, diagnosis: dict) -> dict:
     if p_comparable(pr, p_probability(m), diagnosis):
         return {"compared": True, "reason": None}
     code = no_p_rhythm(diagnosis)
+    st = {s["code"]: s for s in diagnosis.get("statements") or []}
+    if code and st[code].get("call") not in ("likely", None):  # over its cut-off, but not a call: do not name it
+        return {"compared": False, "reason": "P waves are not compared: we could not be sure there is a steady P wave "
+                                             "before each beat here."}
     if code:
         return {"compared": False, "reason": f"P waves are not compared: this reads as {RHYTHMS[code]}, where there is "
                                              "no steady P wave before each beat to compare."}

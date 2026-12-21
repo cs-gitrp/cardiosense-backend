@@ -54,7 +54,13 @@ W = {
         "off_topic": "I can only help with your ECG reading, what its findings and measurements mean, and everyday heart habits.",
         "thanks": "You're welcome. Ask me anything else about your reading.",
         "hello": "Hello!",
-        "greet": "I have your reading: {l} likely finding(s) and {c} can't-tell. What would you like to know?",
+        "greet": "I have your reading: {items}. What would you like to know?",
+        "greet_likely": ["no likely findings", "{n} likely finding", "{n} likely findings"],
+        "greet_possible": "{n} possible",
+        "greet_cant": "{n} the models couldn't tell about, which is usual",
+        "greet_unread": "I have your recording, but it wasn't clear enough to read or to measure, so I have no findings or numbers to give you. I can explain what to do next, or how to get a clearer one.",
+        "status_unread": "This recording wasn't clear enough to read or to measure, so there are no findings or numbers to give. A clearer photo, a PDF from the clinic, or a new recording may work.",
+        "doubtful": "Not clear enough on this recording to give a number: {items}.",
         "greet_none": "I have your recording, but the models did not read it, so I can talk about its measurements and quality. What would you like to know?",
         "not_configured": "The guide isn't set up yet on this server (no model key), so this answer comes straight from your reading's facts.",
         "safe_fallback": "",
@@ -103,7 +109,13 @@ W = {
         "off_topic": "Main sirf aapki ECG reading, uske findings aur measurements ka matlab, aur dil ki rozaana aadaton mein madad kar sakta hoon.",
         "thanks": "Koi baat nahi. Reading ke baare mein kuch aur poochna ho to poochiye.",
         "hello": "Namaste!",
-        "greet": "Aapki reading mere paas hai: {l} likely finding aur {c} can't-tell. Aap kya jaanna chahenge?",
+        "greet": "Aapki reading mere paas hai: {items}. Aap kya jaanna chahenge?",
+        "greet_likely": ["koi likely finding nahi", "{n} likely finding", "{n} likely findings"],
+        "greet_possible": "{n} possible",
+        "greet_cant": "{n} jinke baare mein models bata nahi paaye, jo aam baat hai",
+        "greet_unread": "Aapki recording mere paas hai, par yeh itni saaf nahi thi ki padhi ya naapi ja sake, isliye mere paas koi finding ya number nahi hai. Main bata sakta hoon ki aage kya karein, ya saaf recording kaise milegi.",
+        "status_unread": "Yeh recording itni saaf nahi thi ki padhi ya naapi ja sake, isliye koi finding ya number nahi hai. Saaf photo, clinic ki PDF, ya nayi recording se kaam ho sakta hai.",
+        "doubtful": "Is recording mein yeh itne saaf nahi the ki number diya ja sake: {items}.",
         "greet_none": "Aapki recording mere paas hai, par models ne ise nahi padha, isliye main iske measurements aur quality ki baat kar sakta hoon. Aap kya jaanna chahenge?",
         "not_configured": "Is server par guide abhi set up nahi hai (model key nahi hai), isliye yeh jawab seedha aapki reading ke facts se hai.",
         "safe_fallback": "",
@@ -180,7 +192,7 @@ def summary(sh: FactSheet, lang: str, *, short: bool = False, lead: bool = True)
         if sh.cant_tell_other and not short:
             out.append(w(lang, "cant_other", n="{n3}"))
     else:
-        out.append(w(lang, "status_none"))
+        out.append(w(lang, "status_none" if sh.measurements or not sh.doubtful else "status_unread"))
     outside = [k for k, m in sh.measurements.items() if m["outside"]]
     if outside:
         out.append(w(lang, "outside", items=", ".join(
@@ -188,6 +200,8 @@ def summary(sh: FactSheet, lang: str, *, short: bool = False, lead: bool = True)
             for k in outside)))
     elif sh.measurements:
         out.append(w(lang, "inside"))
+    if sh.doubtful and sh.measurements:
+        out.append(w(lang, "doubtful", items=", ".join(sh.doubtful.values())))
     q = _key_for(sh, "quality.verdict")
     if q and sh.quality.get("verdict") not in ("good", None) and not short:
         out.append(w(lang, "quality", q=f"{{{q}}}"))
@@ -223,6 +237,9 @@ def finding(sh: FactSheet, code: str, lang: str, lens: str = "me", chunk_key: st
 
 def measurement(sh: FactSheet, key: str, lang: str, chunk_key: str | None = None, explain: str = "") -> str:
     m = sh.measurements.get(key)
+    if not m and key in sh.doubtful:
+        return w(lang, "doubtful", items=sh.doubtful[key]) + (
+            f" {explain}" + (f" {{{chunk_key}}}" if chunk_key else "") if explain else "")
     if not m:
         return w(lang, "no_data")
     nk = sh.measurement_keys[key]
@@ -252,6 +269,8 @@ def tapped(sh: FactSheet, lang: str) -> str:
 
 
 def care(sh: FactSheet, lang: str) -> str:
+    if not sh.statements and sh.doubtful and not sh.measurements:  # nothing was read: "none likely" would reassure falsely
+        return w(lang, "status_unread") + " " + w(lang, "call112")
     out = [w(lang, "care_intro") if sh.likely else w(lang, "care_none")]
     for c in sh.likely:
         out.append(f"{{{sh.finding_keys[c]}}}: {_care_text(c, lang)}")
@@ -274,15 +293,27 @@ def accuracy(sh: FactSheet, lang: str, explain: str = "", chunk_key: str | None 
 
 
 def greeting(sh: FactSheet, lang: str) -> str:
-    if sh.status in ("ok", "caution") and sh.statements:
-        return w(lang, "greet", l="{n1}", c="{n2}")
-    return w(lang, "greet_none")
+    if not (sh.status in ("ok", "caution") and sh.statements):
+        return w(lang, "greet_none" if sh.measurements or not sh.doubtful else "greet_unread")
+    n = len(sh.likely)
+    items = [W[lang]["greet_likely"][min(n, 2)].format(n="{n1}")]
+    # every can't-tell, as the reading's page counts them: {n2} is only the notable ones, at or above their cut-off
+    for key, count, label in (("greet_possible", len(sh.possible), "possible findings"),
+                              ("greet_cant", len(sh.cant_tell) + sh.cant_tell_other, "can't-tell findings")):
+        if count:
+            k = sh.add("n", str(count), {"kind": "reading", "field": "diagnosis.statements", "label": label})
+            items.append(w(lang, key, n=f"{{{k}}}"))
+    last = items.pop()
+    joined = (", ".join(items) + (" aur " if lang == "hinglish" else " and ") + last) if items else last
+    return w(lang, "greet", items=joined)
 
 
 def starters(sh: FactSheet, lang: str) -> list[str]:
     first = (sh.likely + sh.possible + sh.cant_tell)[:1]
     out = []
-    for s in STARTERS["hinglish" if lang == "hinglish" else "en"]:
+    for i, s in enumerate(STARTERS["hinglish" if lang == "hinglish" else "en"]):
+        if i == 1 and not sh.measurements and sh.doubtful:
+            continue  # nothing was measured: there is no range to be outside of
         if "{f}" in s:
             if not first:
                 continue

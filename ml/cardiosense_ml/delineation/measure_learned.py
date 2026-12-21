@@ -67,6 +67,11 @@ def learned_intervals(d: dict) -> tuple[dict, dict]:
         unc[k] = float(np.hypot(d["spread"][a], d["spread"][b]) * ms)
     if d["p_present"] < 0.5 or not (60 <= vals["pr_ms"] <= 400):  # same PR range rule as measure()
         vals["pr_ms"] = np.nan
+    # on a trace it cannot make sense of, the model can put an end before its start: that is no measurement at all
+    if not vals["qrs_ms"] > 0:
+        vals["qrs_ms"] = vals["qt_ms"] = np.nan
+    elif not vals["qt_ms"] > vals["qrs_ms"]:
+        vals["qt_ms"] = np.nan
     return vals, unc
 
 

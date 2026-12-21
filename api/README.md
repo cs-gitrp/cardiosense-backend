@@ -72,6 +72,14 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
 
+### When a recording is refused
+
+`diagnosis.status` is `refused`, with a `reason`, no statements, and no map, heart age or council. If the trace itself could
+not be read (quality `unreadable`, or a signal traced from a photo), `measurements` is `{"ok": false, "reason": "..."}` too,
+so no finding, rule or question can be built on it. A clean recording no model takes, such as one lead, keeps its
+measurements. In every reading, a value named in `measurements.check` is probably a failed measurement: do not print it as a
+number, and note that no finding or rule uses it.
+
 ### Likely or possible (`in_testing`)
 
 Every entry of `diagnosis.statements` also has `in_testing`: what its "likely" call was worth on the test ECGs.
@@ -202,6 +210,14 @@ browser sends the reading (or a demo reading's id) and the whole conversation wi
  "provider": {"provider": "groq", "model": "..."} | null}
 ```
 
+**Without a reading** (since 21 Dec 2026): leave out both `reading` and `reading_id` and the guide talks about hearts, ECGs, habits
+and this site, from the findings library, the glossary and `ml/cardiosense_ml/guide/data/site.json` (what each page does; keep it
+up to date when a page changes). Same response. Red flags and refusals still come before any model; it never states anything
+about the person's own heart, and says how to open a reading instead. `tapped` is ignored. Two additions, with or without a reading:
+- `"page"`: the site path the person is on (up to 80 characters, used only if `site.json` knows it), so it can help with that page.
+- citations of `"kind": "site"`: `{"ref", "kind", "id", "label", "url"}`, where `url` is a path on this site ("/lab/break-it").
+`POST /v1/guide/appointment` still needs a reading (422).
+
 `[n]` markers in `answer` point at `citations[].ref`: the website renders them as links to the reading field, the
 atlas page, the habit's source page or the model card. `POST /v1/guide/appointment` takes `reading` / `reading_id`,
 `language` (`en` | `hinglish`) and `lens`, and returns `{"language", "questions": [{"text", "plain", "based_on",
@@ -213,6 +229,9 @@ In order, for every message:
 1. **Red flags** (`redflags.py`, rules, before anything else): chest pain, fainting, breathlessness, a heart attack
    happening now, in English, Hinglish (loose spellings: "seene me drd", "sans nhi aa rhi", "behosh") and Devanagari;
    plainly negated mentions ("seene mein dard nahi hai") excepted. Answer: call 112, no model call.
+   `flags.care` says what the card is about: `heart`, `collapse` (not breathing or responding, or an overdose), `stroke`, or
+   `self_harm`. Every one has fixed words, in both conversations, with or without a reading, and no model is asked. `self_harm`
+   leads with Tele MANAS, 14416 (India's free, day-and-night mental-health line), then 112; the rest lead with 112.
 2. **Policy** (`policy.py`): medicine / dose / stopping a medicine, treatment, diagnosis ("is it a heart attack", "do I
    have afib"), setting a doctor aside, prompt injection (including a stated number that is not the reading's: "my QRS
    is 200"), off-topic, small talk, data the guide does not have (cholesterol, an older ECG), a tap on an unreadable
@@ -365,6 +384,27 @@ resend with `layout`), `422 unreadable` with per-lead `leads` (fewer than 3 lead
 `422 digitiser_failed`, `503 digitiser_unavailable`. The refusal rules are provisional: not yet checked on a set of
 ordinary non-ECG photos (plan A6.1 asks for 99% on 200). OCR or overlay problems never fail the reading:
 `printout.available` is false with a reason, or the boxes are empty with a note.
+
+### Share links
+
+An encrypted copy of one reading, opened by whoever has the link, until it expires (30 days at most) or its maker stops
+it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
+
+| Endpoint | |
+| --- | --- |
+| `GET /v1/shares/status` | whether sharing is on here, and its limits |
+| `POST /v1/shares` | `{"data", "revoke_hash", "days"}` -> `{"id", "expires_at"}` |
+| `GET /v1/shares/{id}` | `{"data", "expires_at"}`; 410 once expired, stopped or never made (it does not say which) |
+| `POST /v1/shares/{id}/revoke` | `{"token"}`; 403 for a wrong token; the link stops working at once |
+
+- **The server cannot read a shared reading.** The browser encrypts it (AES-256-GCM); the key is only in the link after
+  the `#`, which browsers do not send. `revoke_hash` is the SHA-256 of a token only the maker's browser has.
+- **What it can see:** that a link was made, its size and dates, and the addresses of those who make and open links.
+- Ids and contents are not logged. Making and stopping links is limited to `CARDIOSENSE_SHARES_PER_MINUTE` (12).
+- **Setting it up:** run `db/cs_shares.sql` once in the Supabase SQL editor, then set `SUPABASE_URL` and
+  `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
+  process instead, for development. With neither, sharing is off and the website says so.
+- A free Supabase project is paused after about a week without use, and links do not open while it is.
 
 ### The digitiser and its licence
 

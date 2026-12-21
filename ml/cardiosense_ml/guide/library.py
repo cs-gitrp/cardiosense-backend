@@ -74,6 +74,38 @@ def glossary() -> list[dict]:
 
 
 @lru_cache(maxsize=1)
+def site() -> dict:
+    """{"pages": what the website's pages do, "topics": general heart questions with their own sources}."""
+    return json.loads((DATA / "site.json").read_text(encoding="utf-8"))
+
+
+def slug_of(code: str) -> str:
+    """The website's atlas slug for a statement ("LAO/LAE" -> "lao-lae"), as src/lib/cardiosense/findings/slug.ts."""
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9-]", "", re.sub(r"[/(]", "-", code.lower()))).strip("-")
+
+
+def site_page(path) -> dict | None:
+    """The page a person is on, as {"entry": ..., "code": a statement or None}, or None. The path comes from the browser:
+    it only selects one of our own entries, its text is never used."""
+    if not isinstance(path, str) or not re.fullmatch(r"/[\w\-/]{0,79}", path):
+        return None
+    path = path.rstrip("/") or "/"
+    pages = {}
+    for e in site()["pages"]:
+        pages.setdefault(e["path"], e)
+    if path in pages:
+        return {"entry": pages[path], "code": None}
+    parent, _, last = path.rpartition("/")
+    if parent in ("/learn", "/evidence"):
+        code = next((c for c in findings() if slug_of(c) == last.lower()), None)
+        return {"entry": pages[parent], "code": code} if code else None
+    for prefix, at in (("/my-heart/watch/", "/my-heart/watch"), ("/my-heart/r/", "/my-heart")):
+        if path.startswith(prefix):
+            return {"entry": pages[at], "code": None}
+    return None
+
+
+@lru_cache(maxsize=1)
 def findings() -> dict[str, dict]:
     return {f["code"]: f for f in snapshot()["findings"]}
 
@@ -121,19 +153,27 @@ def mi_codes() -> list[str]:
     return [c for c in findings() if "MI" in c or c.startswith("INJ")]
 
 
+@lru_cache(maxsize=1)
+def _alias_patterns() -> tuple[list[tuple[re.Pattern, str]], re.Pattern]:
+    """alias_table() and MI_WORDS compiled once: several hundred patterns overflow Python's own regex cache."""
+    return ([(re.compile(rf"(?<=[\s/]){re.escape(a)}(?=[\s/])"), code) for a, code in alias_table()],
+            re.compile(rf"(?<=\s)(?:{'|'.join(map(re.escape, MI_WORDS))})(?=\s)"))
+
+
 def mentioned_codes(text: str) -> list[str]:
     """Statements a message names (by code, full name or an everyday word), in order of appearance."""
     t = norm_text(text)
     hits: list[tuple[int, str]] = []
     taken: list[tuple[int, int]] = []
-    for alias, code in alias_table():
-        for m in re.finditer(rf"(?<=[\s/]){re.escape(alias)}(?=[\s/])", t):
+    aliases, mi = _alias_patterns()
+    for rx, code in aliases:
+        for m in rx.finditer(t):
             span = (m.start(), m.end())
             if any(s < span[1] and span[0] < e for s, e in taken):
                 continue
             taken.append(span)
             hits.append((m.start(), code))
-    if any(re.search(rf"(?<=\s){re.escape(w)}(?=\s)", t) for w in MI_WORDS):
+    if mi.search(t):
         hits += [(10_000, c) for c in mi_codes()]
     out: list[str] = []
     for _, c in sorted(hits):

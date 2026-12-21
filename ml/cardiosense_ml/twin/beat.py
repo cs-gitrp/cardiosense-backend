@@ -44,7 +44,7 @@ def intervals(m: dict) -> dict:
     """The intervals the reading shows; a value marked "check" is a measurement failure and becomes None."""
     check = set(m.get("check") or [])
     val = lambda k: None if k in check else _num(m.get(k))
-    wrong_qt = bool({"qtc_bazett_ms", "heart_rate_bpm"} & check)
+    wrong_qt = bool({"qtc_bazett_ms", "qtc_fridericia_ms", "heart_rate_bpm"} & check)
     return {"heart_rate_bpm": val("heart_rate_bpm"), "pr_ms": val("pr_ms"), "qrs_ms": val("qrs_ms"),
             "qt_ms": None if wrong_qt else val("qt_ms"),
             "qtc_ms": None if wrong_qt else val("qtc_fridericia_ms"), "axis_deg": val("qrs_axis_deg")}
