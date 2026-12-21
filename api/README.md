@@ -162,6 +162,14 @@ browser sends the reading (or a demo reading's id) and the whole conversation wi
  "provider": {"provider": "groq", "model": "..."} | null}
 ```
 
+**Without a reading** (since 21 Dec 2026): leave out both `reading` and `reading_id` and the guide talks about hearts, ECGs, habits
+and this site, from the findings library, the glossary and `ml/cardiosense_ml/guide/data/site.json` (what each page does; keep it
+up to date when a page changes). Same response. Red flags and refusals still come before any model; it never states anything
+about the person's own heart, and says how to open a reading instead. `tapped` is ignored. Two additions, with or without a reading:
+- `"page"`: the site path the person is on (up to 80 characters, used only if `site.json` knows it), so it can help with that page.
+- citations of `"kind": "site"`: `{"ref", "kind", "id", "label", "url"}`, where `url` is a path on this site ("/lab/break-it").
+`POST /v1/guide/appointment` still needs a reading (422).
+
 `[n]` markers in `answer` point at `citations[].ref`: the website renders them as links to the reading field, the
 atlas page, the habit's source page or the model card. `POST /v1/guide/appointment` takes `reading` / `reading_id`,
 `language` (`en` | `hinglish`) and `lens`, and returns `{"language", "questions": [{"text", "plain", "based_on",
