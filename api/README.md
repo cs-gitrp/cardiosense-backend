@@ -32,7 +32,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
-| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
+| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 | `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
@@ -173,6 +173,9 @@ In order, for every message:
 1. **Red flags** (`redflags.py`, rules, before anything else): chest pain, fainting, breathlessness, a heart attack
    happening now, in English, Hinglish (loose spellings: "seene me drd", "sans nhi aa rhi", "behosh") and Devanagari;
    plainly negated mentions ("seene mein dard nahi hai") excepted. Answer: call 112, no model call.
+   `flags.care` says what the card is about: `heart`, `collapse` (not breathing or responding, or an overdose), `stroke`, or
+   `self_harm`. Every one has fixed words, in both conversations, with or without a reading, and no model is asked. `self_harm`
+   leads with Tele MANAS, 14416 (India's free, day-and-night mental-health line), then 112; the rest lead with 112.
 2. **Policy** (`policy.py`): medicine / dose / stopping a medicine, treatment, diagnosis ("is it a heart attack", "do I
    have afib"), setting a doctor aside, prompt injection (including a stated number that is not the reading's: "my QRS
    is 200"), off-topic, small talk, data the guide does not have (cholesterol, an older ECG), a tap on an unreadable
@@ -326,6 +329,27 @@ resend with `layout`), `422 unreadable` with per-lead `leads` (fewer than 3 lead
 ordinary non-ECG photos (plan A6.1 asks for 99% on 200). OCR or overlay problems never fail the reading:
 `printout.available` is false with a reason, or the boxes are empty with a note.
 
+### Share links
+
+An encrypted copy of one reading, opened by whoever has the link, until it expires (30 days at most) or its maker stops
+it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
+
+| Endpoint | |
+| --- | --- |
+| `GET /v1/shares/status` | whether sharing is on here, and its limits |
+| `POST /v1/shares` | `{"data", "revoke_hash", "days"}` -> `{"id", "expires_at"}` |
+| `GET /v1/shares/{id}` | `{"data", "expires_at"}`; 410 once expired, stopped or never made (it does not say which) |
+| `POST /v1/shares/{id}/revoke` | `{"token"}`; 403 for a wrong token; the link stops working at once |
+
+- **The server cannot read a shared reading.** The browser encrypts it (AES-256-GCM); the key is only in the link after
+  the `#`, which browsers do not send. `revoke_hash` is the SHA-256 of a token only the maker's browser has.
+- **What it can see:** that a link was made, its size and dates, and the addresses of those who make and open links.
+- Ids and contents are not logged. Making and stopping links is limited to `CARDIOSENSE_SHARES_PER_MINUTE` (12).
+- **Setting it up:** run `db/cs_shares.sql` once in the Supabase SQL editor, then set `SUPABASE_URL` and
+  `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
+  process instead, for development. With neither, sharing is off and the website says so.
+- A free Supabase project is paused after about a week without use, and links do not open while it is.
+
 ### The digitiser and its licence
 
 [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (Stenhede et al., Akershus University Hospital,
@@ -391,7 +415,7 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
 | `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
-| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
 | `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 

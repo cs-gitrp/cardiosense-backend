@@ -325,8 +325,8 @@ def talk(messages, *, lens: str = "me", language: str = "auto", page: str | None
             re.search(YES_NOW, low) or re.match(r"(?:yes|yeah|yep|yup|haan|han|ha|ji|i do)\b", low)):
         rf = redflags.RedFlag("symptoms_now", last[:40])
     if rf:
-        return Answer("emergency", redflags.EMERGENCY[lang], lang, detected, chips=CHIPS[lang]["safe"],
-                      flags=_flags(red_flag=True))
+        return Answer("emergency", redflags.answer(rf, lang), lang, detected, chips=CHIPS[lang]["safe"],
+                      flags=_flags(red_flag=True, care=redflags.care(rf)))
 
     # 2. policy, worded for someone with no reading open
     leans = _leans(last)

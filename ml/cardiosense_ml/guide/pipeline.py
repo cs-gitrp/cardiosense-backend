@@ -496,8 +496,8 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
             and re.search(YES_NOW, last.strip().lower()) and not re.search(NOT_NOW, last.lower()):
         rf = redflags.RedFlag("symptoms_now", last[:40])
     if rf:
-        return Answer("emergency", redflags.EMERGENCY[lang], lang, detected, chips=[redflags.SAFE_CHIP[lang]],
-                      flags=_flags(red_flag=True), citations=[])
+        return Answer("emergency", redflags.answer(rf, lang), lang, detected, chips=[redflags.SAFE_CHIP[lang]],
+                      flags=_flags(red_flag=True, care=redflags.care(rf)), citations=[])
 
     # the question being answered: after one of our follow-ups, the person's earlier question plus their reply
     question = last
