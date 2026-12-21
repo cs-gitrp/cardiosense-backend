@@ -71,6 +71,14 @@ contiguous leads; ST at J+60 ms against the PR baseline; V2-V3 ST thresholds by 
 - Validation against PTB-XL's cardiologists (folds 10 and 9): `ml/results/criteria_validation.json`, summarised in
   `ml/FINDINGS.md`.
 
+### When a recording is refused
+
+`diagnosis.status` is `refused`, with a `reason`, no statements, and no map, heart age or council. If the trace itself could
+not be read (quality `unreadable`, or a signal traced from a photo), `measurements` is `{"ok": false, "reason": "..."}` too,
+so no finding, rule or question can be built on it. A clean recording no model takes, such as one lead, keeps its
+measurements. In every reading, a value named in `measurements.check` is probably a failed measurement: do not print it as a
+number, and note that no finding or rule uses it.
+
 ### Likely or possible (`in_testing`)
 
 Every entry of `diagnosis.statements` also has `in_testing`: what its "likely" call was worth on the test ECGs.

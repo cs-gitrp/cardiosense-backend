@@ -146,6 +146,20 @@ def diagnoser() -> Registry | None:
     return Registry(loaded)
 
 
+WITHHELD = {"ok": False, "reason": "Nothing was measured, because this recording could not be read."}
+
+
+def _untrustworthy(ecg: ECG, base: dict, diagnosis: dict) -> bool:
+    """A refused reading of a trace we could not read carries no numbers either: they are as unreliable as the reading
+    would have been, and the rules, the findings, CardioBot and the doctor's questions would all repeat them (a refused
+    photo once said "first-degree AV block, PR 314 ms"). A clean recording that is refused only because no model
+    reads its kind, one lead for example, keeps its measurements."""
+    if diagnosis.get("status") != "refused":
+        return False
+    verdicts = {(q or {}).get("verdict") for q in (base.get("quality"), diagnosis.get("quality"))}
+    return ecg.source == "photo" or "unreadable" in verdicts
+
+
 def analyze(ecg: ECG) -> dict:
     """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
     d = diagnoser()
@@ -161,6 +175,8 @@ def analyze(ecg: ECG) -> dict:
         diagnosis = d(ecg)
     from cardiosense_ml.measured_findings import findings
 
+    if _untrustworthy(ecg, base, diagnosis):
+        base = {**base, "measurements": dict(WITHHELD)}
     deadline = time.monotonic() + SIDE_WAIT_S  # one wait for the map and heart age together, not one each
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
