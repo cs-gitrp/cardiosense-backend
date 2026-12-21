@@ -58,8 +58,15 @@ def test_a_doubtful_one_still_gets_the_kind_answer():
     assert redflags.care(redflags.check("I've never felt this suicidal")) == "self_harm"
 
 
-def test_breathing_that_stopped_is_an_emergency_in_hinglish_too():
-    assert redflags.check("saans band ho gayi") is not None
+@pytest.mark.parametrize("text", ["bacha saans nahi le raha", "meri beti saans nahi le rahi", "papa ki saans ruk gayi", "saans band ho gayi",
+                                  "unki saans phool rahi hai", "my dad can't breathe", "she is gasping"])
+def test_trouble_breathing_in_someone_else_gets_the_words_for_whoever_is_with_them(text):
+    assert redflags.care(redflags.check(text)) == "collapse", text
+
+
+@pytest.mark.parametrize("text", ["I can't breathe", "mujhe saans nahi aa rahi", "meri saans phool rahi hai", "short of breath", "meri saans ruk rahi hai"])
+def test_your_own_trouble_breathing_keeps_the_words_for_you(text):
+    assert redflags.care(redflags.check(text)) == "heart", text
 
 
 @pytest.mark.parametrize("lang", ["en", "hinglish"])
