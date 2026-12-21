@@ -19,12 +19,15 @@ MIN_FS, MAX_FS = 50.0, 10000.0
 MAX_FILL_SECONDS = 0.1   # dropouts up to this long, inside a lead, are interpolated; longer gaps stay not recorded
 MAX_ABS_MV = 1000.0      # beyond 1 V no electrode signal is physical: the file is corrupted
 
-# Notes that record a guess which, if wrong, changes what a model reads (time scale, lead identity, invented samples).
+# Notes that record a guess which, if wrong, changes what a model reads (time scale, lead identity, invented samples),
+# or a warning the file itself carries about its samples.
 # A unit guess is not here: the accepted mV/uV/V amplitude ranges are far apart, so it cannot be silently wrong.
 CAUTION_NOTES = (
     "The sampling rate was not stated",
     "Channels had no names",
     "The limb leads do not agree",
+    "The file's own checksum does not match",
+    "The ECG machine marked lead",
 )
 
 

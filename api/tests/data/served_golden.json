@@ -73,6 +73,7 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": null,
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -146,6 +147,7 @@
     "st_elevation_lateral": "not_met"
    }
   },
+  "heart_age": null,
   "map": null,
   "model": "ptbxl71-light",
   "p": {
@@ -298,6 +300,7 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": null,
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -371,6 +374,7 @@
     "st_elevation_lateral": "not_measurable"
    }
   },
+  "heart_age": null,
   "map": null,
   "model": "ptbxl71-partial",
   "p": {
@@ -523,6 +527,283 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "agree",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "agree",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "agree",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "agree",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "agree",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "agree",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "agree",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "agree",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0008
+    ],
+    "ABQRS": [
+     "unlikely",
+     0.032
+    ],
+    "AFIB": [
+     "unlikely",
+     0.0008
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0005
+    ],
+    "AMI": [
+     "unlikely",
+     0.0008
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0005
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0013
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0008
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.001
+    ],
+    "DIG": [
+     "unlikely",
+     0.0015
+    ],
+    "EL": [
+     "unlikely",
+     0.0002
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0028
+    ],
+    "IMI": [
+     "unlikely",
+     0.0089
+    ],
+    "INJAL": [
+     "unlikely",
+     0.0012
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0006
+    ],
+    "INVT": [
+     "unlikely",
+     0.0016
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0016
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0014
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0004
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0007
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.001
+    ],
+    "ISCLA": [
+     "unlikely",
+     0.0006
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0026
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0007
+    ],
+    "LAO/LAE": [
+     "unlikely",
+     0.0014
+    ],
+    "LMI": [
+     "unlikely",
+     0.0023
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0009
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0006
+    ],
+    "LPR": [
+     "unlikely",
+     0.0011
+    ],
+    "LVH": [
+     "unlikely",
+     0.0048
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0008
+    ],
+    "NDT": [
+     "unlikely",
+     0.0018
+    ],
+    "NORM": [
+     "likely",
+     0.9481
+    ],
+    "NST_": [
+     "unlikely",
+     0.0051
+    ],
+    "NT_": [
+     "unlikely",
+     0.001
+    ],
+    "PAC": [
+     "unlikely",
+     0.0003
+    ],
+    "PACE": [
+     "unlikely",
+     0.0006
+    ],
+    "PVC": [
+     "unlikely",
+     0.0005
+    ],
+    "QWAVE": [
+     "unlikely",
+     0.0047
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0005
+    ],
+    "RVH": [
+     "unlikely",
+     0.0008
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0009
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0014
+    ],
+    "STACH": [
+     "unlikely",
+     0.0003
+    ],
+    "STD_": [
+     "unlikely",
+     0.0029
+    ],
+    "SVARR": [
+     "unlikely",
+     0.0008
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0093
+    ]
+   },
+   "reasons": {
+    "LPFB": [
+     "qrs_net_aVL_mv",
+     "p_max_V1_mv",
+     "s_I_mv"
+    ],
+    "NORM": [
+     "t_min_aVR_mv",
+     "qrs_t_frontal_deg",
+     "t_max_V6_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -595,6 +876,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 29,
+   "interval_90": [
+    17,
+    42
+   ],
+   "quantiles": [
+    19.72,
+    28.576,
+    39.361
+   ]
   },
   "map": {
    "neighbours": [
@@ -772,6 +1065,383 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "can't tell",
+    "ANEUR": "agree",
+    "ASMI": "can't tell",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "can't tell",
+    "IMI": "can't tell",
+    "INJAL": "can't tell",
+    "INJAS": "can't tell",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "can't tell",
+    "ISCAN": null,
+    "ISCAS": "can't tell",
+    "ISCIL": "can't tell",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "can't tell",
+    "LAO/LAE": "can't tell",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "can't tell",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "can't tell",
+    "SARRH": "can't tell",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "can't tell",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0275
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.2113
+    ],
+    "AFIB": [
+     "unlikely",
+     0.006
+    ],
+    "ALMI": [
+     "unlikely",
+     0.009
+    ],
+    "AMI": [
+     "can't tell",
+     0.0143
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0007
+    ],
+    "ASMI": [
+     "can't tell",
+     0.5872
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0071
+    ],
+    "CRBBB": [
+     "likely",
+     0.8797
+    ],
+    "DIG": [
+     "can't tell",
+     0.012
+    ],
+    "EL": [
+     "unlikely",
+     0.0016
+    ],
+    "ILMI": [
+     "can't tell",
+     0.0309
+    ],
+    "IMI": [
+     "can't tell",
+     0.1588
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0334
+    ],
+    "INJAS": [
+     "can't tell",
+     0.0757
+    ],
+    "INVT": [
+     "unlikely",
+     0.0111
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0509
+    ],
+    "ISCAL": [
+     "can't tell",
+     0.2032
+    ],
+    "ISCAS": [
+     "can't tell",
+     0.0192
+    ],
+    "ISCIL": [
+     "can't tell",
+     0.0021
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0029
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0257
+    ],
+    "ISC_": [
+     "unlikely",
+     0.018
+    ],
+    "LAFB": [
+     "can't tell",
+     0.2397
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.0186
+    ],
+    "LMI": [
+     "unlikely",
+     0.0037
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0093
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0153
+    ],
+    "LPR": [
+     "unlikely",
+     0.0043
+    ],
+    "LVH": [
+     "unlikely",
+     0.018
+    ],
+    "LVOLT": [
+     "can't tell",
+     0.0363
+    ],
+    "NDT": [
+     "unlikely",
+     0.0023
+    ],
+    "NORM": [
+     "unlikely",
+     0.0037
+    ],
+    "NST_": [
+     "can't tell",
+     0.0394
+    ],
+    "NT_": [
+     "unlikely",
+     0.0011
+    ],
+    "PAC": [
+     "unlikely",
+     0.0142
+    ],
+    "PACE": [
+     "unlikely",
+     0.0015
+    ],
+    "PVC": [
+     "unlikely",
+     0.173
+    ],
+    "QWAVE": [
+     "unlikely",
+     0.0075
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0024
+    ],
+    "RVH": [
+     "can't tell",
+     0.0343
+    ],
+    "SARRH": [
+     "can't tell",
+     0.0493
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0024
+    ],
+    "STACH": [
+     "unlikely",
+     0.0042
+    ],
+    "STD_": [
+     "unlikely",
+     0.0191
+    ],
+    "SVARR": [
+     "can't tell",
+     0.0026
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0016
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "r_II_mv",
+     "q_leads",
+     "spike_mv"
+    ],
+    "AMI": [
+     "s_V1_mv",
+     "s_V2_mv",
+     "rs_ratio_V1"
+    ],
+    "ASMI": [
+     "rs_ratio_V1",
+     "t_min_V3_mv",
+     "qrs_net_V1_mv"
+    ],
+    "CRBBB": [
+     "qrs_net_V1_mv",
+     "rs_ratio_V1",
+     "st_slope_V1_mv"
+    ],
+    "DIG": [
+     "st_low_leads",
+     "st60_V4_mv",
+     "t_max_aVR_mv"
+    ],
+    "ILMI": [
+     "r_V6_mv",
+     "r_aVF_mv",
+     "qrs_net_V6_mv"
+    ],
+    "IMI": [
+     "r_III_mv",
+     "r_aVF_mv",
+     "qrs_p2p_II_mv"
+    ],
+    "INJAL": [
+     "t_min_V5_mv",
+     "t_min_V4_mv",
+     "t_inverted_leads"
+    ],
+    "INJAS": [
+     "t_min_V3_mv",
+     "t_min_V4_mv",
+     "t_min_V2_mv"
+    ],
+    "ISCAL": [
+     "t_max_I_mv",
+     "t_min_V5_mv",
+     "t_lateral_mv"
+    ],
+    "ISCAS": [
+     "t_min_V3_mv",
+     "t_min_V4_mv",
+     "t_min_V2_mv"
+    ],
+    "ISCIL": [
+     "t_min_aVF_mv",
+     "t_min_V6_mv",
+     "st60_V5_mv"
+    ],
+    "ISCLA": [
+     "t_V6_mv",
+     "t_min_V5_mv",
+     "t_min_aVR_mv"
+    ],
+    "LAFB": [
+     "qrs_axis_deg",
+     "qrs_net_II_mv",
+     "r_II_mv"
+    ],
+    "LAO/LAE": [
+     "qrs_t_spatial_deg",
+     "p_min_V1_mv",
+     "pr_ms"
+    ],
+    "LPFB": [
+     "qrs_net_I_mv",
+     "terminal_s_I_ms",
+     "s_V1_mv"
+    ],
+    "LVOLT": [
+     "limb_height_mv",
+     "qrs_p2p_III_mv",
+     "qrs_p2p_aVR_mv"
+    ],
+    "NST_": [
+     "t_aVR_mv",
+     "st60_V5_mv",
+     "st60_V6_mv"
+    ],
+    "QWAVE": [
+     "s_V2_mv",
+     "q_leads",
+     "q_aVF_ms"
+    ],
+    "RVH": [
+     "qrs_net_V1_mv",
+     "qrs_net_V6_mv",
+     "s_I_ms"
+    ],
+    "SARRH": [
+     "rr_cv_pct",
+     "rr_max_pct",
+     "rr_min_pct"
+    ],
+    "SVARR": [
+     "qrs_sum_mv",
+     "p_min_aVF_mv",
+     "p_min_aVR_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -844,6 +1514,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 71,
+   "interval_90": [
+    51,
+    84
+   ],
+   "quantiles": [
+    53.565,
+    71.055,
+    81.348
+   ]
   },
   "map": {
    "neighbours": [
@@ -1021,6 +1703,293 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "agree",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "agree",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "agree",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "agree",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "can't tell",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "agree",
+    "NDT": "agree",
+    "NORM": "can't tell",
+    "NST_": "agree",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0118
+    ],
+    "ABQRS": [
+     "unlikely",
+     0.0415
+    ],
+    "AFIB": [
+     "unlikely",
+     0.0006
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0012
+    ],
+    "AMI": [
+     "unlikely",
+     0.0006
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0003
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0014
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0013
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0011
+    ],
+    "DIG": [
+     "unlikely",
+     0.0018
+    ],
+    "EL": [
+     "unlikely",
+     0.0003
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0049
+    ],
+    "IMI": [
+     "unlikely",
+     0.0086
+    ],
+    "INJAL": [
+     "unlikely",
+     0.001
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0008
+    ],
+    "INVT": [
+     "unlikely",
+     0.0013
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0029
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0019
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0005
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0009
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0028
+    ],
+    "ISCLA": [
+     "unlikely",
+     0.0006
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0036
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0007
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.011
+    ],
+    "LMI": [
+     "unlikely",
+     0.0028
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0007
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0012
+    ],
+    "LPR": [
+     "unlikely",
+     0.0046
+    ],
+    "LVH": [
+     "unlikely",
+     0.03
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0009
+    ],
+    "NDT": [
+     "unlikely",
+     0.0028
+    ],
+    "NORM": [
+     "can't tell",
+     0.8471
+    ],
+    "NST_": [
+     "unlikely",
+     0.0064
+    ],
+    "NT_": [
+     "unlikely",
+     0.0005
+    ],
+    "PAC": [
+     "unlikely",
+     0.0003
+    ],
+    "PACE": [
+     "unlikely",
+     0.0012
+    ],
+    "PVC": [
+     "unlikely",
+     0.001
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0197
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0009
+    ],
+    "RVH": [
+     "unlikely",
+     0.0008
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0005
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0026
+    ],
+    "STACH": [
+     "unlikely",
+     0.005
+    ],
+    "STD_": [
+     "unlikely",
+     0.0049
+    ],
+    "SVARR": [
+     "unlikely",
+     0.001
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.029
+    ]
+   },
+   "reasons": {
+    "LAO/LAE": [
+     "p_min_V1_mv",
+     "pr_ms",
+     "p_max_aVF_mv"
+    ],
+    "LPFB": [
+     "r_aVL_mv",
+     "qrs_net_III_mv",
+     "s_I_mv"
+    ],
+    "NORM": [
+     "t_min_aVR_mv",
+     "qrs_t_spatial_deg",
+     "t_max_V6_mv"
+    ],
+    "QWAVE": [
+     "q_aVF_mv",
+     "p_max_V2_mv",
+     "q_leads"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -1093,6 +2062,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 45,
+   "interval_90": [
+    27,
+    64
+   ],
+   "quantiles": [
+    29.347,
+    45.458,
+    61.708
+   ]
   },
   "map": {
    "neighbours": [
@@ -1270,6 +2251,388 @@
    "VCLVH": "can't tell",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "can't tell",
+    "ANEUR": "can't tell",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "can't tell",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "can't tell",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "can't tell",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "can't tell",
+    "ISCIN": "can't tell",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "can't tell",
+    "LMI": "can't tell",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "can't tell",
+    "LVOLT": "can't tell",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "agree",
+    "NT_": "agree",
+    "PAC": "can't tell",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "can't tell",
+    "RVH": "agree",
+    "SARRH": "can't tell",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "can't tell",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "can't tell",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0041
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.2778
+    ],
+    "AFIB": [
+     "unlikely",
+     0.0053
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0028
+    ],
+    "AMI": [
+     "unlikely",
+     0.0083
+    ],
+    "ANEUR": [
+     "can't tell",
+     0.0108
+    ],
+    "ASMI": [
+     "likely",
+     0.9588
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0051
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0014
+    ],
+    "DIG": [
+     "can't tell",
+     0.0081
+    ],
+    "EL": [
+     "unlikely",
+     0.0014
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0031
+    ],
+    "IMI": [
+     "unlikely",
+     0.0199
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0823
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0056
+    ],
+    "INVT": [
+     "can't tell",
+     0.0943
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0064
+    ],
+    "ISCAL": [
+     "can't tell",
+     0.162
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.001
+    ],
+    "ISCIL": [
+     "can't tell",
+     0.0023
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0017
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0643
+    ],
+    "ISC_": [
+     "likely",
+     0.7117
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0026
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.2638
+    ],
+    "LMI": [
+     "can't tell",
+     0.0059
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0046
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0008
+    ],
+    "LPR": [
+     "unlikely",
+     0.0026
+    ],
+    "LVH": [
+     "can't tell",
+     0.7686
+    ],
+    "LVOLT": [
+     "can't tell",
+     0.007
+    ],
+    "NDT": [
+     "unlikely",
+     0.0048
+    ],
+    "NORM": [
+     "unlikely",
+     0.0012
+    ],
+    "NST_": [
+     "unlikely",
+     0.0202
+    ],
+    "NT_": [
+     "unlikely",
+     0.0028
+    ],
+    "PAC": [
+     "likely",
+     0.5113
+    ],
+    "PACE": [
+     "unlikely",
+     0.0031
+    ],
+    "PVC": [
+     "unlikely",
+     0.0623
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0248
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0022
+    ],
+    "RVH": [
+     "unlikely",
+     0.0013
+    ],
+    "SARRH": [
+     "can't tell",
+     0.0725
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0005
+    ],
+    "STACH": [
+     "unlikely",
+     0.0131
+    ],
+    "STD_": [
+     "can't tell",
+     0.3906
+    ],
+    "SVARR": [
+     "unlikely",
+     0.0023
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.012
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "r_V2_mv",
+     "q_V2_ms",
+     "qrs_p2p_V6_mv"
+    ],
+    "AMI": [
+     "r_V3_mv",
+     "r_V1_ms",
+     "r_V2_mv"
+    ],
+    "ANEUR": [
+     "q_anterior_ms",
+     "r_V2_mv",
+     "t_max_aVL_mv"
+    ],
+    "ASMI": [
+     "r_V2_mv",
+     "r_V3_mv",
+     "q_V2_ms"
+    ],
+    "DIG": [
+     "st_low_leads",
+     "st60_V5_mv",
+     "t_max_aVR_mv"
+    ],
+    "INJAL": [
+     "t_min_V5_mv",
+     "t_min_V6_mv",
+     "t_lateral_mv"
+    ],
+    "INVT": [
+     "t_inverted_leads",
+     "t_lateral_mv",
+     "t_min_V2_mv"
+    ],
+    "ISCAL": [
+     "t_min_I_mv",
+     "t_min_V5_mv",
+     "t_lateral_mv"
+    ],
+    "ISCIL": [
+     "t_min_aVF_mv",
+     "t_min_V6_mv",
+     "st_slope_aVF_mv"
+    ],
+    "ISCIN": [
+     "t_min_aVF_mv",
+     "t_min_III_mv",
+     "t_max_aVR_mv"
+    ],
+    "ISCLA": [
+     "t_min_V6_mv",
+     "t_min_V5_mv",
+     "t_min_aVR_mv"
+    ],
+    "ISC_": [
+     "t_min_V6_mv",
+     "t_min_V5_mv",
+     "t_aVR_mv"
+    ],
+    "LAO/LAE": [
+     "p_min_V1_mv",
+     "p_terminal_V1_mv_ms",
+     "qrs_t_spatial_deg"
+    ],
+    "LMI": [
+     "q_aVL_mv",
+     "t_I_mv",
+     "t_min_aVL_mv"
+    ],
+    "LPFB": [
+     "s_I_mv",
+     "qrs_net_aVL_mv",
+     "qrs_net_I_mv"
+    ],
+    "LVH": [
+     "t_min_V6_mv",
+     "qrs_net_V6_mv",
+     "t_V5_mv"
+    ],
+    "LVOLT": [
+     "limb_height_mv",
+     "qrs_p2p_aVR_mv",
+     "qrs_p2p_II_mv"
+    ],
+    "PAC": [
+     "rr_rmssd_pct",
+     "rr_min_pct",
+     "rr_max_pct"
+    ],
+    "QWAVE": [
+     "q_V2_mv",
+     "p_max_V2_mv",
+     "q_anterior_ms"
+    ],
+    "RAO/RAE": [
+     "p_min_aVL_mv",
+     "p_max_III_mv",
+     "r_peak_time_V2_ms"
+    ],
+    "SARRH": [
+     "rr_cv_pct",
+     "rr_max_pct",
+     "rr_alternation_pct"
+    ],
+    "STD_": [
+     "st60_lateral_mv",
+     "qrs_p2p_V6_mv",
+     "st60_aVR_mv"
+    ],
+    "VCLVH": [
+     "qrs_net_V6_mv",
+     "r_V6_mv",
+     "qrs_net_V3_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -1342,6 +2705,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 72,
+   "interval_90": [
+    50,
+    85
+   ],
+   "quantiles": [
+    52.765,
+    71.7,
+    82.262
+   ]
   },
   "map": {
    "neighbours": [
@@ -1519,6 +2894,353 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "can't tell",
+    "INJAL": "agree",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "can't tell",
+    "ISCIL": "can't tell",
+    "ISCIN": "can't tell",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "agree",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "can't tell",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "can't tell",
+    "NDT": "can't tell",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "can't tell",
+    "PAC": "agree",
+    "PACE": "can't tell",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0309
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.1901
+    ],
+    "AFIB": [
+     "likely",
+     0.9704
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0006
+    ],
+    "AMI": [
+     "unlikely",
+     0.0008
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0002
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0019
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0014
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0026
+    ],
+    "DIG": [
+     "can't tell",
+     0.0147
+    ],
+    "EL": [
+     "unlikely",
+     0.0017
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0068
+    ],
+    "IMI": [
+     "can't tell",
+     0.1617
+    ],
+    "INJAL": [
+     "unlikely",
+     0.0018
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0014
+    ],
+    "INVT": [
+     "unlikely",
+     0.003
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0077
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0086
+    ],
+    "ISCAS": [
+     "can't tell",
+     0.012
+    ],
+    "ISCIL": [
+     "can't tell",
+     0.0477
+    ],
+    "ISCIN": [
+     "can't tell",
+     0.0313
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0081
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0154
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0019
+    ],
+    "LAO/LAE": [
+     "unlikely",
+     0.0025
+    ],
+    "LMI": [
+     "unlikely",
+     0.0032
+    ],
+    "LOWT": [
+     "can't tell",
+     0.0992
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0026
+    ],
+    "LPR": [
+     "unlikely",
+     0.0064
+    ],
+    "LVH": [
+     "unlikely",
+     0.0085
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0029
+    ],
+    "NDT": [
+     "can't tell",
+     0.4246
+    ],
+    "NORM": [
+     "unlikely",
+     0.0144
+    ],
+    "NST_": [
+     "can't tell",
+     0.1953
+    ],
+    "NT_": [
+     "can't tell",
+     0.0194
+    ],
+    "PAC": [
+     "unlikely",
+     0.0036
+    ],
+    "PACE": [
+     "can't tell",
+     0.0115
+    ],
+    "PVC": [
+     "unlikely",
+     0.0074
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0148
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0009
+    ],
+    "RVH": [
+     "unlikely",
+     0.0035
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0083
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0006
+    ],
+    "STACH": [
+     "unlikely",
+     0.001
+    ],
+    "STD_": [
+     "unlikely",
+     0.0416
+    ],
+    "SVARR": [
+     "unlikely",
+     0.0015
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0035
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "q_III_ms",
+     "q_leads",
+     "r_V2_ms"
+    ],
+    "AFIB": [
+     "p_waves_pct",
+     "rr_rmssd_pct",
+     "rr_max_pct"
+    ],
+    "DIG": [
+     "p_min_aVR_mv",
+     "st60_II_mv",
+     "st60_aVR_mv"
+    ],
+    "IMI": [
+     "q_III_mv",
+     "qrs_p2p_II_mv",
+     "r_II_mv"
+    ],
+    "ISCAS": [
+     "t_max_V3_mv",
+     "t_vector_mv",
+     "t_max_V4_mv"
+    ],
+    "ISCIL": [
+     "t_min_aVF_mv",
+     "t_min_II_mv",
+     "st60_aVF_mv"
+    ],
+    "ISCIN": [
+     "t_min_aVF_mv",
+     "t_min_II_mv",
+     "st60_aVF_mv"
+    ],
+    "ISCLA": [
+     "t_max_V6_mv",
+     "t_min_aVR_mv",
+     "t_max_V5_mv"
+    ],
+    "LOWT": [
+     "t_min_aVR_mv",
+     "t_V5_mv",
+     "t_flat_leads"
+    ],
+    "LPFB": [
+     "s_I_mv",
+     "p_waves_pct",
+     "s_V6_mv"
+    ],
+    "LVOLT": [
+     "qrs_p2p_aVR_mv",
+     "qrs_p2p_III_mv",
+     "qrs_p2p_II_mv"
+    ],
+    "NDT": [
+     "t_flat_leads",
+     "t_max_V5_mv",
+     "t_max_V4_mv"
+    ],
+    "NST_": [
+     "t_min_aVR_mv",
+     "t_vector_mv",
+     "st60_V5_mv"
+    ],
+    "NT_": [
+     "t_flat_leads",
+     "t_max_V4_mv",
+     "t_max_V5_mv"
+    ],
+    "PACE": [
+     "p_waves_pct",
+     "qrs_vector_mv",
+     "rr_alternation_pct"
+    ],
+    "QWAVE": [
+     "q_III_mv",
+     "r_peak_time_III_ms",
+     "q_II_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -1591,6 +3313,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 67,
+   "interval_90": [
+    48,
+    80
+   ],
+   "quantiles": [
+    50.183,
+    66.588,
+    77.87
+   ]
   },
   "map": {
    "neighbours": [
@@ -1768,6 +3502,378 @@
    "VCLVH": "can't tell",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "can't tell",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "can't tell",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "can't tell",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "can't tell",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "can't tell",
+    "LMI": "can't tell",
+    "LNGQT": null,
+    "LOWT": "can't tell",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "agree",
+    "NDT": "can't tell",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "can't tell",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "can't tell",
+    "QWAVE": "agree",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "can't tell",
+    "STE_": null,
+    "SVARR": "can't tell",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "can't tell",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0139
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.1018
+    ],
+    "AFIB": [
+     "likely",
+     0.8754
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0011
+    ],
+    "AMI": [
+     "unlikely",
+     0.0016
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0005
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0084
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.001
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0013
+    ],
+    "DIG": [
+     "can't tell",
+     0.0694
+    ],
+    "EL": [
+     "unlikely",
+     0.0016
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0034
+    ],
+    "IMI": [
+     "unlikely",
+     0.0125
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0184
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0049
+    ],
+    "INVT": [
+     "can't tell",
+     0.0486
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0016
+    ],
+    "ISCAL": [
+     "can't tell",
+     0.0323
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0013
+    ],
+    "ISCIL": [
+     "can't tell",
+     0.0041
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0017
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0242
+    ],
+    "ISC_": [
+     "likely",
+     0.9065
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0259
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.0088
+    ],
+    "LMI": [
+     "can't tell",
+     0.0069
+    ],
+    "LOWT": [
+     "can't tell",
+     0.0358
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0007
+    ],
+    "LPR": [
+     "can't tell",
+     0.0173
+    ],
+    "LVH": [
+     "likely",
+     0.9499
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0007
+    ],
+    "NDT": [
+     "unlikely",
+     0.0216
+    ],
+    "NORM": [
+     "unlikely",
+     0.0023
+    ],
+    "NST_": [
+     "can't tell",
+     0.0374
+    ],
+    "NT_": [
+     "unlikely",
+     0.0009
+    ],
+    "PAC": [
+     "unlikely",
+     0.0067
+    ],
+    "PACE": [
+     "can't tell",
+     0.0135
+    ],
+    "PVC": [
+     "unlikely",
+     0.1307
+    ],
+    "QWAVE": [
+     "unlikely",
+     0.0034
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0008
+    ],
+    "RVH": [
+     "unlikely",
+     0.0009
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0017
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0006
+    ],
+    "STACH": [
+     "unlikely",
+     0.0013
+    ],
+    "STD_": [
+     "can't tell",
+     0.2316
+    ],
+    "SVARR": [
+     "can't tell",
+     0.0068
+    ],
+    "VCLVH": [
+     "can't tell",
+     0.1573
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "q_leads",
+     "r_II_mv",
+     "q_aVF_ms"
+    ],
+    "AFIB": [
+     "p_waves_pct",
+     "p_terminal_V1_mv_ms",
+     "rr_rmssd_pct"
+    ],
+    "DIG": [
+     "st60_aVR_mv",
+     "p_min_aVR_mv",
+     "p_waves_pct"
+    ],
+    "INJAL": [
+     "t_min_V5_mv",
+     "st_j_V5_mv",
+     "t_inverted_leads"
+    ],
+    "INVT": [
+     "t_inverted_leads",
+     "t_V5_mv",
+     "t_lateral_mv"
+    ],
+    "ISCAL": [
+     "qrs_vector_mv",
+     "t_min_I_mv",
+     "t_min_aVR_mv"
+    ],
+    "ISCIL": [
+     "t_min_aVF_mv",
+     "t_min_II_mv",
+     "t_min_V6_mv"
+    ],
+    "ISCLA": [
+     "t_V6_mv",
+     "t_min_V5_mv",
+     "st60_aVL_mv"
+    ],
+    "ISC_": [
+     "t_min_V6_mv",
+     "sokolow_mv",
+     "t_min_V5_mv"
+    ],
+    "LAO/LAE": [
+     "p_min_V1_mv",
+     "pr_ms",
+     "qrs_t_frontal_deg"
+    ],
+    "LMI": [
+     "q_aVL_ms",
+     "t_max_I_mv",
+     "t_min_aVL_mv"
+    ],
+    "LOWT": [
+     "t_min_aVR_mv",
+     "t_max_V6_mv",
+     "t_vector_mv"
+    ],
+    "LPFB": [
+     "p_waves_pct",
+     "qrs_net_aVL_mv",
+     "qrs_net_I_mv"
+    ],
+    "LVH": [
+     "sokolow_mv",
+     "qrs_p2p_V5_mv",
+     "qrs_net_V6_mv"
+    ],
+    "NDT": [
+     "t_inverted_leads",
+     "t_min_V5_mv",
+     "t_min_aVR_mv"
+    ],
+    "NST_": [
+     "st60_V6_mv",
+     "t_min_aVR_mv",
+     "p_waves_pct"
+    ],
+    "PACE": [
+     "beat_match_min_pct",
+     "p_waves_pct",
+     "qrs_t_frontal_deg"
+    ],
+    "PVC": [
+     "beat_match_min_pct",
+     "atrial_rms_V1_mv",
+     "rr_rmssd_pct"
+    ],
+    "STD_": [
+     "st60_lateral_mv",
+     "st60_I_mv",
+     "st60_aVL_mv"
+    ],
+    "SVARR": [
+     "p_min_II_mv",
+     "p_min_aVR_mv",
+     "p_min_aVF_mv"
+    ],
+    "VCLVH": [
+     "qrs_vector_mv",
+     "qrs_p2p_aVL_mv",
+     "r_aVL_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -1840,6 +3946,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 77,
+   "interval_90": [
+    62,
+    87
+   ],
+   "quantiles": [
+    63.845,
+    77.244,
+    84.735
+   ]
   },
   "map": {
    "neighbours": [
@@ -2017,6 +4135,373 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "can't tell",
+    "ASMI": "can't tell",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "can't tell",
+    "IMI": "can't tell",
+    "INJAL": "can't tell",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "can't tell",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "can't tell",
+    "LAO/LAE": "can't tell",
+    "LMI": "can't tell",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "agree",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "disagree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "can't tell",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "can't tell",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0168
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.1179
+    ],
+    "AFIB": [
+     "likely",
+     0.915
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0229
+    ],
+    "AMI": [
+     "unlikely",
+     0.0025
+    ],
+    "ANEUR": [
+     "can't tell",
+     0.0203
+    ],
+    "ASMI": [
+     "can't tell",
+     0.5144
+    ],
+    "CLBBB": [
+     "likely",
+     0.7986
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0024
+    ],
+    "DIG": [
+     "can't tell",
+     0.0135
+    ],
+    "EL": [
+     "unlikely",
+     0.0005
+    ],
+    "ILMI": [
+     "can't tell",
+     0.0279
+    ],
+    "IMI": [
+     "unlikely",
+     0.0224
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0102
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0012
+    ],
+    "INVT": [
+     "unlikely",
+     0.0068
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0013
+    ],
+    "ISCAL": [
+     "can't tell",
+     0.029
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0005
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0012
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0011
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0051
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0217
+    ],
+    "LAFB": [
+     "can't tell",
+     0.2463
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.0073
+    ],
+    "LMI": [
+     "can't tell",
+     0.0064
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0057
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0009
+    ],
+    "LPR": [
+     "unlikely",
+     0.0042
+    ],
+    "LVH": [
+     "unlikely",
+     0.013
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0012
+    ],
+    "NDT": [
+     "unlikely",
+     0.0017
+    ],
+    "NORM": [
+     "unlikely",
+     0.0009
+    ],
+    "NST_": [
+     "can't tell",
+     0.0376
+    ],
+    "NT_": [
+     "unlikely",
+     0.0016
+    ],
+    "PAC": [
+     "unlikely",
+     0.0049
+    ],
+    "PACE": [
+     "likely",
+     0.2643
+    ],
+    "PVC": [
+     "can't tell",
+     0.2598
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0181
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.001
+    ],
+    "RVH": [
+     "unlikely",
+     0.0014
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0029
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0012
+    ],
+    "STACH": [
+     "unlikely",
+     0.0017
+    ],
+    "STD_": [
+     "unlikely",
+     0.0227
+    ],
+    "SVARR": [
+     "can't tell",
+     0.0047
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0052
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "r_V2_ms",
+     "q_V2_mv",
+     "q_leads"
+    ],
+    "AFIB": [
+     "p_waves_pct",
+     "rr_rmssd_pct",
+     "pr_ms"
+    ],
+    "ANEUR": [
+     "st_j_V2_mv",
+     "st_j_V3_mv",
+     "q_V2_ms"
+    ],
+    "ASMI": [
+     "r_V3_mv",
+     "q_V2_ms",
+     "r_V2_mv"
+    ],
+    "CLBBB": [
+     "qrs_ms",
+     "r_I_ms",
+     "r_V6_ms"
+    ],
+    "DIG": [
+     "st60_aVR_mv",
+     "st_low_leads",
+     "p_waves_pct"
+    ],
+    "ILMI": [
+     "r_V6_mv",
+     "qrs_p2p_V5_mv",
+     "qrs_net_V6_mv"
+    ],
+    "IMI": [
+     "r_III_mv",
+     "r_aVF_mv",
+     "q_III_ms"
+    ],
+    "INJAL": [
+     "t_min_V5_mv",
+     "t_min_I_mv",
+     "t_inverted_leads"
+    ],
+    "ISCAL": [
+     "t_min_I_mv",
+     "t_min_V5_mv",
+     "t_lateral_mv"
+    ],
+    "ISCLA": [
+     "t_V6_mv",
+     "st60_aVL_mv",
+     "st_j_V3_mv"
+    ],
+    "LAFB": [
+     "qrs_axis_deg",
+     "qrs_net_II_mv",
+     "qrs_net_aVF_mv"
+    ],
+    "LAO/LAE": [
+     "p_min_V1_mv",
+     "p_max_aVF_mv",
+     "pr_ms"
+    ],
+    "LMI": [
+     "t_min_aVL_mv",
+     "q_III_ms",
+     "t_I_mv"
+    ],
+    "LPFB": [
+     "qrs_net_aVR_mv",
+     "r_aVR_mv",
+     "qrs_net_aVL_mv"
+    ],
+    "NST_": [
+     "st60_V6_mv",
+     "p_waves_pct",
+     "t_min_aVR_mv"
+    ],
+    "PACE": [
+     "terminal_s_II_ms",
+     "terminal_s_aVF_ms",
+     "qrs_t_spatial_deg"
+    ],
+    "PVC": [
+     "beat_match_min_pct",
+     "atrial_rms_II_mv",
+     "rr_max_pct"
+    ],
+    "QWAVE": [
+     "q_V2_ms",
+     "q_leads",
+     "qrs_net_V2_mv"
+    ],
+    "SVARR": [
+     "p_max_V6_mv",
+     "p_min_aVR_mv",
+     "p_min_aVF_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -2089,6 +4574,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 71,
+   "interval_90": [
+    55,
+    80
+   ],
+   "quantiles": [
+    56.964,
+    70.938,
+    78.15
+   ]
   },
   "map": {
    "neighbours": [
@@ -2266,6 +4763,383 @@
    "VCLVH": "can't tell",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "can't tell",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "can't tell",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "can't tell",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "agree",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "can't tell",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "can't tell",
+    "LMI": "can't tell",
+    "LNGQT": null,
+    "LOWT": "can't tell",
+    "LPFB": "can't tell",
+    "LPR": "can't tell",
+    "LVH": "can't tell",
+    "LVOLT": "agree",
+    "NDT": "can't tell",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "can't tell",
+    "PAC": "can't tell",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "can't tell",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "can't tell",
+    "STD_": "can't tell",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "can't tell",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "can't tell",
+     0.2138
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.0791
+    ],
+    "AFIB": [
+     "unlikely",
+     0.017
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0004
+    ],
+    "AMI": [
+     "can't tell",
+     0.2107
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0012
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0515
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0017
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0008
+    ],
+    "DIG": [
+     "can't tell",
+     0.0039
+    ],
+    "EL": [
+     "can't tell",
+     0.004
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0011
+    ],
+    "IMI": [
+     "unlikely",
+     0.0037
+    ],
+    "INJAL": [
+     "unlikely",
+     0.0014
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0012
+    ],
+    "INVT": [
+     "unlikely",
+     0.0023
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0017
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0079
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0012
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0013
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0019
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0055
+    ],
+    "ISC_": [
+     "can't tell",
+     0.0496
+    ],
+    "LAFB": [
+     "unlikely",
+     0.001
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.008
+    ],
+    "LMI": [
+     "unlikely",
+     0.0021
+    ],
+    "LOWT": [
+     "can't tell",
+     0.0979
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0009
+    ],
+    "LPR": [
+     "can't tell",
+     0.1794
+    ],
+    "LVH": [
+     "can't tell",
+     0.2045
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0014
+    ],
+    "NDT": [
+     "can't tell",
+     0.4135
+    ],
+    "NORM": [
+     "unlikely",
+     0.1713
+    ],
+    "NST_": [
+     "can't tell",
+     0.0768
+    ],
+    "NT_": [
+     "can't tell",
+     0.1715
+    ],
+    "PAC": [
+     "can't tell",
+     0.1296
+    ],
+    "PACE": [
+     "unlikely",
+     0.0015
+    ],
+    "PVC": [
+     "unlikely",
+     0.0457
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0129
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0009
+    ],
+    "RVH": [
+     "unlikely",
+     0.0009
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0307
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0009
+    ],
+    "STACH": [
+     "can't tell",
+     0.4664
+    ],
+    "STD_": [
+     "can't tell",
+     0.0683
+    ],
+    "SVARR": [
+     "unlikely",
+     0.0015
+    ],
+    "VCLVH": [
+     "can't tell",
+     0.0892
+    ]
+   },
+   "reasons": {
+    "1AVB": [
+     "pr_ms",
+     "heart_rate_bpm",
+     "qt_ms"
+    ],
+    "ABQRS": [
+     "r_V2_mv",
+     "qrs_p2p_V6_mv",
+     "p_max_V2_mv"
+    ],
+    "AMI": [
+     "r_V2_mv",
+     "r_V1_ms",
+     "qrs_p2p_V2_mv"
+    ],
+    "DIG": [
+     "st60_V5_mv",
+     "p_max_I_mv",
+     "st60_II_mv"
+    ],
+    "EL": [
+     "qtc_fridericia_ms",
+     "t_max_V5_mv",
+     "qrs_p2p_V6_mv"
+    ],
+    "ISCLA": [
+     "t_min_V6_mv",
+     "t_aVR_mv",
+     "s_III_mv"
+    ],
+    "ISC_": [
+     "qrs_net_V5_mv",
+     "qrs_net_V6_mv",
+     "t_aVR_mv"
+    ],
+    "LAO/LAE": [
+     "pr_ms",
+     "p_min_V1_mv",
+     "qrs_t_spatial_deg"
+    ],
+    "LMI": [
+     "q_aVL_mv",
+     "t_I_mv",
+     "r_aVL_mv"
+    ],
+    "LOWT": [
+     "t_min_aVR_mv",
+     "qrs_p2p_V6_mv",
+     "p_max_V2_mv"
+    ],
+    "LPFB": [
+     "r_aVL_mv",
+     "p_waves_pct",
+     "s_I_mv"
+    ],
+    "LPR": [
+     "pr_ms",
+     "p_terminal_V1_mv_ms",
+     "p_max_V2_mv"
+    ],
+    "LVH": [
+     "qrs_net_V5_mv",
+     "qrs_net_V6_mv",
+     "qrs_vector_mv"
+    ],
+    "NDT": [
+     "t_flat_leads",
+     "t_min_aVR_mv",
+     "t_max_V5_mv"
+    ],
+    "NST_": [
+     "t_min_aVR_mv",
+     "st60_V5_mv",
+     "p_waves_pct"
+    ],
+    "NT_": [
+     "t_max_I_mv",
+     "t_flat_leads",
+     "t_V5_mv"
+    ],
+    "PAC": [
+     "rr_rmssd_pct",
+     "rr_max_pct",
+     "rr_min_pct"
+    ],
+    "QWAVE": [
+     "qrs_p2p_V2_mv",
+     "p_max_V2_mv",
+     "q_anterior_ms"
+    ],
+    "SARRH": [
+     "rr_cv_pct",
+     "rr_max_pct",
+     "heart_rate_bpm"
+    ],
+    "STACH": [
+     "heart_rate_bpm",
+     "qt_ms",
+     "p_waves_pct"
+    ],
+    "STD_": [
+     "st60_V5_mv",
+     "st60_lateral_mv",
+     "st60_V6_mv"
+    ],
+    "VCLVH": [
+     "r_V5_mv",
+     "qrs_p2p_V5_mv",
+     "qrs_net_V6_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "rules_only",
@@ -2338,6 +5212,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 77,
+   "interval_90": [
+    65,
+    85
+   ],
+   "quantiles": [
+    67.652,
+    77.361,
+    82.55
+   ]
   },
   "map": {
    "neighbours": [
@@ -2515,6 +5401,363 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "can't tell",
+    "ANEUR": "can't tell",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "can't tell",
+    "IMI": "can't tell",
+    "INJAL": "can't tell",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "can't tell",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "can't tell",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "can't tell",
+    "LAO/LAE": "can't tell",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "can't tell",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "agree",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "can't tell",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "can't tell",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0094
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.2731
+    ],
+    "AFIB": [
+     "unlikely",
+     0.0012
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0097
+    ],
+    "AMI": [
+     "can't tell",
+     0.0305
+    ],
+    "ANEUR": [
+     "can't tell",
+     0.0533
+    ],
+    "ASMI": [
+     "likely",
+     0.9451
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0132
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0023
+    ],
+    "DIG": [
+     "can't tell",
+     0.0028
+    ],
+    "EL": [
+     "unlikely",
+     0.0009
+    ],
+    "ILMI": [
+     "can't tell",
+     0.052
+    ],
+    "IMI": [
+     "can't tell",
+     0.7998
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0085
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0012
+    ],
+    "INVT": [
+     "can't tell",
+     0.0541
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0009
+    ],
+    "ISCAL": [
+     "can't tell",
+     0.1201
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0007
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0009
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0012
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0058
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0246
+    ],
+    "LAFB": [
+     "can't tell",
+     0.5467
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.0065
+    ],
+    "LMI": [
+     "unlikely",
+     0.0033
+    ],
+    "LOWT": [
+     "can't tell",
+     0.0137
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0008
+    ],
+    "LPR": [
+     "unlikely",
+     0.0033
+    ],
+    "LVH": [
+     "unlikely",
+     0.0143
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0019
+    ],
+    "NDT": [
+     "unlikely",
+     0.0025
+    ],
+    "NORM": [
+     "unlikely",
+     0.0013
+    ],
+    "NST_": [
+     "can't tell",
+     0.0211
+    ],
+    "NT_": [
+     "unlikely",
+     0.0024
+    ],
+    "PAC": [
+     "unlikely",
+     0.0007
+    ],
+    "PACE": [
+     "unlikely",
+     0.0033
+    ],
+    "PVC": [
+     "unlikely",
+     0.0017
+    ],
+    "QWAVE": [
+     "can't tell",
+     0.0445
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0007
+    ],
+    "RVH": [
+     "unlikely",
+     0.002
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0013
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0012
+    ],
+    "STACH": [
+     "unlikely",
+     0.0031
+    ],
+    "STD_": [
+     "can't tell",
+     0.1036
+    ],
+    "SVARR": [
+     "unlikely",
+     0.0023
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0037
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "r_V2_ms",
+     "atrial_rms_II_mv",
+     "q_aVF_ms"
+    ],
+    "AMI": [
+     "r_V2_mv",
+     "r_V1_ms",
+     "q_V1_mv"
+    ],
+    "ANEUR": [
+     "st_j_V2_mv",
+     "q_V2_mv",
+     "q_anterior_ms"
+    ],
+    "ASMI": [
+     "r_V2_mv",
+     "q_V2_ms",
+     "r_V3_mv"
+    ],
+    "DIG": [
+     "st_low_leads",
+     "st60_aVR_mv",
+     "st60_II_mv"
+    ],
+    "ILMI": [
+     "r_V6_mv",
+     "r_aVF_ms",
+     "q_aVF_mv"
+    ],
+    "IMI": [
+     "q_aVF_ms",
+     "r_aVF_mv",
+     "q_III_mv"
+    ],
+    "INJAL": [
+     "t_max_I_mv",
+     "t_min_aVL_mv",
+     "t_min_V5_mv"
+    ],
+    "INVT": [
+     "t_inverted_leads",
+     "t_lateral_mv",
+     "t_I_mv"
+    ],
+    "ISCAL": [
+     "t_min_I_mv",
+     "t_lateral_mv",
+     "t_min_aVR_mv"
+    ],
+    "ISCLA": [
+     "t_max_V6_mv",
+     "st60_aVL_mv",
+     "t_min_aVR_mv"
+    ],
+    "LAFB": [
+     "qrs_axis_deg",
+     "qrs_net_II_mv",
+     "qrs_net_aVF_mv"
+    ],
+    "LAO/LAE": [
+     "qrs_t_spatial_deg",
+     "p_min_V1_mv",
+     "s_V4_ms"
+    ],
+    "LOWT": [
+     "t_min_aVR_mv",
+     "t_max_V5_mv",
+     "t_max_V6_mv"
+    ],
+    "LPFB": [
+     "qrs_net_aVL_mv",
+     "s_V6_mv",
+     "s_I_mv"
+    ],
+    "NST_": [
+     "t_min_aVR_mv",
+     "st60_V5_mv",
+     "q_leads"
+    ],
+    "QWAVE": [
+     "q_aVF_ms",
+     "q_V2_mv",
+     "q_leads"
+    ],
+    "STD_": [
+     "st60_I_mv",
+     "st60_aVL_mv",
+     "st60_lateral_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -2587,6 +5830,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 73,
+   "interval_90": [
+    53,
+    83
+   ],
+   "quantiles": [
+    55.831,
+    73.335,
+    80.789
+   ]
   },
   "map": {
    "neighbours": [
@@ -2764,6 +6019,348 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "can't tell",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "can't tell",
+    "ANEUR": "can't tell",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "can't tell",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "can't tell",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "can't tell",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "can't tell",
+    "LMI": "agree",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "can't tell",
+    "LVOLT": "agree",
+    "NDT": "agree",
+    "NORM": "agree",
+    "NST_": "agree",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "agree",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "can't tell",
+    "SBRAD": "can't tell",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "agree",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0221
+    ],
+    "ABQRS": [
+     "can't tell",
+     0.0865
+    ],
+    "AFIB": [
+     "unlikely",
+     0.2199
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0029
+    ],
+    "AMI": [
+     "unlikely",
+     0.0057
+    ],
+    "ANEUR": [
+     "can't tell",
+     0.0103
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0163
+    ],
+    "CLBBB": [
+     "likely",
+     0.9346
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0017
+    ],
+    "DIG": [
+     "can't tell",
+     0.0126
+    ],
+    "EL": [
+     "unlikely",
+     0.0005
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0127
+    ],
+    "IMI": [
+     "unlikely",
+     0.0227
+    ],
+    "INJAL": [
+     "can't tell",
+     0.0048
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0017
+    ],
+    "INVT": [
+     "unlikely",
+     0.0048
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0015
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0134
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0006
+    ],
+    "ISCIL": [
+     "can't tell",
+     0.0033
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.0013
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0058
+    ],
+    "ISC_": [
+     "can't tell",
+     0.042
+    ],
+    "LAFB": [
+     "unlikely",
+     0.002
+    ],
+    "LAO/LAE": [
+     "can't tell",
+     0.0121
+    ],
+    "LMI": [
+     "unlikely",
+     0.0027
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0046
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0008
+    ],
+    "LPR": [
+     "unlikely",
+     0.0073
+    ],
+    "LVH": [
+     "unlikely",
+     0.036
+    ],
+    "LVOLT": [
+     "unlikely",
+     0.0017
+    ],
+    "NDT": [
+     "unlikely",
+     0.0019
+    ],
+    "NORM": [
+     "unlikely",
+     0.0027
+    ],
+    "NST_": [
+     "unlikely",
+     0.0139
+    ],
+    "NT_": [
+     "unlikely",
+     0.0008
+    ],
+    "PAC": [
+     "unlikely",
+     0.0068
+    ],
+    "PACE": [
+     "unlikely",
+     0.0045
+    ],
+    "PVC": [
+     "unlikely",
+     0.0046
+    ],
+    "QWAVE": [
+     "unlikely",
+     0.0077
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0006
+    ],
+    "RVH": [
+     "unlikely",
+     0.0009
+    ],
+    "SARRH": [
+     "can't tell",
+     0.2607
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0236
+    ],
+    "STACH": [
+     "unlikely",
+     0.0023
+    ],
+    "STD_": [
+     "unlikely",
+     0.0073
+    ],
+    "SVARR": [
+     "likely",
+     0.2439
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0059
+    ]
+   },
+   "reasons": {
+    "ABQRS": [
+     "r_V2_ms",
+     "st_j_V2_mv",
+     "st60_V1_mv"
+    ],
+    "AMI": [
+     "r_V3_mv",
+     "r_V2_mv",
+     "r_V1_ms"
+    ],
+    "ANEUR": [
+     "st_j_V2_mv",
+     "st_j_V3_mv",
+     "st_j_V1_mv"
+    ],
+    "CLBBB": [
+     "r_V6_ms",
+     "r_I_ms",
+     "qrs_ms"
+    ],
+    "DIG": [
+     "st60_aVR_mv",
+     "st_slope_V4_mv",
+     "st60_II_mv"
+    ],
+    "INJAL": [
+     "t_min_V5_mv",
+     "t_V6_mv",
+     "t_max_I_mv"
+    ],
+    "ISCIL": [
+     "t_min_II_mv",
+     "t_min_aVF_mv",
+     "st_slope_V6_mv"
+    ],
+    "ISCLA": [
+     "t_min_V6_mv",
+     "t_min_aVR_mv",
+     "t_min_V5_mv"
+    ],
+    "ISC_": [
+     "t_min_V6_mv",
+     "qrs_ms",
+     "r_V6_ms"
+    ],
+    "LAO/LAE": [
+     "pr_ms",
+     "qrs_ms",
+     "p_min_V1_mv"
+    ],
+    "LPFB": [
+     "qrs_net_aVL_mv",
+     "p_waves_pct",
+     "s_I_mv"
+    ],
+    "LVH": [
+     "t_min_V6_mv",
+     "qrs_ms",
+     "qrs_net_V6_mv"
+    ],
+    "SARRH": [
+     "rr_cv_pct",
+     "rr_max_pct",
+     "rr_alternation_pct"
+    ],
+    "SBRAD": [
+     "qt_ms",
+     "heart_rate_bpm",
+     "rr_alternation_pct"
+    ],
+    "SVARR": [
+     "p_min_aVF_mv",
+     "p_axis_deg",
+     "p_min_II_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -2836,6 +6433,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 75,
+   "interval_90": [
+    56,
+    85
+   ],
+   "quantiles": [
+    58.324,
+    75.032,
+    82.826
+   ]
   },
   "map": {
    "neighbours": [
@@ -3013,6 +6622,318 @@
    "VCLVH": "unlikely",
    "WPW": "can't tell"
   },
+  "council": {
+   "agreement": {
+    "1AVB": "agree",
+    "2AVB": null,
+    "3AVB": null,
+    "ABQRS": "agree",
+    "AFIB": "agree",
+    "AFLT": null,
+    "ALMI": "agree",
+    "AMI": "agree",
+    "ANEUR": "agree",
+    "ASMI": "agree",
+    "BIGU": null,
+    "CLBBB": "agree",
+    "CRBBB": "agree",
+    "DIG": "can't tell",
+    "EL": "agree",
+    "HVOLT": null,
+    "ILBBB": null,
+    "ILMI": "agree",
+    "IMI": "agree",
+    "INJAL": "agree",
+    "INJAS": "agree",
+    "INJIL": null,
+    "INJIN": null,
+    "INJLA": null,
+    "INVT": "agree",
+    "IPLMI": null,
+    "IPMI": null,
+    "IRBBB": "agree",
+    "ISCAL": "agree",
+    "ISCAN": null,
+    "ISCAS": "agree",
+    "ISCIL": "agree",
+    "ISCIN": "agree",
+    "ISCLA": "can't tell",
+    "ISC_": "agree",
+    "IVCD": null,
+    "LAFB": "agree",
+    "LAO/LAE": "agree",
+    "LMI": "can't tell",
+    "LNGQT": null,
+    "LOWT": "agree",
+    "LPFB": "can't tell",
+    "LPR": "agree",
+    "LVH": "agree",
+    "LVOLT": "can't tell",
+    "NDT": "can't tell",
+    "NORM": "agree",
+    "NST_": "can't tell",
+    "NT_": "agree",
+    "PAC": "agree",
+    "PACE": "agree",
+    "PMI": null,
+    "PRC(S)": null,
+    "PSVT": null,
+    "PVC": "agree",
+    "QWAVE": "agree",
+    "RAO/RAE": "agree",
+    "RVH": "agree",
+    "SARRH": "agree",
+    "SBRAD": "agree",
+    "SEHYP": null,
+    "SR": null,
+    "STACH": "agree",
+    "STD_": "agree",
+    "STE_": null,
+    "SVARR": "can't tell",
+    "SVTAC": null,
+    "TAB_": null,
+    "TRIGU": null,
+    "VCLVH": "agree",
+    "WPW": null
+   },
+   "classical": {
+    "1AVB": [
+     "unlikely",
+     0.0074
+    ],
+    "ABQRS": [
+     "unlikely",
+     0.0419
+    ],
+    "AFIB": [
+     "likely",
+     0.921
+    ],
+    "ALMI": [
+     "unlikely",
+     0.0043
+    ],
+    "AMI": [
+     "unlikely",
+     0.0014
+    ],
+    "ANEUR": [
+     "unlikely",
+     0.0004
+    ],
+    "ASMI": [
+     "unlikely",
+     0.0084
+    ],
+    "CLBBB": [
+     "unlikely",
+     0.0012
+    ],
+    "CRBBB": [
+     "unlikely",
+     0.0011
+    ],
+    "DIG": [
+     "can't tell",
+     0.0075
+    ],
+    "EL": [
+     "unlikely",
+     0.0015
+    ],
+    "ILMI": [
+     "unlikely",
+     0.0037
+    ],
+    "IMI": [
+     "unlikely",
+     0.0136
+    ],
+    "INJAL": [
+     "unlikely",
+     0.0011
+    ],
+    "INJAS": [
+     "unlikely",
+     0.0009
+    ],
+    "INVT": [
+     "unlikely",
+     0.0034
+    ],
+    "IRBBB": [
+     "unlikely",
+     0.0018
+    ],
+    "ISCAL": [
+     "unlikely",
+     0.0041
+    ],
+    "ISCAS": [
+     "unlikely",
+     0.0008
+    ],
+    "ISCIL": [
+     "unlikely",
+     0.0017
+    ],
+    "ISCIN": [
+     "unlikely",
+     0.003
+    ],
+    "ISCLA": [
+     "can't tell",
+     0.0018
+    ],
+    "ISC_": [
+     "unlikely",
+     0.0058
+    ],
+    "LAFB": [
+     "unlikely",
+     0.0066
+    ],
+    "LAO/LAE": [
+     "unlikely",
+     0.0022
+    ],
+    "LMI": [
+     "unlikely",
+     0.0034
+    ],
+    "LOWT": [
+     "unlikely",
+     0.0026
+    ],
+    "LPFB": [
+     "can't tell",
+     0.0008
+    ],
+    "LPR": [
+     "unlikely",
+     0.0019
+    ],
+    "LVH": [
+     "unlikely",
+     0.0054
+    ],
+    "LVOLT": [
+     "can't tell",
+     0.0237
+    ],
+    "NDT": [
+     "can't tell",
+     0.0692
+    ],
+    "NORM": [
+     "unlikely",
+     0.4381
+    ],
+    "NST_": [
+     "can't tell",
+     0.058
+    ],
+    "NT_": [
+     "unlikely",
+     0.0075
+    ],
+    "PAC": [
+     "unlikely",
+     0.0038
+    ],
+    "PACE": [
+     "unlikely",
+     0.0018
+    ],
+    "PVC": [
+     "unlikely",
+     0.0092
+    ],
+    "QWAVE": [
+     "unlikely",
+     0.0051
+    ],
+    "RAO/RAE": [
+     "unlikely",
+     0.0006
+    ],
+    "RVH": [
+     "unlikely",
+     0.0009
+    ],
+    "SARRH": [
+     "unlikely",
+     0.0131
+    ],
+    "SBRAD": [
+     "unlikely",
+     0.0015
+    ],
+    "STACH": [
+     "unlikely",
+     0.0019
+    ],
+    "STD_": [
+     "unlikely",
+     0.0236
+    ],
+    "SVARR": [
+     "can't tell",
+     0.0025
+    ],
+    "VCLVH": [
+     "unlikely",
+     0.0012
+    ]
+   },
+   "reasons": {
+    "AFIB": [
+     "p_waves_pct",
+     "pr_ms",
+     "rr_rmssd_pct"
+    ],
+    "DIG": [
+     "p_min_aVR_mv",
+     "st60_aVR_mv",
+     "p_max_I_mv"
+    ],
+    "ISCLA": [
+     "t_min_aVR_mv",
+     "t_II_mv",
+     "t_max_V5_mv"
+    ],
+    "LMI": [
+     "t_max_I_mv",
+     "t_min_II_mv",
+     "q_aVL_ms"
+    ],
+    "LPFB": [
+     "qrs_net_aVL_mv",
+     "p_waves_pct",
+     "r_V6_mv"
+    ],
+    "LVOLT": [
+     "limb_height_mv",
+     "qrs_p2p_III_mv",
+     "qrs_p2p_aVR_mv"
+    ],
+    "NDT": [
+     "t_vector_mv",
+     "t_max_V5_mv",
+     "t_max_V6_mv"
+    ],
+    "NST_": [
+     "p_waves_pct",
+     "st60_V6_mv",
+     "t_vector_mv"
+    ],
+    "SVARR": [
+     "p_min_aVR_mv",
+     "p_min_aVF_mv",
+     "qrs_sum_mv"
+    ]
+   }
+  },
   "criteria": {
    "agreement": {
     "1AVB": "agree",
@@ -3085,6 +7006,18 @@
     "st_elevation_inferior": "not_met",
     "st_elevation_lateral": "not_met"
    }
+  },
+  "heart_age": {
+   "estimate_years": 57,
+   "interval_90": [
+    33,
+    78
+   ],
+   "quantiles": [
+    35.282,
+    56.802,
+    75.236
+   ]
   },
   "map": {
    "neighbours": [

@@ -50,9 +50,9 @@
    "sources": ["aha-2009-i"]
   },
   {
-   "id": "calls", "field": "diagnosis.statements", "aliases": ["likely", "unlikely", "can't tell", "cant tell", "can not tell", "probability", "chance", "percent", "call", "calls", "confidence", "pata nahi"],
-   "en": "For each finding the models give a probability and a call. Likely: the models are confident it is present. Unlikely: confident it is absent. Can't tell: not enough evidence either way, so the reader says it doesn't know rather than guessing; rare findings often land here even at a low probability, because there were too few examples to rule them out safely.",
-   "hinglish": "Har finding ke liye models ek probability aur ek call dete hain. Likely: models ko bharosa hai ki yeh maujood hai. Unlikely: bharosa hai ki nahi hai. Can't tell: kisi bhi taraf kaafi saboot nahi, isliye reader guess karne ki jagah keh deta hai ki use nahi pata; rare findings aksar yahan aate hain, kam probability par bhi, kyunki unhe safely rule out karne ke liye examples kam the.",
+   "id": "calls", "field": "diagnosis.statements", "aliases": ["likely", "possible", "unlikely", "can't tell", "cant tell", "can not tell", "probability", "chance", "percent", "call", "calls", "confidence", "pata nahi"],
+   "en": "For each finding the models give a probability and a call. Likely: the models are confident it is present, and in testing that call was right more often than not. Possible: the models flagged it, but for this finding that flag was often a false alarm in testing. Unlikely: confident it is absent. Can't tell: not enough evidence either way, so the reader says it doesn't know rather than guessing; rare findings often land here even at a low probability, because there were too few examples to rule them out safely.",
+   "hinglish": "Har finding ke liye models ek probability aur ek call dete hain. Likely: models ko bharosa hai ki yeh maujood hai, aur testing mein yeh call zyada-tar sahi nikla. Possible: models ne ise flag kiya, par is finding ke liye yeh flag testing mein aksar galat alarm tha. Unlikely: bharosa hai ki nahi hai. Can't tell: kisi bhi taraf kaafi saboot nahi, isliye reader guess karne ki jagah keh deta hai ki use nahi pata; rare findings aksar yahan aate hain, kam probability par bhi, kyunki unhe safely rule out karne ke liye examples kam the.",
    "sources": ["model"]
   },
   {

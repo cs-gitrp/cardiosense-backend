@@ -549,7 +549,7 @@ class Diagnoser:
         if self.alpha is not None and conf and str(self.alpha) in conf.get("fits", {}):
             from . import conformal
 
-            calls = conformal.predict(p[None], conf["fits"][str(self.alpha)])[0]
+            calls = conformal.spoken(p, conformal.predict(p[None], conf["fits"][str(self.alpha)])[0])
         out = []
         for j, (s, prob) in enumerate(zip(b["statements"], p)):
             num = numbers[j] if numbers else None

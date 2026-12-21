@@ -12,5 +12,7 @@ scikit-learn==1.6.1   # must match the saved clinical model (ml/results/clinical
 joblib==1.4.2
 onnxruntime==1.32.0
 neurokit2==0.3.0
+defusedxml==0.7.1        # hospital XML exports (PSF licence, pure Python): refuses entities and external references
+pydicom==3.0.2           # DICOM ECG waveforms (MIT licence, pure Python, no dependencies of its own)
 wfdb==6.3.0             # WFDB formats other than 16 (e.g. 212, common on PhysioNet)
 httpx==0.28.1            # the guide calls Groq and Gemini over plain HTTP (no provider SDKs)

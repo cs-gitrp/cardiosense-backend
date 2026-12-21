@@ -5,6 +5,7 @@ Endpoints so far:
   GET  /v1/samples                 demo ECGs (PTB-XL fold 10) with their cardiologist labels
   GET  /v1/samples/{name}          a demo ECG, inspected
   GET  /v1/samples/{name}/analyze  a demo ECG, inspected and diagnosed (with the textbook criteria)
+  GET  /v1/ecg/formats             the file formats an upload may have, and what each reader was checked on
   POST /v1/ecg/inspect             upload an ECG (one or more files); returns the clean signal for the viewer, every
                                    assumption made while reading it, the quality check and the measurements
   POST /v1/ecg/analyze             the same, plus the model's reading (or the reason it declines to give one)
@@ -17,6 +18,10 @@ Endpoints so far:
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
                                    (every full 12-lead analysis also says where that ECG lands: "map")
+  GET  /v1/council/model           the council's card: the classical reader finding by finding, and what the three
+                                   readers' agreement was worth (every full 12-lead analysis has their "council")
+  GET  /v1/heart-age/model         heart age's card: data, conformal 90% range, test and external coverage, limits
+                                   (every full 12-lead analysis also has "heart_age": a 90% range, or null)
   POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
                                    the image (boxes, traced lines, image quality per lead), the printed text (statements
                                    in plain words, header, printed vs measured), then the normal reading
@@ -37,6 +42,8 @@ import json
 import logging
 import math
 import os
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -50,6 +57,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from api import council
 from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
@@ -73,6 +81,8 @@ EXTRA_MODEL_DIRS = [Path(d.strip()) for d in _EXTRA.split(",") if d.strip()]
 BEAT_MODEL_DIR = Path(os.environ.get("CARDIOSENSE_BEAT_MODEL", REGISTRY / "beats-mitbih-v1"))
 WATCH_RHYTHM_DIR = Path(os.environ.get("CARDIOSENSE_WATCH_RHYTHM_MODEL", REGISTRY / "ptbxl71-partial-v1"))
 MAX_WATCH_FILES = 200
+# heart age (cardiosense_ml/heart_age.py): ECGFounder fine-tuned on CODE-15%, a conformal 90% range; absent = null
+HEART_AGE_DIR = Path(os.environ.get("CARDIOSENSE_HEART_AGE_MODEL", REGISTRY / "heart-age-v1"))
 
 
 def _clean(v):
@@ -140,20 +150,40 @@ def analyze(ecg: ECG) -> dict:
     """inspect() plus the model's reading. Never mutates inspect's result (samples are cached)."""
     d = diagnoser()
     # where the ECG lands on the model's map: computed alongside the reading (its own ECGFounder pass)
-    placing = _MAP_POOL.submit(_place, ecg) if d is not None and _map_applies(d, ecg) else None
+    full = d is not None and _map_applies(d, ecg)
+    placing = _MAP_POOL.submit(_place, ecg) if full else None
+    aging = _MAP_POOL.submit(_heart_age, ecg) if full else None  # heart age: the same full 12-lead readings
     base = inspect(ecg)
+    classical = council.start(ecg, base, full)  # reads while the deep model does
     if d is None:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
     else:
         diagnosis = d(ecg)
     from cardiosense_ml.measured_findings import findings
 
+    deadline = time.monotonic() + SIDE_WAIT_S  # one wait for the map and heart age together, not one each
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
-    return {**base, "diagnosis": _clean(diagnosis), "measured_findings": measured,
-            "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
-            "map": reading_map(placing, diagnosis)}
+    criteria = reading_criteria(ecg, base, diagnosis)
+    return {**base, "diagnosis": with_testing(_clean(diagnosis)), "measured_findings": measured,
+            "intended_use": d.bundle["intended_use"] if d else None, "criteria": criteria,
+            "map": reading_map(placing, diagnosis, deadline),
+            "heart_age": reading_heart_age(aging, diagnosis, deadline),
+            "council": _clean(council.finish(classical, diagnosis, criteria, MAP_BUNDLE))}
+
+
+def with_testing(diagnosis: dict) -> dict:
+    """Each statement's "in_testing": the word its "likely" call has earned ("likely" or "possible") and how often that
+    call was right on test ECGs (ml/cardiosense_ml/evidence/calls.py). The call itself is untouched."""
+    from cardiosense_ml.evidence.calls import in_testing, shipped
+
+    try:
+        report = shipped()
+        return diagnosis if report is None else in_testing(report, diagnosis)
+    except Exception:  # a note beside the reading must never take the reading down
+        log.exception("in_testing failed")
+        return diagnosis
 
 
 def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
@@ -171,7 +201,8 @@ def reading_criteria(ecg: ECG, base: dict, diagnosis: dict | None) -> dict:
 
 
 MAP_BUNDLE = "ptbxl71-combined"  # the bundle whose ECGFounder made the map (meta.json "embedding")
-_MAP_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="map")
+SIDE_WAIT_S = 60.0
+_MAP_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="map")  # the map and heart age
 
 
 def _map_bundle(reg: Registry) -> Diagnoser | None:
@@ -214,20 +245,88 @@ def _place(ecg: ECG) -> dict | None:
     return None if p is None else p(ecg)
 
 
-def reading_map(placing, diagnosis: dict) -> dict | None:
+def reading_map(placing, diagnosis: dict, deadline: float | None = None) -> dict | None:
     """Where the ECG lands on the model's map, or None (no full 12-lead combined reading, no map on this server, or
     it failed). Added next to everything else; it never changes another field and never fails the reading."""
-    if placing is None:
-        return None
-    try:
-        out = placing.result(timeout=60)
-    except Exception:
-        log.exception("map placement failed")
+    out = _side_result(placing, diagnosis, deadline, "map placement")
+    return None if out is None else _clean(out)
+
+
+def _side_result(future, diagnosis: dict, deadline: float | None, what: str) -> dict | None:
+    """The result of work done alongside the reading, or None: not asked for, the reading is refused or came from
+    another bundle (then nothing is waited for), it failed, or the deadline the side results share has passed."""
+    if future is None:
         return None
     name = (diagnosis.get("model") or {}).get("name", "")
-    if out is None or diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+    if diagnosis.get("status") == "refused" or not name.startswith(MAP_BUNDLE):
+        future.cancel()
         return None
-    return _clean(out)
+    try:
+        left = SIDE_WAIT_S if deadline is None else max(0.0, deadline - time.monotonic())
+        return future.result(timeout=left)
+    except Exception:
+        log.exception("%s failed", what)
+        return None
+
+
+_HEART_AGE_LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=1)
+def _load_heart_age():
+    from cardiosense_ml.heart_age import HeartAge
+
+    if not (HEART_AGE_DIR / "bundle.json").exists():
+        log.info("no heart-age bundle at %s: heart_age is null", HEART_AGE_DIR)
+        return None
+    try:
+        return HeartAge(HEART_AGE_DIR)
+    except Exception:
+        log.exception("heart-age bundle at %s could not be loaded", HEART_AGE_DIR)
+        return None
+
+
+def heart_age_model():
+    """The heart-age model, loaded once (one thread at a time); None if this server has none (or its file does not
+    match bundle.json)."""
+    with _HEART_AGE_LOCK:
+        return _load_heart_age()
+
+
+heart_age_model.cache_clear = _load_heart_age.cache_clear
+
+
+def _heart_age(ecg: ECG) -> dict | None:
+    m = heart_age_model()
+    if m is None or not _heart_age_applies(ecg):
+        return None
+    return m(ecg)
+
+
+def _heart_age_applies(ecg: ECG) -> bool:
+    """Not for a signal traced from a photo or scan (heart age was only tested on recorded signals), and not for
+    anyone younger than the people the model learned from."""
+    from cardiosense_ml.heart_age import MIN_TRAINED_AGE
+
+    return ecg.source != "photo" and (ecg.age is None or ecg.age >= MIN_TRAINED_AGE)
+
+
+def reading_heart_age(aging, diagnosis: dict, deadline: float | None = None) -> dict | None:
+    """The age this ECG looks typical for, as a 90% range, or None (not a full 12-lead reading of the combined
+    bundle, no model on this server, or it failed). Added next to everything else; it never changes another field
+    and never fails the reading."""
+    out = _side_result(aging, diagnosis, deadline, "heart age")
+    return None if out is None else _clean(out)
+
+
+def heart_age_card() -> dict | None:
+    """What the evidence page shows about heart age: data, method, numbers on held-out and external data, limits."""
+    m = heart_age_model()
+    if m is None:
+        return None
+    b = m.bundle
+    return _clean({k: b[k] for k in ("name", "version", "created", "note", "card", "data", "conformal", "results",
+                                     "intended_use") if k in b})
 
 
 CLINICAL_DIR = Path(__file__).resolve().parents[1] / "ml" / "results" / "clinical"
@@ -443,6 +542,13 @@ def warm_up() -> dict:
     t0, done = time.time(), {}
     done["models"] = diagnoser() is not None
     done["clinical"] = clinical_model() is not None
+    done["council"] = council.classical_reader() is not None
+    try:
+        h = heart_age_model()
+        done["heart_age"] = h is not None and h.session() is not None
+    except Exception:
+        log.exception("heart-age warm-up failed")
+        done["heart_age"] = False
     try:
         p = map_placer()
         done["map"] = p is not None and p.session() is not None
@@ -556,6 +662,13 @@ def create_app() -> FastAPI:
                       + [{**m.info(), "role": f"routed: replaces {m.route['replaces']} above "
                                               f"{m.route['above']:g} mV of baseline wander"} for m in d.routed])
 
+    @app.get("/v1/heart-age/model")
+    def heart_age_model_card():
+        card = heart_age_card()
+        if card is None:
+            raise HTTPException(503, "Heart age is not available on this server.")
+        return card
+
     @app.get("/v1/clinical/form")
     def clinical_form():
         from cardiosense_ml.clinical.data import encoding_table
@@ -617,6 +730,12 @@ def create_app() -> FastAPI:
     @app.get("/v1/map/meta")
     def map_meta():
         return _evidence_or_503("map/meta.json")
+
+    @app.get("/v1/ecg/formats")
+    def ecg_formats():
+        from cardiosense_ml.io.formats import describe
+
+        return describe(MAX_UPLOAD_BYTES // (1024 * 1024))
 
     @app.post("/v1/ecg/inspect")
     async def inspect_upload(request: Request, files: list[UploadFile] = File(...),
@@ -701,6 +820,7 @@ def create_app() -> FastAPI:
     from api.guide import create_router
 
     app.include_router(create_router(_sample_analysis))
+    app.include_router(council.create_router(_clean))
     return app
 
 

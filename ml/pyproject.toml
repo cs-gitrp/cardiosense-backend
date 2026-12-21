@@ -3,7 +3,7 @@ name = "cardiosense-ml"
 version = "0.1.0"
 description = "CardioSense ECG models: data, training, evaluation, export"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "scikit-learn"]
+dependencies = ["numpy", "pandas", "scikit-learn", "defusedxml", "pydicom>=3.0"]
 
 [project.optional-dependencies]
 tf = ["tensorflow>=2.16"]

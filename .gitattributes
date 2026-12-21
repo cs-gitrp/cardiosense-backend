@@ -11,6 +11,7 @@
 *.mat binary
 *.edf binary
 *.hea text eol=lf
+*.gz binary
 *.pt filter=lfs diff=lfs merge=lfs -text
 
 # files read by Linux builds keep LF

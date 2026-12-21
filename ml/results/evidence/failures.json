@@ -24650,9 +24650,9 @@
    "has_calls": true,
    "no_test_positives": false,
    "counts": {
-    "missed": 94,
+    "missed": 89,
     "false_alarms": 9,
-    "cant_tell_positives": 526
+    "cant_tell_positives": 531
    },
    "cases": {
     "missed": [
@@ -25154,6 +25154,141 @@
     ],
     "cant_tell_positives": [
      {
+      "ecg_id": 19412,
+      "age": 50,
+      "sex": "female",
+      "labels": {
+       "NORM": 50.0,
+       "PVC": 100.0,
+       "ABQRS": 0.0,
+       "AFIB": 0.0
+      },
+      "p": 0.5003,
+      "cutoff": 0.4819,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined",
+      "routed_mV": null,
+      "reason": "label_uncertain",
+      "reasons": [
+       "label_uncertain",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 17169,
+      "age": 52,
+      "sex": "male",
+      "labels": {
+       "NORM": 100.0,
+       "IVCD": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5014,
+      "cutoff": 0.4819,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined",
+      "routed_mV": null,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 3923,
+      "age": 63,
+      "sex": "female",
+      "labels": {
+       "NORM": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5038,
+      "cutoff": 0.4736,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V3": [
+         "baseline wander"
+        ],
+        "V5": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 3.3707,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 2935,
+      "age": 25,
+      "sex": "female",
+      "labels": {
+       "NORM": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5045,
+      "cutoff": 0.4736,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 0.5493,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 4342,
+      "age": 66,
+      "sex": "male",
+      "labels": {
+       "NORM": 100.0,
+       "NST_": 0.0,
+       "SBRAD": 0.0
+      },
+      "p": 0.5061,
+      "cutoff": 0.4736,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V1": [
+         "baseline wander"
+        ],
+        "V5": [
+         "baseline wander"
+        ],
+        "V6": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 2.0079,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
       "ecg_id": 10318,
       "age": 46,
       "sex": "female",
@@ -25316,134 +25451,15 @@
       "reasons": [
        "near_cutoff"
       ]
-     },
-     {
-      "ecg_id": 10215,
-      "age": 22,
-      "sex": "female",
-      "labels": {
-       "NORM": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.5416,
-      "cutoff": 0.4819,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "near_cutoff",
-      "reasons": [
-       "near_cutoff"
-      ]
-     },
-     {
-      "ecg_id": 7414,
-      "age": 17,
-      "sex": "male",
-      "labels": {
-       "NORM": 80.0,
-       "IRBBB": 100.0,
-       "SARRH": 0.0
-      },
-      "p": 0.5454,
-      "cutoff": 0.4819,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "label_uncertain",
-      "reasons": [
-       "label_uncertain",
-       "near_cutoff"
-      ]
-     },
-     {
-      "ecg_id": 14097,
-      "age": 71,
-      "sex": "female",
-      "labels": {
-       "NORM": 80.0,
-       "IRBBB": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.5456,
-      "cutoff": 0.4819,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "label_uncertain",
-      "reasons": [
-       "label_uncertain",
-       "near_cutoff"
-      ]
-     },
-     {
-      "ecg_id": 6075,
-      "age": 76,
-      "sex": "female",
-      "labels": {
-       "NORM": 50.0,
-       "PAC": 0.0,
-       "SR": 0.0,
-       "BIGU": 0.0
-      },
-      "p": 0.5477,
-      "cutoff": 0.4819,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "label_uncertain",
-      "reasons": [
-       "label_uncertain",
-       "near_cutoff"
-      ]
-     },
-     {
-      "ecg_id": 14634,
-      "age": 58,
-      "sex": "female",
-      "labels": {
-       "NORM": 80.0,
-       "NT_": 0.0,
-       "SR": 0.0
-      },
-      "p": 0.5497,
-      "cutoff": 0.4736,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined-wander",
-      "routed_mV": 0.8363,
-      "reason": "label_uncertain",
-      "reasons": [
-       "label_uncertain",
-       "near_cutoff"
-      ]
      }
     ]
    },
    "reason_counts": {
     "missed": {
-     "poor_quality": 27,
-     "label_uncertain": 25,
+     "poor_quality": 24,
+     "label_uncertain": 24,
      "related_label": 0,
-     "near_cutoff": 29,
+     "near_cutoff": 28,
      "rare": 0,
      "unexplained": 13
     },
@@ -25456,18 +25472,18 @@
      "unexplained": 5
     },
     "cant_tell_positives": {
-     "poor_quality": 142,
-     "label_uncertain": 116,
+     "poor_quality": 145,
+     "label_uncertain": 117,
      "related_label": 0,
-     "near_cutoff": 42,
+     "near_cutoff": 43,
      "rare": 0,
      "unexplained": 226
     }
    },
    "rates": {
-    "missed_per_positive": 0.0976,
+    "missed_per_positive": 0.0924,
     "false_alarms_per_1000_negatives": 7.2874,
-    "cant_tell_per_positive": 0.5462
+    "cant_tell_per_positive": 0.5514
    }
   },
   "NST_": {
@@ -33238,9 +33254,9 @@
    "has_calls": true,
    "no_test_positives": false,
    "counts": {
-    "missed": 183,
+    "missed": 47,
     "false_alarms": 3,
-    "cant_tell_positives": 1247
+    "cant_tell_positives": 1383
    },
    "cases": {
     "missed": [
@@ -33626,267 +33642,48 @@
     ],
     "cant_tell_positives": [
      {
-      "ecg_id": 14145,
-      "age": 51,
-      "sex": "male",
-      "labels": {
-       "NORM": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7649,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "poor_quality",
-      "reasons": [
-       "poor_quality"
-      ]
-     },
-     {
-      "ecg_id": 6817,
-      "age": 80,
-      "sex": "female",
-      "labels": {
-       "INJAS": 100.0,
-       "INJAL": 100.0,
-       "INJIN": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7655,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "poor_quality",
-      "reasons": [
-       "poor_quality"
-      ]
-     },
-     {
-      "ecg_id": 15787,
-      "age": 71,
-      "sex": "female",
-      "labels": {
-       "LVH": 100.0,
-       "ISC_": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7667,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 14976,
-      "age": 72,
+      "ecg_id": 16563,
+      "age": 64,
       "sex": "female",
       "labels": {
        "NORM": 100.0,
        "SR": 0.0
       },
-      "p": 0.7681,
-      "cutoff": 0.5004,
+      "p": 0.505,
+      "cutoff": 0.5323,
       "call": "can't tell",
       "quality": {
-       "verdict": "good",
-       "problems": {}
+       "verdict": "usable",
+       "problems": {
+        "V1": [
+         "baseline wander"
+        ],
+        "V3": [
+         "baseline wander"
+        ],
+        "V5": [
+         "baseline wander"
+        ]
+       }
       },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 2.653,
+      "reason": "poor_quality",
       "reasons": [
-       "unexplained"
+       "poor_quality",
+       "near_cutoff"
       ]
      },
      {
-      "ecg_id": 17323,
-      "age": 71,
+      "ecg_id": 1068,
+      "age": ">89",
       "sex": "female",
       "labels": {
-       "ISCAL": 100.0,
+       "NST_": 100.0,
+       "EL": 100.0,
        "SR": 0.0
       },
-      "p": 0.7691,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 15203,
-      "age": 88,
-      "sex": "male",
-      "labels": {
-       "IMI": 100.0,
-       "ASMI": 35.0,
-       "CRBBB": 100.0,
-       "ABQRS": 0.0,
-       "SR": 0.0
-      },
-      "p": 0.7692,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "poor_quality",
-      "reasons": [
-       "poor_quality"
-      ]
-     },
-     {
-      "ecg_id": 19669,
-      "age": 57,
-      "sex": "male",
-      "labels": {
-       "NORM": 50.0,
-       "SR": 0.0
-      },
-      "p": 0.7717,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 2871,
-      "age": 54,
-      "sex": "male",
-      "labels": {
-       "NORM": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7718,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "poor_quality",
-      "reasons": [
-       "poor_quality"
-      ]
-     },
-     {
-      "ecg_id": 6046,
-      "age": 62,
-      "sex": "male",
-      "labels": {
-       "NORM": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7743,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 8981,
-      "age": 72,
-      "sex": "male",
-      "labels": {
-       "IMI": 15.0,
-       "PVC": 100.0,
-       "ABQRS": 0.0,
-       "SR": 0.0
-      },
-      "p": 0.778,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 20887,
-      "age": 46,
-      "sex": "male",
-      "labels": {
-       "NORM": 100.0,
-       "SR": 0.0
-      },
-      "p": 0.7797,
-      "cutoff": 0.5004,
-      "call": "can't tell",
-      "quality": {
-       "verdict": "good",
-       "problems": {}
-      },
-      "bundle": "ptbxl71-combined",
-      "routed_mV": null,
-      "reason": "unexplained",
-      "reasons": [
-       "unexplained"
-      ]
-     },
-     {
-      "ecg_id": 19267,
-      "age": 67,
-      "sex": "male",
-      "labels": {
-       "IRBBB": 100.0,
-       "LVH": 50.0,
-       "ISC_": 100.0,
-       "ABQRS": 0.0,
-       "SR": 0.0
-      },
-      "p": 0.7807,
+      "p": 0.5087,
       "cutoff": 0.5323,
       "call": "can't tell",
       "quality": {
@@ -33894,22 +33691,282 @@
        "problems": {}
       },
       "bundle": "ptbxl71-combined-wander",
-      "routed_mV": 1.4527,
+      "routed_mV": 1.2574,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 14501,
+      "age": 59,
+      "sex": "female",
+      "labels": {
+       "NORM": 80.0,
+       "SR": 0.0,
+       "BIGU": 0.0
+      },
+      "p": 0.513,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 0.5082,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 3315,
+      "age": 79,
+      "sex": "male",
+      "labels": {
+       "ASMI": 50.0,
+       "IMI": 15.0,
+       "SR": 0.0
+      },
+      "p": 0.5141,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 0.4954,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 4137,
+      "age": 54,
+      "sex": "female",
+      "labels": {
+       "INJAS": 50.0,
+       "INVT": 0.0,
+       "SR": 0.0
+      },
+      "p": 0.5241,
+      "cutoff": 0.5004,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined",
+      "routed_mV": null,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 4079,
+      "age": 69,
+      "sex": "male",
+      "labels": {
+       "NORM": 80.0,
+       "SR": 0.0,
+       "BIGU": 0.0
+      },
+      "p": 0.5245,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V2": [
+         "baseline wander"
+        ],
+        "V3": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 3.0813,
       "reason": "poor_quality",
       "reasons": [
-       "poor_quality"
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 7769,
+      "age": 75,
+      "sex": "male",
+      "labels": {
+       "CRBBB": 100.0,
+       "LPFB": 100.0,
+       "1AVB": 100.0,
+       "RVH": 100.0,
+       "ABQRS": 0.0,
+       "SR": 0.0
+      },
+      "p": 0.5255,
+      "cutoff": 0.5004,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined",
+      "routed_mV": null,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 18432,
+      "age": 76,
+      "sex": "male",
+      "labels": {
+       "ASMI": 50.0,
+       "LVH": 50.0,
+       "ISC_": 100.0,
+       "IVCD": 100.0,
+       "ABQRS": 0.0,
+       "SR": 0.0
+      },
+      "p": 0.53,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V6": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 1.5427,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 14613,
+      "age": 63,
+      "sex": "female",
+      "labels": {
+       "NORM": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5343,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 0.6816,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 1405,
+      "age": 70,
+      "sex": "female",
+      "labels": {
+       "ASMI": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5367,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V5": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 8.1633,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 7598,
+      "age": 59,
+      "sex": "male",
+      "labels": {
+       "IRBBB": 100.0,
+       "LNGQT": 100.0,
+       "LAO/LAE": 100.0,
+       "1AVB": 100.0,
+       "SR": 0.0
+      },
+      "p": 0.5385,
+      "cutoff": 0.5004,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "good",
+       "problems": {}
+      },
+      "bundle": "ptbxl71-combined",
+      "routed_mV": null,
+      "reason": "near_cutoff",
+      "reasons": [
+       "near_cutoff"
+      ]
+     },
+     {
+      "ecg_id": 8509,
+      "age": 79,
+      "sex": "female",
+      "labels": {
+       "IMI": 100.0,
+       "ABQRS": 0.0,
+       "SR": 0.0
+      },
+      "p": 0.5441,
+      "cutoff": 0.5323,
+      "call": "can't tell",
+      "quality": {
+       "verdict": "usable",
+       "problems": {
+        "V5": [
+         "baseline wander"
+        ]
+       }
+      },
+      "bundle": "ptbxl71-combined-wander",
+      "routed_mV": 1.7337,
+      "reason": "poor_quality",
+      "reasons": [
+       "poor_quality",
+       "near_cutoff"
       ]
      }
     ]
    },
    "reason_counts": {
     "missed": {
-     "poor_quality": 67,
+     "poor_quality": 16,
      "label_uncertain": 0,
      "related_label": 0,
-     "near_cutoff": 92,
+     "near_cutoff": 25,
      "rare": 0,
-     "unexplained": 24
+     "unexplained": 6
     },
     "false_alarms": {
      "poor_quality": 0,
@@ -33920,18 +33977,18 @@
      "unexplained": 3
     },
     "cant_tell_positives": {
-     "poor_quality": 361,
+     "poor_quality": 412,
      "label_uncertain": 0,
      "related_label": 0,
-     "near_cutoff": 0,
+     "near_cutoff": 67,
      "rare": 0,
-     "unexplained": 886
+     "unexplained": 904
     }
    },
    "rates": {
-    "missed_per_positive": 0.1093,
+    "missed_per_positive": 0.0281,
     "false_alarms_per_1000_negatives": 5.7252,
-    "cant_tell_per_positive": 0.7449
+    "cant_tell_per_positive": 0.8262
    }
   },
   "STACH": {
