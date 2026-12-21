@@ -91,8 +91,31 @@ def _served(reg) -> dict:
                   "p": {s["code"]: s["probability"] for s in r.get("statements", [])},
                   "call": {s["code"]: s["call"] for s in r.get("statements", [])},
                   "criteria": _criteria(ecg, r), "map": _map(ecg, r),
-                  "heart_age": _heart_age(ecg, r) if AGE_READY else None}
+                  "heart_age": _heart_age(ecg, r) if AGE_READY else None,
+                  "council": _council(ecg, r) if COUNCIL_READY else None}
     return out
+
+
+CLASSICAL = REG / "classical-ptbxl-v1"
+COUNCIL_READY = _real(CLASSICAL / "bundle.json") and _real(CLASSICAL / "model.onnx") and _real(CLASSICAL / "trees.npz")
+needs_council = pytest.mark.skipif(not COUNCIL_READY, reason="classical reader not checked out (git LFS)")
+
+
+def _council(ecg, diagnosis) -> dict | None:
+    """The council by the API's own code (api.council), reduced to what each reader said."""
+    from api import council
+    from api.main import MAP_BUNDLE, inspect, reading_criteria
+
+    base = inspect(ecg)
+    full = diagnosis["model"]["name"].startswith(MAP_BUNDLE)
+    c = council.finish(council.start(ecg, base, full), diagnosis, reading_criteria(ecg, base, diagnosis), MAP_BUNDLE)
+    if not c["available"]:
+        return None
+    return {"classical": {f["code"]: [f["classical"]["call"], round(f["classical"]["probability"], 4)]
+                          for f in c["findings"] if f["classical"]["call"]},
+            "agreement": {f["code"]: f["agreement"] for f in c["findings"]},
+            "reasons": {f["code"]: [w["measurement"] for w in f["classical"]["reasons"]]
+                        for f in c["findings"] if f["classical"]["reasons"]}}
 
 
 HEART_AGE = REG / "heart-age-v1"
@@ -172,6 +195,14 @@ def test_served_outputs_match_the_golden_readings(reg):
             assert got[k]["map"]["neighbours"] == want[k]["map"]["neighbours"], k
             assert got[k]["map"]["percentile"] == pytest.approx(want[k]["map"]["percentile"], abs=0.05), k
             assert got[k]["map"]["position"] == pytest.approx(want[k]["map"]["position"], abs=1e-3), k
+        if COUNCIL_READY:
+            assert (got[k]["council"] is None) == (want[k]["council"] is None), k
+            if want[k]["council"]:
+                g, w = got[k]["council"], want[k]["council"]
+                assert (g["agreement"], g["reasons"]) == (w["agreement"], w["reasons"]), k
+                assert {c: v[0] for c, v in g["classical"].items()} == {c: v[0] for c, v in w["classical"].items()}, k
+                for c, v in w["classical"].items():
+                    assert g["classical"][c][1] == pytest.approx(v[1], abs=2e-4), (k, c)
         if not AGE_READY:
             continue
         assert (got[k]["heart_age"] is None) == (want[k]["heart_age"] is None), k
@@ -193,9 +224,13 @@ GOLDEN_BEFORE_MAP = "c31751d4df768b528d4e50eb5c8d45c638aeb0d443b63cbeb1f1ff1576b
 GOLDEN_BEFORE_HEART_AGE = "934e3a1c7015f179d64d8c8398aee335d3f1bae6f28d88eb33b665ecb921dca1"
 
 
-def test_golden_file_only_gained_the_criteria_then_the_map_then_heart_age():
-    """The golden file was updated only by adding "criteria", then "map", then "heart_age": every field it had before
-    is the same."""
+# ... and before the council was added (commit e909b25), every case without "council"
+GOLDEN_BEFORE_COUNCIL = "eddcef61fb2775029b149cb05c3ba3073bdd9b5f3a5bf267b8d31b9df49d3421"
+
+
+def test_golden_file_only_gained_the_criteria_the_map_heart_age_then_the_council():
+    """The golden file was updated only by adding "criteria", then "map", then "heart_age", then "council": every field
+    it had before is the same."""
     import hashlib
     import json
 
@@ -205,10 +240,11 @@ def test_golden_file_only_gained_the_criteria_then_the_map_then_heart_age():
         before = {k: {f: v for f, v in case.items() if f not in drop} for k, case in want.items()}
         return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
 
-    assert sha({"criteria", "map", "heart_age"}) == GOLDEN_BEFORE_CRITERIA
-    assert sha({"map", "heart_age"}) == GOLDEN_BEFORE_MAP
-    assert sha({"heart_age"}) == GOLDEN_BEFORE_HEART_AGE
-    fields = {"call", "model", "p", "routed", "status", "criteria", "map"} | ({"heart_age"} if AGE_READY else set())
+    assert sha({"criteria", "map", "heart_age", "council"}) == GOLDEN_BEFORE_CRITERIA
+    assert sha({"map", "heart_age", "council"}) == GOLDEN_BEFORE_MAP
+    assert sha({"heart_age", "council"}) == GOLDEN_BEFORE_HEART_AGE
+    assert sha({"council"}) == GOLDEN_BEFORE_COUNCIL
+    fields = {"call", "model", "p", "routed", "status", "criteria", "map", "council"} | ({"heart_age"} if AGE_READY else set())
     assert all(set(case) == fields for case in want.values())
 
 
@@ -222,6 +258,15 @@ def test_demo_heart_age_cases():
     for k in demos:
         h = want[k]["heart_age"]
         assert h["interval_90"][0] <= h["estimate_years"] <= h["interval_90"][1], k
+
+
+@needs_council
+def test_demo_council_cases():
+    """Every demo (full 12-lead, combined bundle) has a council; 6-s and limb-lead readings have none."""
+    want = json.loads(GOLDEN.read_text())
+    assert want["light:ptbxl00057_norm"]["council"] is None and want["partial:ptbxl00057_norm"]["council"] is None
+    assert all(want[k]["council"]["agreement"] for k in want if ":" not in k)
+    assert want["ptbxl00172_crbbb"]["council"]["agreement"]["CRBBB"] == "agree"
 
 
 def test_demo_map_cases():
@@ -313,6 +358,38 @@ def test_heart_age_is_null_for_light_and_partial_readings(served_api, monkeypatc
     assert served_api.analyze(replace(e, signal=e.signal[:3000]))["heart_age"] is None  # 6 s: the light model
 
 
+@needs_council
+def test_the_reading_gains_the_council_and_nothing_else(served_api, monkeypatch):
+    m = served_api
+    ecg = _demo("ptbxl00172_crbbb")
+    with_it = m.analyze(ecg)
+    c = with_it["council"]
+    assert c["available"] and {f["code"] for f in c["findings"]} == {s["code"] for s in with_it["diagnosis"]["statements"]}
+    call = {s["code"]: s["call"] for s in with_it["diagnosis"]["statements"]}
+    assert all(f["model"]["call"] == call[f["code"]] for f in c["findings"])
+    json.dumps(with_it, allow_nan=False)
+    monkeypatch.setattr(m.council, "finish", lambda *a: None)
+    without = m.analyze(ecg)
+    assert {k: v for k, v in with_it.items() if k != "council"} == {k: v for k, v in without.items() if k != "council"}
+
+
+@needs_council
+def test_the_council_never_fails_the_reading(served_api, monkeypatch):
+    from cardiosense_ml.classical.reader import ClassicalReader
+
+    def boom(*a, **k):
+        raise RuntimeError("x")
+
+    ecg = _demo("ptbxl00057_norm")
+    good = served_api.analyze(ecg)
+    monkeypatch.setattr(ClassicalReader, "__call__", boom)
+    r = served_api.analyze(ecg)
+    assert r["council"]["available"] is False and r["council"]["reason"]
+    assert r["diagnosis"] == good["diagnosis"] and r["criteria"] == good["criteria"]
+    e6 = served_api.analyze(replace(ecg, signal=ecg.signal[:3000]))["council"]  # 6 s: the light model
+    assert e6["available"] is False and "10 seconds" in e6["reason"]
+
+
 def test_perturbed_demos_route_like_the_evaluations_said(reg):
     """Break it yourself, on the production registry: wander goes to the wander-trained twin, missing chest leads to
     the partial model, a limb swap raises the swap warning."""
@@ -386,3 +463,11 @@ if __name__ == "__main__":
         GOLDEN.write_text(json.dumps({k: {**old[k], "heart_age": new[k]["heart_age"]} for k in old}, indent=1,
                                      sort_keys=True) + "\n")
         print("updated heart_age in", GOLDEN)
+    elif sys.argv[1:] == ["--council"]:  # add only "council", keeping every other field exactly as it is
+        from cardiosense_ml.diagnose import Registry
+
+        old, new = json.loads(GOLDEN.read_text()), _served(Registry([REG / n for n in NAMES]))
+        assert old.keys() == new.keys()
+        GOLDEN.write_text(json.dumps({k: {**old[k], "council": new[k]["council"]} for k in old}, indent=1,
+                                     sort_keys=True) + "\n")
+        print("updated council in", GOLDEN)

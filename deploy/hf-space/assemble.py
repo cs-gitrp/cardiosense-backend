@@ -21,7 +21,8 @@ REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1",
            "ptbxl71-light-wander-v1"]
-OPTIONAL = ["heart-age-v1"]  # shipped only if it passed its pre-registered checks; the API serves null without it
+# shipped only if they passed their pre-registered checks; the API serves the reading without them
+OPTIONAL = ["heart-age-v1", "classical-ptbxl-v1"]
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests")
 
 
@@ -30,6 +31,8 @@ def _check_bundle(folder: Path) -> None:
 
     b = json.loads((folder / "bundle.json").read_text())
     models = b["models"] if "models" in b else [b["model"]] if "model" in b else None  # heart age: one "model"
+    if "files" in b:  # the classical reader: every file by name
+        models = [{"file": f, "sha256": v["sha256"]} for f, v in b["files"].items()]
     files = [m["file"] for m in models] if models else ["model.onnx"]
     shas = [m["sha256"] for m in models] if models else [b["model_sha256"]]
     for f, sha in zip(files, shas):

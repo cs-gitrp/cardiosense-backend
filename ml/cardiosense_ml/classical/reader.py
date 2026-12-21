@@ -76,7 +76,7 @@ class ClassicalReader:
         if gone:  # never missing in training: the trees would silently read it as zero
             return {"ok": False, "reason": "a measurement it always needs is missing: " + ", ".join(gone[:3])}
         _, p = self.predict(x)
-        c = conformal.predict(p[None].astype(np.float64), self.fit)[0]
+        c = conformal.spoken(p, conformal.predict(p[None].astype(np.float64), self.fit)[0])
         return {"ok": True, "x": x, "calls": {code: {"call": CALL_NAMES[int(c[j])], "probability": float(p[j])}
                                               for j, code in enumerate(self.codes)}}
 

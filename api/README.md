@@ -23,7 +23,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/samples/{name}/analyze` | a demo ECG, inspected and read by the model, with the textbook criteria |
 | `GET /v1/ecg/formats` | the formats an upload may have: name, extensions, how to export it, limits, and `checked_on` (what its reader was really checked on) |
 | `POST /v1/ecg/inspect` | upload (WFDB, CSV, JSON, NPY, EDF, GE MUSE XML, Philips ECG XML, HL7 aECG XML, DICOM, Apple Watch, zip): signal for the viewer, every assumption made while reading, quality, measurements |
-| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria`, `map` and `heart_age`, and `in_testing` per statement (below) |
+| `POST /v1/ecg/analyze` | the same plus the model's reading: per statement a probability, a call (likely / unlikely / can't tell: class-conditional conformal, each wrong for at most alpha of the true class), the best-F1 flag, test AUC; or the reason it declines. Plus `measured_findings`, `criteria`, `council`, `map` and `heart_age`, and `in_testing` per statement (below) |
 | `POST /v1/ecg/perturb` | break it yourself: JSON `{"sample": "<demo name>", "seed": 0, "damage": {...}}` with any of `white_noise_mV` (0-1), `mains_50hz_mV` (0-1), `emg_burst_mV` (0-1), `wander_mV` (0-4), `leads_off` (flat), `leads_missing` (not recorded), `swap` (`LA-RA`, `RA-LL`, `LA-LL`); the damage functions are the ones the quality gate and swap check were validated with. Returns the analysis plus `perturbation` (the validated request) |
 | `GET /v1/model`, `GET /v1/models` | the primary bundle, or all served bundles: statements, cut-offs, conformal fits, test numbers (per lead scenario), limitations |
 | `GET /v1/clinical/form`, `POST /v1/clinical/predict`, `GET /v1/clinical/model` | Clinical Risk Lab (UCI, four hospitals, 1980s angiography referrals) |
@@ -32,7 +32,8 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
-| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
+| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
+| `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 | `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
 
@@ -83,6 +84,32 @@ Every entry of `diagnosis.statements` also has `in_testing`: what its "likely" c
 - `share` and `ci95` are `null` under 10 calls (too few to judge). `right` and `calls` are `null` too for the light and
   partial bundles, which were not measured this way; `word` still applies.
 - Rule, numbers and limits: `ml/cardiosense_ml/evidence/calls.py`, `ml/results/evidence/call_accuracy.json`.
+
+### The council of readers (`council` in every analysis)
+
+Three readers per finding: the deep model, a classical model with reasons, and the textbook rules. Results, rules and
+limits: `ml/FINDINGS.md`, 21 Dec 2026. It never changes another field.
+
+```
+{"available": true, "reason": null,
+ "findings": [{"code": "CRBBB", "name": "...", "model": {"call": "likely", "probability": 0.92},
+   "classical": {"call": "likely", "probability": 0.88, "reason": null,       reason: why it has no call for this finding
+     "reasons": [{"measurement": "qrs_net_V1_mv", "words": "net QRS direction in V1", "value": 0.33, "unit": "mV",
+                  "usual": [-0.4, -0.06], "effect": "raised", "contribution": 2.59, "text": "..."}]},      up to 3
+   "rules": {"verdict": "met", "call": "likely", "rules": ["complete_rbbb"], "reason": null},
+   "agreement": "agree" | "disagree" | "can't tell" | null,        null: the classical reader does not cover it
+   "votes": {"yes": 3, "no": 0, "none": 0},
+   "meaning": {"model_right": 0.857, "ci95": [0.725, 0.971], "calls": 42, "scope": "this finding" | "all findings"} | null}],
+ "summary": {"agree_present": ["CRBBB"], "disagree": [], "cant_tell": [...], "agree_absent": 25, "not_compared": 24},
+ "disagreement_carries_information": {"likely": true, "unlikely": true}, "reader": {...}, "note": "..."}
+```
+
+- `meaning`: how often the deep model's call was right on the test ECGs when the readers stood like this.
+- `usual`: the middle 90% among normal training ECGs. It is not a clinical reference range.
+- `{"available": false, "reason": "...", "findings": []}` for short, partial, photo-traced 3x4 or refused recordings, or
+  when the server has no classical bundle. `GET /v1/council/model` is the card (503 without the bundle).
+- Wording: the two models learned from the same ECGs, so never present agreement as independent proof. A finding worded
+  "possible" (`in_testing`) stays "possible" even when all readers agree.
 
 ### Heart age
 
@@ -356,7 +383,8 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
 | `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
-| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+| `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 
 If the model file is missing or is a git LFS pointer, the API stays up and says no model is loaded (503 on

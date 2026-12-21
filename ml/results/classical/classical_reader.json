@@ -1,0 +1,3151 @@
+{
+  "name": "classical_reader",
+  "created_at": "2026-12-19T12:55:44+00:00",
+  "code_commit": "06e5e03",
+  "python": "3.13.18",
+  "dataset": "PTB-XL 1.0.3",
+  "folds": {
+    "train": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "calibration": 9,
+    "test": 10
+  },
+  "records_read": {
+    "train": 17341,
+    "calibration": 2171,
+    "test": 2192
+  },
+  "records_not_read": {
+    "test": 6
+  },
+  "tree_size": "medium",
+  "alpha": [
+    0.1,
+    0.005
+  ],
+  "resamples": 2000,
+  "macro": {
+    "classical": {
+      "all": {
+        "macro_auc": 0.9443,
+        "ci95": [
+          0.9376,
+          0.9501
+        ],
+        "findings": 54
+      },
+      "shipped": {
+        "macro_auc": 0.9517,
+        "ci95": [
+          0.9475,
+          0.9555
+        ],
+        "findings": 47
+      }
+    },
+    "ref_12sl": {
+      "all": {
+        "macro_auc": 0.9259,
+        "ci95": [
+          0.9194,
+          0.932
+        ],
+        "findings": 54
+      },
+      "shipped": {
+        "macro_auc": 0.9367,
+        "ci95": [
+          0.932,
+          0.9411
+        ],
+        "findings": 47
+      }
+    },
+    "ref_ptbxl_plus": {
+      "all": {
+        "macro_auc": 0.9498,
+        "ci95": [
+          0.9433,
+          0.9556
+        ],
+        "findings": 54
+      },
+      "shipped": {
+        "macro_auc": 0.9568,
+        "ci95": [
+          0.9529,
+          0.9603
+        ],
+        "findings": 47
+      }
+    },
+    "deep": {
+      "all": {
+        "macro_auc": 0.9493,
+        "ci95": [
+          0.9439,
+          0.9539
+        ],
+        "findings": 54
+      },
+      "shipped": {
+        "macro_auc": 0.9538,
+        "ci95": [
+          0.9495,
+          0.9578
+        ],
+        "findings": 47
+      }
+    }
+  },
+  "paired": {
+    "ref_12sl": {
+      "all": {
+        "classical_minus_this": 0.0183,
+        "ci95": [
+          0.0136,
+          0.0232
+        ]
+      },
+      "shipped": {
+        "classical_minus_this": 0.015,
+        "ci95": [
+          0.0115,
+          0.0186
+        ]
+      }
+    },
+    "ref_ptbxl_plus": {
+      "all": {
+        "classical_minus_this": -0.0055,
+        "ci95": [
+          -0.0093,
+          -0.0014
+        ]
+      },
+      "shipped": {
+        "classical_minus_this": -0.0052,
+        "ci95": [
+          -0.0078,
+          -0.0025
+        ]
+      }
+    },
+    "deep": {
+      "all": {
+        "classical_minus_this": -0.005,
+        "ci95": [
+          -0.0095,
+          -0.0003
+        ]
+      },
+      "shipped": {
+        "classical_minus_this": -0.0021,
+        "ci95": [
+          -0.0058,
+          0.0016
+        ]
+      }
+    }
+  },
+  "shown": 47,
+  "reader_ships": true,
+  "calls_per_ecg": {
+    "wrong_likely_per_record": 0.19616788321167883,
+    "right_likely_per_record": 0.5880474452554745,
+    "missed_per_record": 0.16423357664233576,
+    "cant_tell_per_record": 9.39507299270073,
+    "true_statements_per_record": 1.9333941605839415,
+    "records_with_a_wrong_likely": 0.16195255474452555
+  },
+  "mean_ece": 0.0065,
+  "parity": {
+    "records": 2192,
+    "raw_max_abs_diff": 1.4181411605918015e-05,
+    "probability_max_abs_diff": 5.211297703366924e-07,
+    "contribution_records": 200,
+    "contribution_max_abs_diff": 3.2612801348363973e-15,
+    "sum_max_abs_diff": 4.440892098500626e-14,
+    "tolerance": 0.0001
+  },
+  "statements": [
+    {
+      "code": "1AVB",
+      "name": "First degree AV block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 632,
+      "calibration_positives": 80,
+      "test_positives": 79,
+      "trees": 275,
+      "calibration_auc": 0.9692,
+      "auc": {
+        "classical": {
+          "auc": 0.9684,
+          "ci95": [
+            0.9556,
+            0.98
+          ]
+        },
+        "12sl": {
+          "auc": 0.975,
+          "ci95": [
+            0.9633,
+            0.9847
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.978,
+          "ci95": [
+            0.9681,
+            0.9857
+          ]
+        },
+        "deep": {
+          "auc": 0.9813,
+          "ci95": [
+            0.9737,
+            0.9876
+          ]
+        }
+      },
+      "ece": 0.0085,
+      "brier": 0.0218,
+      "missed": 0.1139,
+      "wrong_likely": 0.0047,
+      "cant_tell": 0.1063,
+      "likely_calls": 25,
+      "unlikely_calls": 1934,
+      "classical_minus_deep": {
+        "value": -0.0129,
+        "ci95": [
+          -0.0222,
+          -0.0038
+        ]
+      }
+    },
+    {
+      "code": "ABQRS",
+      "name": "Abnormal QRS",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 2673,
+      "calibration_positives": 321,
+      "test_positives": 322,
+      "trees": 526,
+      "calibration_auc": 0.8061,
+      "auc": {
+        "classical": {
+          "auc": 0.8397,
+          "ci95": [
+            0.815,
+            0.8638
+          ]
+        },
+        "12sl": {
+          "auc": 0.8383,
+          "ci95": [
+            0.8128,
+            0.8617
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.8542,
+          "ci95": [
+            0.8294,
+            0.8781
+          ]
+        },
+        "deep": {
+          "auc": 0.8498,
+          "ci95": [
+            0.8236,
+            0.8753
+          ]
+        }
+      },
+      "ece": 0.0315,
+      "brier": 0.0977,
+      "missed": 0.0839,
+      "wrong_likely": 0.0043,
+      "cant_tell": 0.557,
+      "likely_calls": 19,
+      "unlikely_calls": 952,
+      "classical_minus_deep": {
+        "value": -0.0101,
+        "ci95": [
+          -0.0254,
+          0.0049
+        ]
+      }
+    },
+    {
+      "code": "AFIB",
+      "name": "Atrial fibrillation",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1207,
+      "calibration_positives": 151,
+      "test_positives": 152,
+      "trees": 210,
+      "calibration_auc": 0.995,
+      "auc": {
+        "classical": {
+          "auc": 0.9859,
+          "ci95": [
+            0.9709,
+            0.9951
+          ]
+        },
+        "12sl": {
+          "auc": 0.9776,
+          "ci95": [
+            0.958,
+            0.9916
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.988,
+          "ci95": [
+            0.9785,
+            0.9954
+          ]
+        },
+        "deep": {
+          "auc": 0.9843,
+          "ci95": [
+            0.9675,
+            0.9952
+          ]
+        }
+      },
+      "ece": 0.0063,
+      "brier": 0.0122,
+      "missed": 0.1053,
+      "wrong_likely": 0.0059,
+      "cant_tell": 0.0032,
+      "likely_calls": 144,
+      "unlikely_calls": 2041,
+      "classical_minus_deep": {
+        "value": 0.0016,
+        "ci95": [
+          -0.0014,
+          0.0051
+        ]
+      }
+    },
+    {
+      "code": "AFLT",
+      "name": "Atrial flutter",
+      "shown": false,
+      "not_shown_because": "only 7 calibration cases",
+      "training_positives": 57,
+      "calibration_positives": 7,
+      "test_positives": 7,
+      "trees": 173,
+      "calibration_auc": 0.9937,
+      "auc": {
+        "classical": {
+          "auc": 0.9055,
+          "ci95": [
+            0.7727,
+            1.0
+          ]
+        },
+        "12sl": {
+          "auc": 0.9307,
+          "ci95": [
+            0.8351,
+            1.0
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9349,
+          "ci95": [
+            0.8437,
+            1.0
+          ]
+        },
+        "deep": {
+          "auc": 0.9824,
+          "ci95": [
+            0.9577,
+            1.0
+          ]
+        }
+      },
+      "ece": 0.0013,
+      "brier": 0.0016,
+      "missed": 0.0,
+      "wrong_likely": 0.0037,
+      "cant_tell": 0.9941,
+      "likely_calls": 13,
+      "unlikely_calls": 0,
+      "classical_minus_deep": {
+        "value": -0.0769,
+        "ci95": [
+          -0.1886,
+          0.0038
+        ]
+      }
+    },
+    {
+      "code": "ALMI",
+      "name": "Anterolateral myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 231,
+      "calibration_positives": 29,
+      "test_positives": 27,
+      "trees": 121,
+      "calibration_auc": 0.9853,
+      "auc": {
+        "classical": {
+          "auc": 0.9747,
+          "ci95": [
+            0.949,
+            0.9906
+          ]
+        },
+        "12sl": {
+          "auc": 0.9802,
+          "ci95": [
+            0.9608,
+            0.9931
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9808,
+          "ci95": [
+            0.9673,
+            0.9905
+          ]
+        },
+        "deep": {
+          "auc": 0.9761,
+          "ci95": [
+            0.9556,
+            0.9902
+          ]
+        }
+      },
+      "ece": 0.0043,
+      "brier": 0.0092,
+      "missed": 0.0741,
+      "wrong_likely": 0.0032,
+      "cant_tell": 0.0534,
+      "likely_calls": 16,
+      "unlikely_calls": 2059,
+      "classical_minus_deep": {
+        "value": -0.0014,
+        "ci95": [
+          -0.0227,
+          0.016
+        ]
+      }
+    },
+    {
+      "code": "AMI",
+      "name": "Anterior myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 280,
+      "calibration_positives": 36,
+      "test_positives": 35,
+      "trees": 144,
+      "calibration_auc": 0.9343,
+      "auc": {
+        "classical": {
+          "auc": 0.9609,
+          "ci95": [
+            0.9343,
+            0.9805
+          ]
+        },
+        "12sl": {
+          "auc": 0.9608,
+          "ci95": [
+            0.9378,
+            0.9793
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9628,
+          "ci95": [
+            0.9432,
+            0.9796
+          ]
+        },
+        "deep": {
+          "auc": 0.9354,
+          "ci95": [
+            0.8843,
+            0.9747
+          ]
+        }
+      },
+      "ece": 0.0055,
+      "brier": 0.0122,
+      "missed": 0.0286,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.2381,
+      "likely_calls": 18,
+      "unlikely_calls": 1652,
+      "classical_minus_deep": {
+        "value": 0.0254,
+        "ci95": [
+          -0.0186,
+          0.0764
+        ]
+      }
+    },
+    {
+      "code": "ANEUR",
+      "name": "ST-T changes compatible with ventricular aneurysm",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 84,
+      "calibration_positives": 10,
+      "test_positives": 10,
+      "trees": 107,
+      "calibration_auc": 0.9822,
+      "auc": {
+        "classical": {
+          "auc": 0.9749,
+          "ci95": [
+            0.9378,
+            0.9957
+          ]
+        },
+        "12sl": {
+          "auc": 0.9736,
+          "ci95": [
+            0.9306,
+            0.997
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9747,
+          "ci95": [
+            0.9366,
+            0.9959
+          ]
+        },
+        "deep": {
+          "auc": 0.9541,
+          "ci95": [
+            0.8759,
+            0.9944
+          ]
+        }
+      },
+      "ece": 0.002,
+      "brier": 0.0039,
+      "missed": 0.1,
+      "wrong_likely": 0.006,
+      "cant_tell": 0.0584,
+      "likely_calls": 19,
+      "unlikely_calls": 2045,
+      "classical_minus_deep": {
+        "value": 0.0208,
+        "ci95": [
+          -0.0041,
+          0.0616
+        ]
+      }
+    },
+    {
+      "code": "ASMI",
+      "name": "Anteroseptal myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1883,
+      "calibration_positives": 235,
+      "test_positives": 234,
+      "trees": 291,
+      "calibration_auc": 0.9763,
+      "auc": {
+        "classical": {
+          "auc": 0.98,
+          "ci95": [
+            0.9722,
+            0.9862
+          ]
+        },
+        "12sl": {
+          "auc": 0.9831,
+          "ci95": [
+            0.9775,
+            0.988
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9826,
+          "ci95": [
+            0.9757,
+            0.9883
+          ]
+        },
+        "deep": {
+          "auc": 0.9827,
+          "ci95": [
+            0.9765,
+            0.988
+          ]
+        }
+      },
+      "ece": 0.0112,
+      "brier": 0.033,
+      "missed": 0.0726,
+      "wrong_likely": 0.0031,
+      "cant_tell": 0.1063,
+      "likely_calls": 103,
+      "unlikely_calls": 1856,
+      "classical_minus_deep": {
+        "value": -0.0027,
+        "ci95": [
+          -0.0064,
+          0.0008
+        ]
+      }
+    },
+    {
+      "code": "BIGU",
+      "name": "Bigeminal pattern (unknown origin, SV or Ventricular)",
+      "shown": false,
+      "not_shown_because": "only 8 calibration cases",
+      "training_positives": 66,
+      "calibration_positives": 8,
+      "test_positives": 8,
+      "trees": 100,
+      "calibration_auc": 0.9928,
+      "auc": {
+        "classical": {
+          "auc": 0.9841,
+          "ci95": [
+            0.9608,
+            0.9971
+          ]
+        },
+        "12sl": {
+          "auc": 0.6969,
+          "ci95": [
+            0.577,
+            0.8068
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.955,
+          "ci95": [
+            0.8714,
+            0.9951
+          ]
+        },
+        "deep": {
+          "auc": 0.9879,
+          "ci95": [
+            0.9725,
+            0.999
+          ]
+        }
+      },
+      "ece": 0.0018,
+      "brier": 0.0034,
+      "missed": 0.0,
+      "wrong_likely": 0.0027,
+      "cant_tell": 0.9964,
+      "likely_calls": 8,
+      "unlikely_calls": 0,
+      "classical_minus_deep": {
+        "value": -0.0037,
+        "ci95": [
+          -0.0151,
+          0.0077
+        ]
+      }
+    },
+    {
+      "code": "CLBBB",
+      "name": "Complete left bundle branch block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 423,
+      "calibration_positives": 52,
+      "test_positives": 54,
+      "trees": 261,
+      "calibration_auc": 0.9956,
+      "auc": {
+        "classical": {
+          "auc": 0.9985,
+          "ci95": [
+            0.9971,
+            0.9995
+          ]
+        },
+        "12sl": {
+          "auc": 0.9984,
+          "ci95": [
+            0.997,
+            0.9995
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.998,
+          "ci95": [
+            0.9956,
+            0.9995
+          ]
+        },
+        "deep": {
+          "auc": 0.998,
+          "ci95": [
+            0.9956,
+            0.9996
+          ]
+        }
+      },
+      "ece": 0.0053,
+      "brier": 0.005,
+      "missed": 0.037,
+      "wrong_likely": 0.0047,
+      "cant_tell": 0.0055,
+      "likely_calls": 60,
+      "unlikely_calls": 2120,
+      "classical_minus_deep": {
+        "value": 0.0005,
+        "ci95": [
+          -0.0008,
+          0.0023
+        ]
+      }
+    },
+    {
+      "code": "CRBBB",
+      "name": "Complete right bundle branch block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 426,
+      "calibration_positives": 55,
+      "test_positives": 54,
+      "trees": 204,
+      "calibration_auc": 0.9969,
+      "auc": {
+        "classical": {
+          "auc": 0.9976,
+          "ci95": [
+            0.9955,
+            0.9992
+          ]
+        },
+        "12sl": {
+          "auc": 0.9977,
+          "ci95": [
+            0.9957,
+            0.9991
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9979,
+          "ci95": [
+            0.9962,
+            0.9992
+          ]
+        },
+        "deep": {
+          "auc": 0.9981,
+          "ci95": [
+            0.9965,
+            0.9993
+          ]
+        }
+      },
+      "ece": 0.004,
+      "brier": 0.0053,
+      "missed": 0.0185,
+      "wrong_likely": 0.0056,
+      "cant_tell": 0.0032,
+      "likely_calls": 63,
+      "unlikely_calls": 2122,
+      "classical_minus_deep": {
+        "value": -0.0005,
+        "ci95": [
+          -0.0017,
+          0.0006
+        ]
+      }
+    },
+    {
+      "code": "DIG",
+      "name": "Digitalis-effect",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 144,
+      "calibration_positives": 18,
+      "test_positives": 18,
+      "trees": 104,
+      "calibration_auc": 0.8966,
+      "auc": {
+        "classical": {
+          "auc": 0.9365,
+          "ci95": [
+            0.898,
+            0.9685
+          ]
+        },
+        "12sl": {
+          "auc": 0.9559,
+          "ci95": [
+            0.9308,
+            0.9764
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9545,
+          "ci95": [
+            0.9307,
+            0.9756
+          ]
+        },
+        "deep": {
+          "auc": 0.9411,
+          "ci95": [
+            0.9079,
+            0.9696
+          ]
+        }
+      },
+      "ece": 0.0025,
+      "brier": 0.0074,
+      "missed": 0.0,
+      "wrong_likely": 0.0023,
+      "cant_tell": 0.438,
+      "likely_calls": 9,
+      "unlikely_calls": 1223,
+      "classical_minus_deep": {
+        "value": -0.0045,
+        "ci95": [
+          -0.0376,
+          0.0262
+        ]
+      }
+    },
+    {
+      "code": "EL",
+      "name": "Electrolytic disturbance or drug (former EDIS)",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 77,
+      "calibration_positives": 10,
+      "test_positives": 9,
+      "trees": 103,
+      "calibration_auc": 0.9263,
+      "auc": {
+        "classical": {
+          "auc": 0.9163,
+          "ci95": [
+            0.8664,
+            0.9626
+          ]
+        },
+        "12sl": {
+          "auc": 0.9295,
+          "ci95": [
+            0.8697,
+            0.9774
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9704,
+          "ci95": [
+            0.9579,
+            0.9813
+          ]
+        },
+        "deep": {
+          "auc": 0.9382,
+          "ci95": [
+            0.9058,
+            0.9728
+          ]
+        }
+      },
+      "ece": 0.0011,
+      "brier": 0.0041,
+      "missed": 0.0,
+      "wrong_likely": 0.0027,
+      "cant_tell": 0.3006,
+      "likely_calls": 6,
+      "unlikely_calls": 1527,
+      "classical_minus_deep": {
+        "value": -0.0219,
+        "ci95": [
+          -0.0856,
+          0.0351
+        ]
+      }
+    },
+    {
+      "code": "ILBBB",
+      "name": "Incomplete left bundle branch block",
+      "shown": false,
+      "not_shown_because": "only 7 calibration cases",
+      "training_positives": 62,
+      "calibration_positives": 7,
+      "test_positives": 8,
+      "trees": 97,
+      "calibration_auc": 0.9158,
+      "auc": {
+        "classical": {
+          "auc": 0.9245,
+          "ci95": [
+            0.7681,
+            0.9977
+          ]
+        },
+        "12sl": {
+          "auc": 0.9003,
+          "ci95": [
+            0.7201,
+            0.9946
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9007,
+          "ci95": [
+            0.6854,
+            0.997
+          ]
+        },
+        "deep": {
+          "auc": 0.9269,
+          "ci95": [
+            0.7781,
+            0.9968
+          ]
+        }
+      },
+      "ece": 0.0016,
+      "brier": 0.003,
+      "missed": 0.0,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.9936,
+      "likely_calls": 14,
+      "unlikely_calls": 0,
+      "classical_minus_deep": {
+        "value": -0.0024,
+        "ci95": [
+          -0.0152,
+          0.0085
+        ]
+      }
+    },
+    {
+      "code": "ILMI",
+      "name": "Inferolateral myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 381,
+      "calibration_positives": 47,
+      "test_positives": 48,
+      "trees": 174,
+      "calibration_auc": 0.9628,
+      "auc": {
+        "classical": {
+          "auc": 0.9517,
+          "ci95": [
+            0.9144,
+            0.9802
+          ]
+        },
+        "12sl": {
+          "auc": 0.9529,
+          "ci95": [
+            0.9174,
+            0.9799
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9571,
+          "ci95": [
+            0.9202,
+            0.9846
+          ]
+        },
+        "deep": {
+          "auc": 0.963,
+          "ci95": [
+            0.9322,
+            0.9848
+          ]
+        }
+      },
+      "ece": 0.0084,
+      "brier": 0.0135,
+      "missed": 0.125,
+      "wrong_likely": 0.0023,
+      "cant_tell": 0.1177,
+      "likely_calls": 20,
+      "unlikely_calls": 1914,
+      "classical_minus_deep": {
+        "value": -0.0113,
+        "ci95": [
+          -0.0344,
+          0.006
+        ]
+      }
+    },
+    {
+      "code": "IMI",
+      "name": "Inferior myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 2130,
+      "calibration_positives": 265,
+      "test_positives": 266,
+      "trees": 377,
+      "calibration_auc": 0.9483,
+      "auc": {
+        "classical": {
+          "auc": 0.9435,
+          "ci95": [
+            0.9314,
+            0.955
+          ]
+        },
+        "12sl": {
+          "auc": 0.9482,
+          "ci95": [
+            0.9371,
+            0.9584
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9486,
+          "ci95": [
+            0.9375,
+            0.9588
+          ]
+        },
+        "deep": {
+          "auc": 0.9411,
+          "ci95": [
+            0.9271,
+            0.9533
+          ]
+        }
+      },
+      "ece": 0.021,
+      "brier": 0.0588,
+      "missed": 0.0752,
+      "wrong_likely": 0.0026,
+      "cant_tell": 0.2377,
+      "likely_calls": 47,
+      "unlikely_calls": 1624,
+      "classical_minus_deep": {
+        "value": 0.0024,
+        "ci95": [
+          -0.0054,
+          0.0104
+        ]
+      }
+    },
+    {
+      "code": "INJAL",
+      "name": "Subendocardial injury in anterolateral leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 116,
+      "calibration_positives": 15,
+      "test_positives": 14,
+      "trees": 140,
+      "calibration_auc": 0.955,
+      "auc": {
+        "classical": {
+          "auc": 0.9751,
+          "ci95": [
+            0.9506,
+            0.9931
+          ]
+        },
+        "12sl": {
+          "auc": 0.9811,
+          "ci95": [
+            0.9632,
+            0.9946
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9746,
+          "ci95": [
+            0.9463,
+            0.9942
+          ]
+        },
+        "deep": {
+          "auc": 0.9885,
+          "ci95": [
+            0.9788,
+            0.996
+          ]
+        }
+      },
+      "ece": 0.0036,
+      "brier": 0.0048,
+      "missed": 0.0,
+      "wrong_likely": 0.0064,
+      "cant_tell": 0.1337,
+      "likely_calls": 22,
+      "unlikely_calls": 1877,
+      "classical_minus_deep": {
+        "value": -0.0134,
+        "ci95": [
+          -0.034,
+          0.0012
+        ]
+      }
+    },
+    {
+      "code": "INJAS",
+      "name": "Subendocardial injury in anteroseptal leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 171,
+      "calibration_positives": 21,
+      "test_positives": 22,
+      "trees": 131,
+      "calibration_auc": 0.9799,
+      "auc": {
+        "classical": {
+          "auc": 0.9861,
+          "ci95": [
+            0.9746,
+            0.9934
+          ]
+        },
+        "12sl": {
+          "auc": 0.9908,
+          "ci95": [
+            0.9837,
+            0.996
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9872,
+          "ci95": [
+            0.969,
+            0.9971
+          ]
+        },
+        "deep": {
+          "auc": 0.9922,
+          "ci95": [
+            0.9844,
+            0.9975
+          ]
+        }
+      },
+      "ece": 0.0048,
+      "brier": 0.0072,
+      "missed": 0.0455,
+      "wrong_likely": 0.0074,
+      "cant_tell": 0.068,
+      "likely_calls": 25,
+      "unlikely_calls": 2018,
+      "classical_minus_deep": {
+        "value": -0.0061,
+        "ci95": [
+          -0.0178,
+          0.003
+        ]
+      }
+    },
+    {
+      "code": "INVT",
+      "name": "Inverted T-waves",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 235,
+      "calibration_positives": 30,
+      "test_positives": 29,
+      "trees": 121,
+      "calibration_auc": 0.9275,
+      "auc": {
+        "classical": {
+          "auc": 0.9585,
+          "ci95": [
+            0.9377,
+            0.9747
+          ]
+        },
+        "12sl": {
+          "auc": 0.9566,
+          "ci95": [
+            0.9365,
+            0.9727
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9685,
+          "ci95": [
+            0.9502,
+            0.9836
+          ]
+        },
+        "deep": {
+          "auc": 0.9576,
+          "ci95": [
+            0.9391,
+            0.9726
+          ]
+        }
+      },
+      "ece": 0.0024,
+      "brier": 0.0115,
+      "missed": 0.0345,
+      "wrong_likely": 0.0018,
+      "cant_tell": 0.188,
+      "likely_calls": 5,
+      "unlikely_calls": 1775,
+      "classical_minus_deep": {
+        "value": 0.0008,
+        "ci95": [
+          -0.0164,
+          0.018
+        ]
+      }
+    },
+    {
+      "code": "IRBBB",
+      "name": "Incomplete right bundle branch block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 891,
+      "calibration_positives": 112,
+      "test_positives": 112,
+      "trees": 288,
+      "calibration_auc": 0.9801,
+      "auc": {
+        "classical": {
+          "auc": 0.9851,
+          "ci95": [
+            0.9771,
+            0.991
+          ]
+        },
+        "12sl": {
+          "auc": 0.9836,
+          "ci95": [
+            0.9762,
+            0.9894
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9869,
+          "ci95": [
+            0.9814,
+            0.9914
+          ]
+        },
+        "deep": {
+          "auc": 0.9845,
+          "ci95": [
+            0.9786,
+            0.9897
+          ]
+        }
+      },
+      "ece": 0.0074,
+      "brier": 0.0186,
+      "missed": 0.1071,
+      "wrong_likely": 0.001,
+      "cant_tell": 0.0648,
+      "likely_calls": 58,
+      "unlikely_calls": 1992,
+      "classical_minus_deep": {
+        "value": 0.0007,
+        "ci95": [
+          -0.0044,
+          0.0053
+        ]
+      }
+    },
+    {
+      "code": "ISCAL",
+      "name": "Ischemic in anterolateral leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 527,
+      "calibration_positives": 66,
+      "test_positives": 66,
+      "trees": 163,
+      "calibration_auc": 0.933,
+      "auc": {
+        "classical": {
+          "auc": 0.9499,
+          "ci95": [
+            0.936,
+            0.9627
+          ]
+        },
+        "12sl": {
+          "auc": 0.9452,
+          "ci95": [
+            0.9287,
+            0.9602
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9505,
+          "ci95": [
+            0.9371,
+            0.9633
+          ]
+        },
+        "deep": {
+          "auc": 0.9438,
+          "ci95": [
+            0.9272,
+            0.9585
+          ]
+        }
+      },
+      "ece": 0.0064,
+      "brier": 0.0239,
+      "missed": 0.0152,
+      "wrong_likely": 0.0042,
+      "cant_tell": 0.2217,
+      "likely_calls": 15,
+      "unlikely_calls": 1691,
+      "classical_minus_deep": {
+        "value": 0.0061,
+        "ci95": [
+          -0.0031,
+          0.0164
+        ]
+      }
+    },
+    {
+      "code": "ISCAS",
+      "name": "Ischemic in anteroseptal leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 134,
+      "calibration_positives": 17,
+      "test_positives": 17,
+      "trees": 126,
+      "calibration_auc": 0.9679,
+      "auc": {
+        "classical": {
+          "auc": 0.9822,
+          "ci95": [
+            0.9682,
+            0.9924
+          ]
+        },
+        "12sl": {
+          "auc": 0.9822,
+          "ci95": [
+            0.9661,
+            0.9931
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9788,
+          "ci95": [
+            0.959,
+            0.9916
+          ]
+        },
+        "deep": {
+          "auc": 0.9685,
+          "ci95": [
+            0.9478,
+            0.9839
+          ]
+        }
+      },
+      "ece": 0.0032,
+      "brier": 0.0063,
+      "missed": 0.0,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.2103,
+      "likely_calls": 15,
+      "unlikely_calls": 1716,
+      "classical_minus_deep": {
+        "value": 0.0137,
+        "ci95": [
+          -0.0063,
+          0.0379
+        ]
+      }
+    },
+    {
+      "code": "ISCIL",
+      "name": "Ischemic in inferolateral leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 143,
+      "calibration_positives": 18,
+      "test_positives": 18,
+      "trees": 93,
+      "calibration_auc": 0.9531,
+      "auc": {
+        "classical": {
+          "auc": 0.9736,
+          "ci95": [
+            0.955,
+            0.988
+          ]
+        },
+        "12sl": {
+          "auc": 0.9714,
+          "ci95": [
+            0.9576,
+            0.9833
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9629,
+          "ci95": [
+            0.9436,
+            0.9793
+          ]
+        },
+        "deep": {
+          "auc": 0.9575,
+          "ci95": [
+            0.9302,
+            0.9806
+          ]
+        }
+      },
+      "ece": 0.0016,
+      "brier": 0.0069,
+      "missed": 0.0,
+      "wrong_likely": 0.0037,
+      "cant_tell": 0.287,
+      "likely_calls": 13,
+      "unlikely_calls": 1550,
+      "classical_minus_deep": {
+        "value": 0.0161,
+        "ci95": [
+          -0.0056,
+          0.0435
+        ]
+      }
+    },
+    {
+      "code": "ISCIN",
+      "name": "Ischemic in inferior leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 175,
+      "calibration_positives": 21,
+      "test_positives": 22,
+      "trees": 141,
+      "calibration_auc": 0.9306,
+      "auc": {
+        "classical": {
+          "auc": 0.9605,
+          "ci95": [
+            0.9432,
+            0.9754
+          ]
+        },
+        "12sl": {
+          "auc": 0.96,
+          "ci95": [
+            0.941,
+            0.9771
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9635,
+          "ci95": [
+            0.9447,
+            0.9785
+          ]
+        },
+        "deep": {
+          "auc": 0.9627,
+          "ci95": [
+            0.9438,
+            0.9785
+          ]
+        }
+      },
+      "ece": 0.0042,
+      "brier": 0.0091,
+      "missed": 0.0,
+      "wrong_likely": 0.0055,
+      "cant_tell": 0.1515,
+      "likely_calls": 14,
+      "unlikely_calls": 1846,
+      "classical_minus_deep": {
+        "value": -0.0022,
+        "ci95": [
+          -0.0186,
+          0.0145
+        ]
+      }
+    },
+    {
+      "code": "ISCLA",
+      "name": "Ischemic in lateral leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 113,
+      "calibration_positives": 14,
+      "test_positives": 13,
+      "trees": 104,
+      "calibration_auc": 0.8801,
+      "auc": {
+        "classical": {
+          "auc": 0.9358,
+          "ci95": [
+            0.8866,
+            0.9708
+          ]
+        },
+        "12sl": {
+          "auc": 0.9347,
+          "ci95": [
+            0.8835,
+            0.9791
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9368,
+          "ci95": [
+            0.9017,
+            0.9687
+          ]
+        },
+        "deep": {
+          "auc": 0.9434,
+          "ci95": [
+            0.8924,
+            0.9843
+          ]
+        }
+      },
+      "ece": 0.0005,
+      "brier": 0.0056,
+      "missed": 0.0,
+      "wrong_likely": 0.005,
+      "cant_tell": 0.609,
+      "likely_calls": 14,
+      "unlikely_calls": 843,
+      "classical_minus_deep": {
+        "value": -0.0076,
+        "ci95": [
+          -0.0325,
+          0.0177
+        ]
+      }
+    },
+    {
+      "code": "ISC_",
+      "name": "Non-specific ischemic",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1018,
+      "calibration_positives": 125,
+      "test_positives": 128,
+      "trees": 260,
+      "calibration_auc": 0.9527,
+      "auc": {
+        "classical": {
+          "auc": 0.9604,
+          "ci95": [
+            0.9428,
+            0.9743
+          ]
+        },
+        "12sl": {
+          "auc": 0.9608,
+          "ci95": [
+            0.9434,
+            0.9749
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9635,
+          "ci95": [
+            0.9459,
+            0.9772
+          ]
+        },
+        "deep": {
+          "auc": 0.9629,
+          "ci95": [
+            0.9477,
+            0.9754
+          ]
+        }
+      },
+      "ece": 0.0116,
+      "brier": 0.0294,
+      "missed": 0.0547,
+      "wrong_likely": 0.0048,
+      "cant_tell": 0.1857,
+      "likely_calls": 49,
+      "unlikely_calls": 1736,
+      "classical_minus_deep": {
+        "value": -0.0025,
+        "ci95": [
+          -0.0096,
+          0.0049
+        ]
+      }
+    },
+    {
+      "code": "IVCD",
+      "name": "Non-specific intraventricular conduction disturbance (block)",
+      "shown": false,
+      "not_shown_because": "missed 20% of the cases on the test fold",
+      "training_positives": 625,
+      "calibration_positives": 78,
+      "test_positives": 79,
+      "trees": 217,
+      "calibration_auc": 0.8543,
+      "auc": {
+        "classical": {
+          "auc": 0.7685,
+          "ci95": [
+            0.7092,
+            0.8247
+          ]
+        },
+        "12sl": {
+          "auc": 0.7834,
+          "ci95": [
+            0.721,
+            0.8382
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.7893,
+          "ci95": [
+            0.7301,
+            0.8436
+          ]
+        },
+        "deep": {
+          "auc": 0.7666,
+          "ci95": [
+            0.7061,
+            0.8228
+          ]
+        }
+      },
+      "ece": 0.0086,
+      "brier": 0.0317,
+      "missed": 0.2025,
+      "wrong_likely": 0.0038,
+      "cant_tell": 0.4658,
+      "likely_calls": 18,
+      "unlikely_calls": 1153,
+      "classical_minus_deep": {
+        "value": 0.002,
+        "ci95": [
+          -0.0299,
+          0.0327
+        ]
+      }
+    },
+    {
+      "code": "LAFB",
+      "name": "Left anterior fascicular block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1293,
+      "calibration_positives": 163,
+      "test_positives": 162,
+      "trees": 220,
+      "calibration_auc": 0.9861,
+      "auc": {
+        "classical": {
+          "auc": 0.9874,
+          "ci95": [
+            0.9826,
+            0.9914
+          ]
+        },
+        "12sl": {
+          "auc": 0.9885,
+          "ci95": [
+            0.9841,
+            0.9921
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9885,
+          "ci95": [
+            0.9839,
+            0.9923
+          ]
+        },
+        "deep": {
+          "auc": 0.9889,
+          "ci95": [
+            0.9838,
+            0.993
+          ]
+        }
+      },
+      "ece": 0.0088,
+      "brier": 0.0226,
+      "missed": 0.0802,
+      "wrong_likely": 0.0044,
+      "cant_tell": 0.057,
+      "likely_calls": 82,
+      "unlikely_calls": 1985,
+      "classical_minus_deep": {
+        "value": -0.0015,
+        "ci95": [
+          -0.0046,
+          0.0018
+        ]
+      }
+    },
+    {
+      "code": "LAO/LAE",
+      "name": "Left atrial overload/enlargement",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 340,
+      "calibration_positives": 43,
+      "test_positives": 41,
+      "trees": 132,
+      "calibration_auc": 0.8691,
+      "auc": {
+        "classical": {
+          "auc": 0.871,
+          "ci95": [
+            0.8243,
+            0.9154
+          ]
+        },
+        "12sl": {
+          "auc": 0.8846,
+          "ci95": [
+            0.8421,
+            0.9252
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9014,
+          "ci95": [
+            0.8636,
+            0.9366
+          ]
+        },
+        "deep": {
+          "auc": 0.8541,
+          "ci95": [
+            0.7993,
+            0.8984
+          ]
+        }
+      },
+      "ece": 0.0029,
+      "brier": 0.0175,
+      "missed": 0.0,
+      "wrong_likely": 0.0042,
+      "cant_tell": 0.5776,
+      "likely_calls": 12,
+      "unlikely_calls": 914,
+      "classical_minus_deep": {
+        "value": 0.0169,
+        "ci95": [
+          -0.0337,
+          0.0633
+        ]
+      }
+    },
+    {
+      "code": "LMI",
+      "name": "Lateral myocardial infarction",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 160,
+      "calibration_positives": 19,
+      "test_positives": 20,
+      "trees": 101,
+      "calibration_auc": 0.929,
+      "auc": {
+        "classical": {
+          "auc": 0.9023,
+          "ci95": [
+            0.8292,
+            0.9611
+          ]
+        },
+        "12sl": {
+          "auc": 0.9176,
+          "ci95": [
+            0.8613,
+            0.9646
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9183,
+          "ci95": [
+            0.8578,
+            0.9674
+          ]
+        },
+        "deep": {
+          "auc": 0.9264,
+          "ci95": [
+            0.8769,
+            0.9631
+          ]
+        }
+      },
+      "ece": 0.0023,
+      "brier": 0.0078,
+      "missed": 0.15,
+      "wrong_likely": 0.0005,
+      "cant_tell": 0.1962,
+      "likely_calls": 4,
+      "unlikely_calls": 1758,
+      "classical_minus_deep": {
+        "value": -0.0241,
+        "ci95": [
+          -0.1022,
+          0.0453
+        ]
+      }
+    },
+    {
+      "code": "LNGQT",
+      "name": "Long QT-interval",
+      "shown": false,
+      "not_shown_because": "missed 36% of the cases on the test fold",
+      "training_positives": 94,
+      "calibration_positives": 12,
+      "test_positives": 11,
+      "trees": 116,
+      "calibration_auc": 0.9781,
+      "auc": {
+        "classical": {
+          "auc": 0.884,
+          "ci95": [
+            0.7311,
+            0.9759
+          ]
+        },
+        "12sl": {
+          "auc": 0.9311,
+          "ci95": [
+            0.8693,
+            0.9738
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9401,
+          "ci95": [
+            0.8782,
+            0.9832
+          ]
+        },
+        "deep": {
+          "auc": 0.9128,
+          "ci95": [
+            0.8108,
+            0.9898
+          ]
+        }
+      },
+      "ece": 0.0023,
+      "brier": 0.0052,
+      "missed": 0.3636,
+      "wrong_likely": 0.0041,
+      "cant_tell": 0.0602,
+      "likely_calls": 9,
+      "unlikely_calls": 2051,
+      "classical_minus_deep": {
+        "value": -0.0288,
+        "ci95": [
+          -0.1274,
+          0.0468
+        ]
+      }
+    },
+    {
+      "code": "LOWT",
+      "name": "Low amplitude T-waves",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 350,
+      "calibration_positives": 44,
+      "test_positives": 44,
+      "trees": 184,
+      "calibration_auc": 0.9158,
+      "auc": {
+        "classical": {
+          "auc": 0.912,
+          "ci95": [
+            0.8847,
+            0.9374
+          ]
+        },
+        "12sl": {
+          "auc": 0.9153,
+          "ci95": [
+            0.8889,
+            0.9389
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9342,
+          "ci95": [
+            0.9102,
+            0.9531
+          ]
+        },
+        "deep": {
+          "auc": 0.9357,
+          "ci95": [
+            0.9153,
+            0.9552
+          ]
+        }
+      },
+      "ece": 0.005,
+      "brier": 0.0179,
+      "missed": 0.0682,
+      "wrong_likely": 0.0061,
+      "cant_tell": 0.2564,
+      "likely_calls": 18,
+      "unlikely_calls": 1612,
+      "classical_minus_deep": {
+        "value": -0.0237,
+        "ci95": [
+          -0.0472,
+          -0.0025
+        ]
+      }
+    },
+    {
+      "code": "LPFB",
+      "name": "Left posterior fascicular block",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 141,
+      "calibration_positives": 18,
+      "test_positives": 18,
+      "trees": 178,
+      "calibration_auc": 0.956,
+      "auc": {
+        "classical": {
+          "auc": 0.9938,
+          "ci95": [
+            0.989,
+            0.9973
+          ]
+        },
+        "12sl": {
+          "auc": 0.994,
+          "ci95": [
+            0.9896,
+            0.9975
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9945,
+          "ci95": [
+            0.9906,
+            0.9979
+          ]
+        },
+        "deep": {
+          "auc": 0.9911,
+          "ci95": [
+            0.9836,
+            0.9973
+          ]
+        }
+      },
+      "ece": 0.0041,
+      "brier": 0.0057,
+      "missed": 0.0,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.6971,
+      "likely_calls": 18,
+      "unlikely_calls": 646,
+      "classical_minus_deep": {
+        "value": 0.0026,
+        "ci95": [
+          -0.0031,
+          0.0082
+        ]
+      }
+    },
+    {
+      "code": "LPR",
+      "name": "Prolonged PR interval",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 271,
+      "calibration_positives": 34,
+      "test_positives": 34,
+      "trees": 215,
+      "calibration_auc": 0.9666,
+      "auc": {
+        "classical": {
+          "auc": 0.97,
+          "ci95": [
+            0.9565,
+            0.9817
+          ]
+        },
+        "12sl": {
+          "auc": 0.9722,
+          "ci95": [
+            0.9591,
+            0.9831
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9824,
+          "ci95": [
+            0.9729,
+            0.9899
+          ]
+        },
+        "deep": {
+          "auc": 0.9812,
+          "ci95": [
+            0.9734,
+            0.9881
+          ]
+        }
+      },
+      "ece": 0.003,
+      "brier": 0.0126,
+      "missed": 0.0,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.1501,
+      "likely_calls": 15,
+      "unlikely_calls": 1848,
+      "classical_minus_deep": {
+        "value": -0.0112,
+        "ci95": [
+          -0.0223,
+          -0.0013
+        ]
+      }
+    },
+    {
+      "code": "LVH",
+      "name": "Left ventricular hypertrophy",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1707,
+      "calibration_positives": 210,
+      "test_positives": 213,
+      "trees": 350,
+      "calibration_auc": 0.9582,
+      "auc": {
+        "classical": {
+          "auc": 0.9607,
+          "ci95": [
+            0.9478,
+            0.9713
+          ]
+        },
+        "12sl": {
+          "auc": 0.9604,
+          "ci95": [
+            0.9479,
+            0.9711
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9604,
+          "ci95": [
+            0.9477,
+            0.9713
+          ]
+        },
+        "deep": {
+          "auc": 0.9552,
+          "ci95": [
+            0.9425,
+            0.9661
+          ]
+        }
+      },
+      "ece": 0.0128,
+      "brier": 0.0412,
+      "missed": 0.0986,
+      "wrong_likely": 0.004,
+      "cant_tell": 0.1474,
+      "likely_calls": 80,
+      "unlikely_calls": 1789,
+      "classical_minus_deep": {
+        "value": 0.0055,
+        "ci95": [
+          -0.0015,
+          0.0124
+        ]
+      }
+    },
+    {
+      "code": "LVOLT",
+      "name": "Low QRS voltages in the frontal and horizontal leads",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 143,
+      "calibration_positives": 19,
+      "test_positives": 18,
+      "trees": 103,
+      "calibration_auc": 0.9515,
+      "auc": {
+        "classical": {
+          "auc": 0.9622,
+          "ci95": [
+            0.9363,
+            0.98
+          ]
+        },
+        "12sl": {
+          "auc": 0.9536,
+          "ci95": [
+            0.9082,
+            0.9806
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9558,
+          "ci95": [
+            0.9152,
+            0.9814
+          ]
+        },
+        "deep": {
+          "auc": 0.9594,
+          "ci95": [
+            0.9376,
+            0.9789
+          ]
+        }
+      },
+      "ece": 0.0023,
+      "brier": 0.0077,
+      "missed": 0.0556,
+      "wrong_likely": 0.0051,
+      "cant_tell": 0.1642,
+      "likely_calls": 13,
+      "unlikely_calls": 1819,
+      "classical_minus_deep": {
+        "value": 0.0028,
+        "ci95": [
+          -0.0202,
+          0.0234
+        ]
+      }
+    },
+    {
+      "code": "NDT",
+      "name": "Non-diagnostic T abnormalities",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 1459,
+      "calibration_positives": 182,
+      "test_positives": 181,
+      "trees": 226,
+      "calibration_auc": 0.9259,
+      "auc": {
+        "classical": {
+          "auc": 0.9286,
+          "ci95": [
+            0.9135,
+            0.943
+          ]
+        },
+        "12sl": {
+          "auc": 0.928,
+          "ci95": [
+            0.912,
+            0.9432
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9345,
+          "ci95": [
+            0.9205,
+            0.948
+          ]
+        },
+        "deep": {
+          "auc": 0.9339,
+          "ci95": [
+            0.9192,
+            0.9483
+          ]
+        }
+      },
+      "ece": 0.0093,
+      "brier": 0.0515,
+      "missed": 0.1271,
+      "wrong_likely": 0.003,
+      "cant_tell": 0.2345,
+      "likely_calls": 14,
+      "unlikely_calls": 1664,
+      "classical_minus_deep": {
+        "value": -0.0052,
+        "ci95": [
+          -0.015,
+          0.0041
+        ]
+      }
+    },
+    {
+      "code": "NORM",
+      "name": "Normal ECG",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 7589,
+      "calibration_positives": 955,
+      "test_positives": 962,
+      "trees": 435,
+      "calibration_auc": 0.9471,
+      "auc": {
+        "classical": {
+          "auc": 0.9503,
+          "ci95": [
+            0.9419,
+            0.9584
+          ]
+        },
+        "12sl": {
+          "auc": 0.9526,
+          "ci95": [
+            0.9443,
+            0.9608
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9547,
+          "ci95": [
+            0.9469,
+            0.9622
+          ]
+        },
+        "deep": {
+          "auc": 0.957,
+          "ci95": [
+            0.9492,
+            0.9642
+          ]
+        }
+      },
+      "ece": 0.0256,
+      "brier": 0.0882,
+      "missed": 0.0832,
+      "wrong_likely": 0.0041,
+      "cant_tell": 0.3476,
+      "likely_calls": 303,
+      "unlikely_calls": 1127,
+      "classical_minus_deep": {
+        "value": -0.0067,
+        "ci95": [
+          -0.0114,
+          -0.0021
+        ]
+      }
+    },
+    {
+      "code": "NST_",
+      "name": "Non-specific ST changes",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 615,
+      "calibration_positives": 75,
+      "test_positives": 77,
+      "trees": 146,
+      "calibration_auc": 0.8368,
+      "auc": {
+        "classical": {
+          "auc": 0.8462,
+          "ci95": [
+            0.8123,
+            0.8777
+          ]
+        },
+        "12sl": {
+          "auc": 0.8314,
+          "ci95": [
+            0.79,
+            0.8682
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.8508,
+          "ci95": [
+            0.8125,
+            0.8846
+          ]
+        },
+        "deep": {
+          "auc": 0.8688,
+          "ci95": [
+            0.8357,
+            0.8982
+          ]
+        }
+      },
+      "ece": 0.0039,
+      "brier": 0.0316,
+      "missed": 0.1169,
+      "wrong_likely": 0.0061,
+      "cant_tell": 0.391,
+      "likely_calls": 17,
+      "unlikely_calls": 1318,
+      "classical_minus_deep": {
+        "value": -0.0226,
+        "ci95": [
+          -0.0472,
+          0.0019
+        ]
+      }
+    },
+    {
+      "code": "NT_",
+      "name": "Non-specific T-wave changes",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 340,
+      "calibration_positives": 41,
+      "test_positives": 41,
+      "trees": 180,
+      "calibration_auc": 0.9288,
+      "auc": {
+        "classical": {
+          "auc": 0.9356,
+          "ci95": [
+            0.9119,
+            0.9573
+          ]
+        },
+        "12sl": {
+          "auc": 0.95,
+          "ci95": [
+            0.9288,
+            0.9685
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9546,
+          "ci95": [
+            0.932,
+            0.9739
+          ]
+        },
+        "deep": {
+          "auc": 0.9439,
+          "ci95": [
+            0.9133,
+            0.969
+          ]
+        }
+      },
+      "ece": 0.0036,
+      "brier": 0.0162,
+      "missed": 0.0976,
+      "wrong_likely": 0.0023,
+      "cant_tell": 0.1916,
+      "likely_calls": 7,
+      "unlikely_calls": 1765,
+      "classical_minus_deep": {
+        "value": -0.0083,
+        "ci95": [
+          -0.0318,
+          0.0156
+        ]
+      }
+    },
+    {
+      "code": "PAC",
+      "name": "Atrial premature complex",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 318,
+      "calibration_positives": 40,
+      "test_positives": 40,
+      "trees": 149,
+      "calibration_auc": 0.9715,
+      "auc": {
+        "classical": {
+          "auc": 0.968,
+          "ci95": [
+            0.9488,
+            0.982
+          ]
+        },
+        "12sl": {
+          "auc": 0.6987,
+          "ci95": [
+            0.6248,
+            0.7684
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9572,
+          "ci95": [
+            0.936,
+            0.9745
+          ]
+        },
+        "deep": {
+          "auc": 0.9842,
+          "ci95": [
+            0.9777,
+            0.9895
+          ]
+        }
+      },
+      "ece": 0.0034,
+      "brier": 0.0139,
+      "missed": 0.1,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.0967,
+      "likely_calls": 19,
+      "unlikely_calls": 1961,
+      "classical_minus_deep": {
+        "value": -0.0162,
+        "ci95": [
+          -0.034,
+          -0.0022
+        ]
+      }
+    },
+    {
+      "code": "PACE",
+      "name": "Normal functioning artificial pacemaker",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 197,
+      "calibration_positives": 22,
+      "test_positives": 26,
+      "trees": 218,
+      "calibration_auc": 0.9756,
+      "auc": {
+        "classical": {
+          "auc": 0.9746,
+          "ci95": [
+            0.9479,
+            0.9937
+          ]
+        },
+        "12sl": {
+          "auc": 0.9443,
+          "ci95": [
+            0.8869,
+            0.9851
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9626,
+          "ci95": [
+            0.9116,
+            0.9953
+          ]
+        },
+        "deep": {
+          "auc": 0.9695,
+          "ci95": [
+            0.9407,
+            0.9915
+          ]
+        }
+      },
+      "ece": 0.0041,
+      "brier": 0.0051,
+      "missed": 0.0769,
+      "wrong_likely": 0.0074,
+      "cant_tell": 0.1364,
+      "likely_calls": 32,
+      "unlikely_calls": 1861,
+      "classical_minus_deep": {
+        "value": 0.0051,
+        "ci95": [
+          -0.0131,
+          0.0264
+        ]
+      }
+    },
+    {
+      "code": "PVC",
+      "name": "Ventricular premature complex",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 911,
+      "calibration_positives": 113,
+      "test_positives": 114,
+      "trees": 281,
+      "calibration_auc": 0.9854,
+      "auc": {
+        "classical": {
+          "auc": 0.9857,
+          "ci95": [
+            0.9806,
+            0.9904
+          ]
+        },
+        "12sl": {
+          "auc": 0.7318,
+          "ci95": [
+            0.6789,
+            0.7775
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.943,
+          "ci95": [
+            0.9182,
+            0.9621
+          ]
+        },
+        "deep": {
+          "auc": 0.9906,
+          "ci95": [
+            0.9871,
+            0.9939
+          ]
+        }
+      },
+      "ece": 0.0102,
+      "brier": 0.0209,
+      "missed": 0.0965,
+      "wrong_likely": 0.0087,
+      "cant_tell": 0.0429,
+      "likely_calls": 79,
+      "unlikely_calls": 2019,
+      "classical_minus_deep": {
+        "value": -0.0049,
+        "ci95": [
+          -0.0095,
+          -0.0007
+        ]
+      }
+    },
+    {
+      "code": "QWAVE",
+      "name": "Q waves present",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 436,
+      "calibration_positives": 55,
+      "test_positives": 55,
+      "trees": 159,
+      "calibration_auc": 0.9024,
+      "auc": {
+        "classical": {
+          "auc": 0.856,
+          "ci95": [
+            0.806,
+            0.8977
+          ]
+        },
+        "12sl": {
+          "auc": 0.8674,
+          "ci95": [
+            0.8262,
+            0.9058
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.8741,
+          "ci95": [
+            0.8293,
+            0.9152
+          ]
+        },
+        "deep": {
+          "auc": 0.8706,
+          "ci95": [
+            0.8223,
+            0.9139
+          ]
+        }
+      },
+      "ece": 0.0088,
+      "brier": 0.0229,
+      "missed": 0.1091,
+      "wrong_likely": 0.0042,
+      "cant_tell": 0.349,
+      "likely_calls": 14,
+      "unlikely_calls": 1413,
+      "classical_minus_deep": {
+        "value": -0.0146,
+        "ci95": [
+          -0.0468,
+          0.0185
+        ]
+      }
+    },
+    {
+      "code": "RAO/RAE",
+      "name": "Right atrial overload/enlargement",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 77,
+      "calibration_positives": 10,
+      "test_positives": 10,
+      "trees": 99,
+      "calibration_auc": 0.9845,
+      "auc": {
+        "classical": {
+          "auc": 0.9911,
+          "ci95": [
+            0.984,
+            0.9967
+          ]
+        },
+        "12sl": {
+          "auc": 0.9912,
+          "ci95": [
+            0.9824,
+            0.998
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9885,
+          "ci95": [
+            0.9786,
+            0.9967
+          ]
+        },
+        "deep": {
+          "auc": 0.9586,
+          "ci95": [
+            0.904,
+            0.9961
+          ]
+        }
+      },
+      "ece": 0.0009,
+      "brier": 0.0036,
+      "missed": 0.0,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.0593,
+      "likely_calls": 14,
+      "unlikely_calls": 2048,
+      "classical_minus_deep": {
+        "value": 0.0325,
+        "ci95": [
+          -0.002,
+          0.0815
+        ]
+      }
+    },
+    {
+      "code": "RVH",
+      "name": "Right ventricular hypertrophy",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 101,
+      "calibration_positives": 12,
+      "test_positives": 12,
+      "trees": 109,
+      "calibration_auc": 0.9822,
+      "auc": {
+        "classical": {
+          "auc": 0.969,
+          "ci95": [
+            0.9388,
+            0.9895
+          ]
+        },
+        "12sl": {
+          "auc": 0.9614,
+          "ci95": [
+            0.9083,
+            0.99
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.959,
+          "ci95": [
+            0.8981,
+            0.9914
+          ]
+        },
+        "deep": {
+          "auc": 0.9656,
+          "ci95": [
+            0.9148,
+            0.9939
+          ]
+        }
+      },
+      "ece": 0.0037,
+      "brier": 0.005,
+      "missed": 0.0833,
+      "wrong_likely": 0.0046,
+      "cant_tell": 0.0593,
+      "likely_calls": 14,
+      "unlikely_calls": 2048,
+      "classical_minus_deep": {
+        "value": 0.0034,
+        "ci95": [
+          -0.0305,
+          0.0508
+        ]
+      }
+    },
+    {
+      "code": "SARRH",
+      "name": "Sinus arrhythmia",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 616,
+      "calibration_positives": 77,
+      "test_positives": 77,
+      "trees": 180,
+      "calibration_auc": 0.9589,
+      "auc": {
+        "classical": {
+          "auc": 0.9495,
+          "ci95": [
+            0.929,
+            0.9675
+          ]
+        },
+        "12sl": {
+          "auc": 0.7109,
+          "ci95": [
+            0.6597,
+            0.7597
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9526,
+          "ci95": [
+            0.9341,
+            0.9693
+          ]
+        },
+        "deep": {
+          "auc": 0.9638,
+          "ci95": [
+            0.9477,
+            0.9772
+          ]
+        }
+      },
+      "ece": 0.0048,
+      "brier": 0.0221,
+      "missed": 0.1429,
+      "wrong_likely": 0.0052,
+      "cant_tell": 0.1323,
+      "likely_calls": 43,
+      "unlikely_calls": 1859,
+      "classical_minus_deep": {
+        "value": -0.0143,
+        "ci95": [
+          -0.0345,
+          0.0033
+        ]
+      }
+    },
+    {
+      "code": "SBRAD",
+      "name": "Sinus bradycardia",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 506,
+      "calibration_positives": 64,
+      "test_positives": 63,
+      "trees": 258,
+      "calibration_auc": 0.9737,
+      "auc": {
+        "classical": {
+          "auc": 0.9627,
+          "ci95": [
+            0.9455,
+            0.9772
+          ]
+        },
+        "12sl": {
+          "auc": 0.9675,
+          "ci95": [
+            0.9447,
+            0.9833
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9688,
+          "ci95": [
+            0.9508,
+            0.9828
+          ]
+        },
+        "deep": {
+          "auc": 0.965,
+          "ci95": [
+            0.9473,
+            0.9795
+          ]
+        }
+      },
+      "ece": 0.0086,
+      "brier": 0.0164,
+      "missed": 0.1587,
+      "wrong_likely": 0.0009,
+      "cant_tell": 0.1008,
+      "likely_calls": 26,
+      "unlikely_calls": 1945,
+      "classical_minus_deep": {
+        "value": -0.0024,
+        "ci95": [
+          -0.0102,
+          0.0056
+        ]
+      }
+    },
+    {
+      "code": "SR",
+      "name": "Sinus rhythm",
+      "shown": false,
+      "not_shown_because": "called it wrongly in 1.2% of ECGs without it on the test fold",
+      "training_positives": 13387,
+      "calibration_positives": 1670,
+      "test_positives": 1672,
+      "trees": 485,
+      "calibration_auc": 0.9529,
+      "auc": {
+        "classical": {
+          "auc": 0.9108,
+          "ci95": [
+            0.8922,
+            0.9263
+          ]
+        },
+        "12sl": {
+          "auc": 0.8435,
+          "ci95": [
+            0.8188,
+            0.8662
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9278,
+          "ci95": [
+            0.9131,
+            0.9408
+          ]
+        },
+        "deep": {
+          "auc": 0.9248,
+          "ci95": [
+            0.9091,
+            0.9384
+          ]
+        }
+      },
+      "ece": 0.027,
+      "brier": 0.0813,
+      "missed": 0.1065,
+      "wrong_likely": 0.0115,
+      "cant_tell": 0.6414,
+      "likely_calls": 198,
+      "unlikely_calls": 588,
+      "classical_minus_deep": {
+        "value": -0.014,
+        "ci95": [
+          -0.0239,
+          -0.0043
+        ]
+      }
+    },
+    {
+      "code": "STACH",
+      "name": "Sinus tachycardia",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 661,
+      "calibration_positives": 83,
+      "test_positives": 81,
+      "trees": 322,
+      "calibration_auc": 0.9928,
+      "auc": {
+        "classical": {
+          "auc": 0.9941,
+          "ci95": [
+            0.9882,
+            0.9982
+          ]
+        },
+        "12sl": {
+          "auc": 0.9927,
+          "ci95": [
+            0.9848,
+            0.998
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9947,
+          "ci95": [
+            0.9896,
+            0.9984
+          ]
+        },
+        "deep": {
+          "auc": 0.9942,
+          "ci95": [
+            0.988,
+            0.9982
+          ]
+        }
+      },
+      "ece": 0.0071,
+      "brier": 0.0084,
+      "missed": 0.0864,
+      "wrong_likely": 0.0024,
+      "cant_tell": 0.0146,
+      "likely_calls": 59,
+      "unlikely_calls": 2101,
+      "classical_minus_deep": {
+        "value": -0.0001,
+        "ci95": [
+          -0.0024,
+          0.0019
+        ]
+      }
+    },
+    {
+      "code": "STD_",
+      "name": "Non-specific ST depression",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 807,
+      "calibration_positives": 101,
+      "test_positives": 100,
+      "trees": 232,
+      "calibration_auc": 0.898,
+      "auc": {
+        "classical": {
+          "auc": 0.8828,
+          "ci95": [
+            0.8512,
+            0.9103
+          ]
+        },
+        "12sl": {
+          "auc": 0.8846,
+          "ci95": [
+            0.8555,
+            0.9095
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9076,
+          "ci95": [
+            0.8774,
+            0.932
+          ]
+        },
+        "deep": {
+          "auc": 0.8843,
+          "ci95": [
+            0.8521,
+            0.911
+          ]
+        }
+      },
+      "ece": 0.0051,
+      "brier": 0.0383,
+      "missed": 0.12,
+      "wrong_likely": 0.0048,
+      "cant_tell": 0.2532,
+      "likely_calls": 14,
+      "unlikely_calls": 1623,
+      "classical_minus_deep": {
+        "value": -0.0015,
+        "ci95": [
+          -0.0195,
+          0.0166
+        ]
+      }
+    },
+    {
+      "code": "SVARR",
+      "name": "Supraventricular arrhythmia",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 125,
+      "calibration_positives": 15,
+      "test_positives": 14,
+      "trees": 107,
+      "calibration_auc": 0.9607,
+      "auc": {
+        "classical": {
+          "auc": 0.9445,
+          "ci95": [
+            0.9028,
+            0.9801
+          ]
+        },
+        "12sl": {
+          "auc": 0.9463,
+          "ci95": [
+            0.8823,
+            0.9856
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9689,
+          "ci95": [
+            0.92,
+            0.9977
+          ]
+        },
+        "deep": {
+          "auc": 0.9625,
+          "ci95": [
+            0.9318,
+            0.9886
+          ]
+        }
+      },
+      "ece": 0.0017,
+      "brier": 0.0058,
+      "missed": 0.0,
+      "wrong_likely": 0.0051,
+      "cant_tell": 0.276,
+      "likely_calls": 14,
+      "unlikely_calls": 1573,
+      "classical_minus_deep": {
+        "value": -0.0179,
+        "ci95": [
+          -0.0352,
+          -0.0036
+        ]
+      }
+    },
+    {
+      "code": "VCLVH",
+      "name": "Voltage criteria (QRS) for left ventricular hypertrophy",
+      "shown": true,
+      "not_shown_because": null,
+      "training_positives": 701,
+      "calibration_positives": 87,
+      "test_positives": 86,
+      "trees": 209,
+      "calibration_auc": 0.9553,
+      "auc": {
+        "classical": {
+          "auc": 0.9353,
+          "ci95": [
+            0.9078,
+            0.9576
+          ]
+        },
+        "12sl": {
+          "auc": 0.942,
+          "ci95": [
+            0.9201,
+            0.9608
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.9433,
+          "ci95": [
+            0.9221,
+            0.9611
+          ]
+        },
+        "deep": {
+          "auc": 0.9171,
+          "ci95": [
+            0.8915,
+            0.9395
+          ]
+        }
+      },
+      "ece": 0.008,
+      "brier": 0.0278,
+      "missed": 0.1744,
+      "wrong_likely": 0.0062,
+      "cant_tell": 0.1191,
+      "likely_calls": 29,
+      "unlikely_calls": 1902,
+      "classical_minus_deep": {
+        "value": 0.0183,
+        "ci95": [
+          -0.0014,
+          0.0377
+        ]
+      }
+    },
+    {
+      "code": "WPW",
+      "name": "Wolf-Parkinson-White syndrome",
+      "shown": false,
+      "not_shown_because": "only 7 calibration cases",
+      "training_positives": 64,
+      "calibration_positives": 7,
+      "test_positives": 8,
+      "trees": 156,
+      "calibration_auc": 0.9531,
+      "auc": {
+        "classical": {
+          "auc": 0.8842,
+          "ci95": [
+            0.7373,
+            0.9986
+          ]
+        },
+        "12sl": {
+          "auc": 0.8902,
+          "ci95": [
+            0.7369,
+            0.9971
+          ]
+        },
+        "ptbxl_plus": {
+          "auc": 0.8696,
+          "ci95": [
+            0.6651,
+            0.9995
+          ]
+        },
+        "deep": {
+          "auc": 0.9336,
+          "ci95": [
+            0.8379,
+            0.9996
+          ]
+        }
+      },
+      "ece": 0.0008,
+      "brier": 0.0021,
+      "missed": 0.0,
+      "wrong_likely": 0.0073,
+      "cant_tell": 0.9909,
+      "likely_calls": 20,
+      "unlikely_calls": 0,
+      "classical_minus_deep": {
+        "value": -0.0494,
+        "ci95": [
+          -0.1364,
+          0.0224
+        ]
+      }
+    }
+  ]
+}

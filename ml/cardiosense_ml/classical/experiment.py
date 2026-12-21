@@ -161,6 +161,10 @@ def run(data: dict, out: str | Path, *, train_folds=range(1, 9), cal_fold: int =
         meaning["sex_and_age_unknown"] = {k: other[k] for k in ("model_likely", "model_unlikely", "rates")}
         meaning["rules"] = counts
         results.write(out, "council", meaning)
+        # every vote, for descriptions added later (worded.py); nothing here decides anything
+        np.savez_compressed(out / "test_votes.npz", ecg_id=data["ecg_id"][test], patient=data["patient"][test], codes=np.array(codes),
+                            shown=shipped, y=y[test], model=_votes(deep["calls"][test]), model_p=deep["p"][test], classical=mine10,
+                            rules=rule_matrix(data["rules"][test], rule_codes, codes, counts))
         say("council:", json.dumps({k: meaning["model_likely"][k] for k in ("agree", "disagree", "cant_tell", "all")}))
 
     if shipped.any():
