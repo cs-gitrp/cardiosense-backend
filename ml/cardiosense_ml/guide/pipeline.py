@@ -170,6 +170,8 @@ def misbound_numbers(text: str, sh: factsheet.FactSheet) -> list[str]:
     for s in _sentences(text):
         if _quoted(s, sh):
             continue
+        if any(rx.search(s) and k in sh.doubtful for k, rx in MEASURE_RX.items()) and re.search(r"\b(?:your|aapk[aie])\b", s.lower()):
+            bad += [m.group(0) for m in NUM.finditer(s)]  # "your QRS is 120 ms" when it could not be measured
         keys = [k for k, rx in MEASURE_RX.items() if rx.search(s) and k in sh.measurements]
         if "qtc_bazett" in keys:
             keys += [k for k in ("qtc_fridericia",) if k in sh.measurements]

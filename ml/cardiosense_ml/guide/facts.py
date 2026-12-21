@@ -119,7 +119,14 @@ def sanitize(reading) -> dict:
     meas = {"ok": m.get("ok") is True}
     for f, (lo, hi) in MEASURE_FIELDS.items():
         meas[f] = _num(m.get(f), lo, hi)
-    meas["check"] = [x for x in _l(m.get("check")) if x in MEASURE_FIELDS]
+    meas["check"] = [x for x in _l(m.get("check")) if isinstance(x, str) and x in MEASURE_FIELDS]
+    for f in meas["check"]:  # measured, but not believable: the number is dropped here, so nothing below can quote it
+        meas[f] = None
+    # a refused photo or unreadable recording has no measurements at all, whatever an older reading saved with it
+    unread = status == "refused" and (q.get("verdict") == "unreadable" or _d(r.get("summary")).get("source") == "photo")
+    if unread:
+        meas.update({f: None for f in MEASURE_FIELDS}, ok=False, unread=True)
+        c = {}
     unc = _d(_d(m.get("delineation")).get("uncertainty_ms"))
     meas["delineation"] = {"uncertainty_ms": {k: _num(unc.get(k), 0, 1000) for k in ("pr_ms", "qrs_ms", "qt_ms")},
                            "p_waves_probability": _num(_d(m.get("delineation")).get("p_waves_probability"), 0, 1)}
@@ -129,17 +136,21 @@ def sanitize(reading) -> dict:
     for lead, v in _d(q.get("problems")).items():
         if lead in LEADS:
             problems[lead] = [x for x in _l(v) if x in QUALITY_PROBLEMS][:3] or ["a quality problem"]
-    rules = []
+    rules, doubted = [], set()
     table = rule_table()
     for ru in _l(c.get("rules")):
         ru = _d(ru)
         if ru.get("rule") in table and ru.get("status") in ("met", "not_met", "not_measurable"):
             vals = {k: _num(v) for k, v in _d(ru.get("values")).items() if isinstance(k, str) and re.fullmatch(r"\w{1,30}", k)}
+            if set(vals) & set(meas["check"]):  # judged on a number we don't believe
+                doubted.add(ru["rule"])
+                continue
             rules.append({"rule": ru["rule"], "status": ru["status"], "values": {k: v for k, v in vals.items() if v is not None}})
     cst = []
     for x in _l(c.get("statements")):
         x = _d(x)
-        if x.get("code") in library.findings() and x.get("agreement") in ("agree", "model_only", "rules_only", "not_measurable"):
+        if x.get("code") in library.findings() and x.get("agreement") in ("agree", "model_only", "rules_only", "not_measurable") \
+                and not doubted & {y for y in _l(x.get("rules")) if isinstance(y, str)}:
             cst.append({"code": x["code"], "agreement": x["agreement"], "rules": [y for y in _l(x.get("rules")) if y in table]})
     morph = _d(c.get("morphology"))
     mleads = {}
@@ -156,7 +167,7 @@ def sanitize(reading) -> dict:
                       "routing": {"from": routing.get("from") if routing.get("from") in served_models() else None,
                                   "value": _num(routing.get("value"), 0, 100), "above": _num(routing.get("above"), 0, 100)}},
         "measurements": meas, "patient": {"sex": sex},
-        "quality": {"verdict": q.get("verdict") if q.get("verdict") in ("good", "usable", "poor") else None,
+        "quality": {"verdict": q.get("verdict") if q.get("verdict") in ("good", "usable", "poor", "unreadable") else None,
                     "problems": problems, "not_recorded": [x for x in _l(q.get("not_recorded")) if x in LEADS]},
         "criteria": {"rules": rules, "statements": cst,
                      "morphology": {"leads": mleads, "unusable": {k: True for k in _d(morph.get("unusable")) if k in LEADS}}},
@@ -202,6 +213,7 @@ class FactSheet:
     auc_keys: dict[str, str] = field(default_factory=dict)      # code -> "n8"
     measurement_keys: dict[str, str] = field(default_factory=dict)  # "qrs" -> "n4"
     measurements: dict[str, dict] = field(default_factory=dict)
+    doubtful: dict[str, str] = field(default_factory=dict)   # "qrs" -> its label: measured, but not clearly enough to give
     measured_findings: list[dict] = field(default_factory=list)
     criteria_met: list[dict] = field(default_factory=list)
     disagreements: list[dict] = field(default_factory=list)
@@ -308,11 +320,16 @@ def _add_finding(sh: FactSheet, code: str, why: str) -> None:
 
 
 def _measurements(sh: FactSheet, m: dict) -> None:
+    check = set(m.get("check") or [])
+    for key, fld, label_en, label_hi, *_ in MEASUREMENTS:
+        if fld in check or m.get("unread"):
+            sh.doubtful[key] = label_hi if sh.language == "hinglish" else label_en
+            sh.lines.append(f"{label_en}: measured doubtfully, no number to give; if asked, say it wasn't clear enough "
+                            "on this recording")
     if not m or not m.get("ok"):
         sh.lines.append("measurements: not available for this recording")
         return
     unc = ((m.get("delineation") or {}).get("uncertainty_ms") or {})
-    checks = set(m.get("check") or [])
     female_or_unknown = not (sh.sex or "").lower().startswith("m")
     qtc_limit = 460 if female_or_unknown else 450
     for key, fld, label_en, label_hi, unit, usual, lo, hi in MEASUREMENTS:
@@ -339,8 +356,6 @@ def _measurements(sh: FactSheet, m: dict) -> None:
         if u is not None:
             extra.append(f"measurement uncertainty about {u:.0f} ms")
             sh.allow(round(u))
-        if fld in checks:
-            extra.append("flagged to double-check")
         sh.measurement_keys[key] = nk
         sh.measurements[key] = {"value": v, "shown": shown, "usual": usual, "outside": bool(outside), "label": label,
                                 "uncertainty": u,

@@ -149,6 +149,17 @@ def test_page_is_accepted_with_a_reading():
     assert _chat(reading=CRBBB, messages=[], page="/read").json()["answer"].startswith("You're on the Read page")
 
 
+def test_a_refused_photos_measurements_are_never_quoted():
+    r = json.loads(json.dumps(CRBBB))
+    r["diagnosis"].update(status="refused", statements=[])
+    r["measurements"].update(qrs_ms=-292.0, pr_ms=314.0)
+    r["summary"] = {"source": "photo"}
+    q = client.post("/v1/guide/appointment", json={"reading": r})
+    assert q.status_code == 200 and len(q.json()["questions"]) >= 3 and "314" not in q.text and "292" not in q.text
+    a = _chat(reading=r, messages=[{"role": "user", "content": "what is my PR?"}])
+    assert a.status_code == 200 and "314" not in a.text and a.json()["kind"] == "answer"
+
+
 def test_guide_is_rate_limited_like_other_posts():
     from api.limits import RateLimit
     from fastapi import FastAPI

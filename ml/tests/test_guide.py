@@ -463,7 +463,91 @@ def test_follow_up_in_hinglish():
 
 def test_greeting_says_what_it_knows():
     a = chat(reading(), [], router=Router([scripted_provider()]))
-    assert a.kind == "greeting" and "1 likely" in a.text and a.chips
+    assert a.kind == "greeting" and "1 likely finding and 35 the models couldn't tell about" in a.text and a.chips
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_greeting_counts_what_the_readings_page_counts(name):
+    calls = [s["call"] for s in reading(name)["diagnosis"]["statements"]]
+    for lang in ("en", "hinglish"):
+        t = re.sub(r" \[\d+\]", "", chat(reading(name), [], language=lang).text)
+        assert "(s)" not in t and "{" not in t and not re.search(r"\b1 likely findings|\b[02-9] likely finding\b", t), t
+        likely = int((re.search(r"(\d+) likely", t) or [0, 0])[1])
+        possible = int((re.search(r"(\d+) possible", t) or [0, 0])[1])
+        assert likely + possible == calls.count("likely"), t
+        assert re.search(r"(\d+) (?:the models|jinke)", t)[1] == str(calls.count("can't tell")), t
+
+
+# ---- doubtful and refused measurements ------------------------------------------------------------------------------
+
+def doubtful() -> dict:
+    r = reading()
+    r["measurements"].update(qrs_ms=-292.0, pr_ms=314.0, qtc_fridericia_ms=777.0, check=["qrs_ms", "pr_ms", "qtc_fridericia_ms"])
+    for rule in r["criteria"]["rules"]:
+        if "qrs_ms" in (rule.get("values") or {}):
+            rule["values"]["qrs_ms"] = -292.0
+    return r
+
+
+def refused(source="wfdb", verdict="unreadable") -> dict:
+    """As a reading saved before measurements were withheld: refused, with its impossible numbers and no "check"."""
+    r = doubtful()
+    r["diagnosis"].update(status="refused", statements=[])
+    r["measurements"]["check"] = []
+    r["quality"]["verdict"] = verdict
+    r["summary"] = {"source": source}
+    r["measured_findings"] = [{"code": "1AVB", "name": "First-degree AV block", "value": "PR 314 ms", "definition": "x"}]
+    return r
+
+
+BAD_NUMBERS = re.compile(r"292|314|777")
+UNREAD = [refused(), refused("photo", "usable"), refused("photo", "good")]
+
+
+def test_a_doubtful_measurement_is_not_on_the_fact_sheet():
+    sh = facts.build(doubtful())
+    assert not {"qrs", "pr", "qtc_fridericia"} & set(sh.measurements) and set(sh.doubtful) == {"qrs", "pr", "qtc_fridericia"}
+    assert not {292.0, -292.0, 314.0, 777.0} & sh.numbers and not BAD_NUMBERS.search(facts.prompt_block(sh))
+    assert "QRS duration: measured doubtfully, no number to give" in facts.prompt_block(sh)
+    assert {m["code"] for m in sh.measured_findings} == {"LNGQTc"}  # no wide QRS, no long PR
+    assert "complete_rbbb" not in {c["rule"] for c in sh.criteria_met} and "qtc_bazett" in sh.measurements
+
+
+@pytest.mark.parametrize("r", UNREAD)
+def test_a_refused_photo_or_unreadable_recording_has_no_measurements(r):
+    sh = facts.build(r)
+    assert not sh.measurements and not sh.measured_findings and not sh.criteria_met and len(sh.doubtful) == 7
+    assert not BAD_NUMBERS.search(facts.prompt_block(sh))
+
+
+def test_a_refused_but_readable_file_keeps_its_measurements():
+    r = reading()
+    r["diagnosis"].update(status="refused", statements=[])
+    r["summary"] = {"source": "wfdb"}
+    assert facts.build(r).measurements["qrs"]["shown"] == "133 ms"
+
+
+@pytest.mark.parametrize("r", [doubtful(), *UNREAD])
+@pytest.mark.parametrize("router", [Router([]), Router([scripted_provider()])])
+def test_bad_measurements_are_never_quoted_in_chat_or_appointment_questions(r, router):
+    for q in ("what is my QRS?", "is my PR normal?", "what does my reading show?", "is anything outside the usual range?",
+              "is it serious?", "mera QRS kitna hai?", "do I have a heart block?", "my PR is 314 right?", "why is my QTc long?"):
+        assert not BAD_NUMBERS.search(ask(q, r, router=router).text), q
+    if r["diagnosis"]["status"] == "refused" and not router.configured:  # the template's words; the fake model has its own
+        assert "wasn't clear enough" in ask("is it serious?", r, router=router).text
+    for lang in ("en", "hinglish"):
+        out = appointment.questions(r, lang)
+        assert len(out["questions"]) >= 3 and not BAD_NUMBERS.search(json.dumps(out))
+        assert not any(q["based_on"] in ("measurement:qrs", "measurement:pr") for q in out["questions"])
+
+
+def test_asking_for_a_doubtful_measurement_says_it_was_not_clear_enough():
+    for r in (doubtful(), refused()):
+        a = ask("what is my QRS?", r, router=Router([]))
+        assert "Not clear enough on this recording to give a number: QRS duration." in a.text
+    made_up = Router([FakeProvider(lambda s, m: "Your QRS is 120 ms, which is fine to discuss with a doctor {r1}.")])
+    a = ask("what is my QRS?", doubtful(), router=made_up)  # 120 is in the cited text, but it is not theirs
+    assert a.flags["fallback_used"] and "Your QRS is" not in a.text
 
 
 def test_point_and_ask_answers_about_the_tapped_wave():
