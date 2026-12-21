@@ -18,6 +18,8 @@ Endpoints so far:
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
                                    (every full 12-lead analysis also says where that ECG lands: "map")
+  GET  /v1/council/model           the council's card: the classical reader finding by finding, and what the three
+                                   readers' agreement was worth (every full 12-lead analysis has their "council")
   GET  /v1/heart-age/model         heart age's card: data, conformal 90% range, test and external coverage, limits
                                    (every full 12-lead analysis also has "heart_age": a 90% range, or null)
   POST /v1/ecg/image               a photo, scan or PDF of a paper ECG: the digitised signal, where each lead sits on
@@ -55,6 +57,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from api import council
 from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
@@ -151,6 +154,7 @@ def analyze(ecg: ECG) -> dict:
     placing = _MAP_POOL.submit(_place, ecg) if full else None
     aging = _MAP_POOL.submit(_heart_age, ecg) if full else None  # heart age: the same full 12-lead readings
     base = inspect(ecg)
+    classical = council.start(ecg, base, full)  # reads while the deep model does
     if d is None:
         diagnosis = {"status": "unavailable", "reason": "No model is loaded on this server.", "statements": []}
     else:
@@ -161,10 +165,12 @@ def analyze(ecg: ECG) -> dict:
     # findings defined by a measurement, each with its value and definition (next to the model's reading, never
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
+    criteria = reading_criteria(ecg, base, diagnosis)
     return {**base, "diagnosis": with_testing(_clean(diagnosis)), "measured_findings": measured,
-            "intended_use": d.bundle["intended_use"] if d else None, "criteria": reading_criteria(ecg, base, diagnosis),
+            "intended_use": d.bundle["intended_use"] if d else None, "criteria": criteria,
             "map": reading_map(placing, diagnosis, deadline),
-            "heart_age": reading_heart_age(aging, diagnosis, deadline)}
+            "heart_age": reading_heart_age(aging, diagnosis, deadline),
+            "council": _clean(council.finish(classical, diagnosis, criteria, MAP_BUNDLE))}
 
 
 def with_testing(diagnosis: dict) -> dict:
@@ -536,6 +542,7 @@ def warm_up() -> dict:
     t0, done = time.time(), {}
     done["models"] = diagnoser() is not None
     done["clinical"] = clinical_model() is not None
+    done["council"] = council.classical_reader() is not None
     try:
         h = heart_age_model()
         done["heart_age"] = h is not None and h.session() is not None
@@ -813,6 +820,7 @@ def create_app() -> FastAPI:
     from api.guide import create_router
 
     app.include_router(create_router(_sample_analysis))
+    app.include_router(council.create_router(_clean))
     return app
 
 

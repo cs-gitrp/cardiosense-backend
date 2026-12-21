@@ -3,6 +3,51 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 21 Dec 2026: A second reader with reasons nearly matches the deep model, and disagreement between them means something
+
+`ml/kaggle/job_classical_reader.py` (rules in its docstring, 19 Dec, before any training) -> `ml/registry/classical-ptbxl-v1`,
+`ml/results/classical/`. One LightGBM model per finding on 293 measurements that our own code takes from the trace, the
+same code for training and for visitors. PTB-XL folds 1-8 train, 9 calibrates and chooses, 10 tested once. 47 of 54
+modelled findings passed and are shown.
+
+| Macro AUC, fold 10 | 47 shown | All 54 | This reader minus it (47 shown, paired) |
+| --- | --- | --- | --- |
+| **Classical reader (serves visitors)** | **0.952** (0.948-0.956) | 0.944 | |
+| Deep model | 0.954 | 0.949 | -0.002 (-0.006 to +0.002) |
+| Same trees on 12SL's measurements | 0.937 | 0.926 | +0.015 (0.012 to 0.019) |
+| Same trees on all PTB-XL+ features | 0.957 | 0.950 | -0.005 (-0.008 to -0.003) |
+
+The last row is the price of using only what we can measure ourselves: PTB-XL+ needs software a visitor's ECG never
+passes through.
+
+**Not shown** (the registered rules removed them): atrial flutter, bigeminy, incomplete LBBB and WPW (under 10 calibration
+cases); non-specific conduction delay (missed 20%) and long QT (missed 36%); sinus rhythm (wrongly called in 1.2%).
+
+**What agreement is worth.** Three readers vote: the deep model, this one and the textbook rules. Both registered tests passed:
+
+| The deep model says | Readers agree | Can't tell | Readers disagree |
+| --- | --- | --- | --- |
+| "likely": how often right | 87.0% (85.0-89.0), 1,135 calls | 61.9%, 559 | 50.0% (37.1-62.0), 74 |
+| "unlikely": how often wrong | 0.28%, 77,264 calls | 2.3%, 6,854 | 16.4% (7.3-27.2), 67 |
+
+It is not only that the readers agree on easy findings: within the same finding the "likely" gap is still 21 points
+(8-35), and disagreement adds to what the probability already says. Open disagreement is rare: 6.3% of ECGs have one.
+
+**Disagreement does not earn a new rule.** Withholding the 74 disputed "likely" calls would remove 37 wrong and 37 right
+ones; withholding the 74 least probable calls does the same (38 and 36). So the panel informs and the calls stay.
+
+**Added later, not registered:**
+- The registered table used the calls as fitted. The numbers above, and in the product, are for the calls as served
+  ("unlikely" never above one half): 6 votes changed, all on normal ECG (`council_served.json`; original: `council.json`).
+- For findings worded "possible", a "likely" from both models is right 42% of the time (32-51, 106 calls) against 31%
+  overall. Better, still under half: "possible" stays (`council_possible_findings.json`).
+
+**Reasons** are exact Shapley contributions, checked to add up to the output. On the demos they are the textbook signs: an
+upright QRS in V1 for right bundle block, a wide QRS for left, absent P waves for atrial fibrillation.
+
+**Limits.** Both models learned from the same labelled ECGs, so their agreement is not independent evidence. Not tested on
+other hospitals. Full 12-lead recordings of 10 s only. Adds about 0.04 s to a reading (0.38 to 0.42 s, three demos, this PC).
+
 ## 19 Dec 2026: "Unlikely" could be said at 78% probability; now never above one half
 
 Found by the design work on "Break it yourself": a normal ECG with added noise had sinus rhythm "unlikely" at 0.64. The
