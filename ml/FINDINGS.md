@@ -3,6 +3,26 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 19 Dec 2026: "Unlikely" could be said at 78% probability; now never above one half
+
+Found by the design work on "Break it yourself": a normal ECG with added noise had sinus rhythm "unlikely" at 0.64. The
+cause is the conformal rule working as designed: it may call 10% of true findings absent, and for a finding that three
+ECGs in four have, those 10% sit at high probabilities. On fold 9, 192 "unlikely" calls came with a probability above one
+half (188 sinus rhythm, 4 normal ECG), and 70% of those ECGs had the finding.
+
+**Rule** (`conformal.spoken`): an "unlikely" above one half becomes "can't tell". One half is the meaning of the word,
+not a tuned number. It can only remove "unlikely" calls, so the guarantee (at most 10% of true findings called
+"unlikely") still holds. Written after both folds' totals had been seen. Fold 10, served path:
+
+| | "Unlikely" calls before | Wrong | After | Wrong |
+| --- | --- | --- | --- | --- |
+| Sinus rhythm | 614 | 183 (30%) | 404 | 47 (12%) |
+| Normal ECG | 1,155 | 94 (8%) | 1,149 | 89 (8%) |
+| The other 69 findings | unchanged | | | |
+
+The cost: sinus rhythm is "can't tell" on more ECGs that have it (1,383 of 1,674, was 1,247). The same example also showed
+"likely" for ST elevation at 0.01; that finding is worded "possible" by the rule in the entry below.
+
 ## 19 Dec 2026: "Likely" was mostly wrong for rare findings, so they now say "possible"
 
 `python -m cardiosense_ml.evidence.calls` -> `results/evidence/call_accuracy.json`: of the "likely" calls the product makes
@@ -54,7 +74,7 @@ Test part, read once by the final model: 13,105 ECGs of 9,114 patients. Interval
 | Men (target 88-92%) | 5,306 | **90.0%** (89.1-91.0) | 7.0 | -0.4 |
 | Women (target 88-92%) | 7,799 | **90.2%** (89.4-90.9) | 6.9 | -0.1 |
 | 16-29 | 2,159 | 91.8% | 5.5 | +3.3 |
-| 30-44 | 2,644 | 90.9% | 7.0 | +0.4 |
+| 30-44 | 2,644 | 90.8% | 7.0 | +0.4 |
 | 45-59 | 2,884 | 88.6% | 7.8 | +1.4 |
 | 60-74 | 3,142 | 93.7% | 6.7 | -0.3 |
 | 75 and over | 2,276 | 84.8% (82.9-86.6) | 7.4 | **-6.2** |

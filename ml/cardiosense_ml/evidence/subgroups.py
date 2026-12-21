@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..conformal import spoken
 from . import labels as L
 from . import stats
 
@@ -37,7 +38,10 @@ def load_readings(extract_dir: str | Path) -> tuple[dict, list[dict]]:
     ex = Path(extract_dir)
     r = np.load(ex / "readings.npz")
     side = json.loads((ex / "readings_meta.json").read_text())
-    return {k: r[k] for k in r.files}, side
+    out = {k: r[k] for k in r.files}
+    # readings extracted before 19 Dec 2026 hold the calls as fitted; the product's calls also follow conformal.spoken
+    out["calls"] = spoken(out["p"], out["calls"])
+    return out, side
 
 
 def bundle_thresholds(bundle_dir: str | Path) -> dict[str, np.ndarray]:

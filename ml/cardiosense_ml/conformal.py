@@ -97,6 +97,18 @@ def predict(p: np.ndarray, cal: dict) -> np.ndarray:
     return out
 
 
+def spoken(p: np.ndarray, calls: np.ndarray) -> np.ndarray:
+    """The calls as the product says them: never "unlikely" when the model's own probability is above one half.
+
+    alpha lets 10% of true findings be called "absent". For a finding most ECGs have (sinus rhythm: 76%), that 10% sits
+    at high probabilities, so the cut-off does too, and "unlikely" was said at up to 78%. Such a call contradicts the
+    number beside it, so it becomes "can't tell". One half is the meaning of the word, not a tuned number (rule written
+    19 Dec 2026, checked on fold 9). It can only remove wrong "unlikely" calls, so every guarantee above still holds.
+    A "likely" at a low probability is worded by how often the finding's calls were right (evidence/calls.py).
+    """
+    return np.where((calls == ABSENT) & (np.asarray(p, float) > 0.5), UNSURE, calls).astype(np.int8)
+
+
 def report(p: np.ndarray, y: np.ndarray, cal: dict) -> list[dict]:
     """Per label on held-out records: coverage in each class, how often it says "can't tell", and how often its
     confident calls are right."""
