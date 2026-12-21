@@ -152,7 +152,8 @@ class Library:
                 "intervals": {k: num(v) for k, v in zip(IVS, a["intervals"][row])},
                 "bounds_ms": {k: num(v) for k, v in zip(BOUNDS, a["bounds"][row])}, "unusable": {},
                 "n_beats": int(a["n_beats"][row]), "ecg_id": int(a["ecg_id"][row]),
-                "age": num(a["age"][row]), "sex": {0: "m", 1: "f"}.get(int(a["sex"][row]))}
+                "age": num(a["age"][row]), "sex": {0: "m", 1: "f"}.get(int(a["sex"][row])),
+                "model_reads_normal": bool(a["reads_normal"][row]) if "reads_normal" in a else None}
 
 
 def same_recording(a: np.ndarray, b: np.ndarray) -> bool:

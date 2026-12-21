@@ -5,7 +5,8 @@ status
   reads_normal  the product reads this ECG as normal: the twin is still given, but nothing is marked, because there is
                 no abnormality to explain
   unavailable   no twin; reason.code says why: refused, needs_full_12_leads, not_measured, no_close_rate,
-                no_close_axis, no_close_match
+                no_close_axis, no_close_match, photo (traced from an image: only recorded signals were tested),
+                child (the library is adults)
 The wording never says "your heart without the problem": the twin is another person (NOTE).
 """
 from __future__ import annotations
@@ -31,10 +32,27 @@ RHYTHMS = {"AFIB": "atrial fibrillation", "AFLT": "atrial flutter", "SVTAC": "a 
 MIXED_BEATS = ("PVC", "PAC", "BIGU", "TRIGU", "SVARR")
 
 
+MIN_AGE = 18  # younger hearts have other normal rates, axes and T waves; the library has too few of them to be fair
+UNSURE = ("Doctors called this person's ECG normal, but our own model was less sure about it. Take small differences "
+          "lightly.")
+PARTS = (("BBB", "bundle branch blocks"), ("1AVB", "long PR intervals"), ("LVH", "readings of a thick heart muscle"),
+         ("STTC", "ST and T wave changes"))
+
+
+def limits(card: dict) -> str | None:
+    """How often the marks point at the right part, from the card's fold-10 results."""
+    v = (card or {}).get("validation")
+    if not v:
+        return None
+    said = [f"{round(100 * v['V4_segment'][g]['share'])} of 100 {name}" for g, name in PARTS]
+    return (f"A mark means a difference larger than normal people usually show. No mark does not mean nothing is there: "
+            f"in our test, marks pointed at the right part in {said[0]}, but in only {said[1]}, {said[2]} and {said[3]}.")
+
+
 def unavailable(code: str, text: str) -> dict:
     return {"version": VERSION, "status": "unavailable", "reason": {"code": code, "text": text}, "match": None,
             "twin": None, "beat": None, "segments": [], "differences": [], "p_wave": None, "notes": [],
-            "note": NOTE, "attribution": None}
+            "note": NOTE, "limits": None, "attribution": None}
 
 
 def _p_wave(m: dict, pr, diagnosis: dict) -> dict:
@@ -99,6 +117,8 @@ def twin_block(library: Library, z: np.ndarray, sig: np.ndarray, fs: float, meas
                      "unpaced normal beat.")
     if any((st.get(k) or {}).get("call") == "likely" for k in MIXED_BEATS):
         notes.append("Your ECG has extra or irregular beats. This is your typical beat; the extra ones are not shown.")
+    if twin["model_reads_normal"] is False:
+        notes.append(UNSURE)
     if normal:
         notes.append("Your ECG reads as normal, so there is little to show: what differs here is ordinary variation "
                      "between two people.")
@@ -109,7 +129,8 @@ def twin_block(library: Library, z: np.ndarray, sig: np.ndarray, fs: float, meas
     pair = lambda k: {"you": num(iv[k]), "twin": num(ti[k])}
     return {
         "version": VERSION, "status": "reads_normal" if normal else "ok", "reason": None,
-        "twin": {"ecg_id": twin["ecg_id"], "age": None if twin["age"] is None else int(twin["age"]), "sex": twin["sex"]},
+        "twin": {"ecg_id": twin["ecg_id"], "age": None if twin["age"] is None else int(twin["age"]), "sex": twin["sex"],
+                 "model_reads_normal": twin["model_reads_normal"]},
         "match": {"distance": round(t["distance"], 3), "n_candidates": t["n_candidates"], "library_size": len(library),
                   "tier": t["tier"], "relaxed": t["relaxed"], "heart_rate_bpm": pair("heart_rate_bpm"),
                   "axis_deg": {**pair("axis_deg"), "diff": num(float(axis_difference(iv["axis_deg"], ti["axis_deg"]))),
@@ -117,5 +138,6 @@ def twin_block(library: Library, z: np.ndarray, sig: np.ndarray, fs: float, meas
         "beat": {"fs": OUT_FS, "t0_index": N_PRE, "units": "mV", "leads": list(LEADS),
                  "you": _track(you["wave"], you["unusable"]), "twin": _track(twin["wave"], {})},
         "segments": c["segments"], "differences": c["differences"], "p_wave": p, "notes": notes, "note": NOTE,
+        "limits": limits(library.card),
         "attribution": ATTRIBUTION,
     }

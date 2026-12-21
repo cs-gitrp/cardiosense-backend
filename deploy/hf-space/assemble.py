@@ -23,6 +23,7 @@ BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptb
            "ptbxl71-light-wander-v1"]
 # shipped only if they passed their pre-registered checks; the API serves the reading without them
 OPTIONAL = ["heart-age-v1", "classical-ptbxl-v1"]
+TWIN = "normal-twin-v1"  # the normal twin's library: data, not a model, so it has a card.json and no bundle.json
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests")
 
 
@@ -41,6 +42,18 @@ def _check_bundle(folder: Path) -> None:
             raise SystemExit(f"{folder / f} is a git LFS pointer: run `git lfs pull` first")
         if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit(f"{folder / f} does not match its bundle.json")
+
+
+def add_twin(out: Path) -> None:
+    import hashlib
+
+    src = REPO / "ml" / "registry" / TWIN
+    if not (src / "card.json").exists():
+        raise SystemExit(f"{TWIN} is not in ml/registry")
+    lib = json.loads((src / "card.json").read_text(encoding="utf-8"))["library"]
+    if hashlib.sha256((src / lib["file"]).read_bytes()).hexdigest() != lib["sha256"]:
+        raise SystemExit(f"{src / lib['file']} does not match its card.json (a git LFS pointer? run `git lfs pull`)")
+    shutil.copytree(src, out / "ml" / "registry" / TWIN)
 
 
 def add_digitiser(out: Path, tool: Path) -> None:
@@ -88,6 +101,7 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
             shutil.copytree(src, out / "ml" / "registry" / name)
         else:
             print(f"optional bundle {name} is not in ml/registry: the Space serves without it")
+    add_twin(out)
     w = out / "ml" / "cardiosense_ml" / "delineation" / "weights" / "delinnet.onnx"
     if w.read_bytes()[:40].startswith(b"version https://git-lfs"):
         raise SystemExit("delinnet.onnx is a git LFS pointer: run `git lfs pull` first")

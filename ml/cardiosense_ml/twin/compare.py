@@ -82,7 +82,13 @@ def calibrate(pairs: list[dict]) -> dict:
             "n_pairs": len(pairs)}
 
 
-def _sentence(f: str, lead: str | None, a: float, b: float) -> str:
+def all_downward(side: dict, j: int) -> bool:
+    """A QS complex: no upward wave at all in this lead. criteria.lead_morphology stores its depth as the Q wave's, but it
+    is not a Q wave, and calling it one would suggest an old heart attack."""
+    return side["amps"]["r_mv"][j] == 0 and (side["amps"]["q_mv"][j] or 0) > 0
+
+
+def _sentence(f: str, lead: str | None, a: float, b: float, down: str | None = None) -> str:
     d = a - b
     if f.endswith("_ms"):
         words = {"pr_ms": ("longer", "shorter"), "qrs_ms": ("wider", "narrower"), "qtc_ms": ("longer", "shorter")}[f]
@@ -90,7 +96,12 @@ def _sentence(f: str, lead: str | None, a: float, b: float) -> str:
         if round(abs(d)) == 0:
             return f"Your {what} is the same length ({a:.0f} ms)."
         return f"Your {what} is {abs(d):.0f} ms {words[int(d < 0)]} here ({a:.0f} ms, theirs {b:.0f} ms)."
-    mv = lambda v: f"{v:.2f} mV"
+    mv = lambda v: f"{round(v, 2) + 0.0:.2f} mV"  # + 0.0: never "-0.00"
+    if down == "both":
+        return f"Your QRS and theirs both point only downward in {lead} (yours {mv(a)} deep, theirs {mv(b)})."
+    if down:
+        whose, other = (("Your", "theirs"), ("Their", "yours"))[down == "twin"]
+        return f"{whose} QRS in {lead} points only downward ({mv(a if down == 'you' else b)} deep), {other} does not."
     if f == "st60_mv":
         return f"Your ST segment in {lead} sits {mv(abs(d))} {'higher' if d > 0 else 'lower'} ({mv(a)}, theirs {mv(b)})."
     if f in ("t_mv", "p_mv"):
@@ -122,12 +133,17 @@ def compare(you: dict, twin: dict, cal: dict, p_ok: bool = True, notable_allowed
             a = you["intervals"][f] if lead is None else you["amps"][f][LEADS.index(lead)]
             b = twin["intervals"][f] if lead is None else twin["amps"][f][LEADS.index(lead)]
             sc = rr[s][(f, lead)] / thr
-            items.append({"segment": s, "feature": f, "name": _NAMES[f], "lead": lead,
+            down = None
+            if f == "q_mv":
+                y, t = (all_downward(x, LEADS.index(lead)) for x in (you, twin))
+                down = "both" if y and t else "you" if y else "twin" if t else None
+            items.append({"segment": s, "feature": f, "name": "QS complex" if down else _NAMES[f], "lead": lead,
+                          "only_downward": down,
                           "you": round(a, 3), "twin": round(b, 3), "diff": round(d, 3),
                           "unit": "ms" if f.endswith("_ms") else "mV",
                           "usual": round(max(cal["usual"][key(f, lead)], FLOOR[f]) * thr, 3),
                           "score": round(sc, 3), "notable": bool(notable_allowed and sc > 1),
-                          "text": _sentence(f, lead, a, b)})
+                          "text": _sentence(f, lead, a, b, down)})
         leads = [i["lead"] for i in sorted(items, key=lambda i: -i["score"]) if i["notable"] and i["lead"]]
         segments.append({"id": s, "name": SEGMENT_NAMES[s], "compared": bool(items),
                          "score": None if score is None else round(score, 3), "notable": notable,

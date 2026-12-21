@@ -18,6 +18,8 @@ Endpoints so far:
   GET  /v1/failures, /v1/failures/{code}   the failure gallery: misreads chosen by rule, with likely reasons
   GET  /v1/map/meta                the model's map: sizes, k, quantisation, familiarity calibration, asset files
                                    (every full 12-lead analysis also says where that ECG lands: "map")
+  GET  /v1/twin/model              the normal twin's card: how its library was chosen, calibrated and tested (every
+                                   analysis has "twin": a real normal ECG close to this one, or why there is none)
   GET  /v1/council/model           the council's card: the classical reader finding by finding, and what the three
                                    readers' agreement was worth (every full 12-lead analysis has their "council")
   GET  /v1/heart-age/model         heart age's card: data, conformal 90% range, test and external coverage, limits
@@ -57,7 +59,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import council
+from api import council, twin
 from api.limits import BodyLimit, RateLimit
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
 from cardiosense_ml.io.ecg import LEADS, ECG, ECGInputError, resample
@@ -166,9 +168,11 @@ def analyze(ecg: ECG) -> dict:
     # instead of it): a classifier inherits its training set's labelling habits, a stated definition travels
     measured = _clean(findings(base["measurements"], ecg.sex))
     criteria = reading_criteria(ecg, base, diagnosis)
+    placed = _side_result(placing, diagnosis, deadline, "map placement")
     return {**base, "diagnosis": with_testing(_clean(diagnosis)), "measured_findings": measured,
             "intended_use": d.bundle["intended_use"] if d else None, "criteria": criteria,
             "map": reading_map(placing, diagnosis, deadline),
+            "twin": _clean(twin.finish(ecg, base, diagnosis, measured, placed, MAP_BUNDLE)),
             "heart_age": reading_heart_age(aging, diagnosis, deadline),
             "council": _clean(council.finish(classical, diagnosis, criteria, MAP_BUNDLE))}
 
@@ -249,7 +253,7 @@ def reading_map(placing, diagnosis: dict, deadline: float | None = None) -> dict
     """Where the ECG lands on the model's map, or None (no full 12-lead combined reading, no map on this server, or
     it failed). Added next to everything else; it never changes another field and never fails the reading."""
     out = _side_result(placing, diagnosis, deadline, "map placement")
-    return None if out is None else _clean(out)
+    return None if out is None else _clean({k: v for k, v in out.items() if k != "_vector"})  # the twin's, not JSON
 
 
 def _side_result(future, diagnosis: dict, deadline: float | None, what: str) -> dict | None:
@@ -543,6 +547,7 @@ def warm_up() -> dict:
     done["models"] = diagnoser() is not None
     done["clinical"] = clinical_model() is not None
     done["council"] = council.classical_reader() is not None
+    done["twin"] = twin.library() is not None
     try:
         h = heart_age_model()
         done["heart_age"] = h is not None and h.session() is not None
@@ -821,6 +826,7 @@ def create_app() -> FastAPI:
 
     app.include_router(create_router(_sample_analysis))
     app.include_router(council.create_router(_clean))
+    app.include_router(twin.router)
     return app
 
 

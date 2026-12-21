@@ -21,3 +21,5 @@ def test_the_space_gets_the_evidence_the_api_reads(tmp_path, monkeypatch):
         assert json.loads((sent / f).read_text(encoding="utf-8")), f
     here = {p.relative_to(REPO / "ml/results/evidence") for p in (REPO / "ml/results/evidence").rglob("*") if p.is_file()}
     assert here == {p.relative_to(sent) for p in sent.rglob("*") if p.is_file()}
+    for f in ("card.json", "library.npz"):  # the normal twin's library (it searches in the map, sent above)
+        assert (out / "ml/registry/normal-twin-v1" / f).read_bytes() == (REPO / "ml/registry/normal-twin-v1" / f).read_bytes()

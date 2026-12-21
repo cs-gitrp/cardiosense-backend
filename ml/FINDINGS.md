@@ -3,6 +3,55 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 21 Dec 2026: Normal twin: a close, real, normal ECG is nearly always there, but it often is not a clear normal and the marks miss most findings
+
+Rules fixed before any record was processed: docstring of `ml/cardiosense_ml/twin/build.py` (19 Dec; one amendment
+before the extraction ran, about what follows from a V4 failure). Every PTB-XL record measured as an upload is
+(`ml/kaggle/job_twin_extract.py`, Kaggle CPU, 21,704 of 21,799 with a readable beat; that job ran from snapshot 1bf1d22,
+whose `ml/` is identical to commit 65485e1). Library: 3,316 normal ECGs from folds 1-8 (5,200 met the label rule, 4,831
+also the signal rule). Fold 9 calibrated; fold 10 was read once. `ml/results/normal_twin.json`, summary in
+`ml/registry/normal-twin-v1/card.json`.
+
+| Fold-10 rule | Result (95% CI) | Target | |
+| --- | --- | --- | --- |
+| V1 a twin is found (1,192 abnormal ECGs) | 99.1% (98.4-99.5) | >= 90% | pass |
+| **V2 the twin reads normal by the served product** | **69.4%** (66.7-71.9) | >= 95% | **FAIL** |
+| V3 rate within 10 bpm and axis within 20 degrees | 97.1% (96.0-97.9) | >= 90% | pass |
+| V4 bundle branch block marked in the QRS (105) | 81.9% (73.5-88.1) | >= 80% | pass, CI spans the target |
+| **V4 first-degree AV block marked in P/PR (63)** | **50.8%** (38.8-62.7) | >= 80% | **FAIL** |
+| **V4 LVH marked in the QRS (213)** | **35.2%** (29.1-41.8) | >= 60% | **FAIL** |
+| **V4 ST/T labels marked in ST or T (346)** | **26.6%** (22.2-31.5) | >= 60% | **FAIL** |
+| V5 normal ECGs with any mark (572) | 4.7% (3.3-6.8) | <= 7.5% | pass |
+
+- **Why V2 fails: the search picks borderline normals.** 96% of the whole library (3,187 of 3,316) reads normal, and so
+  do 96.1% of fold 9-10 records that meet the library's rule, but the nearest normal ECG to an *abnormal* one, in an
+  embedding tuned to tell the two apart, is often one the model itself is unsure about. V2 is also in-sample (folds 1-8
+  trained the models), so it is, if anything, flattering.
+- **Why V4 fails: the limits are wide.** A segment's limit is set by the largest of up to 37 numbers between normal pairs,
+  and Q waves set it for the QRS (seen on fold 9; over half of them are really complexes with no upward wave, whose
+  depth our code stores as a Q wave): a QRS must differ by 54 ms, and a PR by 72 ms, before its
+  duration alone is marked. That keeps V5 low and misses most first-degree blocks. Many labels also sit inside normal
+  variation: LVH and ST/T labels rest on voltage sums, history and minor changes.
+- **The embedding search did not earn its place in V4.** A random candidate of the same rate, axis, sex and age was marked
+  in the right segment as often or more (BBB 87%, LVH 41%, ST/T 40%; first-degree block 38%, less). Nearest means most
+  alike, which is the point of a twin, but it hides differences.
+- The target segment had the highest score in only 20-35% of records with one kind of label: the marks say where two beats
+  differ beyond normal, not what the finding is.
+
+**What the product does about it** (the registered consequence): retrieval ships; marks are never described as showing the
+finding; every answer carries how often they miss (`limits`); a twin our own model did not read as normal says so
+(`model_reads_normal`, a note); an ECG that reads as normal gets no marks (0.5% of normal ECGs would be marked end to
+end). Photos and people under 18 are not compared: neither was tested.
+
+**Known blind spot:** P waves are left out for fibrillation, flutter, pacing and high-grade block only when the model
+recognises them. It misses about a quarter of paced ECGs (the paced demo, probability 0.01, is one), and those are
+compared as if the beat were the heart's own.
+
+**What this does not show:** that anyone understands their ECG better with it; anything outside PTB-XL (one country);
+or how the person's own heart would look. Nothing was changed after fold 10 was read. Clear next
+candidates (a library the model also reads as normal; limits per feature instead of per segment) were suggested by these
+results, so they need data other than fold 10 to be judged.
+
 ## 21 Dec 2026: A second reader with reasons nearly matches the deep model, and disagreement between them means something
 
 `ml/kaggle/job_classical_reader.py` (rules in its docstring, 19 Dec, before any training) -> `ml/registry/classical-ptbxl-v1`,

@@ -92,8 +92,39 @@ def _served(reg) -> dict:
                   "call": {s["code"]: s["call"] for s in r.get("statements", [])},
                   "criteria": _criteria(ecg, r), "map": _map(ecg, r),
                   "heart_age": _heart_age(ecg, r) if AGE_READY else None,
-                  "council": _council(ecg, r) if COUNCIL_READY else None}
+                  "council": _council(ecg, r) if COUNCIL_READY else None,
+                  "twin": _twin(ecg, r) if TWIN_READY else None}
     return out
+
+
+TWIN_LIBRARY = REG / "normal-twin-v1"
+TWIN_READY = _real(TWIN_LIBRARY / "card.json") and _real(TWIN_LIBRARY / "library.npz")
+needs_twin = pytest.mark.skipif(not TWIN_READY, reason="normal twin library not checked out (git LFS)")
+
+
+@lru_cache(maxsize=1)
+def _twin_library():
+    from cardiosense_ml.twin.library import Library
+
+    return Library(TWIN_LIBRARY, _placer().ecg_id, _placer().z_lay)
+
+
+def _twin(ecg, diagnosis) -> dict | None:
+    """The normal twin by the API's own block (cardiosense_ml.twin.serve), reduced to who it is and what is marked."""
+    from api.main import MAP_BUNDLE, inspect
+    from cardiosense_ml import criteria
+    from cardiosense_ml.measured_findings import findings
+    from cardiosense_ml.twin import serve
+
+    if diagnosis["status"] == "refused" or not diagnosis["model"]["name"].startswith(MAP_BUNDLE):
+        return None
+    base, p = inspect(ecg), _placer()
+    z = p(ecg)["_vector"].astype(np.float32) * p.scale + p.offset
+    t = serve.twin_block(_twin_library(), z, *criteria.measurement_signal(ecg), base["measurements"], base["quality"],
+                         diagnosis, findings(base["measurements"], ecg.sex), ecg.sex, ecg.age)
+    return {"status": t["status"], "reason": (t["reason"] or {}).get("code"), "twin": (t["twin"] or {}).get("ecg_id"),
+            "marked": {s["id"]: s["leads"] for s in t["segments"] if s["notable"]},
+            "p_compared": (t["p_wave"] or {}).get("compared")}
 
 
 CLASSICAL = REG / "classical-ptbxl-v1"
@@ -203,6 +234,8 @@ def test_served_outputs_match_the_golden_readings(reg):
                 assert {c: v[0] for c, v in g["classical"].items()} == {c: v[0] for c, v in w["classical"].items()}, k
                 for c, v in w["classical"].items():
                     assert g["classical"][c][1] == pytest.approx(v[1], abs=2e-4), (k, c)
+        if TWIN_READY:
+            assert got[k]["twin"] == want[k]["twin"], k
         if not AGE_READY:
             continue
         assert (got[k]["heart_age"] is None) == (want[k]["heart_age"] is None), k
@@ -228,9 +261,13 @@ GOLDEN_BEFORE_HEART_AGE = "934e3a1c7015f179d64d8c8398aee335d3f1bae6f28d88eb33b66
 GOLDEN_BEFORE_COUNCIL = "eddcef61fb2775029b149cb05c3ba3073bdd9b5f3a5bf267b8d31b9df49d3421"
 
 
-def test_golden_file_only_gained_the_criteria_the_map_heart_age_then_the_council():
-    """The golden file was updated only by adding "criteria", then "map", then "heart_age", then "council": every field
-    it had before is the same."""
+# ... and before the normal twin was added (commit 97ef1f7), every case without "twin"
+GOLDEN_BEFORE_TWIN = "faa147695bbcb7021f64d9680f64b4e9f27b91d6a21de221a557acc8d5afc73a"
+
+
+def test_golden_file_only_gained_the_criteria_the_map_heart_age_the_council_then_the_twin():
+    """The golden file was updated only by adding "criteria", then "map", then "heart_age", then "council", then "twin":
+    every field it had before is the same."""
     import hashlib
     import json
 
@@ -240,11 +277,12 @@ def test_golden_file_only_gained_the_criteria_the_map_heart_age_then_the_council
         before = {k: {f: v for f, v in case.items() if f not in drop} for k, case in want.items()}
         return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
 
-    assert sha({"criteria", "map", "heart_age", "council"}) == GOLDEN_BEFORE_CRITERIA
-    assert sha({"map", "heart_age", "council"}) == GOLDEN_BEFORE_MAP
-    assert sha({"heart_age", "council"}) == GOLDEN_BEFORE_HEART_AGE
-    assert sha({"council"}) == GOLDEN_BEFORE_COUNCIL
-    fields = {"call", "model", "p", "routed", "status", "criteria", "map", "council"} | ({"heart_age"} if AGE_READY else set())
+    assert sha({"criteria", "map", "heart_age", "council", "twin"}) == GOLDEN_BEFORE_CRITERIA
+    assert sha({"map", "heart_age", "council", "twin"}) == GOLDEN_BEFORE_MAP
+    assert sha({"heart_age", "council", "twin"}) == GOLDEN_BEFORE_HEART_AGE
+    assert sha({"council", "twin"}) == GOLDEN_BEFORE_COUNCIL
+    assert sha({"twin"}) == GOLDEN_BEFORE_TWIN
+    fields = {"call", "model", "p", "routed", "status", "criteria", "map", "council", "twin"} | ({"heart_age"} if AGE_READY else set())
     assert all(set(case) == fields for case in want.values())
 
 
@@ -267,6 +305,17 @@ def test_demo_council_cases():
     assert want["light:ptbxl00057_norm"]["council"] is None and want["partial:ptbxl00057_norm"]["council"] is None
     assert all(want[k]["council"]["agreement"] for k in want if ":" not in k)
     assert want["ptbxl00172_crbbb"]["council"]["agreement"]["CRBBB"] == "agree"
+
+
+@needs_twin
+def test_demo_twin_cases():
+    """Bundle branch block is marked in the QRS, a normal ECG nowhere, fibrillation is not compared in the P wave; 6-s
+    and limb-lead readings have no twin."""
+    want = json.loads(GOLDEN.read_text())
+    assert want["light:ptbxl00057_norm"]["twin"] is None and want["partial:ptbxl00057_norm"]["twin"] is None
+    assert "QRS" in want["ptbxl00598_clbbb"]["twin"]["marked"]
+    assert want["ptbxl00057_norm"]["twin"]["status"] == "reads_normal" and not want["ptbxl00057_norm"]["twin"]["marked"]
+    assert want["ptbxl08215_afib"]["twin"]["p_compared"] is False
 
 
 def test_demo_map_cases():
@@ -463,6 +512,14 @@ if __name__ == "__main__":
         GOLDEN.write_text(json.dumps({k: {**old[k], "heart_age": new[k]["heart_age"]} for k in old}, indent=1,
                                      sort_keys=True) + "\n")
         print("updated heart_age in", GOLDEN)
+    elif sys.argv[1:] == ["--twin"]:  # add only "twin", keeping every other field exactly as it is
+        from cardiosense_ml.diagnose import Registry
+
+        old, new = json.loads(GOLDEN.read_text()), _served(Registry([REG / n for n in NAMES]))
+        assert old.keys() == new.keys()
+        GOLDEN.write_text(json.dumps({k: {**old[k], "twin": new[k]["twin"]} for k in old}, indent=1,
+                                     sort_keys=True) + "\n")
+        print("updated twin in", GOLDEN)
     elif sys.argv[1:] == ["--council"]:  # add only "council", keeping every other field exactly as it is
         from cardiosense_ml.diagnose import Registry
 

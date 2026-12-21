@@ -411,16 +411,43 @@ def build(data: Data, out) -> dict:
     return card
 
 
+def finish(out, results: dict, library_readings: dict) -> dict:
+    """Adds what the product must say to the built files: per library record whether our own model read it as normal
+    (V2 failed: it often did not), and the fold-10 results. The beats, the calibration and the search do not change."""
+    out = Path(out)
+    f, c = out / LIBRARY_FILE, out / CARD_FILE
+    card = json.loads(c.read_text(encoding="utf-8"))
+    a = {k: v for k, v in np.load(f).items() if k != "reads_normal"}
+    a["reads_normal"] = np.array([bool(library_readings[str(int(e))]["reads_normal"]) for e in a["ecg_id"]])
+    np.savez_compressed(f, **a)
+    card["library"].update(sha256=hashlib.sha256(f.read_bytes()).hexdigest(), bytes=f.stat().st_size,
+                           model_reads_normal=int(a["reads_normal"].sum()))
+    keep = ("k", "n", "share", "ci95", "needs", "needs_at_most", "passes")
+    short = lambda v: {k: v[k] for k in keep if k in v}
+    card["validation"] = {"fold": results["fold"], "people": results["V2_twin_reads_normal"]["n"],
+                          **{k: short(results[k]) for k in results if k.startswith("V") and k != "V4_segment"},
+                          "V4_segment": {g: short(v) for g, v in results["V4_segment"].items()},
+                          "results_file": "ml/results/normal_twin.json"}
+    c.write_text(json.dumps(card, indent=1), encoding="utf-8", newline="\n")
+    return card
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("build", "check9", "validate"),
+    ap.add_argument("step", choices=("build", "check9", "validate", "finish"),
                     help="build: library and calibration; check9: the validation's code on fold 9 (a dry run); "
-                         "validate: fold 10, written to results/normal_twin.json")
+                         "validate: fold 10, written to results/normal_twin.json; "
+                         "finish: that result and the model's reading of each record, into the card and the library")
     ap.add_argument("--extract", required=True, help="output of kaggle/job_twin_extract.py")
     ap.add_argument("--meta", required=True, help="folder with ptbxl_database.csv and scp_statements.csv")
     ap.add_argument("--readings", required=True, help="evidence job output (readings.npz, readings_meta.json)")
     ap.add_argument("--out", default=str(ML / "registry" / "normal-twin-v1"))
     a = ap.parse_args(argv)
+    if a.step == "finish":
+        res = json.loads((ML / "results" / "normal_twin.json").read_text(encoding="utf-8"))
+        card = finish(a.out, res, json.loads((Path(a.extract) / "library_readings.json").read_text()))
+        print(json.dumps({k: card[k] for k in ("library", "validation")}, indent=1))
+        return
     data = Data(a.extract, a.meta, ML / "results" / "evidence" / "map", a.readings)
     if a.step == "build":
         card = build(data, a.out)

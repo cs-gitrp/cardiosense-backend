@@ -31,6 +31,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/watch/model` | the beat classifier's card (AAMI test numbers, limitations), the rhythm model's lead-I numbers, the rules' sources |
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
+| `GET /v1/twin/model` | the normal twin's card: how its library was chosen, its calibration and where it comes from (503 without the library) |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
 | `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
@@ -127,6 +128,53 @@ limits: `ml/FINDINGS.md`, 21 Dec 2026. It never changes another field.
 `null`: not a full 12-lead 10 s recording, a refused reading, a stated age under 17, a signal traced from a photo, no
 bundle on this server, or it failed (it never fails the reading). The card (`GET /v1/heart-age/model`) has every age
 band, so a page that knows the person's age another way can show the usual gap itself.
+
+### Normal twin (`twin` in every analysis)
+
+"What would normal look like": the person's median beat next to a real normal ECG of **another person**, the nearest at
+a similar rate and axis. It is not a prediction of the person's own heart, and the answer says so (`note`). Code:
+`ml/cardiosense_ml/twin/`; rules, calibration and validation: the docstring of `twin/build.py`, `ml/results/normal_twin.json`
+and `ml/FINDINGS.md`. Adding this field changed no other field (tested).
+
+```
+"twin": null                          this server has no library (or the comparison failed; the reading is not affected)
+"twin": {
+  "version": 1,
+  "status": "ok" | "reads_normal" | "unavailable",
+  "reason": {"code": "refused" | "needs_full_12_leads" | "not_measured" | "no_close_rate" | "no_close_axis" |
+                     "no_close_match" | "photo" | "child", "text": "..."} | null,   only when unavailable (the rest is empty)
+  "twin": {"ecg_id": 1234, "age": 61, "sex": "m" | "f", "model_reads_normal": bool},   a PTB-XL record; ages over 89 are 90
+  "match": {"distance", "n_candidates", "library_size", "tier", "relaxed": ["age" | "sex" | "rate_and_axis"],
+            "heart_rate_bpm": {"you", "twin"},
+            "axis_deg": {"you", "twin", "diff", "matched_to", "outside_usual_range": bool}},
+  "beat": {"fs": 250, "t0_index": 100, "units": "mV", "leads": [12 names],
+           "you": [[280 values] per lead, or null for a lead that cannot be read], "twin": [[280 values] per lead]},
+                                      sample t0_index is QRS onset in both, so they can be drawn on one axis and morphed
+  "segments": [{"id": "P" | "QRS" | "ST" | "T", "name", "compared", "score", "notable", "leads": ["V5", ...],
+                "you_ms": [from, to] | null, "twin_ms": [from, to] | null}, x4],            ms from QRS onset
+  "differences": [{"segment", "feature": "pr_ms" | "qrs_ms" | "qtc_ms" | "p_mv" | "r_mv" | "s_mv" | "q_mv" | "st60_mv" | "t_mv",
+                   "name", "lead": "V5" | null, "you", "twin", "diff", "unit": "ms" | "mV", "usual", "score", "notable",
+                   "only_downward": "you" | "twin" | "both" | null,   a QS complex: feature "q_mv", but never call it a Q wave
+                   "text": "Your QRS is 40 ms wider here (138 ms, theirs 98 ms)."}, ...],
+                                      every interval, plus the notable wave heights (at most 3 leads each), notable first
+  "p_wave": {"compared": bool, "reason": "..." | null},
+  "notes": [...], "note": "This is another person's real ECG ...", "limits": "how often marks pointed at the right part",
+  "attribution": {"source", "licence", "url", "changes"}
+}
+```
+
+- `notable`: larger than normal people show against their own nearest normal ECG (calibrated on PTB-XL fold 9 so that
+  about 5% of normal ECGs get any mark). `usual` is that limit for the feature. No mark does not mean no finding:
+  on fold 10 the marked segment was the one the label is about for 82% of bundle branch blocks (target 80%), but only
+  51% of first-degree AV blocks (target 80%), 35% of LVH and 27% of ST/T labels (target 60%): `limits` says so.
+- `model_reads_normal` false: cardiologists called the twin normal, our own model did not flag it as normal. 31% of the
+  twins of abnormal ECGs are like that (the pre-registered target of 95% normal failed): the nearest normal ECG to an
+  abnormal one is often a borderline one. A note says so.
+- `reads_normal`: the product reads the ECG as normal. The twin is there, but nothing is marked notable.
+- Atrial fibrillation or flutter, paced rhythm, second- or third-degree block, or no P wave found: P and PR are not
+  compared (`p_wave.reason`), everything else is.
+- An axis outside -30 to 90 degrees is matched to the nearest usual axis, and is itself a difference
+  (`match.axis_deg.outside_usual_range`).
 
 ### The guide (CardioBot)
 
@@ -384,6 +432,7 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
 | `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
 | `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+| `CARDIOSENSE_TWIN_LIBRARY` | `ml/registry/normal-twin-v1` | the normal twin's library (SHA-256 checked); absent or not matching: `twin` is null |
 | `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 

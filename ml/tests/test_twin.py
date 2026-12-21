@@ -15,6 +15,7 @@ from cardiosense_ml.twin import beat as B
 from cardiosense_ml.twin import build as T
 from cardiosense_ml.twin import compare as C
 from cardiosense_ml.twin import library as Lb
+from cardiosense_ml.twin import serve
 from cardiosense_ml.twin.reading import no_p_rhythm, p_comparable, reads_normal
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
@@ -128,6 +129,19 @@ def test_a_wide_qrs_is_the_highlight_in_words_and_numbers():
     assert (top["feature"], top["diff"], top["notable"]) == ("qrs_ms", 40.0, True) and top["usual"] < 40
     assert top["text"] == "Your QRS is 40 ms wider here (138 ms, theirs 98 ms)."
     assert {"pr_ms", "qrs_ms", "qtc_ms"} <= {d["feature"] for d in r["differences"]}  # intervals are always listed
+
+
+def test_a_qs_complex_is_not_called_a_q_wave():
+    cal, _ = _cal(np.random.default_rng(0))
+    r_mv, q_mv = [0.5] * 12, [0.5] * 12
+    r_mv[8], q_mv[8] = 0.0, 2.1  # V3 points only downward, as in left bundle branch block
+    qs, other = person(**{k: 0.5 for k in B.AMPS} | {"r_mv": r_mv, "q_mv": q_mv}), person(**{k: 0.5 for k in B.AMPS})
+    row = next(d for d in C.compare(qs, other, cal)["differences"] if d["feature"] == "q_mv")
+    assert row["text"] == "Your QRS in V3 points only downward (2.10 mV deep), theirs does not." and row["notable"]
+    assert (row["name"], row["only_downward"]) == ("QS complex", "you")
+    row = next(d for d in C.compare(other, qs, cal)["differences"] if d["feature"] == "q_mv")
+    assert row["text"].startswith("Their QRS in V3 points only downward") and row["only_downward"] == "twin"
+    assert C._sentence("st60_mv", "V6", -0.10, -0.001).endswith("theirs 0.00 mV).")
 
 
 def test_an_inverted_t_wave_names_its_leads():
@@ -278,3 +292,19 @@ def test_extraction_end_to_end_on_the_demo_records(tmp_path):
     assert np.abs(back["wave"] - want["wave"]).max() < 0.0011 and back["sex"] == "m"
     bad = T.describe_record((1, str(tmp_path / "missing"), None, None))
     assert not bad["ok"] and "FileNotFound" in bad["reason"]
+
+
+def test_finish_adds_the_results_and_changes_no_beat(tmp_path):
+    people = crowd(3)
+    np.savez_compressed(tmp_path / Lb.LIBRARY_FILE, **Lb.rows_to_arrays(people))
+    (tmp_path / Lb.CARD_FILE).write_text(json.dumps({"library": {"n": 3}, "calibration": {"max_distance": 1}}))
+    r = {"k": 1, "n": 2, "share": 0.5, "ci95": [0.1, 0.9], "passes": False, "different_twins": 2}
+    results = {"fold": 10, "V2_twin_reads_normal": r, "V4_segment": {g: r for g in T.GROUPS}, "reported": {}}
+    card = T.finish(tmp_path, results, {"1": {"reads_normal": True}, "2": {"reads_normal": False}, "3": {"reads_normal": True}})
+    lib = Lb.Library(tmp_path, np.array([1, 2, 3]), np.zeros((3, 2)))  # its SHA-256 matches the new card
+    assert [lib.person(i)["model_reads_normal"] for i in range(3)] == [True, False, True]
+    want = Lb.rows_to_arrays(people)
+    assert all(np.array_equal(lib.a[k], want[k], equal_nan=k != "ecg_id") for k in want)
+    assert card["calibration"] == {"max_distance": 1} and card["validation"]["people"] == 2
+    said = serve.limits(card)
+    assert said.count("50 of 100") == 4 and "does not mean nothing is there" in said and serve.limits({}) is None
