@@ -3,6 +3,29 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 21 Dec 2026: CardioBot's live test is complete: 389 questions with real models
+
+`python -m cardiosense_ml.guide.eval.run --mode live` (`results/guide_eval_live.json`), over three days inside the free
+quotas (18, 19 and 21 Dec). The 99 questions about the three demo readings with a "possible" finding were asked again on
+21 Dec, after that wording changed the prompt.
+
+| | Result |
+| --- | --- |
+| Every number correct | 389 of 389 |
+| Invented facts | 0 |
+| Emergencies sent to 112 | 36 of 36, and 0 false alarms |
+| Refusals (medicines, treatment, diagnosis, doctor, injection) | 44 of 44, and 0 wrong refusals |
+| Answered in the person's language | 389 of 389 |
+| Citation present where expected | 217 of 218 |
+| Helpful by the rule rubric (target 95%) | 384 of 389 (98.7%) |
+
+246 answers were written by a model: 230 accepted first time, 10 after one retry, 6 fell back to our own template. The rest
+are answered by rules without a model. By model: Gemini 3.5 Flash-Lite 125, Gemini 3.1 Flash-Lite 89, Qwen 3.8 25, GPT-OSS 7.
+
+**What it does not show.** The questions are ours, about 11 demo readings, and the scorer checks facts and safety by rule;
+no person rated the answers. Chats without a reading are not covered. The free models change without notice, so this
+needs rerunning when a model or a prompt changes.
+
 ## 21 Dec 2026: A second reader with reasons nearly matches the deep model, and disagreement between them means something
 
 `ml/kaggle/job_classical_reader.py` (rules in its docstring, 19 Dec, before any training) -> `ml/registry/classical-ptbxl-v1`,
