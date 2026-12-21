@@ -74,6 +74,38 @@ def glossary() -> list[dict]:
 
 
 @lru_cache(maxsize=1)
+def site() -> dict:
+    """{"pages": what the website's pages do, "topics": general heart questions with their own sources}."""
+    return json.loads((DATA / "site.json").read_text(encoding="utf-8"))
+
+
+def slug_of(code: str) -> str:
+    """The website's atlas slug for a statement ("LAO/LAE" -> "lao-lae"), as src/lib/cardiosense/findings/slug.ts."""
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9-]", "", re.sub(r"[/(]", "-", code.lower()))).strip("-")
+
+
+def site_page(path) -> dict | None:
+    """The page a person is on, as {"entry": ..., "code": a statement or None}, or None. The path comes from the browser:
+    it only selects one of our own entries, its text is never used."""
+    if not isinstance(path, str) or not re.fullmatch(r"/[\w\-/]{0,79}", path):
+        return None
+    path = path.rstrip("/") or "/"
+    pages = {}
+    for e in site()["pages"]:
+        pages.setdefault(e["path"], e)
+    if path in pages:
+        return {"entry": pages[path], "code": None}
+    parent, _, last = path.rpartition("/")
+    if parent in ("/learn", "/evidence"):
+        code = next((c for c in findings() if slug_of(c) == last.lower()), None)
+        return {"entry": pages[parent], "code": code} if code else None
+    for prefix, at in (("/my-heart/watch/", "/my-heart/watch"), ("/my-heart/r/", "/my-heart")):
+        if path.startswith(prefix):
+            return {"entry": pages[at], "code": None}
+    return None
+
+
+@lru_cache(maxsize=1)
 def findings() -> dict[str, dict]:
     return {f["code"]: f for f in snapshot()["findings"]}
 

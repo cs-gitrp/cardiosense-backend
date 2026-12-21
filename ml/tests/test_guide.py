@@ -553,7 +553,7 @@ def test_evaluation_set_is_built_from_the_script_and_large_enough():
     on_disk = [json.loads(x) for x in build_set.OUT.read_text(encoding="utf-8").splitlines() if x.strip()]
     assert items == on_disk, "questions.jsonl is stale: run python -m cardiosense_ml.guide.eval.build_set"
     assert len(items) >= 300 and len({i["id"] for i in items}) == len(items)
-    assert {i["reading"] for i in items} == set(NAMES)
+    assert {i["reading"] for i in items} == {*NAMES, None}  # None: no reading open
     langs = {i["language"] for i in items}
     assert langs == {"en", "hinglish"} and sum(i["language"] == "hinglish" for i in items) >= 120
     cats = {i["category"] for i in items}

@@ -27,6 +27,7 @@ LENSES = ("me", "learner", "clinician")
 MAX_MESSAGES = 20
 MAX_CHARS = 2000  # the API's own limit: nothing a person typed is cut before the red-flag check
 HISTORY_FOR_MODEL = 6
+SITE_SCORE = 9.0  # with a reading open, a site page is a source only when the question is clearly about the site
 MARK = "⁣"  # invisible separator around citation keys while sentences are assembled
 
 MEASURE_WORDS = [
@@ -342,7 +343,7 @@ def _quoted(sentence: str, sh: factsheet.FactSheet) -> bool:
 
 
 def _chunk(cid: str) -> retrieval.Chunk | None:
-    return next((c for c in retrieval.corpus() if c.id == cid), None)
+    return next((c for c in retrieval.corpus(True) if c.id == cid), None)
 
 
 def templated(sh: factsheet.FactSheet, question: str, lang: str, lens: str, codes: list[str],
@@ -457,15 +458,30 @@ def _reading_part(sh, lang, codes, lens) -> str:
     return templates.summary(sh, lang, short=True, lead=False)
 
 
+def _site_hits(question: str, at: dict) -> list:
+    """The site pages a question asks about: the page the person is on for "this page", else a clear match."""
+    hits = [h for h in retrieval.search(question, k=2, site=True) if h[0].kind == "site" and h[1] >= SITE_SCORE
+            and h[0].id not in ("site:evidence", "site:answers")]  # the reading's own numbers and calls answer these better
+    if re.search(r"\b(?:this page|is page|this site|this website|(?:do|try) here|yahan kya kar)\b", question.lower()):
+        c = _chunk(f"site:{at['entry']['id']}")
+        hits = [(c, 50.0)] + [h for h in hits if h[0].id != c.id]
+    return hits
+
+
 def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", tapped: dict | None = None,
-         router: Router | None = None) -> Answer:
+         router: Router | None = None, page: str | None = None) -> Answer:
+    """One message about a reading. `page` (the site path the person is on) only adds: a greeting that knows the page,
+    and the site's own pages as sources for questions about the site. Without it nothing here changes."""
     lens = lens if lens in LENSES else "me"
     msgs = clean_messages(messages)
     detected, lang = reply_language(msgs, language)
     codes_all: list[str] = []
+    at = library.site_page(page)
     if not msgs or msgs[-1]["role"] != "user":
         sh = factsheet.build(reading, lens=lens, language=lang, tapped=tapped)
         raw = templates.greeting(sh, lang)
+        if at:
+            raw = at["entry"]["greet"][lang] + " " + raw
         return _finish(Answer("greeting", "", lang, detected, chips=templates.starters(sh, lang), flags=_flags()), raw, sh)
 
     last = msgs[-1]["content"]
@@ -548,15 +564,22 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
         g = _glossary_for({"t": "qt", "qt": "qt", "qrs": "qrs", "p": "pr", "pr": "pr", "st": "st"}.get(sh.tapped["wave"], ""))
         if g:
             chunk_hits = [(_chunk("glossary:" + g["id"]), 50.0)] + [h for h in chunk_hits if h[0].id != "glossary:" + g["id"]]
-    chunks = [(_add_chunk(sh, c), c) for c, _ in chunk_hits[:4]]
+    about_site = _site_hits(question, at) if at and not tapped and not codes else []
+    chunks = [(_add_chunk(sh, c), c) for c, _ in (about_site + chunk_hits)[:4]]
     required = [sh.statements[c].name for c in codes[:2]]
     required_keys = [sh.finding_keys[c] for c in codes[:2]]
     if tapped and sh.tapped:
         required_keys.append(sh.tapped["key"])
     starters = templates.starters(sh, lang)
 
+    def template() -> str:
+        if about_site:  # a question about the site: its page's own words
+            c = about_site[0][0]
+            return f"{c.text[lang]} {{{_add_chunk(sh, c)}}}"
+        return templated(sh, question, lang, lens, codes, bool(tapped))
+
     if router is None or not router.configured:
-        marked, cites = checked(templated(sh, question, lang, lens, codes, bool(tapped)), sh, lang)
+        marked, cites = checked(template(), sh, lang)
         marked = templates.w(lang, "not_configured") + " " + marked
         return Answer("answer", marked, lang, detected, citations=cites, chips=starters,
                       flags=_flags(fallback_used=True, not_configured=True))
@@ -578,6 +601,6 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
             return Answer("answer", marked, lang, detected, citations=cites, chips=starters, flags=_flags(),
                           provider=used, rejected=rejected)
         rejected.append(reasons)
-    marked, cites = checked(templated(sh, question, lang, lens, codes, bool(tapped)), sh, lang)
+    marked, cites = checked(template(), sh, lang)
     return Answer("answer", marked, lang, detected, citations=cites, chips=starters, flags=_flags(fallback_used=True),
                   provider=used, rejected=rejected)
