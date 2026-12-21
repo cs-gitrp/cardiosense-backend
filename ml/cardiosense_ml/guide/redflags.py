@@ -107,6 +107,14 @@ def self_harm(text: str) -> bool:
     return any(m.group(0).startswith("d") or not NOT_WANT.search(t[: m.start()]) for m in WANT_DIE.finditer(t))
 
 
+# trouble breathing in someone else ("bacha saans nahi le raha", "my dad can't breathe"), or breathing that has stopped
+OTHER = re.compile(r"(?<!\w)(?:he|she|they|him|his|her|their|bach\w*|baby|kid|child|papa|dad|dady|father|mumy|mom|mum|mother|maa|husband|wife|pati|"
+                   r"patni|biwi|beta|beti|son|daughter|bhai|behen|bahen|brother|sister|dada|dadi|nana|nani|grand\w+|friend|dost|uncle|aunty?|"
+                   r"woh|wo|unki|unka|unke|unhe|uski|uska|uske|use|usko|inki|iski)(?!\w)")
+STOPPED = re.compile(r"(?:sans|sas|swas|shwas) (?:ruk|rok|band)")
+SELF = re.compile(r"(?<!\w)(?:i|i'?m|me|my|main|mai|mujhe|mujhko|mera|meri|mere)(?!\w)")
+
+
 @dataclass
 class RedFlag:
     kind: str
@@ -127,6 +135,8 @@ def check(text: str) -> RedFlag | None:
             if kind in ("chest_pain", "fainting") and NEG_AFTER.match(after):
                 negated = True
             if not negated:
+                if kind == "breathless" and (OTHER.search(t) or (STOPPED.search(t) and not SELF.search(t))):
+                    kind = "collapse"  # the words for whoever is with them, not for the person who can't breathe
                 return RedFlag(kind, m.group(0).strip())
     for kind, rx in DEVANAGARI:
         for m in rx.finditer(text):
