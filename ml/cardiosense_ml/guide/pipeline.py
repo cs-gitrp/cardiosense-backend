@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from . import facts as factsheet
 from . import library, policy, redflags, retrieval, templates
@@ -196,14 +197,20 @@ CALL_WORDS = [
 ]
 
 
+@lru_cache(maxsize=None)  # finding names are our own (71 statements), so this stays small
+def _name_rx(name: str) -> re.Pattern:
+    return re.compile(rf"(?<!\w){re.escape(name)}(?!\w)")
+
+
 def wrong_calls(text: str, sh: factsheet.FactSheet) -> list[str]:
     """Sentences that state a call for the reading's findings (named in full or by an everyday alias) that none of
     the named findings has: "Complete right bundle branch block is not likely here" when the reading says likely."""
     out = []
+    names = [(_name_rx(n), c) for n, c in sh.finding_names().items()]
     for s in _sentences(text):
         low = s.lower()
         hit = [c for c in library.mentioned_codes(s) if c in sh.statements]
-        hit += [c for n, c in sh.finding_names().items() if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", low) and c not in hit]
+        hit += [c for rx, c in names if rx.search(low) and c not in hit]
         if not hit:
             continue
         said = {call for call, rx in CALL_WORDS if re.search(rx, low)}
