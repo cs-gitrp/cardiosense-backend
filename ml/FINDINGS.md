@@ -3,6 +3,41 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 22 Dec 2026: The generative normal twin fails its checks and does not ship; its realism test turned out to measure the wrong thing
+
+Rules fixed before training: docstring of `ml/kaggle/job_twin_diffusion.py` (19 Dec). A conditional diffusion model
+(12.5M parameters) redraws the abnormal part of a person's median beat as a normal one, keeping the rest.
+Kaggle T4, 40,000 steps, 2.4 h; guidance scale chosen on fold 9; fold 10 read once (999 people).
+`ml/results/twin_diffusion.json`. **`ships`: false.** Only the retrieved twin ships, as pre-registered.
+
+| Check, fold 10 | Result (95% CI) | Needs | |
+| --- | --- | --- | --- |
+| 1 generated beats read normal | **81.0%** (78.4-83.3) | >= 95% | **FAIL** |
+| 2 a discriminator can't tell them from real | **0.885 AUC** (0.867-0.906) | <= 0.65 | **FAIL, but see below** |
+| 3 changes confined to the abnormal segment | 99.8% (99.3-99.9) | >= 90% | pass |
+
+**Check 1 is a clean failure and is reason enough on its own.** The model does make beats far more normal than it
+started with: 19.0% of the original abnormal beats read normal, 81.0% after redrawing. But real clean normal beats
+score 94.8%, and the retrieved twins we do ship score 75.7%, so the generated beat lands between the two and well
+short of the bar.
+
+**Check 2 did not measure realism.** The pre-registration demanded a null control, "retrieved twins against their
+paired real normals, expected near 0.5". It came out at **0.9255**: the discriminator separates two groups of *real*
+human beats almost perfectly. So 0.65 was never reachable for any pairing of this kind, and the generated beats
+(0.885) were in fact *less* separable than the real-against-real control. Taking real normal people and redrawing
+their own normal beats also scored 0.82, where a perfect generator would score 0.5. What the discriminator is finding
+is the systematic difference between groups chosen in different ways, not an unreality in the pictures.
+The positive control passed (noise added to real beats: 0.997 >= 0.75), so the test was sensitive, just aimed wrong.
+A fairer test, for whoever runs this next, pairs generated and real beats from the *same* people.
+
+**Not memorising.** The nearest training beat to a generated one is 0.0431 mV away at the 1st percentile, against
+0.0415 mV for held-out real beats: generated beats sit no closer to the training set than fresh real ones do, and
+0.5% are nearer than the 1st percentile of real.
+
+**What this does not show:** whether a redrawn beat helps anyone understand their ECG. Nothing here was seen by a
+clinician, and check 3 mostly tests the joins, because what lies outside the redrawn region is the person's own by
+construction.
+
 ## 21 Dec 2026: Normal twin: a close, real, normal ECG is nearly always there, but it often is not a clear normal and the marks miss most findings
 
 Rules fixed before any record was processed: docstring of `ml/cardiosense_ml/twin/build.py` (19 Dec; one amendment
