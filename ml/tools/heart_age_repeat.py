@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from cardiosense_ml import results
 
 WINDOWS = {"same_day": 1, "within_7_days": 7, "within_30_days": 30, "within_90_days": 90}
 
@@ -37,8 +38,9 @@ def main(csv: str, npz: str) -> None:
                      "p90_change_years": round(float(np.percentile(a, 90)), 1),
                      "share_over_5_years": round(float((a > 5).mean()), 2)}
     path = Path(__file__).resolve().parents[1] / "results" / "heart_age_repeat.json"
-    path.write_text(json.dumps({"source": "PTB-XL fold 10, heart-age-v1, consecutive ECGs of the same patient",
-                                "preregistered": False, "windows": out}, indent=1) + "\n")
+    path.write_text(json.dumps(results.stamp(
+        {"source": "PTB-XL fold 10, heart-age-v1, consecutive ECGs of the same patient",
+         "preregistered": False, "windows": out}), indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
 

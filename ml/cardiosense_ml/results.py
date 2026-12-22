@@ -24,6 +24,21 @@ def _git_commit(cwd: Path) -> str | None:
         return None
 
 
+def stamp(payload: dict) -> dict:
+    """payload with the run's code commit, time and Python in front of it.
+
+    For results written straight to a file instead of through write(). Every result must carry the commit it was
+    produced by: on 22 Dec 2026 a Kaggle job silently ran against a bundle 100+ commits old (tools/kaggle_run.sh now
+    refuses that), and the results that could NOT be audited afterwards were exactly the ones missing this field.
+    """
+    return {
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "code_commit": _git_commit(Path(__file__).parent),
+        "python": platform.python_version(),
+        **payload,
+    }
+
+
 def write(out_dir: str | Path, name: str, payload: dict) -> Path:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
