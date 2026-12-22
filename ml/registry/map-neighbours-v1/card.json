@@ -29,6 +29,9 @@
     "V6"
    ],
    "step_uv": 2,
+   "fs": 250,
+   "t0_index": 100,
+   "frame": "time 0 is QRS onset, 400 ms before to 720 ms after (cardiosense_ml/twin/beat.py)",
    "from": "cardiosense_ml/twin/build.py extract(), one median beat per recording"
   }
  },

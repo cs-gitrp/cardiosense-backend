@@ -8,7 +8,7 @@ import pytest
 
 from cardiosense_ml.evidence import neighbours as N
 from cardiosense_ml.measure import LEADS
-from cardiosense_ml.twin.beat import LENGTH
+from cardiosense_ml.twin.beat import LENGTH, N_PRE, OUT_FS
 from cardiosense_ml.twin.library import AMPS, BOUNDS, IVS, pack
 
 MAP_IDS = [11, 22, 33, 44]      # what the map holds
@@ -64,8 +64,9 @@ def test_the_card_claims_no_comparison_and_names_its_source(built):
     _, card, _, _ = built
     assert card["compared"] is False and "not a finding" in card["note"]
     assert card["licence"] == "CC BY 4.0" and "PTB-XL 1.0.3" in card["source"]
-    assert card["bundle"]["beat"] == {"samples": LENGTH, "leads": list(LEADS), "step_uv": 2,
-                                     "from": "cardiosense_ml/twin/build.py extract(), one median beat per recording"}
+    b = card["bundle"]["beat"]
+    assert b["samples"] == LENGTH and b["leads"] == list(LEADS) and b["step_uv"] == 2
+    assert (b["fs"], b["t0_index"]) == (OUT_FS, N_PRE) and "QRS onset" in b["frame"]
 
 
 def test_a_record_comes_back_as_it_went_in(built):
@@ -74,6 +75,7 @@ def test_a_record_comes_back_as_it_went_in(built):
     r = n.record(11)
     assert r["ecg_id"] == 11 and r["age"] == 62 and r["sex"] == "m" and r["beats_averaged"] == 9
     assert r["leads"] == list(LEADS) and r["unusable"] == []
+    assert (r["fs"], r["t0_index"]) == (OUT_FS, N_PRE)
     assert r["intervals"] == {k: v for k, v in zip(IVS, [61.0, 150.0, 90.0, 390.0, 400.0, 31.0])}
     assert r["bounds_ms"] == {k: v for k, v in zip(BOUNDS, [-46.0, 0.0, 92.0, 390.0])}
     got = np.array(r["wave_mv"]).T

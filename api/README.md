@@ -538,14 +538,17 @@ A reading names 15 nearby recordings; this serves one of them so it can be drawn
  "intervals": {"heart_rate_bpm": 63.7, "pr_ms": 158.0, "qrs_ms": 92.0, "qt_ms": 390.0, "qtc_ms": 401.0, "axis_deg": 31.0},
  "amplitudes_mv": {"p_mv": [...12], "r_mv": [...], "s_mv": [...], "q_mv": [...], "st60_mv": [...], "t_mv": [...]},
  "bounds_ms": {"p_on": -46.0, "qrs_on": 0.0, "qrs_off": 92.0, "t_off": 390.0},
- "leads": ["I", ... "V6"], "unusable": [], "wave_mv": [[...280 values in mV], ... or null for an unusable lead],
+ "leads": ["I", ... "V6"], "fs": 250, "t0_index": 100, "unusable": [],
+ "wave_mv": [[...280 values in mV], ... or null for an unusable lead],
  "labels": {"fold": 3, "dominant": {"code": "AFIB", "name": "Atrial fibrillation"}, "superclass": "CD",
             "statements": [{"code": "AFIB", "name": "Atrial fibrillation"}, ...], "about": "..."},
  "note": "...", "source": "PTB-XL 1.0.3 ...", "licence": "CC BY 4.0"}
 ```
 
-The beat is one median beat (280 samples at 100 Hz around the QRS, 2 uV steps), measured by the same code as the normal
-twin's library, so a neighbour and a twin are drawn from identical measurements
+The beat is one median beat in the normal twin's own frame: **280 samples at 250 Hz**, time 0 at QRS onset, which is
+sample `t0_index` (100), so the beat runs from 400 ms before the QRS onset to 720 ms after it (`cardiosense_ml/twin/
+beat.py`), stored in 2 uV steps. `fs` and `t0_index` are in the response, so a page never has to assume them. It is
+measured by the same code as the twin's library, so a neighbour and a twin are drawn from identical measurements
 (`api/tests/test_neighbours_api.py` checks every recording held by both gives the same samples).
 
 What this deliberately is **not**: a neighbour is not matched to the person and nothing is compared, scored or marked.

@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from ..measure import LEADS
+from ..twin.beat import N_PRE, OUT_FS
 from ..twin.library import AMPS, BOUNDS, IVS, unpack
 
 VERSION = 1
@@ -67,6 +68,8 @@ def build(beats_npz, records_json, map_dir, out) -> dict:
         "bundle": {"file": BUNDLE_FILE, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
                    "n": int(len(arrays["ecg_id"])), "map_version": meta.get("version"), "map_n": int(meta["n"]),
                    "beat": {"samples": int(beats["wave"].shape[1]), "leads": list(LEADS), "step_uv": 2,
+                            "fs": OUT_FS, "t0_index": N_PRE,
+                            "frame": "time 0 is QRS onset, 400 ms before to 720 ms after (cardiosense_ml/twin/beat.py)",
                             "from": "cardiosense_ml/twin/build.py extract(), one median beat per recording"}},
         "not_in_bundle": {"n": int(len(map_ids) - len(keep)),
                           "why": "no average beat could be measured from the recording; these answer 404"},
@@ -114,6 +117,7 @@ class Neighbours:
             "amplitudes_mv": {k: [num(v, 3) for v in a["amps"][i, j]] for j, k in enumerate(AMPS)},
             "bounds_ms": {k: num(v) for k, v in zip(BOUNDS, a["bounds"][i])},
             "leads": list(LEADS),
+            "fs": OUT_FS, "t0_index": N_PRE,  # time 0 is QRS onset, at this sample (twin/beat.py's frame)
             "unusable": unusable,
             "wave_mv": [None if lead in unusable else [round(float(v), 3) for v in wave[:, j]]
                         for j, lead in enumerate(LEADS)],

@@ -59,6 +59,8 @@ def test_card_is_served_and_says_nothing_is_compared(client, card):
     assert got["compared"] is False and "not a finding" in got["note"]
     assert "CC BY 4.0" in got["licence"] and "PTB-XL" in got["source"]
     assert got["bundle"]["n"] == len(neighbours.bundle())
+    assert (got["bundle"]["beat"]["fs"], got["bundle"]["beat"]["t0_index"]) == (250, 100)
+    assert "QRS onset" in got["bundle"]["beat"]["frame"]
 
 
 def test_the_bundle_matches_its_own_sha256(card):
@@ -77,6 +79,10 @@ def test_one_neighbour_has_a_beat_measurements_and_labels(client, some_id):
     assert len(g["wave_mv"]) == 12
     good = [w for w in g["wave_mv"] if w is not None]
     assert good and all(len(w) == 280 for w in good)
+    # the frame a page draws in must be stated, not assumed: 250 Hz, QRS onset at sample 100
+    from cardiosense_ml.twin.beat import LENGTH, N_PRE, OUT_FS
+
+    assert (g["fs"], g["t0_index"]) == (OUT_FS, N_PRE) == (250, 100) and len(good[0]) == LENGTH
     assert all(abs(v) < 20 for w in good for v in w)  # mV, not uV or raw counts
     assert set(g["intervals"]) == {"heart_rate_bpm", "pr_ms", "qrs_ms", "qt_ms", "qtc_ms", "axis_deg"}
     assert 20 <= g["intervals"]["heart_rate_bpm"] <= 300
