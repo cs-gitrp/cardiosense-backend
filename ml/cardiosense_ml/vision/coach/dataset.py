@@ -181,9 +181,9 @@ def fetch_pm(out: str | Path) -> Path:
     import zipfile
 
     out = Path(out)
-    z = zipfile.ZipFile(io.BufferedReader(RemoteZip(PM_URL), 1 << 22))
+    z = zipfile.ZipFile(io.BufferedReader(RemoteZip(PM_URL), 1 << 16))  # small: a member header is 30 bytes
     for i in z.infolist():
-        m = re.match(r"final_data/(data/.+|visual_data/(photos_\w+)/.+)$", i.filename)
+        m = re.match(r"final_data/((?:data/)?[^/]+\.(?:csv|npz)|visual_data/(photos_\w+)/.+)$", i.filename)
         if i.is_dir() or not m or (m.group(2) and m.group(2) not in PM_KINDS):
             continue
         dst = out / (Path("data") / Path(i.filename).name if not m.group(2) else Path(m.group(2)) / Path(i.filename).name)
