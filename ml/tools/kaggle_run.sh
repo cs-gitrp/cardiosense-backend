@@ -31,7 +31,26 @@ case "$GPU" in true) EG=true; ET=false ;; tpu) EG=false; ET=true ;; false) EG=fa
   *) echo "gpu must be true, false or tpu (got $GPU)" >&2; exit 1 ;; esac
 printf '{"id":"%s/%s","title":"%s","code_file":"job.ipynb","language":"python","kernel_type":"notebook","is_private":true,"enable_gpu":%s,"enable_tpu":%s,"enable_internet":%s,"dataset_sources":%s,"competition_sources":[],"kernel_sources":%s}' \
   "$OWNER" "$JOB" "$JOB" "$EG" "$ET" "$NET" "$(json_list "$OWNER/$BUNDLE,$DATA")" "$(json_list "$KSRC")" > "$JD/kernel-metadata.json"
-echo "bundle uploaded; waiting for it to be ready"; for i in $(seq 1 60); do "$K" datasets status "$OWNER/$BUNDLE" 2>/dev/null | grep -qi ready && break; sleep 10; done
+# Wait until the NEW version is the one Kaggle serves, by reading back the commit written into ml/cardiosense_ml/BUILD.
+# `datasets status` is about the dataset, not the pending version: it says "ready" while the old version is still what a
+# kernel would get, and a kernel pins its inputs when it launches. On 22 Dec 2026 that ran a job against a bundle 100+
+# commits old; it failed loudly only because the module it needed did not exist yet. Stale code must never run silently.
+WANT=$(git -C "$REPO" rev-parse --short HEAD)
+VD=$(mktemp -d); trap 'rm -rf "$VD"' EXIT
+echo "bundle uploaded; waiting for Kaggle to serve $WANT"
+GOT=
+for i in $(seq 1 90); do
+  rm -rf "${VD:?}"/*
+  if "$K" datasets download "$OWNER/$BUNDLE" -f ml/cardiosense_ml/BUILD -p "$VD" >/dev/null 2>&1; then
+    GOT=$(find "$VD" -name BUILD -exec cat {} \; 2>/dev/null | tr -d '[:space:]')
+    [ "$GOT" = "$WANT" ] && { echo "bundle is serving $WANT after $((i * 10))s"; break; }
+  fi
+  sleep 10
+done
+if [ "$GOT" != "$WANT" ]; then
+  echo "Kaggle is still serving ${GOT:-no BUILD} for $OWNER/$BUNDLE, not $WANT: refusing to run stale code" >&2
+  exit 1
+fi
 ACC=()
 [ "$GPU" = "true" ] && ACC=(--accelerator "${ACCEL:-NvidiaTeslaT4}")  # the default maps to the retired P100 queue
 [ "$GPU" = "tpu" ] && ACC=(--accelerator TpuV5E8)
