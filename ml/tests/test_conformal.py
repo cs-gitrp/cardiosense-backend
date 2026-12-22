@@ -118,3 +118,20 @@ def test_separate_alpha_for_wrong_likely_calls():
     assert r2["wrong_likely_per_record"] <= 0.005 + 0.01  # the bound holds, up to sampling noise
     with pytest.raises(ValueError):
         cf.fit(p, y, 0.1, alpha_neg=0)
+
+
+def test_unlikely_is_never_said_above_one_half():
+    """A common finding (90% of records) whose model is good but not perfect: alpha puts its "absent" cut-off high."""
+    rng = np.random.default_rng(3)
+    y = rng.random(6000) < 0.9
+    p = 1 / (1 + np.exp(-np.where(y, rng.normal(3, 1.2, 6000), rng.normal(0.5, 1.2, 6000))))[:, None]
+    cal = cf.fit(p[:3000], y[:3000, None], 0.1)
+    raw = cf.predict(p[3000:], cal)
+    said = cf.spoken(p[3000:], raw)
+    t, q = y[3000:, None], p[3000:]
+    assert ((raw == cf.ABSENT) & (q > 0.5)).any() and not ((said == cf.ABSENT) & (q > 0.5)).any()
+    changed = said != raw
+    assert (said[changed] == cf.UNSURE).all() and (raw[changed] == cf.ABSENT).all()  # nothing else moves
+    assert ((said == cf.ABSENT) & t).sum() <= ((raw == cf.ABSENT) & t).sum()
+    refused = np.full((1, 3), -2, np.int8)  # no call stays no call, whatever the missing probability
+    assert (cf.spoken(np.full((1, 3), np.nan), refused) == -2).all()

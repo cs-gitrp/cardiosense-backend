@@ -1,0 +1,46 @@
+{
+ "source": "PTB-XL fold 10, heart-age-v1, consecutive ECGs of the same patient",
+ "preregistered": false,
+ "windows": {
+  "same_day": {
+   "people": 26,
+   "median_change_years": 4.4,
+   "median_ci95": [
+    2.2,
+    8.6
+   ],
+   "p90_change_years": 11.1,
+   "share_over_5_years": 0.46
+  },
+  "within_7_days": {
+   "people": 88,
+   "median_change_years": 3.9,
+   "median_ci95": [
+    3.2,
+    4.9
+   ],
+   "p90_change_years": 10.3,
+   "share_over_5_years": 0.4
+  },
+  "within_30_days": {
+   "people": 129,
+   "median_change_years": 4.1,
+   "median_ci95": [
+    3.3,
+    5.0
+   ],
+   "p90_change_years": 10.6,
+   "share_over_5_years": 0.42
+  },
+  "within_90_days": {
+   "people": 146,
+   "median_change_years": 3.9,
+   "median_ci95": [
+    3.2,
+    4.9
+   ],
+   "p90_change_years": 10.8,
+   "share_over_5_years": 0.41
+  }
+ }
+}

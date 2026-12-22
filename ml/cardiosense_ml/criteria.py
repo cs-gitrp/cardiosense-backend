@@ -338,9 +338,11 @@ def usable_leads(sig: np.ndarray, quality: dict | None) -> dict[str, str | None]
     return out
 
 
-def morphology(sig: np.ndarray, fs: float, measurements: dict, quality: dict | None = None) -> dict:
-    """Per-lead morphology on the median beat. {"ok", "leads": {lead: {...} or None}, "unusable": {lead: why},
-    "qrs_boundaries": {...}} or {"ok": False, "reason"}."""
+def referenced_beat(sig: np.ndarray, fs: float, measurements: dict) -> dict:
+    """The median beat the morphology is read on: 0.05-150 Hz, 500 Hz, every beat referred to its own PR-segment level.
+
+    {"ok", "beat" [LENGTH, 12] mV, "r0" (R, samples), "on", "off" (QRS boundaries, samples), "source", "rr_s",
+    "n_beats"} or {"ok": False, "reason"}."""
     if fs < 250:
         return {"ok": False, "reason": f"sampled at {fs:g} Hz; wave amplitudes and durations need >= 250 Hz"}
     if not (measurements or {}).get("ok"):
@@ -356,15 +358,26 @@ def morphology(sig: np.ndarray, fs: float, measurements: dict, quality: dict | N
     on, off, src = bnd
     lo, hi = on + int(BASELINE_MS[0] * FS / 1000.0), on + int(BASELINE_MS[1] * FS / 1000.0)
     beats = mb["beats"] - mb["beats"][:, lo:hi + 1, :].mean(axis=1, keepdims=True)
-    beat = np.median(beats, axis=0)
-    why = usable_leads(sig, quality)
-    rr = mb["prep"]["rr_s"]
-    leads = {name: (lead_morphology(beat[:, j], on, off, FS, rr) if why[name] is None else None)
+    return {"ok": True, "beat": np.median(beats, axis=0), "r0": mb["r0"], "on": on, "off": off, "source": src,
+            "rr_s": mb["prep"]["rr_s"], "n_beats": int(len(mb["beats"]))}
+
+
+def morphology(sig: np.ndarray, fs: float, measurements: dict, quality: dict | None = None) -> dict:
+    """Per-lead morphology on the median beat. {"ok", "leads": {lead: {...} or None}, "unusable": {lead: why},
+    "qrs_boundaries": {...}} or {"ok": False, "reason"}."""
+    b = referenced_beat(sig, fs, measurements)
+    return b if not b["ok"] else beat_morphology(b, usable_leads(sig, quality))
+
+
+def beat_morphology(b: dict, why: dict[str, str | None]) -> dict:
+    """morphology() of an already built referenced_beat(); why: usable_leads()."""
+    on, off = b["on"], b["off"]
+    leads = {name: (lead_morphology(b["beat"][:, j], on, off, FS, b["rr_s"]) if why[name] is None else None)
              for j, name in enumerate(LEADS)}
-    ms = lambda s: (s - mb["r0"]) * 1000.0 / FS
+    ms = lambda s: (s - b["r0"]) * 1000.0 / FS
     return {"ok": True, "leads": leads, "unusable": {k: v for k, v in why.items() if v},
-            "qrs_boundaries": {"source": src, "qrs_on_ms_from_r": ms(on), "qrs_off_ms_from_r": ms(off)},
-            "n_beats": int(len(mb["beats"]))}
+            "qrs_boundaries": {"source": b["source"], "qrs_on_ms_from_r": ms(on), "qrs_off_ms_from_r": ms(off)},
+            "n_beats": b["n_beats"]}
 
 
 # ------------------------------------------------------------------------------------------------------ the rules

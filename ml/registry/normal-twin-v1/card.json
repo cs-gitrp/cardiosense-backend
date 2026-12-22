@@ -1,0 +1,264 @@
+{
+ "name": "normal-twin",
+ "version": "1",
+ "created": "2026-12-21",
+ "what": "Another person's real ECG that cardiologists called normal: the nearest to yours at a similar heart rate and electrical axis. It is not a prediction of what your own heart would look like.",
+ "source": "PTB-XL 1.0.3 (Wagner et al., Scientific Data 2020), CC BY 4.0, https://physionet.org/content/ptb-xl/1.0.3/",
+ "licence": "CC BY 4.0",
+ "library": {
+  "file": "library.npz",
+  "sha256": "1dda5b23fa95d04c1b62f56009027649698e0ec824cdfb08a349c0224abe7563",
+  "bytes": 8302514,
+  "n": 3316,
+  "folds": "1-8",
+  "label_rule": 5200,
+  "label_and_signal_rules": 4831,
+  "women": 2138,
+  "men": 1178,
+  "age_percentiles": {
+   "5": 20.0,
+   "50": 52.0,
+   "95": 77.0
+  },
+  "rate_percentiles": {
+   "0": 43.0,
+   "1": 50.3,
+   "5": 53.8,
+   "50": 68.5,
+   "95": 90.6,
+   "99": 99.0,
+   "100": 140.2
+  },
+  "model_reads_normal": 3187
+ },
+ "search": {
+  "tiers": [
+   {
+    "name": "close",
+    "rate_bpm": 10.0,
+    "axis_deg": 20.0,
+    "same_sex": true,
+    "age_years": 15.0,
+    "fewest": 10
+   },
+   {
+    "name": "any_age",
+    "rate_bpm": 10.0,
+    "axis_deg": 20.0,
+    "same_sex": true,
+    "age_years": null,
+    "fewest": 10
+   },
+   {
+    "name": "any_age_or_sex",
+    "rate_bpm": 10.0,
+    "axis_deg": 20.0,
+    "same_sex": false,
+    "age_years": null,
+    "fewest": 10
+   },
+   {
+    "name": "wider",
+    "rate_bpm": 15.0,
+    "axis_deg": 30.0,
+    "same_sex": false,
+    "age_years": null,
+    "fewest": 1
+   }
+  ],
+  "embedding": "ECGFounder penultimate layer, PCA-128 int8 (results/evidence/map)"
+ },
+ "calibration": {
+  "usual": {
+   "pr_ms": 44.587342834472636,
+   "p_mv:I": 0.06787196323275561,
+   "p_mv:II": 0.10980463959276676,
+   "p_mv:III": 0.14921795837581156,
+   "p_mv:aVR": 0.07012420129030941,
+   "p_mv:aVL": 0.12214850466698406,
+   "p_mv:aVF": 0.10610004588961601,
+   "p_mv:V1": 0.1408861223608255,
+   "p_mv:V2": 0.11329050543718039,
+   "p_mv:V3": 0.07084581013768906,
+   "p_mv:V4": 0.06036968640983102,
+   "p_mv:V5": 0.053316805325448496,
+   "p_mv:V6": 0.05144610721617936,
+   "qrs_ms": 17.628108596801756,
+   "r_mv:I": 0.41148499846458414,
+   "r_mv:II": 0.49851998463273045,
+   "r_mv:III": 0.4505049884319304,
+   "r_mv:aVR": 0.1404600035399198,
+   "r_mv:aVL": 0.3558000147342679,
+   "r_mv:aVF": 0.4510650008916854,
+   "r_mv:V1": 0.24846999570727343,
+   "r_mv:V2": 0.683685003221035,
+   "r_mv:V3": 0.8922050088644027,
+   "r_mv:V4": 1.078404915332794,
+   "r_mv:V5": 0.7289849579334259,
+   "r_mv:V6": 0.6689049661159513,
+   "s_mv:I": 0.18763000722974535,
+   "s_mv:II": 0.20016499757766723,
+   "s_mv:III": 0.35683002695441235,
+   "s_mv:aVR": 1.0393999814987183,
+   "s_mv:aVL": 0.3014900077134369,
+   "s_mv:aVF": 0.22051000744104385,
+   "s_mv:V1": 0.6271749317646023,
+   "s_mv:V2": 0.9501549541950226,
+   "s_mv:V3": 0.8951199434697626,
+   "s_mv:V4": 0.5814399778842926,
+   "s_mv:V5": 0.3672749884426594,
+   "s_mv:V6": 0.22202499210834487,
+   "q_mv:I": 0.09456999823451036,
+   "q_mv:II": 0.10318500101566302,
+   "q_mv:III": 0.26006500422954515,
+   "q_mv:aVR": 1.0290700435638427,
+   "q_mv:aVL": 0.12577500343322742,
+   "q_mv:aVF": 0.10505000017583366,
+   "q_mv:V1": 0.4863350093364713,
+   "q_mv:V2": 0.0,
+   "q_mv:V3": 0.02061500120907925,
+   "q_mv:V4": 0.1056299991905689,
+   "q_mv:V5": 0.1340100035071373,
+   "q_mv:V6": 0.11631999388337133,
+   "st60_mv:I": 0.055869998829439216,
+   "st60_mv:II": 0.059410001744981844,
+   "st60_mv:III": 0.0597099998849444,
+   "st60_mv:aVR": 0.05060999960405751,
+   "st60_mv:aVL": 0.04952999884262678,
+   "st60_mv:aVF": 0.05140999918803572,
+   "st60_mv:V1": 0.0782099975273013,
+   "st60_mv:V2": 0.12550999792292714,
+   "st60_mv:V3": 0.11950999982655047,
+   "st60_mv:V4": 0.08875499973073601,
+   "st60_mv:V5": 0.06467500291764734,
+   "st60_mv:V6": 0.05070500153815369,
+   "qtc_ms": 42.862733459472636,
+   "t_mv:I": 0.1927499912679195,
+   "t_mv:II": 0.19581000357866277,
+   "t_mv:III": 0.21306499652564526,
+   "t_mv:aVR": 0.16407999619841568,
+   "t_mv:aVL": 0.1805549908429384,
+   "t_mv:aVF": 0.17348499447107313,
+   "t_mv:V1": 0.30058000385761247,
+   "t_mv:V2": 0.5015550017356871,
+   "t_mv:V3": 0.4779000148177147,
+   "t_mv:V4": 0.3718949858099222,
+   "t_mv:V5": 0.2788400113582611,
+   "t_mv:V6": 0.2349150031805038
+  },
+  "segment_max": {
+   "P": 1.61495248217337,
+   "QRS": 3.0776364027809358,
+   "ST": 1.9329629643535793,
+   "T": 1.8191101883021175
+  },
+  "n_pairs": 570,
+  "normal_without_twin": 0,
+  "n_abnormal": 1216,
+  "max_distance": 35.29213119506834,
+  "distance_percentiles": {
+   "5": 12.266,
+   "25": 17.439,
+   "50": 21.925,
+   "75": 26.545,
+   "95": 31.423,
+   "99": 35.292
+  }
+ },
+ "preregistration": "ml/cardiosense_ml/twin/build.py docstring (19 Dec 2026)",
+ "validation": {
+  "fold": 10,
+  "people": 1181,
+  "V1_available": {
+   "k": 1181,
+   "n": 1192,
+   "share": 0.9908,
+   "ci95": [
+    0.9836,
+    0.9948
+   ],
+   "needs": 0.9,
+   "passes": true
+  },
+  "V2_twin_reads_normal": {
+   "k": 819,
+   "n": 1181,
+   "share": 0.6935,
+   "ci95": [
+    0.6666,
+    0.7191
+   ],
+   "needs": 0.95,
+   "passes": false
+  },
+  "V3_rate_and_axis": {
+   "k": 1147,
+   "n": 1181,
+   "share": 0.9712,
+   "ci95": [
+    0.96,
+    0.9793
+   ],
+   "needs": 0.9,
+   "passes": true
+  },
+  "V5_false_highlights": {
+   "k": 27,
+   "n": 572,
+   "share": 0.0472,
+   "ci95": [
+    0.0326,
+    0.0678
+   ],
+   "needs_at_most": 0.075,
+   "passes": true
+  },
+  "V4_segment": {
+   "BBB": {
+    "k": 86,
+    "n": 105,
+    "share": 0.819,
+    "ci95": [
+     0.7346,
+     0.881
+    ],
+    "needs": 0.8,
+    "passes": true
+   },
+   "1AVB": {
+    "k": 32,
+    "n": 63,
+    "share": 0.5079,
+    "ci95": [
+     0.3876,
+     0.6273
+    ],
+    "needs": 0.8,
+    "passes": false
+   },
+   "LVH": {
+    "k": 75,
+    "n": 213,
+    "share": 0.3521,
+    "ci95": [
+     0.2911,
+     0.4184
+    ],
+    "needs": 0.6,
+    "passes": false
+   },
+   "STTC": {
+    "k": 92,
+    "n": 346,
+    "share": 0.2659,
+    "ci95": [
+     0.2221,
+     0.3148
+    ],
+    "needs": 0.6,
+    "passes": false
+   }
+  },
+  "results_file": "ml/results/normal_twin.json"
+ }
+}

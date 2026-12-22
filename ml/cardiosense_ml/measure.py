@@ -131,7 +131,8 @@ def measure(sig: np.ndarray, fs: int = 500, params: dict | None = None) -> dict:
 # Outside these ranges a value is far more likely a measurement failure than a finding; the product shows it marked
 # "check", never as a plain number. (Wide-QRS conduction blocks reach about 200 ms; the 12SL comparison showed our
 # failures cluster at 50-100 ms too wide, and below 60 ms.)
-PLAUSIBLE = {"heart_rate_bpm": (25, 250), "pr_ms": (70, 350), "qrs_ms": (60, 200), "qtc_bazett_ms": (300, 650)}
+PLAUSIBLE = {"heart_rate_bpm": (25, 250), "pr_ms": (70, 350), "qrs_ms": (60, 200), "qtc_bazett_ms": (300, 650),
+             "qtc_fridericia_ms": (300, 650)}
 
 
 def plausibility(m: dict) -> list[str]:

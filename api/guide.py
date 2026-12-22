@@ -2,7 +2,7 @@
 conversation with every message.
 
   GET  /v1/guide/status       whether a model is set up (never which keys)
-  POST /v1/guide/chat         one checked answer
+  POST /v1/guide/chat         one checked answer: about a reading, or in general when none is sent
   POST /v1/guide/appointment  3-5 questions for the doctor
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from cardiosense_ml.guide import chat, questions
+from cardiosense_ml.guide import chat, questions, talk
 from cardiosense_ml.guide.providers import Router, from_env
 
 MAX_BODY = 3_000_000  # a full reading with its display signal is about 0.5 MB
@@ -38,6 +38,7 @@ class ChatRequest(BaseModel):
     lens: Literal["me", "learner", "clinician"] = "me"
     language: Literal["auto", "en", "hinglish"] = "auto"
     tapped: Tapped | None = None
+    page: str | None = Field(None, max_length=80)  # the site path the person is on; an unknown one is ignored
 
 
 class AppointmentRequest(BaseModel):
@@ -78,10 +79,12 @@ def create_router(resolve_sample: Callable[[str], dict]) -> APIRouter:
 
     @r.post("/chat")
     async def guide_chat(body: ChatRequest, request: Request, router: Router = Depends(guide_router)):
+        said = dict(messages=[m.model_dump() for m in body.messages], lens=body.lens, language=body.language,
+                    page=body.page, router=router)
+        if body.reading is None and body.reading_id is None:
+            return (await run_in_threadpool(talk, **said)).to_dict()
         reading = await run_in_threadpool(_reading, request, body.reading_id, body.reading)
-        ans = await run_in_threadpool(chat, reading, [m.model_dump() for m in body.messages], lens=body.lens,
-                                      language=body.language, tapped=body.tapped.model_dump() if body.tapped else None,
-                                      router=router)
+        ans = await run_in_threadpool(chat, reading, tapped=body.tapped.model_dump() if body.tapped else None, **said)
         return ans.to_dict()
 
     @r.post("/appointment")

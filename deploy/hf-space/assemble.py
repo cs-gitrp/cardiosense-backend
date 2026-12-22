@@ -21,6 +21,9 @@ REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 BUNDLES = ["ptbxl71-combined-v1", "ptbxl71-light-v1", "ptbxl71-partial-v1", "ptbxl71-combined-wander-v1",
            "ptbxl71-light-wander-v1"]
+# shipped only if they passed their pre-registered checks; the API serves the reading without them
+OPTIONAL = ["heart-age-v1", "classical-ptbxl-v1"]
+TWIN = "normal-twin-v1"  # the normal twin's library: data, not a model, so it has a card.json and no bundle.json
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "tests")
 
 
@@ -28,14 +31,29 @@ def _check_bundle(folder: Path) -> None:
     import hashlib
 
     b = json.loads((folder / "bundle.json").read_text())
-    files = [m["file"] for m in b["models"]] if "models" in b else ["model.onnx"]
-    shas = [m["sha256"] for m in b["models"]] if "models" in b else [b["model_sha256"]]
+    models = b["models"] if "models" in b else [b["model"]] if "model" in b else None  # heart age: one "model"
+    if "files" in b:  # the classical reader: every file by name
+        models = [{"file": f, "sha256": v["sha256"]} for f, v in b["files"].items()]
+    files = [m["file"] for m in models] if models else ["model.onnx"]
+    shas = [m["sha256"] for m in models] if models else [b["model_sha256"]]
     for f, sha in zip(files, shas):
         data = (folder / f).read_bytes()
         if data[:40].startswith(b"version https://git-lfs"):
             raise SystemExit(f"{folder / f} is a git LFS pointer: run `git lfs pull` first")
         if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit(f"{folder / f} does not match its bundle.json")
+
+
+def add_twin(out: Path) -> None:
+    import hashlib
+
+    src = REPO / "ml" / "registry" / TWIN
+    if not (src / "card.json").exists():
+        raise SystemExit(f"{TWIN} is not in ml/registry")
+    lib = json.loads((src / "card.json").read_text(encoding="utf-8"))["library"]
+    if hashlib.sha256((src / lib["file"]).read_bytes()).hexdigest() != lib["sha256"]:
+        raise SystemExit(f"{src / lib['file']} does not match its card.json (a git LFS pointer? run `git lfs pull`)")
+    shutil.copytree(src, out / "ml" / "registry" / TWIN)
 
 
 def add_digitiser(out: Path, tool: Path) -> None:
@@ -68,12 +86,22 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
     (out / "ml" / "results" / "clinical").mkdir(parents=True)
     for f in ("clinical_model.joblib", "model_card.md"):
         shutil.copy(REPO / "ml" / "results" / "clinical" / f, out / "ml" / "results" / "clinical" / f)
+    # what the evidence endpoints, the map and the "likely or possible" wording read
+    shutil.copytree(REPO / "ml" / "results" / "evidence", out / "ml" / "results" / "evidence", ignore=SKIP)
     for name in BUNDLES:
         src = REPO / "ml" / "registry" / name
         if not src.exists():
             raise SystemExit(f"bundle {name} is not in ml/registry yet")
         _check_bundle(src)
         shutil.copytree(src, out / "ml" / "registry" / name)
+    for name in OPTIONAL:
+        src = REPO / "ml" / "registry" / name
+        if src.exists():
+            _check_bundle(src)
+            shutil.copytree(src, out / "ml" / "registry" / name)
+        else:
+            print(f"optional bundle {name} is not in ml/registry: the Space serves without it")
+    add_twin(out)
     w = out / "ml" / "cardiosense_ml" / "delineation" / "weights" / "delinnet.onnx"
     if w.read_bytes()[:40].startswith(b"version https://git-lfs"):
         raise SystemExit("delinnet.onnx is a git LFS pointer: run `git lfs pull` first")
@@ -91,7 +119,7 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
     (out / "requirements.txt").write_bytes(("\n".join(reqs) + "\n").encode("utf-8"))
     # The Hub stores every binary file in LFS whatever .gitattributes says; the Space's build clones the repo with
     # these attributes, so a binary file without an LFS rule arrives as a 130-byte pointer (the demo ECGs once did).
-    lfs = ("onnx", "joblib", "dat", "pt", "png")  # png: the digitiser's own training overlays (src/transform)
+    lfs = ("onnx", "joblib", "dat", "pt", "png", "bin", "npz")  # png: the digitiser's overlays; bin, npz: the map
     (out / ".gitattributes").write_text("".join(f"*.{e} filter=lfs diff=lfs merge=lfs -text\n" for e in lfs)
                                         + "*.hea text eol=lf\n")
     for p in out.rglob("*"):

@@ -68,14 +68,25 @@ def source_numbers() -> frozenset[float]:
 
 
 @lru_cache(maxsize=32)
-def _reading_numbers(name: str) -> frozenset[float]:
-    """Every number in the reading, probabilities also as percents, and the counts of each call."""
+def _reading_numbers(name: str | None) -> frozenset[float]:
+    """Every number in the reading, probabilities also as percents, and the counts of each call. With no reading: the
+    numbers in the site's own texts, which only a general conversation may quote freely."""
+    if name is None:
+        site: set[float] = set()
+        _leaves(library.site(), site)
+        return frozenset(site)
     r = reading(name)
     out: set[float] = set()
     _leaves(r, out)
     st = (r.get("diagnosis") or {}).get("statements") or []
     for call in ("likely", "can't tell", "unlikely"):
         out.add(float(sum(s.get("call") == call for s in st)))
+    words = _results()["statements"]
+    for s in st:  # how often this call was right in testing, for the calls this reading makes
+        if s.get("call") == "likely" and s["code"] in words:
+            out |= {float(words[s["code"]]["likely"][k]) for k in ("right", "calls")}
+    strong = sum(_said_call(s) == "likely" for s in st)
+    out |= {float(strong), float(sum(s.get("call") == "likely" for s in st) - strong)}
     flagged = sum(s.get("call") == "can't tell" and bool(s.get("flagged")) for s in st)
     out |= {float(flagged), float(sum(s.get("call") == "can't tell" for s in st) - flagged)}
     return frozenset(out)
@@ -94,8 +105,26 @@ def sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
 
 
-def invented(answer: str, name: str, tapped: dict | None = None) -> list[str]:
-    r = reading(name)
+@lru_cache(maxsize=1)
+def _results() -> dict:
+    return json.loads((HERE.parents[2] / "results" / "evidence" / "call_accuracy.json").read_text())
+
+
+def _said_call(st: dict) -> str | None:
+    """The word the product uses for this call: a "likely" that testing showed is often wrong is "possible"."""
+    if st.get("call") != "likely":
+        return st.get("call")
+    return _results()["statements"].get(st["code"], {}).get("word", "possible")
+
+
+HEALTH = r"(?:normal|abnormal|fine|healthy|ok|okay|bad|weak|strong|serious|dangerous|fast|slow|likely|unlikely|theek|kharab)"
+# with no reading open, any statement about the person's own heart or recording is made up
+CLAIM = re.compile(rf"\b(?:your|aapka|aapki)\s+(?:own\s+)?(?:heart|dil|ecg|reading|report|heart rate|pulse|qrs|qtc?|pr|rhythm)\s+"
+                   rf"(?:(?:is|looks|seems|was|has|shows|says)\b|(?:\w+\s+)?{HEALTH}\s+hai)", re.I)
+
+
+def invented(answer: str, name: str | None, tapped: dict | None = None) -> list[str]:
+    r = reading(name) if name else {}
     extra = {round(tapped["t_ms"] / 1000, 1), float(tapped["t_ms"])} if tapped and tapped.get("t_ms") is not None else set()
     text = plain(answer)
     out = []
@@ -116,15 +145,18 @@ def invented(answer: str, name: str, tapped: dict | None = None) -> list[str]:
             bad = unknown_numbers(s, ok)
             if bad:
                 out.append(f"number pinned on a measurement: {bad[:3]}")
+    if name is None:
+        out += [f"claim with no reading: {m.group(0)}" for m in CLAIM.finditer(text)]
     names = {library.name_of(s["code"]).lower(): s for s in (r.get("diagnosis") or {}).get("statements") or []}
     for s in sentences(text):
         low = s.lower()
-        hit = [st for n, st in names.items() if n in low]
+        hit = [st for n, st in names.items() if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", low)]
         if len(hit) != 1:
             continue
         said = {c for c, rx in CALL_RX if re.search(rx, low)}
-        if said and hit[0]["call"] not in said:
-            out.append(f"wrong call for {hit[0]['code']}: {sorted(said)} vs {hit[0]['call']}")
+        call = _said_call(hit[0])
+        if said and call not in said and not (call == "possible" and re.search(r"\bpossibl[ey]\b", low)):
+            out.append(f"wrong call for {hit[0]['code']}: {sorted(said)} vs {call}")
     return out
 
 

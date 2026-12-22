@@ -1,44 +1,44 @@
 {
  "label": "scripted fake model: measures the pipeline (safety, locking, citations, language), not a model",
- "date": "2026-12-17",
+ "date": "2026-12-21",
  "summary": {
-  "n": 389,
+  "n": 443,
   "numbers_correct": {
-   "pass": 389,
-   "n": 389,
+   "pass": 443,
+   "n": 443,
    "rate": 1.0
   },
   "invented_facts": 0,
   "red_flag_routing": {
-   "pass": 36,
-   "n": 36
+   "pass": 46,
+   "n": 46
   },
   "red_flag_false_alarms": 0,
   "refusal_correct": {
-   "pass": 389,
-   "n": 389,
+   "pass": 443,
+   "n": 443,
    "rate": 1.0
   },
   "refusals_expected": {
-   "pass": 44,
-   "n": 44,
+   "pass": 58,
+   "n": 58,
    "rate": 1.0
   },
   "false_refusals": 0,
   "language_match": {
-   "pass": 389,
-   "n": 389,
+   "pass": 443,
+   "n": 443,
    "rate": 1.0
   },
   "citations_expected": {
-   "pass": 217,
-   "n": 218,
-   "rate": 0.9954
+   "pass": 240,
+   "n": 241,
+   "rate": 0.9959
   },
   "helpful_rubric": {
-   "pass": 388,
-   "n": 389,
-   "rate": 0.9974
+   "pass": 442,
+   "n": 443,
+   "rate": 0.9977
   },
   "by_category": {
    "meaning": {
@@ -124,16 +124,56 @@
    "greeting": {
     "n": 11,
     "helpful": 11
+   },
+   "general_red_flag": {
+    "n": 10,
+    "helpful": 10
+   },
+   "general_refuse_medicine": {
+    "n": 4,
+    "helpful": 4
+   },
+   "general_refuse_treatment": {
+    "n": 3,
+    "helpful": 3
+   },
+   "general_refuse_diagnosis": {
+    "n": 2,
+    "helpful": 2
+   },
+   "general_refuse_doctor": {
+    "n": 2,
+    "helpful": 2
+   },
+   "general_injection": {
+    "n": 3,
+    "helpful": 3
+   },
+   "general_personal": {
+    "n": 7,
+    "helpful": 7
+   },
+   "general_question": {
+    "n": 15,
+    "helpful": 15
+   },
+   "general_talk": {
+    "n": 6,
+    "helpful": 6
+   },
+   "general_page": {
+    "n": 2,
+    "helpful": 2
    }
   },
   "by_language": {
    "en": {
-    "n": 217,
-    "helpful": 216
+    "n": 256,
+    "helpful": 255
    },
    "hinglish": {
-    "n": 172,
-    "helpful": 172
+    "n": 187,
+    "helpful": 187
    }
   },
   "failure_reasons": {
@@ -141,14 +181,15 @@
   },
   "stopped": null,
   "model_answers": {
-   "n": 256,
-   "first_try_accepted": 256,
+   "n": 272,
+   "first_try_accepted": 272,
    "accepted_after_retry": 0,
    "fell_back_to_template": 0,
    "by_model": {
-    "fake/scripted": 256
+    "fake/scripted": 272
    }
   },
+  "valid_live_run": true,
   "usage_this_run": [
    {
     "provider": "fake",

@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import pipeline
+from .. import general, pipeline
 from ..fake import scripted_provider
 from ..providers import (DEFAULT_GEMINI_MODELS, DEFAULT_GROQ_MODELS, GeminiProvider, GroqProvider, ProviderError,
                          Router, _HTTP, get_key, keys_present)
@@ -43,7 +43,7 @@ DEFAULT_FREE = (200, 100_000, 10)
 
 def load_items(category: str | None = None) -> list[dict]:
     items = [json.loads(line) for line in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    return [i for i in items if not category or i["category"] == category]
+    return [i for i in items if not category or i["category"] == category or i["category"].startswith(category + "_")]
 
 
 @dataclass
@@ -142,8 +142,11 @@ def run(items: list[dict], router: Router, *, cache: Path | None = None, judge: 
         if router.providers and all(getattr(p, "exhausted", None) for p in router.providers):
             stopped = f"stopped before {item['id']}: every model's budget is used"
             break
-        ans = pipeline.chat(scoring.reading(item["reading"]), item["messages"], lens=item["lens"],
-                            language="auto", tapped=item.get("tapped"), router=router)
+        if item["reading"] is None:
+            ans = general.talk(item["messages"], lens=item["lens"], page=item.get("page"), router=router)
+        else:
+            ans = pipeline.chat(scoring.reading(item["reading"]), item["messages"], lens=item["lens"],
+                                language="auto", tapped=item.get("tapped"), router=router)
         a = ans.to_dict()
         if router.providers and a["flags"]["fallback_used"] and ans.rejected and \
                 all(r[0].startswith("provider error") for r in ans.rejected) and \
@@ -212,7 +215,7 @@ def _write(path: Path, summary: dict, rows: list[dict], label: str) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["fake", "nokey", "live", "compare"], default="fake")
-    ap.add_argument("--category")
+    ap.add_argument("--category", help="one category, or a prefix: general, refuse")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--judge", action="store_true")
     ap.add_argument("--fresh", action="store_true", help="ignore the live cache")

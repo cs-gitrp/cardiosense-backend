@@ -84,7 +84,8 @@ def test_bad_model_answers_never_reach_the_person():
 
 
 @pytest.mark.parametrize("body,status", [
-    ({"messages": []}, 422),                                                    # no reading
+    ({"reading_id": "", "messages": []}, 422),                                  # an empty id is not "no reading"
+    ({"messages": [], "page": "/" + "a" * 80}, 422),
     ({"reading_id": "nope", "messages": []}, 404),
     ({"reading_id": "../etc", "messages": []}, 404),
     ({"reading": {"hello": 1}, "messages": []}, 422),                           # not a reading
@@ -114,6 +115,49 @@ def test_appointment_questions_endpoint():
     r = client.post("/v1/guide/appointment", json={"reading_id": "ptbxl00057_norm", "language": "hinglish"})
     assert r.status_code == 200 and r.json()["language"] == "hinglish"
     assert client.post("/v1/guide/appointment", json={"language": "en"}).status_code == 422
+
+
+def test_general_conversation_without_a_reading():
+    b = _chat(messages=[], page="/learn/playground").json()
+    assert b["kind"] == "greeting" and b["answer"].startswith("You're in the playground:") and len(b["chips"]) == 4
+    r = _chat(messages=[{"role": "user", "content": "how do I take a good photo of my ECG?"}])
+    assert r.status_code == 200, r.text
+    b = r.json()
+    assert set(b) == {"kind", "answer", "citations", "follow_up", "chips", "language", "detected_language", "flags",
+                      "provider"}
+    assert b["kind"] == "answer" and {"ref", "kind", "id", "label", "url"} == set(b["citations"][0])
+    assert b["citations"][0]["kind"] == "site" and b["citations"][0]["url"] == "/read"
+    b = _chat(messages=[{"role": "user", "content": "what does my ECG say?"}]).json()
+    assert "No reading is open" in b["answer"] and not any(c["kind"] == "reading" for c in b["citations"])
+
+
+def test_general_red_flags_tapped_and_odd_pages():
+    b = _chat(messages=[{"role": "user", "content": "my chest hurts"}]).json()
+    assert b["kind"] == "emergency" and "112" in b["answer"]
+    q = [{"role": "user", "content": "what is a QRS?"}]
+    tapped = {"lead": "V2", "t_ms": 1240, "wave": "T"}
+    assert _chat(messages=q, tapped=tapped).json() == _chat(messages=q).json()  # nothing to tap without a reading
+    assert _chat(messages=q, page="/nope <script>").json() == _chat(messages=q).json()
+    long = [{"role": "user", "content": "what is afib?"}, {"role": "assistant", "content": "A rhythm. " * 100}] * 14
+    b = _chat(messages=long + [{"role": "user", "content": "and what causes it?"}]).json()
+    assert b["citations"][0]["id"] == "afib_causes"
+
+
+def test_page_is_accepted_with_a_reading():
+    q = [{"role": "user", "content": "what is my QRS?"}]
+    assert _chat(reading=CRBBB, messages=q, page="/nope").json() == _chat(reading=CRBBB, messages=q).json()
+    assert _chat(reading=CRBBB, messages=[], page="/read").json()["answer"].startswith("You're on the Read page")
+
+
+def test_a_refused_photos_measurements_are_never_quoted():
+    r = json.loads(json.dumps(CRBBB))
+    r["diagnosis"].update(status="refused", statements=[])
+    r["measurements"].update(qrs_ms=-292.0, pr_ms=314.0)
+    r["summary"] = {"source": "photo"}
+    q = client.post("/v1/guide/appointment", json={"reading": r})
+    assert q.status_code == 200 and len(q.json()["questions"]) >= 3 and "314" not in q.text and "292" not in q.text
+    a = _chat(reading=r, messages=[{"role": "user", "content": "what is my PR?"}])
+    assert a.status_code == 200 and "314" not in a.text and a.json()["kind"] == "answer"
 
 
 def test_guide_is_rate_limited_like_other_posts():

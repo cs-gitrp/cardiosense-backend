@@ -18,6 +18,8 @@ import math
 
 
 def _num(m: dict, key: str) -> float | None:
+    if key in (m.get("check") or []):  # more likely a failed measurement than a finding (measure.PLAUSIBLE)
+        return None
     v = m.get(key)
     return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
 

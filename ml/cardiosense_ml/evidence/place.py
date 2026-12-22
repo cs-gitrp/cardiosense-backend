@@ -125,4 +125,7 @@ class MapPlacer:
         }
 
     def __call__(self, ecg) -> dict:
-        return self.place_quantised(self.quantised(self.embed(ecg)))
+        """place_quantised() of one ECG, plus "_vector": its int8 vector, where the normal twin's search starts (not for
+        the response: api.main.reading_map leaves it out)."""
+        q = self.quantised(self.embed(ecg))
+        return {**self.place_quantised(q), "_vector": q}

@@ -1,0 +1,4708 @@
+{
+  "name": "council",
+  "created_at": "2026-12-19T12:56:36+00:00",
+  "code_commit": "06e5e03",
+  "python": "3.13.18",
+  "records": 2198,
+  "patients": 1904,
+  "findings": 47,
+  "resamples": 2000,
+  "model_likely": {
+    "agree": {
+      "share": 0.8705,
+      "ci95": [
+        0.8499,
+        0.8901
+      ],
+      "k": 988,
+      "n": 1135
+    },
+    "disagree": {
+      "share": 0.5,
+      "ci95": [
+        0.3714,
+        0.6203
+      ],
+      "k": 37,
+      "n": 74
+    },
+    "cant_tell": {
+      "share": 0.619,
+      "ci95": [
+        0.5743,
+        0.6611
+      ],
+      "k": 346,
+      "n": 559
+    },
+    "all": {
+      "share": 0.7755,
+      "ci95": [
+        0.7531,
+        0.798
+      ],
+      "k": 1371,
+      "n": 1768
+    },
+    "difference_agree_minus_disagree": {
+      "value": 0.3705,
+      "ci95": [
+        0.2456,
+        0.5011
+      ]
+    },
+    "difference_within_findings": {
+      "value": 0.2148,
+      "ci95": [
+        0.0774,
+        0.3546
+      ]
+    },
+    "right_means": "the finding is in PTB-XL's labels",
+    "rule": "difference >= 0.10 and its 95% interval above 0",
+    "carries_information": true
+  },
+  "model_unlikely": {
+    "agree": {
+      "share": 0.0028,
+      "ci95": [
+        0.0024,
+        0.0032
+      ],
+      "k": 216,
+      "n": 77268
+    },
+    "disagree": {
+      "share": 0.1642,
+      "ci95": [
+        0.0727,
+        0.2715
+      ],
+      "k": 11,
+      "n": 67
+    },
+    "cant_tell": {
+      "share": 0.0235,
+      "ci95": [
+        0.0199,
+        0.0272
+      ],
+      "k": 161,
+      "n": 6856
+    },
+    "all": {
+      "share": 0.0046,
+      "ci95": [
+        0.0041,
+        0.0051
+      ],
+      "k": 388,
+      "n": 84191
+    },
+    "difference_agree_minus_disagree": {
+      "value": -0.1614,
+      "ci95": [
+        -0.2687,
+        -0.0698
+      ]
+    },
+    "ratio_disagree_over_agree": {
+      "value": 58.6429,
+      "ci95": [
+        26.0492,
+        99.9383
+      ]
+    },
+    "difference_within_findings": {
+      "value": -0.1617,
+      "ci95": [
+        -0.269,
+        -0.0705
+      ]
+    },
+    "share_means": "share of these \"unlikely\" calls that were wrong",
+    "rule": "wrong at least 3 times as often when the readers disagree, interval of the difference excludes 0",
+    "carries_information": true
+  },
+  "model_cant_tell": {
+    "both_yes": {
+      "share": 0.7333,
+      "ci95": [
+        0.5,
+        0.9333
+      ],
+      "k": 11,
+      "n": 15
+    },
+    "classical_yes": {
+      "share": 0.5331,
+      "ci95": [
+        0.4926,
+        0.5737
+      ],
+      "k": 282,
+      "n": 529
+    },
+    "classical_no": {
+      "share": 0.0365,
+      "ci95": [
+        0.0309,
+        0.042
+      ],
+      "k": 150,
+      "n": 4105
+    },
+    "both_no": {
+      "share": 0.0267,
+      "ci95": [
+        0.0142,
+        0.0405
+      ],
+      "k": 18,
+      "n": 674
+    }
+  },
+  "beyond_probability": {
+    "likely": {
+      "n": 1768,
+      "resamples": 500,
+      "logit_probability": {
+        "log_odds": 0.968,
+        "ci95": [
+          0.8741,
+          1.0914
+        ]
+      },
+      "disagree": {
+        "log_odds": -0.8641,
+        "ci95": [
+          -1.5071,
+          -0.3008
+        ]
+      },
+      "cant_tell": {
+        "log_odds": -0.6126,
+        "ci95": [
+          -0.8857,
+          -0.3311
+        ]
+      }
+    },
+    "unlikely": {
+      "n": 84191,
+      "resamples": 500,
+      "logit_probability": {
+        "log_odds": 1.11,
+        "ci95": [
+          1.0407,
+          1.1816
+        ]
+      },
+      "disagree": {
+        "log_odds": 1.9745,
+        "ci95": [
+          1.0931,
+          2.6601
+        ]
+      },
+      "cant_tell": {
+        "log_odds": 1.2481,
+        "ci95": [
+          1.0251,
+          1.461
+        ]
+      }
+    }
+  },
+  "abstention_experiment": {
+    "likely_calls": 1768,
+    "given_up": 74,
+    "by_disagreement": {
+      "wrong_removed": 37,
+      "right_lost": 37
+    },
+    "by_low_probability": {
+      "wrong_removed": 38,
+      "right_lost": 36
+    },
+    "wrong_likely_per_ecg": {
+      "now": 0.1806,
+      "by_disagreement": 0.1638,
+      "by_low_probability": 0.1633
+    },
+    "extra_wrong_removed": {
+      "value": -1,
+      "ci95": [
+        -16.0,
+        14.0
+      ]
+    },
+    "recommended": false
+  },
+  "rates": {
+    "pairs": {
+      "agree": 0.7656,
+      "disagree": 0.0015,
+      "cant_tell": 0.2329
+    },
+    "pairs_with_a_yes": {
+      "agree": 0.4784,
+      "disagree": 0.0649,
+      "cant_tell": 0.4567
+    },
+    "ecgs_with_a_disagreement": 0.0632,
+    "disagreements_per_ecg": 0.071
+  },
+  "per_finding": [
+    {
+      "code": "1AVB",
+      "positives": 79,
+      "share_of_ecgs": {
+        "agree": 0.9086,
+        "disagree": 0.0023,
+        "cant_tell": 0.0892
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8462,
+          "ci95": [
+            0.5833,
+            1.0
+          ],
+          "k": 11,
+          "n": 13
+        },
+        "disagree": {
+          "share": 0.3333,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 3
+        },
+        "cant_tell": {
+          "share": 0.6667,
+          "ci95": [
+            0.4118,
+            0.9091
+          ],
+          "k": 12,
+          "n": 18
+        },
+        "all": {
+          "share": 0.7059,
+          "ci95": [
+            0.525,
+            0.8611
+          ],
+          "k": 24,
+          "n": 34
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0015,
+          "ci95": [
+            0.0,
+            0.0036
+          ],
+          "k": 3,
+          "n": 1939
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 15
+        },
+        "all": {
+          "share": 0.0015,
+          "ci95": [
+            0.0,
+            0.0036
+          ],
+          "k": 3,
+          "n": 1956
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ABQRS",
+      "positives": 322,
+      "share_of_ecgs": {
+        "agree": 0.3239,
+        "disagree": 0.0,
+        "cant_tell": 0.6761
+      },
+      "likely": {
+        "agree": {
+          "share": 0.5,
+          "ci95": [
+            0.1667,
+            0.8333
+          ],
+          "k": 5,
+          "n": 10
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.84,
+          "ci95": [
+            0.65,
+            1.0
+          ],
+          "k": 21,
+          "n": 25
+        },
+        "all": {
+          "share": 0.7429,
+          "ci95": [
+            0.5769,
+            0.8889
+          ],
+          "k": 26,
+          "n": 35
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0242,
+          "ci95": [
+            0.0132,
+            0.0365
+          ],
+          "k": 17,
+          "n": 702
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0545,
+          "ci95": [
+            0.0219,
+            0.0903
+          ],
+          "k": 9,
+          "n": 165
+        },
+        "all": {
+          "share": 0.03,
+          "ci95": [
+            0.0185,
+            0.0428
+          ],
+          "k": 26,
+          "n": 867
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "AFIB",
+      "positives": 152,
+      "share_of_ecgs": {
+        "agree": 0.9845,
+        "disagree": 0.0055,
+        "cant_tell": 0.01
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9618,
+          "ci95": [
+            0.9271,
+            0.9919
+          ],
+          "k": 126,
+          "n": 131
+        },
+        "disagree": {
+          "share": 0.75,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 4
+        },
+        "cant_tell": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 2
+        },
+        "all": {
+          "share": 0.9562,
+          "ci95": [
+            0.9184,
+            0.9862
+          ],
+          "k": 131,
+          "n": 137
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0064,
+          "ci95": [
+            0.0034,
+            0.0103
+          ],
+          "k": 13,
+          "n": 2033
+        },
+        "disagree": {
+          "share": 0.5,
+          "ci95": [
+            0.142,
+            0.875
+          ],
+          "k": 4,
+          "n": 8
+        },
+        "cant_tell": {
+          "share": 0.1818,
+          "ci95": [
+            0.0,
+            0.4545
+          ],
+          "k": 2,
+          "n": 11
+        },
+        "all": {
+          "share": 0.0093,
+          "ci95": [
+            0.0054,
+            0.0138
+          ],
+          "k": 19,
+          "n": 2052
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ALMI",
+      "positives": 27,
+      "share_of_ecgs": {
+        "agree": 0.9645,
+        "disagree": 0.0055,
+        "cant_tell": 0.03
+      },
+      "likely": {
+        "agree": {
+          "share": 0.5,
+          "ci95": [
+            0.125,
+            1.0
+          ],
+          "k": 4,
+          "n": 8
+        },
+        "disagree": {
+          "share": 0.6667,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 6,
+          "n": 9
+        },
+        "cant_tell": {
+          "share": 0.6,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 5
+        },
+        "all": {
+          "share": 0.5909,
+          "ci95": [
+            0.2857,
+            0.8333
+          ],
+          "k": 13,
+          "n": 22
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0029,
+          "ci95": [
+            0.0005,
+            0.0057
+          ],
+          "k": 6,
+          "n": 2103
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.04,
+          "ci95": [
+            0.0,
+            0.1333
+          ],
+          "k": 1,
+          "n": 25
+        },
+        "all": {
+          "share": 0.0033,
+          "ci95": [
+            0.0009,
+            0.0063
+          ],
+          "k": 7,
+          "n": 2129
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "AMI",
+      "positives": 35,
+      "share_of_ecgs": {
+        "agree": 0.6852,
+        "disagree": 0.0,
+        "cant_tell": 0.3148
+      },
+      "likely": {
+        "agree": {
+          "share": 0.5,
+          "ci95": [
+            0.1,
+            0.8571
+          ],
+          "k": 4,
+          "n": 8
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.75,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 4
+        },
+        "all": {
+          "share": 0.5833,
+          "ci95": [
+            0.2727,
+            0.875
+          ],
+          "k": 7,
+          "n": 12
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1498
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0161,
+          "ci95": [
+            0.0,
+            0.0365
+          ],
+          "k": 3,
+          "n": 186
+        },
+        "all": {
+          "share": 0.0018,
+          "ci95": [
+            0.0,
+            0.0041
+          ],
+          "k": 3,
+          "n": 1684
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ANEUR",
+      "positives": 10,
+      "share_of_ecgs": {
+        "agree": 0.9026,
+        "disagree": 0.0005,
+        "cant_tell": 0.0969
+      },
+      "likely": {
+        "agree": {
+          "share": 0.375,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "k": 3,
+          "n": 8
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.1111,
+          "ci95": [
+            0.0,
+            0.4286
+          ],
+          "k": 1,
+          "n": 9
+        },
+        "all": {
+          "share": 0.2222,
+          "ci95": [
+            0.04,
+            0.4667
+          ],
+          "k": 4,
+          "n": 18
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0015
+          ],
+          "k": 1,
+          "n": 1976
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 68
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0015
+          ],
+          "k": 1,
+          "n": 2044
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ASMI",
+      "positives": 234,
+      "share_of_ecgs": {
+        "agree": 0.8703,
+        "disagree": 0.0023,
+        "cant_tell": 0.1274
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9596,
+          "ci95": [
+            0.9176,
+            0.9907
+          ],
+          "k": 95,
+          "n": 99
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.8125,
+          "ci95": [
+            0.6667,
+            0.9355
+          ],
+          "k": 26,
+          "n": 32
+        },
+        "all": {
+          "share": 0.9237,
+          "ci95": [
+            0.875,
+            0.9664
+          ],
+          "k": 121,
+          "n": 131
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0055,
+          "ci95": [
+            0.0027,
+            0.0093
+          ],
+          "k": 10,
+          "n": 1813
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 5
+        },
+        "cant_tell": {
+          "share": 0.1081,
+          "ci95": [
+            0.0244,
+            0.2222
+          ],
+          "k": 4,
+          "n": 37
+        },
+        "all": {
+          "share": 0.0075,
+          "ci95": [
+            0.0039,
+            0.0119
+          ],
+          "k": 14,
+          "n": 1855
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "CLBBB",
+      "positives": 54,
+      "share_of_ecgs": {
+        "agree": 0.9877,
+        "disagree": 0.0023,
+        "cant_tell": 0.01
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8929,
+          "ci95": [
+            0.803,
+            0.9667
+          ],
+          "k": 50,
+          "n": 56
+        },
+        "disagree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 2
+        },
+        "all": {
+          "share": 0.8814,
+          "ci95": [
+            0.791,
+            0.9572
+          ],
+          "k": 52,
+          "n": 59
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0014
+          ],
+          "k": 1,
+          "n": 2113
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 4
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 13
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0014
+          ],
+          "k": 1,
+          "n": 2130
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "CRBBB",
+      "positives": 54,
+      "share_of_ecgs": {
+        "agree": 0.9818,
+        "disagree": 0.0136,
+        "cant_tell": 0.0045
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8571,
+          "ci95": [
+            0.725,
+            0.9706
+          ],
+          "k": 36,
+          "n": 42
+        },
+        "disagree": {
+          "share": 0.6842,
+          "ci95": [
+            0.4167,
+            0.9001
+          ],
+          "k": 13,
+          "n": 19
+        },
+        "cant_tell": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "all": {
+          "share": 0.8033,
+          "ci95": [
+            0.6833,
+            0.9111
+          ],
+          "k": 49,
+          "n": 61
+        },
+        "enough_calls": true,
+        "difference": {
+          "value": 0.1729,
+          "ci95": [
+            -0.0776,
+            0.4518
+          ]
+        }
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0014
+          ],
+          "k": 1,
+          "n": 2114
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 10
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 6
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0014
+          ],
+          "k": 1,
+          "n": 2130
+        },
+        "enough_calls": true,
+        "difference": {
+          "value": 0.0005,
+          "ci95": [
+            0.0,
+            0.0014
+          ]
+        }
+      }
+    },
+    {
+      "code": "DIG",
+      "positives": 18,
+      "share_of_ecgs": {
+        "agree": 0.5455,
+        "disagree": 0.0,
+        "cant_tell": 0.4545
+      },
+      "likely": {
+        "agree": {
+          "share": 0.6667,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 3
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.125,
+          "ci95": [
+            0.0,
+            0.4286
+          ],
+          "k": 1,
+          "n": 8
+        },
+        "all": {
+          "share": 0.2727,
+          "ci95": [
+            0.0,
+            0.5833
+          ],
+          "k": 3,
+          "n": 11
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1196
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0019,
+          "ci95": [
+            0.0,
+            0.0061
+          ],
+          "k": 1,
+          "n": 521
+        },
+        "all": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0018
+          ],
+          "k": 1,
+          "n": 1717
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "EL",
+      "positives": 9,
+      "share_of_ecgs": {
+        "agree": 0.6661,
+        "disagree": 0.0,
+        "cant_tell": 0.3339
+      },
+      "likely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 4
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.1176,
+          "ci95": [
+            0.0,
+            0.3158
+          ],
+          "k": 2,
+          "n": 17
+        },
+        "all": {
+          "share": 0.0952,
+          "ci95": [
+            0.0,
+            0.2502
+          ],
+          "k": 2,
+          "n": 21
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1460
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 419
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1879
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ILMI",
+      "positives": 48,
+      "share_of_ecgs": {
+        "agree": 0.8207,
+        "disagree": 0.0,
+        "cant_tell": 0.1793
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8889,
+          "ci95": [
+            0.625,
+            1.0
+          ],
+          "k": 8,
+          "n": 9
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.75,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 4
+        },
+        "all": {
+          "share": 0.8462,
+          "ci95": [
+            0.6154,
+            1.0
+          ],
+          "k": 11,
+          "n": 13
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0017,
+          "ci95": [
+            0.0,
+            0.0039
+          ],
+          "k": 3,
+          "n": 1795
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 73
+        },
+        "all": {
+          "share": 0.0016,
+          "ci95": [
+            0.0,
+            0.0038
+          ],
+          "k": 3,
+          "n": 1868
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "IMI",
+      "positives": 267,
+      "share_of_ecgs": {
+        "agree": 0.7152,
+        "disagree": 0.0014,
+        "cant_tell": 0.2834
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9444,
+          "ci95": [
+            0.8571,
+            1.0
+          ],
+          "k": 34,
+          "n": 36
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.8889,
+          "ci95": [
+            0.7141,
+            1.0
+          ],
+          "k": 16,
+          "n": 18
+        },
+        "all": {
+          "share": 0.9259,
+          "ci95": [
+            0.8478,
+            0.9839
+          ],
+          "k": 50,
+          "n": 54
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0065,
+          "ci95": [
+            0.0027,
+            0.0106
+          ],
+          "k": 10,
+          "n": 1533
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 3
+        },
+        "cant_tell": {
+          "share": 0.1264,
+          "ci95": [
+            0.0588,
+            0.2
+          ],
+          "k": 11,
+          "n": 87
+        },
+        "all": {
+          "share": 0.0129,
+          "ci95": [
+            0.0076,
+            0.0184
+          ],
+          "k": 21,
+          "n": 1623
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "INJAL",
+      "positives": 14,
+      "share_of_ecgs": {
+        "agree": 0.8098,
+        "disagree": 0.0,
+        "cant_tell": 0.1902
+      },
+      "likely": {
+        "agree": {
+          "share": 0.7778,
+          "ci95": [
+            0.4286,
+            1.0
+          ],
+          "k": 7,
+          "n": 9
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 3
+        },
+        "all": {
+          "share": 0.5833,
+          "ci95": [
+            0.25,
+            0.8889
+          ],
+          "k": 7,
+          "n": 12
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1771
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 88
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1859
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "INJAS",
+      "positives": 22,
+      "share_of_ecgs": {
+        "agree": 0.8949,
+        "disagree": 0.0,
+        "cant_tell": 0.1051
+      },
+      "likely": {
+        "agree": {
+          "share": 0.6667,
+          "ci95": [
+            0.3636,
+            0.9333
+          ],
+          "k": 8,
+          "n": 12
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 3
+        },
+        "all": {
+          "share": 0.7333,
+          "ci95": [
+            0.4736,
+            0.9501
+          ],
+          "k": 11,
+          "n": 15
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1955
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 80
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2035
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "INVT",
+      "positives": 29,
+      "share_of_ecgs": {
+        "agree": 0.7721,
+        "disagree": 0.0,
+        "cant_tell": 0.2279
+      },
+      "likely": {
+        "agree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.4286,
+          "ci95": [
+            0.0,
+            0.8333
+          ],
+          "k": 3,
+          "n": 7
+        },
+        "all": {
+          "share": 0.4286,
+          "ci95": [
+            0.0,
+            0.8333
+          ],
+          "k": 3,
+          "n": 7
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1697
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0062,
+          "ci95": [
+            0.0,
+            0.022
+          ],
+          "k": 1,
+          "n": 162
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0017
+          ],
+          "k": 1,
+          "n": 1859
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "IRBBB",
+      "positives": 112,
+      "share_of_ecgs": {
+        "agree": 0.9108,
+        "disagree": 0.0036,
+        "cant_tell": 0.0855
+      },
+      "likely": {
+        "agree": {
+          "share": 0.925,
+          "ci95": [
+            0.825,
+            1.0
+          ],
+          "k": 37,
+          "n": 40
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.5882,
+          "ci95": [
+            0.3333,
+            0.8571
+          ],
+          "k": 10,
+          "n": 17
+        },
+        "all": {
+          "share": 0.8246,
+          "ci95": [
+            0.7115,
+            0.9286
+          ],
+          "k": 47,
+          "n": 57
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0026,
+          "ci95": [
+            0.0005,
+            0.005
+          ],
+          "k": 5,
+          "n": 1958
+        },
+        "disagree": {
+          "share": 0.1429,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "k": 1,
+          "n": 7
+        },
+        "cant_tell": {
+          "share": 0.093,
+          "ci95": [
+            0.0204,
+            0.1842
+          ],
+          "k": 4,
+          "n": 43
+        },
+        "all": {
+          "share": 0.005,
+          "ci95": [
+            0.002,
+            0.0086
+          ],
+          "k": 10,
+          "n": 2008
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISCAL",
+      "positives": 66,
+      "share_of_ecgs": {
+        "agree": 0.7821,
+        "disagree": 0.0041,
+        "cant_tell": 0.2138
+      },
+      "likely": {
+        "agree": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            0.8
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "disagree": {
+          "share": 0.4444,
+          "ci95": [
+            0.1111,
+            0.8182
+          ],
+          "k": 4,
+          "n": 9
+        },
+        "cant_tell": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 2
+        },
+        "all": {
+          "share": 0.4667,
+          "ci95": [
+            0.2,
+            0.75
+          ],
+          "k": 7,
+          "n": 15
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0019
+          ],
+          "k": 1,
+          "n": 1620
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 50
+        },
+        "all": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0018
+          ],
+          "k": 1,
+          "n": 1670
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISCAS",
+      "positives": 17,
+      "share_of_ecgs": {
+        "agree": 0.752,
+        "disagree": 0.0,
+        "cant_tell": 0.248
+      },
+      "likely": {
+        "agree": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            0.6
+          ],
+          "k": 2,
+          "n": 8
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.2,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "k": 2,
+          "n": 10
+        },
+        "all": {
+          "share": 0.2222,
+          "ci95": [
+            0.0526,
+            0.4286
+          ],
+          "k": 4,
+          "n": 18
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1645
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0041,
+          "ci95": [
+            0.0,
+            0.0135
+          ],
+          "k": 1,
+          "n": 242
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0016
+          ],
+          "k": 1,
+          "n": 1887
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISCIL",
+      "positives": 18,
+      "share_of_ecgs": {
+        "agree": 0.8048,
+        "disagree": 0.0041,
+        "cant_tell": 0.1911
+      },
+      "likely": {
+        "agree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 3
+        },
+        "disagree": {
+          "share": 0.1667,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "k": 1,
+          "n": 6
+        },
+        "cant_tell": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "all": {
+          "share": 0.3846,
+          "ci95": [
+            0.125,
+            0.7
+          ],
+          "k": 5,
+          "n": 13
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1706
+        },
+        "disagree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 101
+        },
+        "all": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0017
+          ],
+          "k": 1,
+          "n": 1808
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISCIN",
+      "positives": 22,
+      "share_of_ecgs": {
+        "agree": 0.7662,
+        "disagree": 0.0005,
+        "cant_tell": 0.2334
+      },
+      "likely": {
+        "agree": {
+          "share": 0.2,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 1,
+          "n": 5
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "all": {
+          "share": 0.2,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "k": 2,
+          "n": 10
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1679
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 153
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1832
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISCLA",
+      "positives": 13,
+      "share_of_ecgs": {
+        "agree": 0.3276,
+        "disagree": 0.0,
+        "cant_tell": 0.6724
+      },
+      "likely": {
+        "agree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 2
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 6
+        },
+        "all": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            0.6
+          ],
+          "k": 2,
+          "n": 8
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 718
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 304
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1022
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "ISC_",
+      "positives": 128,
+      "share_of_ecgs": {
+        "agree": 0.8303,
+        "disagree": 0.005,
+        "cant_tell": 0.1647
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8571,
+          "ci95": [
+            0.7187,
+            0.9678
+          ],
+          "k": 24,
+          "n": 28
+        },
+        "disagree": {
+          "share": 0.8571,
+          "ci95": [
+            0.5,
+            1.0
+          ],
+          "k": 6,
+          "n": 7
+        },
+        "cant_tell": {
+          "share": 0.6667,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 6,
+          "n": 9
+        },
+        "all": {
+          "share": 0.8182,
+          "ci95": [
+            0.6923,
+            0.925
+          ],
+          "k": 36,
+          "n": 44
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0034,
+          "ci95": [
+            0.0011,
+            0.0063
+          ],
+          "k": 6,
+          "n": 1765
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0556,
+          "ci95": [
+            0.0,
+            0.125
+          ],
+          "k": 3,
+          "n": 54
+        },
+        "all": {
+          "share": 0.0049,
+          "ci95": [
+            0.0022,
+            0.0085
+          ],
+          "k": 9,
+          "n": 1819
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LAFB",
+      "positives": 162,
+      "share_of_ecgs": {
+        "agree": 0.9286,
+        "disagree": 0.0,
+        "cant_tell": 0.0714
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9178,
+          "ci95": [
+            0.8461,
+            0.9726
+          ],
+          "k": 67,
+          "n": 73
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.8571,
+          "ci95": [
+            0.68,
+            1.0
+          ],
+          "k": 18,
+          "n": 21
+        },
+        "all": {
+          "share": 0.9043,
+          "ci95": [
+            0.8375,
+            0.957
+          ],
+          "k": 85,
+          "n": 94
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0036,
+          "ci95": [
+            0.001,
+            0.0063
+          ],
+          "k": 7,
+          "n": 1965
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.3235,
+          "ci95": [
+            0.1562,
+            0.5
+          ],
+          "k": 11,
+          "n": 34
+        },
+        "all": {
+          "share": 0.009,
+          "ci95": [
+            0.005,
+            0.0135
+          ],
+          "k": 18,
+          "n": 1999
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LAO/LAE",
+      "positives": 42,
+      "share_of_ecgs": {
+        "agree": 0.3913,
+        "disagree": 0.0,
+        "cant_tell": 0.6087
+      },
+      "likely": {
+        "agree": {
+          "share": 0.3333,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "k": 2,
+          "n": 6
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.2857,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 2,
+          "n": 7
+        },
+        "all": {
+          "share": 0.3077,
+          "ci95": [
+            0.0667,
+            0.5556
+          ],
+          "k": 4,
+          "n": 13
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 854
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0094,
+          "ci95": [
+            0.0019,
+            0.0182
+          ],
+          "k": 5,
+          "n": 532
+        },
+        "all": {
+          "share": 0.0036,
+          "ci95": [
+            0.0007,
+            0.0072
+          ],
+          "k": 5,
+          "n": 1386
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LMI",
+      "positives": 20,
+      "share_of_ecgs": {
+        "agree": 0.7216,
+        "disagree": 0.0,
+        "cant_tell": 0.2784
+      },
+      "likely": {
+        "agree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 1
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.1667,
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "k": 1,
+          "n": 6
+        },
+        "all": {
+          "share": 0.2857,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 2,
+          "n": 7
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1585
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0055,
+          "ci95": [
+            0.0,
+            0.0181
+          ],
+          "k": 1,
+          "n": 181
+        },
+        "all": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0017
+          ],
+          "k": 1,
+          "n": 1766
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LOWT",
+      "positives": 44,
+      "share_of_ecgs": {
+        "agree": 0.7116,
+        "disagree": 0.0005,
+        "cant_tell": 0.288
+      },
+      "likely": {
+        "agree": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.1667,
+          "ci95": [
+            0.0,
+            0.4
+          ],
+          "k": 2,
+          "n": 12
+        },
+        "all": {
+          "share": 0.1875,
+          "ci95": [
+            0.0,
+            0.4
+          ],
+          "k": 3,
+          "n": 16
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.002
+          ],
+          "k": 1,
+          "n": 1560
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.0088,
+          "ci95": [
+            0.0,
+            0.023
+          ],
+          "k": 2,
+          "n": 228
+        },
+        "all": {
+          "share": 0.0017,
+          "ci95": [
+            0.0,
+            0.0039
+          ],
+          "k": 3,
+          "n": 1789
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LPFB",
+      "positives": 18,
+      "share_of_ecgs": {
+        "agree": 0.1952,
+        "disagree": 0.0,
+        "cant_tell": 0.8048
+      },
+      "likely": {
+        "agree": {
+          "share": 0.875,
+          "ci95": [
+            0.5714,
+            1.0
+          ],
+          "k": 7,
+          "n": 8
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "all": {
+          "share": 0.6667,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 8,
+          "n": 12
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 421
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 425
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 846
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LPR",
+      "positives": 34,
+      "share_of_ecgs": {
+        "agree": 0.8931,
+        "disagree": 0.0,
+        "cant_tell": 0.1069
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 4,
+          "n": 5
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.3636,
+          "ci95": [
+            0.0769,
+            0.6667
+          ],
+          "k": 4,
+          "n": 11
+        },
+        "all": {
+          "share": 0.5,
+          "ci95": [
+            0.2222,
+            0.7647
+          ],
+          "k": 8,
+          "n": 16
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1877
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 18
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1895
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LVH",
+      "positives": 214,
+      "share_of_ecgs": {
+        "agree": 0.8271,
+        "disagree": 0.0014,
+        "cant_tell": 0.1715
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9318,
+          "ci95": [
+            0.86,
+            1.0
+          ],
+          "k": 41,
+          "n": 44
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.8,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 4,
+          "n": 5
+        },
+        "all": {
+          "share": 0.9,
+          "ci95": [
+            0.8182,
+            0.9762
+          ],
+          "k": 45,
+          "n": 50
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0082,
+          "ci95": [
+            0.0042,
+            0.0127
+          ],
+          "k": 14,
+          "n": 1699
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0882,
+          "ci95": [
+            0.0,
+            0.1936
+          ],
+          "k": 3,
+          "n": 34
+        },
+        "all": {
+          "share": 0.0098,
+          "ci95": [
+            0.0053,
+            0.0146
+          ],
+          "k": 17,
+          "n": 1733
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "LVOLT",
+      "positives": 18,
+      "share_of_ecgs": {
+        "agree": 0.6924,
+        "disagree": 0.0009,
+        "cant_tell": 0.3066
+      },
+      "likely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2
+        },
+        "cant_tell": {
+          "share": 0.3333,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 3,
+          "n": 9
+        },
+        "all": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            0.5455
+          ],
+          "k": 3,
+          "n": 12
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1521
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 92
+        },
+        "all": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1613
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "NDT",
+      "positives": 182,
+      "share_of_ecgs": {
+        "agree": 0.7238,
+        "disagree": 0.0,
+        "cant_tell": 0.2762
+      },
+      "likely": {
+        "agree": {
+          "share": 0.7143,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 5,
+          "n": 7
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.8529,
+          "ci95": [
+            0.7308,
+            0.9643
+          ],
+          "k": 29,
+          "n": 34
+        },
+        "all": {
+          "share": 0.8293,
+          "ci95": [
+            0.7105,
+            0.9333
+          ],
+          "k": 34,
+          "n": 41
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0107,
+          "ci95": [
+            0.0058,
+            0.0159
+          ],
+          "k": 17,
+          "n": 1584
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0301,
+          "ci95": [
+            0.007,
+            0.0625
+          ],
+          "k": 4,
+          "n": 133
+        },
+        "all": {
+          "share": 0.0122,
+          "ci95": [
+            0.0074,
+            0.0176
+          ],
+          "k": 21,
+          "n": 1717
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "NORM",
+      "positives": 963,
+      "share_of_ecgs": {
+        "agree": 0.5992,
+        "disagree": 0.0,
+        "cant_tell": 0.4008
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9841,
+          "ci95": [
+            0.9668,
+            0.9963
+          ],
+          "k": 248,
+          "n": 252
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.95,
+          "ci95": [
+            0.9011,
+            0.9894
+          ],
+          "k": 95,
+          "n": 100
+        },
+        "all": {
+          "share": 0.9744,
+          "ci95": [
+            0.956,
+            0.9899
+          ],
+          "k": 343,
+          "n": 352
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0488,
+          "ci95": [
+            0.036,
+            0.0622
+          ],
+          "k": 52,
+          "n": 1065
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.4667,
+          "ci95": [
+            0.3678,
+            0.5699
+          ],
+          "k": 42,
+          "n": 90
+        },
+        "all": {
+          "share": 0.0814,
+          "ci95": [
+            0.0657,
+            0.0979
+          ],
+          "k": 94,
+          "n": 1155
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "NST_",
+      "positives": 77,
+      "share_of_ecgs": {
+        "agree": 0.5846,
+        "disagree": 0.0,
+        "cant_tell": 0.4154
+      },
+      "likely": {
+        "agree": {
+          "share": 0.375,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "k": 3,
+          "n": 8
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.3333,
+          "ci95": [
+            0.0833,
+            0.625
+          ],
+          "k": 4,
+          "n": 12
+        },
+        "all": {
+          "share": 0.35,
+          "ci95": [
+            0.15,
+            0.5791
+          ],
+          "k": 7,
+          "n": 20
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0055,
+          "ci95": [
+            0.0016,
+            0.01
+          ],
+          "k": 7,
+          "n": 1277
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0233,
+          "ci95": [
+            0.0087,
+            0.0403
+          ],
+          "k": 8,
+          "n": 343
+        },
+        "all": {
+          "share": 0.0093,
+          "ci95": [
+            0.0049,
+            0.0142
+          ],
+          "k": 15,
+          "n": 1620
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "NT_",
+      "positives": 42,
+      "share_of_ecgs": {
+        "agree": 0.7684,
+        "disagree": 0.0014,
+        "cant_tell": 0.2302
+      },
+      "likely": {
+        "agree": {
+          "share": 0.3333,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 3
+        },
+        "disagree": {
+          "share": 0.3333,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 3
+        },
+        "cant_tell": {
+          "share": 0.4,
+          "ci95": [
+            0.1429,
+            0.6667
+          ],
+          "k": 6,
+          "n": 15
+        },
+        "all": {
+          "share": 0.381,
+          "ci95": [
+            0.1667,
+            0.6
+          ],
+          "k": 8,
+          "n": 21
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0006,
+          "ci95": [
+            0.0,
+            0.0018
+          ],
+          "k": 1,
+          "n": 1686
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0209,
+          "ci95": [
+            0.0048,
+            0.0437
+          ],
+          "k": 4,
+          "n": 191
+        },
+        "all": {
+          "share": 0.0027,
+          "ci95": [
+            0.0005,
+            0.0058
+          ],
+          "k": 5,
+          "n": 1877
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "PAC",
+      "positives": 40,
+      "share_of_ecgs": {
+        "agree": 0.8731,
+        "disagree": 0.0005,
+        "cant_tell": 0.1265
+      },
+      "likely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 3
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.6667,
+          "ci95": [
+            0.25,
+            1.0
+          ],
+          "k": 4,
+          "n": 6
+        },
+        "all": {
+          "share": 0.4444,
+          "ci95": [
+            0.125,
+            0.8
+          ],
+          "k": 4,
+          "n": 9
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1916
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.008,
+          "ci95": [
+            0.0,
+            0.0268
+          ],
+          "k": 1,
+          "n": 125
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0015
+          ],
+          "k": 1,
+          "n": 2042
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "PACE",
+      "positives": 28,
+      "share_of_ecgs": {
+        "agree": 0.8535,
+        "disagree": 0.0068,
+        "cant_tell": 0.1397
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8889,
+          "ci95": [
+            0.72,
+            1.0
+          ],
+          "k": 16,
+          "n": 18
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2
+        },
+        "cant_tell": {
+          "share": 0.5,
+          "ci95": [
+            0.2,
+            0.8
+          ],
+          "k": 6,
+          "n": 12
+        },
+        "all": {
+          "share": 0.6875,
+          "ci95": [
+            0.5161,
+            0.8572
+          ],
+          "k": 22,
+          "n": 32
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0011,
+          "ci95": [
+            0.0,
+            0.0027
+          ],
+          "k": 2,
+          "n": 1858
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 13
+        },
+        "cant_tell": {
+          "share": 0.0137,
+          "ci95": [
+            0.0032,
+            0.0288
+          ],
+          "k": 4,
+          "n": 293
+        },
+        "all": {
+          "share": 0.0028,
+          "ci95": [
+            0.0009,
+            0.0052
+          ],
+          "k": 6,
+          "n": 2164
+        },
+        "enough_calls": true,
+        "difference": {
+          "value": 0.0011,
+          "ci95": [
+            0.0,
+            0.0027
+          ]
+        }
+      }
+    },
+    {
+      "code": "PVC",
+      "positives": 114,
+      "share_of_ecgs": {
+        "agree": 0.9254,
+        "disagree": 0.0045,
+        "cant_tell": 0.0701
+      },
+      "likely": {
+        "agree": {
+          "share": 0.7667,
+          "ci95": [
+            0.6129,
+            0.9062
+          ],
+          "k": 23,
+          "n": 30
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.7273,
+          "ci95": [
+            0.4286,
+            1.0
+          ],
+          "k": 8,
+          "n": 11
+        },
+        "all": {
+          "share": 0.7381,
+          "ci95": [
+            0.5952,
+            0.8612
+          ],
+          "k": 31,
+          "n": 42
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0025,
+          "ci95": [
+            0.0005,
+            0.005
+          ],
+          "k": 5,
+          "n": 2004
+        },
+        "disagree": {
+          "share": 0.5556,
+          "ci95": [
+            0.2,
+            0.8889
+          ],
+          "k": 5,
+          "n": 9
+        },
+        "cant_tell": {
+          "share": 0.1667,
+          "ci95": [
+            0.08,
+            0.2657
+          ],
+          "k": 10,
+          "n": 60
+        },
+        "all": {
+          "share": 0.0096,
+          "ci95": [
+            0.0057,
+            0.0139
+          ],
+          "k": 20,
+          "n": 2073
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "QWAVE",
+      "positives": 55,
+      "share_of_ecgs": {
+        "agree": 0.5983,
+        "disagree": 0.0,
+        "cant_tell": 0.4017
+      },
+      "likely": {
+        "agree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 2
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.2,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 1,
+          "n": 5
+        },
+        "all": {
+          "share": 0.4286,
+          "ci95": [
+            0.0,
+            0.8571
+          ],
+          "k": 3,
+          "n": 7
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0038,
+          "ci95": [
+            0.0008,
+            0.0076
+          ],
+          "k": 5,
+          "n": 1313
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0177,
+          "ci95": [
+            0.0057,
+            0.0332
+          ],
+          "k": 6,
+          "n": 339
+        },
+        "all": {
+          "share": 0.0067,
+          "ci95": [
+            0.003,
+            0.0108
+          ],
+          "k": 11,
+          "n": 1652
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "RAO/RAE",
+      "positives": 10,
+      "share_of_ecgs": {
+        "agree": 0.8726,
+        "disagree": 0.0005,
+        "cant_tell": 0.1269
+      },
+      "likely": {
+        "agree": {
+          "share": 0.75,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 3,
+          "n": 4
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 2,
+          "n": 4
+        },
+        "all": {
+          "share": 0.5556,
+          "ci95": [
+            0.2,
+            1.0
+          ],
+          "k": 5,
+          "n": 9
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1914
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0263,
+          "ci95": [
+            0.0,
+            0.069
+          ],
+          "k": 2,
+          "n": 76
+        },
+        "all": {
+          "share": 0.001,
+          "ci95": [
+            0.0,
+            0.0025
+          ],
+          "k": 2,
+          "n": 1990
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "RVH",
+      "positives": 12,
+      "share_of_ecgs": {
+        "agree": 0.8412,
+        "disagree": 0.0,
+        "cant_tell": 0.1588
+      },
+      "likely": {
+        "agree": {
+          "share": 0.3636,
+          "ci95": [
+            0.0833,
+            0.7143
+          ],
+          "k": 4,
+          "n": 11
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2
+        },
+        "all": {
+          "share": 0.3077,
+          "ci95": [
+            0.0714,
+            0.5833
+          ],
+          "k": 4,
+          "n": 13
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1838
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0417,
+          "ci95": [
+            0.0,
+            0.1429
+          ],
+          "k": 1,
+          "n": 24
+        },
+        "all": {
+          "share": 0.0005,
+          "ci95": [
+            0.0,
+            0.0016
+          ],
+          "k": 1,
+          "n": 1862
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "SARRH",
+      "positives": 77,
+      "share_of_ecgs": {
+        "agree": 0.8176,
+        "disagree": 0.0009,
+        "cant_tell": 0.1815
+      },
+      "likely": {
+        "agree": {
+          "share": 0.8519,
+          "ci95": [
+            0.7083,
+            0.9643
+          ],
+          "k": 23,
+          "n": 27
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.5238,
+          "ci95": [
+            0.3076,
+            0.7368
+          ],
+          "k": 11,
+          "n": 21
+        },
+        "all": {
+          "share": 0.6939,
+          "ci95": [
+            0.5641,
+            0.8182
+          ],
+          "k": 34,
+          "n": 49
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0023,
+          "ci95": [
+            0.0006,
+            0.0046
+          ],
+          "k": 4,
+          "n": 1770
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.0299,
+          "ci95": [
+            0.0068,
+            0.0596
+          ],
+          "k": 4,
+          "n": 134
+        },
+        "all": {
+          "share": 0.0042,
+          "ci95": [
+            0.0016,
+            0.0073
+          ],
+          "k": 8,
+          "n": 1905
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "SBRAD",
+      "positives": 64,
+      "share_of_ecgs": {
+        "agree": 0.8672,
+        "disagree": 0.0,
+        "cant_tell": 0.1328
+      },
+      "likely": {
+        "agree": {
+          "share": 0.95,
+          "ci95": [
+            0.8333,
+            1.0
+          ],
+          "k": 19,
+          "n": 20
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.5455,
+          "ci95": [
+            0.2308,
+            0.8462
+          ],
+          "k": 6,
+          "n": 11
+        },
+        "all": {
+          "share": 0.8065,
+          "ci95": [
+            0.6471,
+            0.9375
+          ],
+          "k": 25,
+          "n": 31
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0021,
+          "ci95": [
+            0.0005,
+            0.0043
+          ],
+          "k": 4,
+          "n": 1886
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0877,
+          "ci95": [
+            0.0196,
+            0.1695
+          ],
+          "k": 5,
+          "n": 57
+        },
+        "all": {
+          "share": 0.0046,
+          "ci95": [
+            0.002,
+            0.0078
+          ],
+          "k": 9,
+          "n": 1943
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "STACH",
+      "positives": 82,
+      "share_of_ecgs": {
+        "agree": 0.9722,
+        "disagree": 0.0005,
+        "cant_tell": 0.0273
+      },
+      "likely": {
+        "agree": {
+          "share": 0.9412,
+          "ci95": [
+            0.8684,
+            1.0
+          ],
+          "k": 48,
+          "n": 51
+        },
+        "disagree": {
+          "share": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.6875,
+          "ci95": [
+            0.4444,
+            0.9091
+          ],
+          "k": 11,
+          "n": 16
+        },
+        "all": {
+          "share": 0.8824,
+          "ci95": [
+            0.7969,
+            0.9552
+          ],
+          "k": 60,
+          "n": 68
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0014,
+          "ci95": [
+            0.0,
+            0.0029
+          ],
+          "k": 3,
+          "n": 2086
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 6
+        },
+        "all": {
+          "share": 0.0014,
+          "ci95": [
+            0.0,
+            0.0029
+          ],
+          "k": 3,
+          "n": 2092
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "STD_",
+      "positives": 101,
+      "share_of_ecgs": {
+        "agree": 0.7721,
+        "disagree": 0.0023,
+        "cant_tell": 0.2257
+      },
+      "likely": {
+        "agree": {
+          "share": 0.2,
+          "ci95": [
+            0.0,
+            0.6667
+          ],
+          "k": 1,
+          "n": 5
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 2
+        },
+        "cant_tell": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "k": 1,
+          "n": 4
+        },
+        "all": {
+          "share": 0.1818,
+          "ci95": [
+            0.0,
+            0.3892
+          ],
+          "k": 2,
+          "n": 11
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.007,
+          "ci95": [
+            0.0032,
+            0.0115
+          ],
+          "k": 11,
+          "n": 1568
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0508,
+          "ci95": [
+            0.0,
+            0.1148
+          ],
+          "k": 3,
+          "n": 59
+        },
+        "all": {
+          "share": 0.0086,
+          "ci95": [
+            0.0043,
+            0.0134
+          ],
+          "k": 14,
+          "n": 1627
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "SVARR",
+      "positives": 14,
+      "share_of_ecgs": {
+        "agree": 0.7125,
+        "disagree": 0.0005,
+        "cant_tell": 0.2871
+      },
+      "likely": {
+        "agree": {
+          "share": 0.25,
+          "ci95": [
+            0.0,
+            0.6154
+          ],
+          "k": 2,
+          "n": 8
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.3333,
+          "ci95": [
+            0.0909,
+            0.6
+          ],
+          "k": 5,
+          "n": 15
+        },
+        "all": {
+          "share": 0.3043,
+          "ci95": [
+            0.125,
+            0.5
+          ],
+          "k": 7,
+          "n": 23
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1558
+        },
+        "disagree": {
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "k": 0,
+          "n": 1
+        },
+        "cant_tell": {
+          "share": 0.0087,
+          "ci95": [
+            0.0021,
+            0.0175
+          ],
+          "k": 4,
+          "n": 462
+        },
+        "all": {
+          "share": 0.002,
+          "ci95": [
+            0.0005,
+            0.004
+          ],
+          "k": 4,
+          "n": 2021
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    },
+    {
+      "code": "VCLVH",
+      "positives": 87,
+      "share_of_ecgs": {
+        "agree": 0.8339,
+        "disagree": 0.0,
+        "cant_tell": 0.1661
+      },
+      "likely": {
+        "agree": {
+          "share": 0.6667,
+          "ci95": [
+            0.3333,
+            1.0
+          ],
+          "k": 4,
+          "n": 6
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.4286,
+          "ci95": [
+            0.0,
+            0.8333
+          ],
+          "k": 3,
+          "n": 7
+        },
+        "all": {
+          "share": 0.5385,
+          "ci95": [
+            0.2308,
+            0.7857
+          ],
+          "k": 7,
+          "n": 13
+        },
+        "enough_calls": false,
+        "difference": null
+      },
+      "unlikely": {
+        "agree": {
+          "share": 0.0036,
+          "ci95": [
+            0.0012,
+            0.0067
+          ],
+          "k": 6,
+          "n": 1674
+        },
+        "disagree": {
+          "share": null,
+          "ci95": null,
+          "k": 0,
+          "n": 0
+        },
+        "cant_tell": {
+          "share": 0.0588,
+          "ci95": [
+            0.0,
+            0.1875
+          ],
+          "k": 1,
+          "n": 17
+        },
+        "all": {
+          "share": 0.0041,
+          "ci95": [
+            0.0012,
+            0.0076
+          ],
+          "k": 7,
+          "n": 1691
+        },
+        "enough_calls": false,
+        "difference": null
+      }
+    }
+  ],
+  "sex_and_age_unknown": {
+    "model_likely": {
+      "agree": {
+        "share": 0.8705,
+        "ci95": [
+          0.8499,
+          0.8901
+        ],
+        "k": 988,
+        "n": 1135
+      },
+      "disagree": {
+        "share": 0.5,
+        "ci95": [
+          0.3714,
+          0.6203
+        ],
+        "k": 37,
+        "n": 74
+      },
+      "cant_tell": {
+        "share": 0.619,
+        "ci95": [
+          0.5743,
+          0.6611
+        ],
+        "k": 346,
+        "n": 559
+      },
+      "all": {
+        "share": 0.7755,
+        "ci95": [
+          0.7531,
+          0.798
+        ],
+        "k": 1371,
+        "n": 1768
+      },
+      "difference_agree_minus_disagree": {
+        "value": 0.3705,
+        "ci95": [
+          0.2456,
+          0.5011
+        ]
+      },
+      "difference_within_findings": {
+        "value": 0.2148,
+        "ci95": [
+          0.0774,
+          0.3546
+        ]
+      },
+      "right_means": "the finding is in PTB-XL's labels",
+      "rule": "difference >= 0.10 and its 95% interval above 0",
+      "carries_information": true
+    },
+    "model_unlikely": {
+      "agree": {
+        "share": 0.0028,
+        "ci95": [
+          0.0024,
+          0.0032
+        ],
+        "k": 215,
+        "n": 77262
+      },
+      "disagree": {
+        "share": 0.1642,
+        "ci95": [
+          0.0727,
+          0.2715
+        ],
+        "k": 11,
+        "n": 67
+      },
+      "cant_tell": {
+        "share": 0.0236,
+        "ci95": [
+          0.02,
+          0.0274
+        ],
+        "k": 162,
+        "n": 6862
+      },
+      "all": {
+        "share": 0.0046,
+        "ci95": [
+          0.0041,
+          0.0051
+        ],
+        "k": 388,
+        "n": 84191
+      },
+      "difference_agree_minus_disagree": {
+        "value": -0.1614,
+        "ci95": [
+          -0.2687,
+          -0.0699
+        ]
+      },
+      "ratio_disagree_over_agree": {
+        "value": 58.6429,
+        "ci95": [
+          26.1579,
+          100.5074
+        ]
+      },
+      "difference_within_findings": {
+        "value": -0.1617,
+        "ci95": [
+          -0.269,
+          -0.0705
+        ]
+      },
+      "share_means": "share of these \"unlikely\" calls that were wrong",
+      "rule": "wrong at least 3 times as often when the readers disagree, interval of the difference excludes 0",
+      "carries_information": true
+    },
+    "rates": {
+      "pairs": {
+        "agree": 0.7652,
+        "disagree": 0.0015,
+        "cant_tell": 0.2333
+      },
+      "pairs_with_a_yes": {
+        "agree": 0.4784,
+        "disagree": 0.0645,
+        "cant_tell": 0.4572
+      },
+      "ecgs_with_a_disagreement": 0.0628,
+      "disagreements_per_ecg": 0.0705
+    }
+  },
+  "rules": {
+    "CRBBB": {
+      "met_counts": true,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 58,
+        "positives": 55,
+        "ppv": 0.7241,
+        "sensitivity": 0.7636
+      }
+    },
+    "IRBBB": {
+      "met_counts": true,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 20,
+        "positives": 112,
+        "ppv": 0.5,
+        "sensitivity": 0.0893
+      }
+    },
+    "CLBBB": {
+      "met_counts": true,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 30,
+        "positives": 52,
+        "ppv": 0.8,
+        "sensitivity": 0.4615
+      }
+    },
+    "ILBBB": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 2,
+        "positives": 7,
+        "ppv": 0.5,
+        "sensitivity": 0.1429
+      }
+    },
+    "IVCD": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 193,
+        "positives": 78,
+        "ppv": 0.1813,
+        "sensitivity": 0.4487
+      }
+    },
+    "LAFB": {
+      "met_counts": true,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 17,
+        "positives": 163,
+        "ppv": 0.9412,
+        "sensitivity": 0.0982
+      }
+    },
+    "LPFB": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 17,
+        "positives": 18,
+        "ppv": 0.2941,
+        "sensitivity": 0.2778
+      }
+    },
+    "LVH": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 461,
+        "positives": 210,
+        "ppv": 0.3623,
+        "sensitivity": 0.7952
+      }
+    },
+    "VCLVH": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 461,
+        "positives": 87,
+        "ppv": 0.1605,
+        "sensitivity": 0.8506
+      }
+    },
+    "RVH": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 15,
+        "positives": 12,
+        "ppv": 0.0667,
+        "sensitivity": 0.0833
+      }
+    },
+    "LVOLT": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 48,
+        "positives": 19,
+        "ppv": 0.0833,
+        "sensitivity": 0.2105
+      }
+    },
+    "1AVB": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 165,
+        "positives": 80,
+        "ppv": 0.3455,
+        "sensitivity": 0.7125
+      }
+    },
+    "LPR": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 165,
+        "positives": 34,
+        "ppv": 0.1697,
+        "sensitivity": 0.8235
+      }
+    },
+    "LNGQT": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 447,
+        "positives": 12,
+        "ppv": 0.0246,
+        "sensitivity": 0.9167
+      }
+    },
+    "QWAVE": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 132,
+        "positives": 54,
+        "ppv": 0.1742,
+        "sensitivity": 0.4259
+      }
+    },
+    "IMI": {
+      "met_counts": true,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 45,
+        "positives": 264,
+        "ppv": 0.6222,
+        "sensitivity": 0.1061
+      }
+    },
+    "ILMI": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 71,
+        "positives": 46,
+        "ppv": 0.1549,
+        "sensitivity": 0.2391
+      }
+    },
+    "AMI": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 75,
+        "positives": 36,
+        "ppv": 0.0267,
+        "sensitivity": 0.0556
+      }
+    },
+    "ASMI": {
+      "met_counts": true,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 75,
+        "positives": 234,
+        "ppv": 0.8533,
+        "sensitivity": 0.2735
+      }
+    },
+    "ALMI": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 102,
+        "positives": 29,
+        "ppv": 0.1667,
+        "sensitivity": 0.5862
+      }
+    },
+    "LMI": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 37,
+        "positives": 19,
+        "ppv": 0.027,
+        "sensitivity": 0.0526
+      }
+    },
+    "INJAS": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 355,
+        "positives": 21,
+        "ppv": 0.0056,
+        "sensitivity": 0.0952
+      }
+    },
+    "INJAL": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 373,
+        "positives": 15,
+        "ppv": 0.008,
+        "sensitivity": 0.2
+      }
+    },
+    "STD_": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 362,
+        "positives": 101,
+        "ppv": 0.1547,
+        "sensitivity": 0.5545
+      }
+    },
+    "ISC_": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 362,
+        "positives": 122,
+        "ppv": 0.2293,
+        "sensitivity": 0.6803
+      }
+    },
+    "ISCIN": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 78,
+        "positives": 21,
+        "ppv": 0.0769,
+        "sensitivity": 0.2857
+      }
+    },
+    "ISCAS": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 55,
+        "positives": 17,
+        "ppv": 0.0545,
+        "sensitivity": 0.1765
+      }
+    },
+    "ISCLA": {
+      "met_counts": false,
+      "not_met_counts": false,
+      "fold9": {
+        "met": 292,
+        "positives": 14,
+        "ppv": 0.0137,
+        "sensitivity": 0.2857
+      }
+    },
+    "ISCAL": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 323,
+        "positives": 65,
+        "ppv": 0.13,
+        "sensitivity": 0.6462
+      }
+    },
+    "ISCIL": {
+      "met_counts": false,
+      "not_met_counts": true,
+      "fold9": {
+        "met": 335,
+        "positives": 18,
+        "ppv": 0.0418,
+        "sensitivity": 0.7778
+      }
+    }
+  }
+}
