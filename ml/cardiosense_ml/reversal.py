@@ -105,20 +105,87 @@ def rules(f: dict, p_mv: float, require_avr: bool = False) -> tuple[bool, bool]:
     return bool(arms), bool(arm_leg)
 
 
-def check(sig: np.ndarray, fs: int = 500, thresholds: dict | None = None) -> list[str]:
-    """Plain-language warnings for likely limb-electrode swaps (empty when none is suspected or it cannot tell)."""
+# What each checked swap is, in the words and parts a page can draw it with. "lead": the lead whose inversion gave it
+# away; "moves": where each limb lead's trace comes from after the swap (reading the algebra of _SWAPS back out).
+SWAP_INFO = {
+    "LA-RA": {
+        "electrodes": ("LA", "RA"), "names": ("left arm", "right arm"), "pair": "left and right arm",
+        "lead": "I",
+        "note": ("Lead I looks inverted (negative P wave and QRS): the left and right arm electrodes may be swapped "
+                 "(or, rarely, the heart is on the right side)."),
+        "effect": ("With the arm electrodes swapped, lead I is upside down, leads II and III change places, and so do "
+                   "aVR and aVL. The chest leads V1-V6 are unaffected, because they are measured against the average "
+                   "of all three limb electrodes."),
+        "other_cause": ("Dextrocardia, where the heart sits on the right, looks the same in the limb leads. The chest "
+                        "leads tell the two apart: in dextrocardia the R wave fails to grow across V1-V6 as well."),
+        "what_to_do": "Check that the arm electrodes are on the matching arms and record again.",
+    },
+    "RA-LL": {
+        "electrodes": ("RA", "LL"), "names": ("right arm", "left leg"), "pair": "right arm and left leg",
+        "lead": "II",
+        "note": ("Lead II looks inverted (negative P wave and QRS): the right arm and left leg electrodes may be "
+                 "swapped."),
+        "effect": ("With the right arm and left leg electrodes swapped, lead II is upside down, leads I and III change "
+                   "places and are inverted, and aVR and aVF change places. The chest leads V1-V6 are unaffected."),
+        "other_cause": ("An ectopic atrial rhythm, which starts low in the atria, also turns the P wave in lead II "
+                        "downwards without any electrode being wrong."),
+        "what_to_do": "Check the right arm and left leg electrodes and record again.",
+    },
+}
+# The left arm / left leg swap is deliberately absent: it is nearly invisible on the ECG (see this module's docstring),
+# so naming it would be a guess. Nothing in the product claims to find it.
+
+
+def _moves(kind: str) -> dict:
+    """lead -> where its trace comes from after this swap, e.g. {"I": {"from": "I", "inverted": True}, ...}."""
+    return {lead: {"from": src, "inverted": sign < 0} for lead, (src, sign) in _SWAPS[kind].items()}
+
+
+AMBIGUOUS = ("We cannot tell which pair from this trace: after a right arm / left leg swap, lead I shows lead III "
+             "upside down, which looks like swapped arms. Either way, check the limb electrodes and record again.")
+
+
+def found(sig: np.ndarray, fs: int = 500, thresholds: dict | None = None) -> list[dict]:
+    """Every suspected limb-electrode swap, with the electrodes to draw and the evidence (empty when none is suspected
+    or the check cannot tell). The reading's words come from here, so a page and a sentence can never disagree.
+
+    When both signatures fire they are both returned, each marked `"certain": False` with `AMBIGUOUS` as its reason:
+    the two are not exclusive and no tie-break between them has been measured yet (reversal_eval.py pre-registers how
+    one would have to prove itself). A page may draw one pair of wires only where `"certain"` is True."""
     if not all(np.isfinite(sig[:, LEADS.index(l)]).all() for l in ("I", "II", "aVR")):
         return []
     f = features(sig, fs)
     if f is None:
         return []
     t = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
-    arms, arm_leg = rules(f, t["p_mv"], t["require_avr"])
-    found = []
-    if arms:
-        found.append("Lead I looks inverted (negative P wave and QRS): the left and right arm "
-                     "electrodes may be swapped (or, rarely, the heart is on the right side).")
-    if arm_leg:
-        found.append("Lead II looks inverted (negative P wave and QRS): the right arm and left leg electrodes may be "
-                     "swapped.")
-    return found
+    out = []
+    for kind, suspected in zip(("LA-RA", "RA-LL"), rules(f, t["p_mv"], t["require_avr"])):
+        if not suspected:
+            continue
+        i = SWAP_INFO[kind]
+        lead = f[i["lead"]]
+        out.append({"kind": kind, "electrodes": list(i["electrodes"]), "names": list(i["names"]), "lead": i["lead"],
+                    "note": i["note"], "effect": i["effect"], "other_cause": i["other_cause"],
+                    "pair": i["pair"], "what_to_do": i["what_to_do"], "moves": _moves(kind),
+                    "evidence": {"lead": i["lead"], "p_mv": round(lead["p_mv"], 4), "qrs_mv": round(lead["qrs_mv"], 4),
+                                 "p_below_mv": -float(t["p_mv"]), "require_avr": bool(t["require_avr"]),
+                                 "avr_qrs_mv": round(f["aVR"]["qrs_mv"], 4)}})
+    for s in out:
+        s["certain"] = len(out) == 1
+        s["uncertain_because"] = None if len(out) == 1 else AMBIGUOUS
+    return out
+
+
+def words(swaps: list[dict]) -> list[str]:
+    """The sentences a reading shows for found() swaps: one per swap, or a single honest one when two both fit."""
+    if len(swaps) <= 1:
+        return [s["note"] for s in swaps]
+    leads = " and ".join(f"lead {s['lead']}" for s in swaps)
+    pairs = ", or the ".join(SWAP_INFO[s["kind"]]["pair"] for s in swaps)
+    return [f"{leads[0].upper()}{leads[1:]} both look inverted, so two limb electrodes were probably swapped: either "
+            f"the {pairs}. " + AMBIGUOUS]
+
+
+def check(sig: np.ndarray, fs: int = 500, thresholds: dict | None = None) -> list[str]:
+    """Plain-language warnings for likely limb-electrode swaps (empty when none is suspected or it cannot tell)."""
+    return words(found(sig, fs, thresholds))

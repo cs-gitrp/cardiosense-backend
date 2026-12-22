@@ -367,16 +367,18 @@ def _check_route(route: dict) -> None:
 CALL_NAMES = {1: "likely", 0: "unlikely", -1: "can't tell"}
 
 
-def electrode_swaps(ecg: ECG) -> list[str]:
-    """Limb-electrode swap warnings (reversal.py; PTB-XL fold 10, sinus rhythm: 89% of left/right arm and 84% of
-    right arm/left leg swaps caught, 0.5% false alarms). Only for recordings at 250 Hz or more; never a refusal."""
+def electrode_swaps(ecg: ECG) -> list[dict]:
+    """Suspected limb-electrode swaps (reversal.found; PTB-XL fold 10, sinus rhythm: 89% of left/right arm and 84% of
+    right arm/left leg swaps caught, 0.5% false alarms). Each carries the electrodes to draw, what the swap does to the
+    trace and the evidence, and its own "note" is the sentence the reading shows, so a diagram and the words cannot
+    disagree. Only for recordings at 250 Hz or more; never a refusal."""
     from . import reversal
     from .io.ecg import resample
 
     if ecg.fs < 250:
         return []
     try:
-        return reversal.check(resample(ecg, 500.0) if ecg.fs != 500 else ecg.signal, 500)
+        return reversal.found(resample(ecg, 500.0) if ecg.fs != 500 else ecg.signal, 500)
     except Exception:  # a check must never take the reading down
         return []
 
@@ -575,7 +577,10 @@ class Diagnoser:
             cautions.append(f"Baseline wander in {', '.join(wander)}: " + (
                 "these models were trained for it, but wander can still shift a reading." if routed else
                 "in our tests wander shifted this kind of model's readings more than any other recording problem."))
-        cautions += electrode_swaps(part)
+        swaps = electrode_swaps(part)
+        from .reversal import words as reversal_words
+
+        cautions += reversal_words(swaps)
         if q["noise_check"] != "full":
             cautions.append(f"Recorded at {ecg.fs:g} Hz: below 250 Hz the quality check cannot see all noise"
                             + (" (below 100 Hz it cannot check noise at all)." if q["noise_check"] == "none" else "."))
@@ -594,7 +599,7 @@ class Diagnoser:
         return {"status": "caution" if cautions else "ok", "model": model, "statements": out, "notes": notes,
                 "quality": quality, "limitations": limits, "conformal_alpha": self.alpha if calls is not None else None,
                 "leads": {"scenario": scenario, "present": list(part.present), "test_macro_auc": expected},
-                "routing": routed}
+                "routing": routed, "electrode_swaps": swaps}
 
 
 class Registry:
