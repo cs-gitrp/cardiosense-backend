@@ -21,6 +21,7 @@ for the papers are in `FINDINGS.md` (newest first).
 | `cardiosense_ml/reversal.py`, `reversal_eval.py` | Limb-electrode swap checks and their PTB-XL validation |
 | `cardiosense_ml/clinical/` | Clinical Risk Lab (UCI heart disease, hospital-held-out evaluation, the shipped points score) |
 | `cardiosense_ml/vision/` | Paper-ECG image work (in progress) |
+| `cardiosense_ml/vision/coach/` | Camera coach (plan B3.2): drawn ECG pages with graded camera damage, labels from the pinned digitiser, the small network the browser runs, and its pre-registered analysis (rules: `kaggle/job_coach_train.py`) |
 | `cardiosense_ml/evidence/` | Evidence rooms: served readings and ECGFounder embeddings of PTB-XL (`extract.py`, on Kaggle), results by sex and age band (`subgroups.py`), the failure gallery (`failures.py`), the model's map and familiarity (`mapping.py`); `build.py` writes `results/evidence/` |
 | `cardiosense_ml/models/legacy.py` | The original 3-block CNN, reproduced |
 | `registry/` | Served model bundles and the legacy model's calibration |

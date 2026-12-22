@@ -41,7 +41,8 @@ TOOL = worker.setup_tool()
 # %% The pictures
 if PART == "real":
     base = bench.database_root()
-    pm = dataset.fetch_pm("/tmp/pm")
+    got = glob.glob("/kaggle/input/**/pm/data/metadata.csv", recursive=True)  # job_coach_pm.py's output
+    pm = os.path.dirname(os.path.dirname(got[0])) if got else dataset.fetch_pm("/tmp/pm")
     items = dataset.d01_items(base) + dataset.d2_items(base) + dataset.pm_items(pm)
 else:
     items = []
