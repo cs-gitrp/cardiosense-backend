@@ -21,6 +21,12 @@ A diagram is drawn only when exactly one kind is named; `ambiguous` must say tha
 A candidate tie-break for the ambiguous case - name the kind whose own lead has the more negative P wave - is scored
 here too, but it is NOT used in the product unless it names the right kind in at least 90% of ambiguous training-fold
 cases and is then confirmed once on fold 10. Until then the product says it cannot tell.
+
+RESULT (22 Dec 2026): the tie-break FAILED and is not used. Training folds: 84.8% right on ambiguous arm swaps (112
+cases), 99.2% on right arm / left leg (261). The rule above did not say whether the 90% bar applied to each swap or to
+the two pooled - a fault in how it was written, since pooled (94.9%) would have passed. The stricter reading was taken,
+because a diagram is drawn per case and showing an arm-swap diagram when a leg wire was wrong misleads the person. Any
+future bar here must say "per swap" or "pooled" before the run. Fold 10 agrees (83.0%, 99.0%), so it is not a near miss.
 """
 from __future__ import annotations
 
