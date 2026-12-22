@@ -3,6 +3,23 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 22 Dec 2026: A map neighbour can be opened beside your own beat, and 95 of the map's recordings never can
+
+Feature 19. The map already named the 15 nearest recordings; what was missing was their waveform, and it turned out to
+need no new run: `twin/build.py extract()` had already measured one median beat for every PTB-XL record (21,704 of
+21,799; the other 95 have no measurable average beat), and the normal twin's library is only the normal subset of it.
+`ml/registry/map-neighbours-v1` (54 MB) is that full set, so a neighbour and a twin are drawn from one measurement:
+every recording held by both bundles gives byte-identical samples (40 checked directly, 10 more in the tests).
+
+- **164 of the 11 demos' 165 neighbours could be opened**, and for every one of them the labels served matched the
+  labels the reading's own `map` block already carried. The single miss is one of the 95 with no beat, so a reading now
+  marks each neighbour `can_open` and the website never offers a dead link (0.44% of the map, about one dead link every
+  second reading at k = 15, had it not been marked).
+- **Nothing is compared, scored or marked**, and the card says so. A neighbour is *not* the normal twin: the twin is
+  matched on heart rate and axis and reports differences segment by segment, while "near in the map" is a statement
+  about what the model sees, not about either heart. The labels shown are what cardiologists wrote in PTB-XL, not our
+  model's reading of that recording.
+
 ## 22 Dec 2026: The generative normal twin fails its checks and does not ship; its realism test turned out to measure the wrong thing
 
 Rules fixed before training: docstring of `ml/kaggle/job_twin_diffusion.py` (19 Dec). A conditional diffusion model

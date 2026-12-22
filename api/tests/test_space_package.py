@@ -23,3 +23,5 @@ def test_the_space_gets_the_evidence_the_api_reads(tmp_path, monkeypatch):
     assert here == {p.relative_to(sent) for p in sent.rglob("*") if p.is_file()}
     for f in ("card.json", "library.npz"):  # the normal twin's library (it searches in the map, sent above)
         assert (out / "ml/registry/normal-twin-v1" / f).read_bytes() == (REPO / "ml/registry/normal-twin-v1" / f).read_bytes()
+    for f in ("card.json", "neighbours.npz"):  # the beats behind GET /v1/neighbours/{ecg_id}
+        assert (out / "ml/registry/map-neighbours-v1" / f).read_bytes() == (REPO / "ml/registry/map-neighbours-v1" / f).read_bytes()
