@@ -3,6 +3,40 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 23 Dec 2026: One ECG picture in 11,680 never came back, and it cost eight GPU hours
+
+The camera coach's drawn pictures were digitised on two T4s on 22 Dec. The job sets itself a 9 h budget and checks it
+between pictures, but `labels.digitise` had no cap of its own, so one picture that never returned held its worker from
+about the fourth hour until Kaggle stopped the session at its 12 h limit. The budget check never got its turn, the run
+ended as CANCEL_ACKNOWLEDGED instead of writing its own summary, and roughly eight of the week's 30 free GPU hours
+bought nothing.
+
+What the 11,680 pictures that did finish say about how long one should take (`info_*.jsonl` of
+`cardiosense-coach-label-synth`):
+
+| | seconds |
+| --- | --- |
+| median | 2.1 |
+| 90th | 4.6 |
+| 99th | 6.6 |
+| 99.9th | 8.2 |
+| slowest that finished | 15.6 |
+
+So a hang is nothing like a slow page: there is a clean gap between 15.6 s and never. Two guards went in
+(`vision/coach/worker.py`), both tested:
+
+- each picture gets 180 s, ten times the slowest real one. A picture that runs out of time is recorded the way the
+  digitiser's own failures already were - no signal, which scores 0 dB - and the run carries on.
+- past the budget plus five minutes, a worker still inside one picture is stopped, so the job ends on its own terms with
+  everything it has flushed rather than being killed from outside.
+
+The alarm clock the first guard uses does not exist on Windows, so that path is only exercised on Kaggle; the second
+guard is what the budget actually rests on and it is tested with stand-in workers.
+
+Nothing was lost but time: every validation and test picture had already been labelled (the job does those first, by
+design), and 320 of the 10,000 training pictures are missing, which the pre-registration allows and asks to be
+reported. They were not relabelled - the free GPU hours are better spent on the real photographs.
+
 ## 22 Dec 2026: Naming the swapped electrodes is safe; telling the two swaps apart is not, and the tie-break fails its own rule
 
 The reading now names which two electrodes look swapped so the plan's body diagram can be drawn (feature 10). Measured
