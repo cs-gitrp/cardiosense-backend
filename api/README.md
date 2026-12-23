@@ -37,6 +37,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
+| `POST /v1/clear`, `GET /v1/clear` | "Was this clear?" on an atlas page or the guide: two counts per page. No text, no reading, no id, no cookie, and no row per answer, so nothing records when anyone read anything. `page` must be one of the site's own pages (worked out from site.json and the library), else 422; 503 when no store is set up. Every answer carries its own caveat: one answer per browser is a courtesy, not a guarantee |
 | `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
 | `GET /v1/image/model` | how well the pinned digitiser recovers the signal: SNR by source and variant, per lead, the pages it failed, what the served endpoint managed end to end, and when it refuses a picture |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
@@ -410,6 +411,34 @@ it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
   process instead, for development. With neither, sharing is off and the website says so.
 - A free Supabase project is paused after about a week without use, and links do not open while it is.
 
+### "Was this clear?"
+
+Two counts per page, so the atlas and the guide can be judged by the people reading them. Code: `api/clear.py`;
+table and function: `db/cs_clear.sql`.
+
+| Endpoint | |
+| --- | --- |
+| `POST /v1/clear` | `{"page", "clear"}` -> 204, empty. An unknown page is 422 |
+| `GET /v1/clear?page=...` | `{"page", "yes", "no", "since", "counts_are", "caveat"}` |
+| `GET /v1/clear` | `{"pages": {path: {"yes", "no"}}, "known_pages", "since", "counts_are", "caveat"}` |
+
+- **What is stored:** the page's path and two integers. That is all.
+- **What is not:** no row per answer and no time against an answer. A table of individual presses would record when
+  each person read each page, which together with any other log narrows down who they were; two counts cannot. No
+  text, no reading, no identifier, no cookie, and nothing logged.
+- **The counts are rough, and say so themselves.** Nothing identifies anyone, so nothing stops the same person
+  answering twice - the browser's own note is a courtesy. The `caveat` travels in the body so that whichever page
+  shows the numbers can show that sentence with them.
+- **`page` is checked against the site's own pages**, worked out from the guide's `site.json` and the library's
+  findings (90 today), never a list kept by hand; the atlas slug comes from `library.slug_of`, which mirrors the
+  website's `src/lib/cardiosense/findings/slug.ts`. So this cannot become a store of free text.
+- Adding is one round trip to `cs_clear_add`, which does the sum in the database: two answers at the same moment
+  cannot lose one. The row is never read back to write it.
+- Limited to `CARDIOSENSE_CLEAR_PER_MINUTE` (10) in its own bucket, so hammering it cannot use up the ECG allowance.
+- **Setting it up:** run `db/cs_clear.sql` once in the Supabase SQL editor; it uses the same `SUPABASE_URL` and
+  `SUPABASE_SECRET_KEY` as share links. `CARDIOSENSE_SHARES=memory` counts in the process instead, for development.
+  With neither, counting is off and both verbs answer 503 so the page can say it is not switched on here.
+
 ### The digitiser and its licence
 
 [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (Stenhede et al., Akershus University Hospital,
@@ -478,6 +507,7 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
 
 | `CARDIOSENSE_TWIN_LIBRARY` | `ml/registry/normal-twin-v1` | the normal twin's library (SHA-256 checked); absent or not matching: `twin` is null |
+| `CARDIOSENSE_CLEAR_PER_MINUTE` | `10` | its own rate-limit bucket for `/v1/clear`, apart from shares and ECG |
 | `CARDIOSENSE_RESULTS` | `ml/results` | the measured runs behind `GET /v1/guide/model` and `GET /v1/image/model`; absent: 503 at both |
 | `CARDIOSENSE_NEIGHBOURS` | `ml/registry/map-neighbours-v1` | the average beats behind `GET /v1/neighbours/{ecg_id}` (SHA-256 checked); absent or not matching: 503 there and no `can_open` in a reading |
 | `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |

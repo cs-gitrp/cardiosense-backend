@@ -37,6 +37,8 @@ Endpoints so far:
   GET  /v1/guide/model             how well CardioBot did on its own question set, check by check, with intervals
   GET  /v1/image/model             how well the photo digitiser recovers the signal, by source and by lead, and what
                                    the served endpoint managed end to end
+  POST /v1/clear, GET /v1/clear     "Was this clear?" on an atlas page or the guide: two counts per page and nothing
+                                   else - no text, no reading, no id, no cookie, and no row per answer
   GET  /v1/guide/status            whether the guide (CardioBot) has a model set up
   POST /v1/guide/chat              the guide: one checked answer about a reading (see api/guide.py)
   POST /v1/guide/appointment       3-5 questions for the doctor, built from a reading
@@ -64,7 +66,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import council, neighbours, twin
+from api import clear, council, neighbours, twin
 from api import measured as measured_cards
 from api.limits import BodyLimit, RateLimit
 from api import shares
@@ -626,6 +628,8 @@ def create_app() -> FastAPI:
                        message=f"The upload is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_SHARES_PER_MINUTE", "12")),
                        prefixes=("/v1/shares",), trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
+    app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_CLEAR_PER_MINUTE", "10")),
+                       prefixes=("/v1/clear",), trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
                        prefixes=("/v1/ecg/", "/v1/clinical/predict", "/v1/guide/"),
                        trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
@@ -866,6 +870,7 @@ def create_app() -> FastAPI:
     app.include_router(twin.router)
     app.include_router(neighbours.create_router())
     app.include_router(measured_cards.create_router())
+    app.include_router(clear.create_router())
     app.include_router(shares.create_router())
     return app
 
