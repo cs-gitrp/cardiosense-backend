@@ -77,13 +77,17 @@ Acceptance (test pictures, read once; the file that ships, in ONNX Runtime; stud
 Reported, not targets: lead-level Spearman, over leads and within pictures; mean absolute error; results on drawings of
   fold 10, by damage; arm R and the unchosen variant on the same test pictures; the Pakistani set's layouts.
 
-Outputs (/kaggle/working/coach): coach.onnx (+ float file), bundle.json, results.json, predictions.npz, fixtures/.
+Outputs (/kaggle/working/coach): coach.onnx (+ float file), bundle.json, results.json, predictions.npz,
+  fixtures/, and run_<arm>.json + <arm>.pt per arm as each finishes. COACH_ARMS picks the arms a launch trains
+  (default all three); attach an earlier launch's output to carry its arms forward. The rules above are
+  unchanged by how many launches it takes.
 """
 # %% Setup
 import glob
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -108,17 +112,46 @@ print("code", BUILD, "|", torch.cuda.device_count(), "GPU(s)", "| torch", torch.
 D = train.load("/kaggle/input")
 print(json.dumps(D.summary(), indent=1))
 
-# %% The two candidates that may ship (drawings only)
+# %% The arms, one kernel or several
+# All three arms at 40 epochs can run past Kaggle's 12 h session limit, and a kernel killed there writes no results at
+# all - `fit` keeps the best checkpoint as it goes, but the V that chooses between the arms would be lost with it. So
+# each arm writes its own run_<arm>.json the moment it finishes, and COACH_ARMS picks which arms this launch trains;
+# an earlier launch's outputs, attached as kernel sources, are read back here. Nothing about the method changes: same
+# data, same seed, same rule for choosing.
+ARMS = [a for a in os.environ.get("COACH_ARMS", "S-frame,S-detail,R").split(",") if a]
 runs = {}
+for prior in sorted(glob.glob("/kaggle/input/**/coach/run_*.json", recursive=True)):
+    r = json.load(open(prior))
+    runs[r["arm"]] = r
+    for w in glob.glob(os.path.join(os.path.dirname(prior), "*.pt")):  # its checkpoints come along
+        if not (OUT / os.path.basename(w)).exists():
+            shutil.copy(w, OUT / os.path.basename(w))
+print("already trained:", sorted(runs), "| this launch:", ARMS, flush=True)
+
+
+def _keep(arm: str, got: dict) -> dict:
+    runs[arm] = {"arm": arm, **got}
+    json.dump(runs[arm], open(OUT / f"run_{arm}.json", "w"))
+    print(arm, "done:", got["best"], round(got["minutes"], 1), "min", flush=True)
+    return runs[arm]
+
+
 for name, detail in (("S-frame", False), ("S-detail", True)):
-    runs[name] = train.fit(D, detail=detail, real=False, epochs=EPOCHS, out=OUT / f"{name}.pt", seed=0)
+    if name in ARMS and name not in runs:
+        _keep(name, train.fit(D, detail=detail, real=False, epochs=EPOCHS, out=OUT / f"{name}.pt", seed=0))
+
+if not {"S-frame", "S-detail"} <= set(runs):
+    raise SystemExit(f"trained {sorted(runs)}; attach this output and launch the rest with COACH_ARMS before testing")
 gain = runs["S-detail"]["best"]["V"] - runs["S-frame"]["best"]["V"]
 chosen = "S-detail" if gain >= 0.02 else "S-frame"
 print("chosen", chosen, "V gain of detail", round(gain, 4))
 
 # %% The research arm (adds D0 folds 1-8; never shipped)
 detail = chosen == "S-detail"
-runs["R"] = train.fit(D, detail=detail, real=True, epochs=EPOCHS, out=OUT / "R.pt", seed=0)
+if "R" in ARMS and "R" not in runs:
+    _keep("R", train.fit(D, detail=detail, real=True, epochs=EPOCHS, out=OUT / "R.pt", seed=0))
+if "R" not in runs:
+    raise SystemExit("the two S arms are done; launch R with COACH_ARMS=R and this output attached, then test")
 
 # %% Export the chosen model, int8 by the rule
 exp = train.export(D, OUT / f"{chosen}.pt", detail, OUT)
