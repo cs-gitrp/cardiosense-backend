@@ -1,7 +1,7 @@
 {
   "name": "lead_reversal",
-  "created_at": "2026-12-12T17:54:11+00:00",
-  "code_commit": "1ede56e",
+  "created_at": "2026-12-22T08:00:16+00:00",
+  "code_commit": "ddc5509",
   "python": "3.13.18",
   "dataset": "PTB-XL, 500 Hz records, first 10 s",
   "rule": "reversal.rules",
@@ -9,6 +9,38 @@
     {
       "p_mv": 0.0,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7776510832383124,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.03192702394526796,
+        "n": 877,
+        "counts": {
+          "right": 682,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 28
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.49942987457240595,
+        "ambiguous": 0.35347776510832385,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 438,
+          "ambiguous": 310,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935483870967742,
+        "tie_break_n": 310
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -21,6 +53,38 @@
     {
       "p_mv": 0.005,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7776510832383124,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.03192702394526796,
+        "n": 877,
+        "counts": {
+          "right": 682,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 28
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.49942987457240595,
+        "ambiguous": 0.35347776510832385,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 438,
+          "ambiguous": 310,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935483870967742,
+        "tie_break_n": 310
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -33,6 +97,38 @@
     {
       "p_mv": 0.01,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7776510832383124,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.03192702394526796,
+        "n": 877,
+        "counts": {
+          "right": 682,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 28
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.500570125427594,
+        "ambiguous": 0.3523375142531357,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 439,
+          "ambiguous": 309,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935275080906149,
+        "tie_break_n": 309
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -45,6 +141,38 @@
     {
       "p_mv": 0.015,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7787913340935005,
+        "ambiguous": 0.18814139110604333,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.03192702394526796,
+        "n": 877,
+        "counts": {
+          "right": 683,
+          "ambiguous": 165,
+          "wrong": 1,
+          "missed": 28
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8727272727272727,
+        "tie_break_n": 165
+      },
+      "naming_RA-LL": {
+        "right": 0.500570125427594,
+        "ambiguous": 0.35119726339794755,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14709236031927023,
+        "n": 877,
+        "counts": {
+          "right": 439,
+          "ambiguous": 308,
+          "wrong": 1,
+          "missed": 129
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935064935064936,
+        "tie_break_n": 308
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -57,6 +185,38 @@
     {
       "p_mv": 0.02,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.774230330672748,
+        "ambiguous": 0.18814139110604333,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.036488027366020526,
+        "n": 877,
+        "counts": {
+          "right": 679,
+          "ambiguous": 165,
+          "wrong": 1,
+          "missed": 32
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8727272727272727,
+        "tie_break_n": 165
+      },
+      "naming_RA-LL": {
+        "right": 0.5028506271379704,
+        "ambiguous": 0.34891676168757124,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14709236031927023,
+        "n": 877,
+        "counts": {
+          "right": 441,
+          "ambiguous": 306,
+          "wrong": 1,
+          "missed": 129
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9934640522875817,
+        "tie_break_n": 306
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -69,6 +229,38 @@
     {
       "p_mv": 0.025,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7822120866590649,
+        "ambiguous": 0.1790193842645382,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.037628278221208664,
+        "n": 877,
+        "counts": {
+          "right": 686,
+          "ambiguous": 157,
+          "wrong": 1,
+          "missed": 33
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8662420382165605,
+        "tie_break_n": 157
+      },
+      "naming_RA-LL": {
+        "right": 0.507411630558723,
+        "ambiguous": 0.34321550741163054,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14823261117445838,
+        "n": 877,
+        "counts": {
+          "right": 445,
+          "ambiguous": 301,
+          "wrong": 1,
+          "missed": 130
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9933554817275747,
+        "tie_break_n": 301
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -81,6 +273,38 @@
     {
       "p_mv": 0.03,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7810718358038768,
+        "ambiguous": 0.1733181299885975,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.04446978335233751,
+        "n": 877,
+        "counts": {
+          "right": 685,
+          "ambiguous": 152,
+          "wrong": 1,
+          "missed": 39
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8618421052631579,
+        "tie_break_n": 152
+      },
+      "naming_RA-LL": {
+        "right": 0.5108323831242874,
+        "ambiguous": 0.3363740022805017,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1516533637400228,
+        "n": 877,
+        "counts": {
+          "right": 448,
+          "ambiguous": 295,
+          "wrong": 1,
+          "missed": 133
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9932203389830508,
+        "tie_break_n": 295
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -93,6 +317,38 @@
     {
       "p_mv": 0.035,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7822120866590649,
+        "ambiguous": 0.16875712656784492,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.04789053591790194,
+        "n": 877,
+        "counts": {
+          "right": 686,
+          "ambiguous": 148,
+          "wrong": 1,
+          "missed": 42
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8581081081081081,
+        "tie_break_n": 148
+      },
+      "naming_RA-LL": {
+        "right": 0.5108323831242874,
+        "ambiguous": 0.33409350057012543,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.15393386545039908,
+        "n": 877,
+        "counts": {
+          "right": 448,
+          "ambiguous": 293,
+          "wrong": 1,
+          "missed": 135
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9931740614334471,
+        "tie_break_n": 293
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -105,6 +361,38 @@
     {
       "p_mv": 0.04,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7844925883694412,
+        "ambiguous": 0.15963511972633979,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.05473204104903079,
+        "n": 877,
+        "counts": {
+          "right": 688,
+          "ambiguous": 140,
+          "wrong": 1,
+          "missed": 48
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.85,
+        "tie_break_n": 140
+      },
+      "naming_RA-LL": {
+        "right": 0.5176738882554162,
+        "ambiguous": 0.3215507411630559,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.15963511972633979,
+        "n": 877,
+        "counts": {
+          "right": 454,
+          "ambiguous": 282,
+          "wrong": 1,
+          "missed": 140
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9929078014184397,
+        "tie_break_n": 282
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -117,6 +405,38 @@
     {
       "p_mv": 0.045,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7879133409350056,
+        "ambiguous": 0.14139110604332952,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.06727480045610035,
+        "n": 877,
+        "counts": {
+          "right": 691,
+          "ambiguous": 124,
+          "wrong": 3,
+          "missed": 59
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8467741935483871,
+        "tie_break_n": 124
+      },
+      "naming_RA-LL": {
+        "right": 0.5256556442417332,
+        "ambiguous": 0.31014823261117447,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1630558722919042,
+        "n": 877,
+        "counts": {
+          "right": 461,
+          "ambiguous": 272,
+          "wrong": 1,
+          "missed": 143
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9926470588235294,
+        "tie_break_n": 272
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -129,6 +449,38 @@
     {
       "p_mv": 0.05,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7673888255416191,
+        "ambiguous": 0.12770809578107184,
+        "wrong": 0.004561003420752566,
+        "missed": 0.10034207525655645,
+        "n": 877,
+        "counts": {
+          "right": 673,
+          "ambiguous": 112,
+          "wrong": 4,
+          "missed": 88
+        },
+        "wrong_upper95": 0.011668463695422208,
+        "tie_break_right": 0.8482142857142857,
+        "tie_break_n": 112
+      },
+      "naming_RA-LL": {
+        "right": 0.5313568985176739,
+        "ambiguous": 0.2976054732041049,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.16989737742303307,
+        "n": 877,
+        "counts": {
+          "right": 466,
+          "ambiguous": 261,
+          "wrong": 1,
+          "missed": 149
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9923371647509579,
+        "tie_break_n": 261
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -141,6 +493,38 @@
     {
       "p_mv": 0.055,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7491448118586089,
+        "ambiguous": 0.11516533637400228,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.1322690992018244,
+        "n": 877,
+        "counts": {
+          "right": 657,
+          "ambiguous": 101,
+          "wrong": 3,
+          "missed": 116
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8316831683168316,
+        "tie_break_n": 101
+      },
+      "naming_RA-LL": {
+        "right": 0.5267958950969214,
+        "ambiguous": 0.2896237172177879,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.18244013683010263,
+        "n": 877,
+        "counts": {
+          "right": 462,
+          "ambiguous": 254,
+          "wrong": 1,
+          "missed": 160
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9921259842519685,
+        "tie_break_n": 254
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -153,6 +537,38 @@
     {
       "p_mv": 0.06,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7445838084378563,
+        "ambiguous": 0.08893956670467502,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.1630558722919042,
+        "n": 877,
+        "counts": {
+          "right": 653,
+          "ambiguous": 78,
+          "wrong": 3,
+          "missed": 143
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8076923076923077,
+        "tie_break_n": 78
+      },
+      "naming_RA-LL": {
+        "right": 0.5313568985176739,
+        "ambiguous": 0.27366020524515394,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.19384264538198404,
+        "n": 877,
+        "counts": {
+          "right": 466,
+          "ambiguous": 240,
+          "wrong": 1,
+          "missed": 170
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9916666666666667,
+        "tie_break_n": 240
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -165,6 +581,38 @@
     {
       "p_mv": 0.065,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.7217787913340935,
+        "ambiguous": 0.07297605473204105,
+        "wrong": 0.0068415051311288486,
+        "missed": 0.19840364880273662,
+        "n": 877,
+        "counts": {
+          "right": 633,
+          "ambiguous": 64,
+          "wrong": 6,
+          "missed": 174
+        },
+        "wrong_upper95": 0.01484547642620175,
+        "tie_break_right": 0.8125,
+        "tie_break_n": 64
+      },
+      "naming_RA-LL": {
+        "right": 0.5347776510832383,
+        "ambiguous": 0.26225769669327254,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.20182440136830102,
+        "n": 877,
+        "counts": {
+          "right": 469,
+          "ambiguous": 230,
+          "wrong": 1,
+          "missed": 177
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9956521739130435,
+        "tie_break_n": 230
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -177,6 +625,38 @@
     {
       "p_mv": 0.07,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.6807297605473204,
+        "ambiguous": 0.05815279361459521,
+        "wrong": 0.00798175598631699,
+        "missed": 0.2531356898517674,
+        "n": 877,
+        "counts": {
+          "right": 597,
+          "ambiguous": 51,
+          "wrong": 7,
+          "missed": 222
+        },
+        "wrong_upper95": 0.016383579541242803,
+        "tie_break_right": 0.803921568627451,
+        "tie_break_n": 51
+      },
+      "naming_RA-LL": {
+        "right": 0.5416191562143672,
+        "ambiguous": 0.24059293044469784,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.21664766248574688,
+        "n": 877,
+        "counts": {
+          "right": 475,
+          "ambiguous": 211,
+          "wrong": 1,
+          "missed": 190
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.995260663507109,
+        "tie_break_n": 211
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -189,6 +669,38 @@
     {
       "p_mv": 0.075,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.6465222348916762,
+        "ambiguous": 0.04446978335233751,
+        "wrong": 0.009122006841505131,
+        "missed": 0.2998859749144812,
+        "n": 877,
+        "counts": {
+          "right": 567,
+          "ambiguous": 39,
+          "wrong": 8,
+          "missed": 263
+        },
+        "wrong_upper95": 0.017896417961493487,
+        "tie_break_right": 0.7948717948717948,
+        "tie_break_n": 39
+      },
+      "naming_RA-LL": {
+        "right": 0.5450399087799316,
+        "ambiguous": 0.21892816419612315,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2348916761687571,
+        "n": 877,
+        "counts": {
+          "right": 478,
+          "ambiguous": 192,
+          "wrong": 1,
+          "missed": 206
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9947916666666666,
+        "tie_break_n": 192
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -201,6 +713,38 @@
     {
       "p_mv": 0.08,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.5906499429874572,
+        "ambiguous": 0.037628278221208664,
+        "wrong": 0.009122006841505131,
+        "missed": 0.36259977194982895,
+        "n": 877,
+        "counts": {
+          "right": 518,
+          "ambiguous": 33,
+          "wrong": 8,
+          "missed": 318
+        },
+        "wrong_upper95": 0.017896417961493487,
+        "tie_break_right": 0.7878787878787878,
+        "tie_break_n": 33
+      },
+      "naming_RA-LL": {
+        "right": 0.5450399087799316,
+        "ambiguous": 0.2063854047890536,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.24743443557582667,
+        "n": 877,
+        "counts": {
+          "right": 478,
+          "ambiguous": 181,
+          "wrong": 1,
+          "missed": 217
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.994475138121547,
+        "tie_break_n": 181
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -213,6 +757,38 @@
     {
       "p_mv": 0.085,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.5518814139110604,
+        "ambiguous": 0.027366020524515394,
+        "wrong": 0.00798175598631699,
+        "missed": 0.4127708095781072,
+        "n": 877,
+        "counts": {
+          "right": 484,
+          "ambiguous": 24,
+          "wrong": 7,
+          "missed": 362
+        },
+        "wrong_upper95": 0.016383579541242803,
+        "tie_break_right": 0.75,
+        "tie_break_n": 24
+      },
+      "naming_RA-LL": {
+        "right": 0.5553021664766249,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2531356898517674,
+        "n": 877,
+        "counts": {
+          "right": 487,
+          "ambiguous": 167,
+          "wrong": 1,
+          "missed": 222
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9940119760479041,
+        "tie_break_n": 167
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -225,6 +801,38 @@
     {
       "p_mv": 0.09,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.4880273660205245,
+        "ambiguous": 0.02280501710376283,
+        "wrong": 0.005701254275940707,
+        "missed": 0.48346636259977194,
+        "n": 877,
+        "counts": {
+          "right": 428,
+          "ambiguous": 20,
+          "wrong": 5,
+          "missed": 424
+        },
+        "wrong_upper95": 0.013276477798663531,
+        "tie_break_right": 0.75,
+        "tie_break_n": 20
+      },
+      "naming_RA-LL": {
+        "right": 0.5507411630558723,
+        "ambiguous": 0.17217787913340935,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2759407069555302,
+        "n": 877,
+        "counts": {
+          "right": 483,
+          "ambiguous": 151,
+          "wrong": 1,
+          "missed": 242
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9933774834437086,
+        "tie_break_n": 151
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -237,6 +845,38 @@
     {
       "p_mv": 0.095,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.43329532497149376,
+        "ambiguous": 0.019384264538198404,
+        "wrong": 0.004561003420752566,
+        "missed": 0.5427594070695553,
+        "n": 877,
+        "counts": {
+          "right": 380,
+          "ambiguous": 17,
+          "wrong": 4,
+          "missed": 476
+        },
+        "wrong_upper95": 0.011668463695422208,
+        "tie_break_right": 0.7647058823529411,
+        "tie_break_n": 17
+      },
+      "naming_RA-LL": {
+        "right": 0.5438996579247435,
+        "ambiguous": 0.16077537058152794,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.29418472063854045,
+        "n": 877,
+        "counts": {
+          "right": 477,
+          "ambiguous": 141,
+          "wrong": 1,
+          "missed": 258
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9929078014184397,
+        "tie_break_n": 141
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -249,6 +889,38 @@
     {
       "p_mv": 0.1,
       "require_avr": false,
+      "naming_LA-RA": {
+        "right": 0.3922462941847206,
+        "ambiguous": 0.018244013683010263,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.5860889395667047,
+        "n": 877,
+        "counts": {
+          "right": 344,
+          "ambiguous": 16,
+          "wrong": 3,
+          "missed": 514
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.75,
+        "tie_break_n": 16
+      },
+      "naming_RA-LL": {
+        "right": 0.5438996579247435,
+        "ambiguous": 0.13683010262257697,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.3181299885974915,
+        "n": 877,
+        "counts": {
+          "right": 477,
+          "ambiguous": 120,
+          "wrong": 1,
+          "missed": 279
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9916666666666667,
+        "tie_break_n": 120
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -261,6 +933,38 @@
     {
       "p_mv": 0.0,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6088939566704675,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.2006841505131129,
+        "n": 877,
+        "counts": {
+          "right": 534,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 176
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.49942987457240595,
+        "ambiguous": 0.35347776510832385,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 438,
+          "ambiguous": 310,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935483870967742,
+        "tie_break_n": 310
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -273,6 +977,38 @@
     {
       "p_mv": 0.005,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6088939566704675,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.2006841505131129,
+        "n": 877,
+        "counts": {
+          "right": 534,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 176
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.49942987457240595,
+        "ambiguous": 0.35347776510832385,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 438,
+          "ambiguous": 310,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935483870967742,
+        "tie_break_n": 310
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -285,6 +1021,38 @@
     {
       "p_mv": 0.01,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6088939566704675,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0,
+        "missed": 0.2006841505131129,
+        "n": 877,
+        "counts": {
+          "right": 534,
+          "ambiguous": 167,
+          "wrong": 0,
+          "missed": 176
+        },
+        "wrong_upper95": 0.004361283572437995,
+        "tie_break_right": 0.8682634730538922,
+        "tie_break_n": 167
+      },
+      "naming_RA-LL": {
+        "right": 0.500570125427594,
+        "ambiguous": 0.3523375142531357,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1459521094640821,
+        "n": 877,
+        "counts": {
+          "right": 439,
+          "ambiguous": 309,
+          "wrong": 1,
+          "missed": 128
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935275080906149,
+        "tie_break_n": 309
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -297,6 +1065,38 @@
     {
       "p_mv": 0.015,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6100342075256556,
+        "ambiguous": 0.18814139110604333,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2006841505131129,
+        "n": 877,
+        "counts": {
+          "right": 535,
+          "ambiguous": 165,
+          "wrong": 1,
+          "missed": 176
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8727272727272727,
+        "tie_break_n": 165
+      },
+      "naming_RA-LL": {
+        "right": 0.500570125427594,
+        "ambiguous": 0.35119726339794755,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14709236031927023,
+        "n": 877,
+        "counts": {
+          "right": 439,
+          "ambiguous": 308,
+          "wrong": 1,
+          "missed": 129
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9935064935064936,
+        "tie_break_n": 308
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -309,6 +1109,38 @@
     {
       "p_mv": 0.02,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6054732041049031,
+        "ambiguous": 0.18814139110604333,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.20524515393386544,
+        "n": 877,
+        "counts": {
+          "right": 531,
+          "ambiguous": 165,
+          "wrong": 1,
+          "missed": 180
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8727272727272727,
+        "tie_break_n": 165
+      },
+      "naming_RA-LL": {
+        "right": 0.5028506271379704,
+        "ambiguous": 0.34891676168757124,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14709236031927023,
+        "n": 877,
+        "counts": {
+          "right": 441,
+          "ambiguous": 306,
+          "wrong": 1,
+          "missed": 129
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9934640522875817,
+        "tie_break_n": 306
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -321,6 +1153,38 @@
     {
       "p_mv": 0.025,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.61345496009122,
+        "ambiguous": 0.1790193842645382,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2063854047890536,
+        "n": 877,
+        "counts": {
+          "right": 538,
+          "ambiguous": 157,
+          "wrong": 1,
+          "missed": 181
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8662420382165605,
+        "tie_break_n": 157
+      },
+      "naming_RA-LL": {
+        "right": 0.507411630558723,
+        "ambiguous": 0.34321550741163054,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.14823261117445838,
+        "n": 877,
+        "counts": {
+          "right": 445,
+          "ambiguous": 301,
+          "wrong": 1,
+          "missed": 130
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9933554817275747,
+        "tie_break_n": 301
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -333,6 +1197,38 @@
     {
       "p_mv": 0.03,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6123147092360319,
+        "ambiguous": 0.1733181299885975,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.21322690992018245,
+        "n": 877,
+        "counts": {
+          "right": 537,
+          "ambiguous": 152,
+          "wrong": 1,
+          "missed": 187
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8618421052631579,
+        "tie_break_n": 152
+      },
+      "naming_RA-LL": {
+        "right": 0.5108323831242874,
+        "ambiguous": 0.3363740022805017,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1516533637400228,
+        "n": 877,
+        "counts": {
+          "right": 448,
+          "ambiguous": 295,
+          "wrong": 1,
+          "missed": 133
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9932203389830508,
+        "tie_break_n": 295
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -345,6 +1241,38 @@
     {
       "p_mv": 0.035,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6157354618015963,
+        "ambiguous": 0.16875712656784492,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.21436716077537057,
+        "n": 877,
+        "counts": {
+          "right": 540,
+          "ambiguous": 148,
+          "wrong": 1,
+          "missed": 188
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.8581081081081081,
+        "tie_break_n": 148
+      },
+      "naming_RA-LL": {
+        "right": 0.5108323831242874,
+        "ambiguous": 0.33409350057012543,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.15393386545039908,
+        "n": 877,
+        "counts": {
+          "right": 448,
+          "ambiguous": 293,
+          "wrong": 1,
+          "missed": 135
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9931740614334471,
+        "tie_break_n": 293
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -357,6 +1285,38 @@
     {
       "p_mv": 0.04,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6225769669327252,
+        "ambiguous": 0.15963511972633979,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.21664766248574688,
+        "n": 877,
+        "counts": {
+          "right": 546,
+          "ambiguous": 140,
+          "wrong": 1,
+          "missed": 190
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.85,
+        "tie_break_n": 140
+      },
+      "naming_RA-LL": {
+        "right": 0.5176738882554162,
+        "ambiguous": 0.3215507411630559,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.15963511972633979,
+        "n": 877,
+        "counts": {
+          "right": 454,
+          "ambiguous": 282,
+          "wrong": 1,
+          "missed": 140
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9929078014184397,
+        "tie_break_n": 282
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -369,6 +1329,38 @@
     {
       "p_mv": 0.045,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6316989737742303,
+        "ambiguous": 0.14139110604332952,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.2234891676168757,
+        "n": 877,
+        "counts": {
+          "right": 554,
+          "ambiguous": 124,
+          "wrong": 3,
+          "missed": 196
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8467741935483871,
+        "tie_break_n": 124
+      },
+      "naming_RA-LL": {
+        "right": 0.5256556442417332,
+        "ambiguous": 0.31014823261117447,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.1630558722919042,
+        "n": 877,
+        "counts": {
+          "right": 461,
+          "ambiguous": 272,
+          "wrong": 1,
+          "missed": 143
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9926470588235294,
+        "tie_break_n": 272
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -381,6 +1373,38 @@
     {
       "p_mv": 0.05,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6237172177879133,
+        "ambiguous": 0.12770809578107184,
+        "wrong": 0.004561003420752566,
+        "missed": 0.24401368301026224,
+        "n": 877,
+        "counts": {
+          "right": 547,
+          "ambiguous": 112,
+          "wrong": 4,
+          "missed": 214
+        },
+        "wrong_upper95": 0.011668463695422208,
+        "tie_break_right": 0.8482142857142857,
+        "tie_break_n": 112
+      },
+      "naming_RA-LL": {
+        "right": 0.5313568985176739,
+        "ambiguous": 0.2976054732041049,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.16989737742303307,
+        "n": 877,
+        "counts": {
+          "right": 466,
+          "ambiguous": 261,
+          "wrong": 1,
+          "missed": 149
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9923371647509579,
+        "tie_break_n": 261
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -393,6 +1417,38 @@
     {
       "p_mv": 0.055,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6111744583808438,
+        "ambiguous": 0.11516533637400228,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.2702394526795895,
+        "n": 877,
+        "counts": {
+          "right": 536,
+          "ambiguous": 101,
+          "wrong": 3,
+          "missed": 237
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8316831683168316,
+        "tie_break_n": 101
+      },
+      "naming_RA-LL": {
+        "right": 0.5267958950969214,
+        "ambiguous": 0.2896237172177879,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.18244013683010263,
+        "n": 877,
+        "counts": {
+          "right": 462,
+          "ambiguous": 254,
+          "wrong": 1,
+          "missed": 160
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9921259842519685,
+        "tie_break_n": 254
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -405,6 +1461,38 @@
     {
       "p_mv": 0.06,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6157354618015963,
+        "ambiguous": 0.08893956670467502,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.2919042189281642,
+        "n": 877,
+        "counts": {
+          "right": 540,
+          "ambiguous": 78,
+          "wrong": 3,
+          "missed": 256
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.8076923076923077,
+        "tie_break_n": 78
+      },
+      "naming_RA-LL": {
+        "right": 0.5313568985176739,
+        "ambiguous": 0.27366020524515394,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.19384264538198404,
+        "n": 877,
+        "counts": {
+          "right": 466,
+          "ambiguous": 240,
+          "wrong": 1,
+          "missed": 170
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9916666666666667,
+        "tie_break_n": 240
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -417,6 +1505,38 @@
     {
       "p_mv": 0.065,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.6031927023945268,
+        "ambiguous": 0.07297605473204105,
+        "wrong": 0.0068415051311288486,
+        "missed": 0.3169897377423033,
+        "n": 877,
+        "counts": {
+          "right": 529,
+          "ambiguous": 64,
+          "wrong": 6,
+          "missed": 278
+        },
+        "wrong_upper95": 0.01484547642620175,
+        "tie_break_right": 0.8125,
+        "tie_break_n": 64
+      },
+      "naming_RA-LL": {
+        "right": 0.5347776510832383,
+        "ambiguous": 0.26225769669327254,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.20182440136830102,
+        "n": 877,
+        "counts": {
+          "right": 469,
+          "ambiguous": 230,
+          "wrong": 1,
+          "missed": 177
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9956521739130435,
+        "tie_break_n": 230
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -429,6 +1549,38 @@
     {
       "p_mv": 0.07,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.5758266818700114,
+        "ambiguous": 0.05815279361459521,
+        "wrong": 0.00798175598631699,
+        "missed": 0.3580387685290764,
+        "n": 877,
+        "counts": {
+          "right": 505,
+          "ambiguous": 51,
+          "wrong": 7,
+          "missed": 314
+        },
+        "wrong_upper95": 0.016383579541242803,
+        "tie_break_right": 0.803921568627451,
+        "tie_break_n": 51
+      },
+      "naming_RA-LL": {
+        "right": 0.5416191562143672,
+        "ambiguous": 0.24059293044469784,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.21664766248574688,
+        "n": 877,
+        "counts": {
+          "right": 475,
+          "ambiguous": 211,
+          "wrong": 1,
+          "missed": 190
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.995260663507109,
+        "tie_break_n": 211
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -441,6 +1593,38 @@
     {
       "p_mv": 0.075,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.5553021664766249,
+        "ambiguous": 0.04446978335233751,
+        "wrong": 0.009122006841505131,
+        "missed": 0.39110604332953247,
+        "n": 877,
+        "counts": {
+          "right": 487,
+          "ambiguous": 39,
+          "wrong": 8,
+          "missed": 343
+        },
+        "wrong_upper95": 0.017896417961493487,
+        "tie_break_right": 0.7948717948717948,
+        "tie_break_n": 39
+      },
+      "naming_RA-LL": {
+        "right": 0.5450399087799316,
+        "ambiguous": 0.21892816419612315,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2348916761687571,
+        "n": 877,
+        "counts": {
+          "right": 478,
+          "ambiguous": 192,
+          "wrong": 1,
+          "missed": 206
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9947916666666666,
+        "tie_break_n": 192
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -453,6 +1637,38 @@
     {
       "p_mv": 0.08,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.5142531356898518,
+        "ambiguous": 0.037628278221208664,
+        "wrong": 0.009122006841505131,
+        "missed": 0.43899657924743446,
+        "n": 877,
+        "counts": {
+          "right": 451,
+          "ambiguous": 33,
+          "wrong": 8,
+          "missed": 385
+        },
+        "wrong_upper95": 0.017896417961493487,
+        "tie_break_right": 0.7878787878787878,
+        "tie_break_n": 33
+      },
+      "naming_RA-LL": {
+        "right": 0.5450399087799316,
+        "ambiguous": 0.2063854047890536,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.24743443557582667,
+        "n": 877,
+        "counts": {
+          "right": 478,
+          "ambiguous": 181,
+          "wrong": 1,
+          "missed": 217
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.994475138121547,
+        "tie_break_n": 181
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -465,6 +1681,38 @@
     {
       "p_mv": 0.085,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.4880273660205245,
+        "ambiguous": 0.027366020524515394,
+        "wrong": 0.00798175598631699,
+        "missed": 0.4766248574686431,
+        "n": 877,
+        "counts": {
+          "right": 428,
+          "ambiguous": 24,
+          "wrong": 7,
+          "missed": 418
+        },
+        "wrong_upper95": 0.016383579541242803,
+        "tie_break_right": 0.75,
+        "tie_break_n": 24
+      },
+      "naming_RA-LL": {
+        "right": 0.5553021664766249,
+        "ambiguous": 0.1904218928164196,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2531356898517674,
+        "n": 877,
+        "counts": {
+          "right": 487,
+          "ambiguous": 167,
+          "wrong": 1,
+          "missed": 222
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9940119760479041,
+        "tie_break_n": 167
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -477,6 +1725,38 @@
     {
       "p_mv": 0.09,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.44241733181299886,
+        "ambiguous": 0.02280501710376283,
+        "wrong": 0.005701254275940707,
+        "missed": 0.5290763968072976,
+        "n": 877,
+        "counts": {
+          "right": 388,
+          "ambiguous": 20,
+          "wrong": 5,
+          "missed": 464
+        },
+        "wrong_upper95": 0.013276477798663531,
+        "tie_break_right": 0.75,
+        "tie_break_n": 20
+      },
+      "naming_RA-LL": {
+        "right": 0.5507411630558723,
+        "ambiguous": 0.17217787913340935,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.2759407069555302,
+        "n": 877,
+        "counts": {
+          "right": 483,
+          "ambiguous": 151,
+          "wrong": 1,
+          "missed": 242
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9933774834437086,
+        "tie_break_n": 151
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -489,6 +1769,38 @@
     {
       "p_mv": 0.095,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.39680729760547323,
+        "ambiguous": 0.019384264538198404,
+        "wrong": 0.004561003420752566,
+        "missed": 0.5792474344355758,
+        "n": 877,
+        "counts": {
+          "right": 348,
+          "ambiguous": 17,
+          "wrong": 4,
+          "missed": 508
+        },
+        "wrong_upper95": 0.011668463695422208,
+        "tie_break_right": 0.7647058823529411,
+        "tie_break_n": 17
+      },
+      "naming_RA-LL": {
+        "right": 0.5438996579247435,
+        "ambiguous": 0.16077537058152794,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.29418472063854045,
+        "n": 877,
+        "counts": {
+          "right": 477,
+          "ambiguous": 141,
+          "wrong": 1,
+          "missed": 258
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9929078014184397,
+        "tie_break_n": 141
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -501,6 +1813,38 @@
     {
       "p_mv": 0.1,
       "require_avr": true,
+      "naming_LA-RA": {
+        "right": 0.3557582668187001,
+        "ambiguous": 0.018244013683010263,
+        "wrong": 0.0034207525655644243,
+        "missed": 0.6225769669327252,
+        "n": 877,
+        "counts": {
+          "right": 312,
+          "ambiguous": 16,
+          "wrong": 3,
+          "missed": 546
+        },
+        "wrong_upper95": 0.010008940170606877,
+        "tie_break_right": 0.75,
+        "tie_break_n": 16
+      },
+      "naming_RA-LL": {
+        "right": 0.5438996579247435,
+        "ambiguous": 0.13683010262257697,
+        "wrong": 0.0011402508551881414,
+        "missed": 0.3181299885974915,
+        "n": 877,
+        "counts": {
+          "right": 477,
+          "ambiguous": 120,
+          "wrong": 1,
+          "missed": 279
+        },
+        "wrong_upper95": 0.006430533906965924,
+        "tie_break_right": 0.9916666666666667,
+        "tie_break_n": 120
+      },
       "n": 1000,
       "n_measured": 1000,
       "n_for_catches": 877,
@@ -518,6 +1862,38 @@
   },
   "selection": "most sinus-rhythm swaps caught with false alarms <= 0.5% on 1000 fold 1-8 records (ties: fewer false alarms, then larger threshold)",
   "test": {
+    "naming_LA-RA": {
+      "right": 0.7716244725738397,
+      "ambiguous": 0.11814345991561181,
+      "wrong": 0.005274261603375527,
+      "missed": 0.10495780590717299,
+      "n": 1896,
+      "counts": {
+        "right": 1463,
+        "ambiguous": 224,
+        "wrong": 10,
+        "missed": 199
+      },
+      "wrong_upper95": 0.009681881681140952,
+      "tie_break_right": 0.8303571428571429,
+      "tie_break_n": 224
+    },
+    "naming_RA-LL": {
+      "right": 0.5337552742616034,
+      "ambiguous": 0.30748945147679324,
+      "wrong": 0.0,
+      "missed": 0.15875527426160338,
+      "n": 1896,
+      "counts": {
+        "right": 1012,
+        "ambiguous": 583,
+        "wrong": 0,
+        "missed": 301
+      },
+      "wrong_upper95": 0.0020220633130677845,
+      "tie_break_right": 0.9897084048027445,
+      "tie_break_n": 583
+    },
     "n": 2198,
     "n_measured": 2197,
     "n_for_catches": 1896,
@@ -530,6 +1906,38 @@
   "test_errors": [],
   "test_by_group": {
     "sinus rhythm (SR, STACH, SBRAD, SARRH)": {
+      "naming_LA-RA": {
+        "right": 0.7716244725738397,
+        "ambiguous": 0.11814345991561181,
+        "wrong": 0.005274261603375527,
+        "missed": 0.10495780590717299,
+        "n": 1896,
+        "counts": {
+          "right": 1463,
+          "ambiguous": 224,
+          "wrong": 10,
+          "missed": 199
+        },
+        "wrong_upper95": 0.009681881681140952,
+        "tie_break_right": 0.8303571428571429,
+        "tie_break_n": 224
+      },
+      "naming_RA-LL": {
+        "right": 0.5337552742616034,
+        "ambiguous": 0.30748945147679324,
+        "wrong": 0.0,
+        "missed": 0.15875527426160338,
+        "n": 1896,
+        "counts": {
+          "right": 1012,
+          "ambiguous": 583,
+          "wrong": 0,
+          "missed": 301
+        },
+        "wrong_upper95": 0.0020220633130677845,
+        "tie_break_right": 0.9897084048027445,
+        "tie_break_n": 583
+      },
       "n": 1896,
       "n_measured": 1896,
       "n_for_catches": 1896,
@@ -540,6 +1948,38 @@
       "flagged_LA-LL": 0.005274261603375527
     },
     "atrial fibrillation (AFIB)": {
+      "naming_LA-RA": {
+        "right": 0.05263157894736842,
+        "ambiguous": 0.02631578947368421,
+        "wrong": 0.03289473684210526,
+        "missed": 0.8881578947368421,
+        "n": 152,
+        "counts": {
+          "right": 8,
+          "ambiguous": 4,
+          "wrong": 5,
+          "missed": 135
+        },
+        "wrong_upper95": 0.07468767715757041,
+        "tie_break_right": 0.25,
+        "tie_break_n": 4
+      },
+      "naming_RA-LL": {
+        "right": 0.06578947368421052,
+        "ambiguous": 0.019736842105263157,
+        "wrong": 0.02631578947368421,
+        "missed": 0.8881578947368421,
+        "n": 152,
+        "counts": {
+          "right": 10,
+          "ambiguous": 3,
+          "wrong": 4,
+          "missed": 135
+        },
+        "wrong_upper95": 0.06570477659001114,
+        "tie_break_right": 1.0,
+        "tie_break_n": 3
+      },
       "n": 152,
       "n_measured": 152,
       "n_for_catches": 152,
@@ -550,6 +1990,38 @@
       "flagged_LA-LL": 0.013157894736842105
     },
     "other rhythm": {
+      "naming_LA-RA": {
+        "right": 0.5033557046979866,
+        "ambiguous": 0.12751677852348994,
+        "wrong": 0.06711409395973154,
+        "missed": 0.30201342281879195,
+        "n": 149,
+        "counts": {
+          "right": 75,
+          "ambiguous": 19,
+          "wrong": 10,
+          "missed": 45
+        },
+        "wrong_upper95": 0.11912900341672973,
+        "tie_break_right": 0.631578947368421,
+        "tie_break_n": 19
+      },
+      "naming_RA-LL": {
+        "right": 0.30201342281879195,
+        "ambiguous": 0.21476510067114093,
+        "wrong": 0.006711409395973154,
+        "missed": 0.47651006711409394,
+        "n": 149,
+        "counts": {
+          "right": 45,
+          "ambiguous": 32,
+          "wrong": 1,
+          "missed": 71
+        },
+        "wrong_upper95": 0.037034278959967463,
+        "tie_break_right": 0.96875,
+        "tie_break_n": 32
+      },
       "n": 150,
       "n_measured": 149,
       "n_for_catches": 149,
@@ -560,6 +2032,38 @@
       "flagged_LA-LL": 0.04697986577181208
     },
     "heart axis ALAD": {
+      "naming_LA-RA": {
+        "right": 0.4925373134328358,
+        "ambiguous": 0.23880597014925373,
+        "wrong": 0.022388059701492536,
+        "missed": 0.2462686567164179,
+        "n": 134,
+        "counts": {
+          "right": 66,
+          "ambiguous": 32,
+          "wrong": 3,
+          "missed": 33
+        },
+        "wrong_upper95": 0.06375529399357924,
+        "tie_break_right": 0.75,
+        "tie_break_n": 32
+      },
+      "naming_RA-LL": {
+        "right": 0.08208955223880597,
+        "ambiguous": 0.0,
+        "wrong": 0.007462686567164179,
+        "missed": 0.9104477611940298,
+        "n": 134,
+        "counts": {
+          "right": 11,
+          "ambiguous": 0,
+          "wrong": 1,
+          "missed": 122
+        },
+        "wrong_upper95": 0.04106054817741181,
+        "tie_break_right": null,
+        "tie_break_n": 0
+      },
       "n": 134,
       "n_measured": 134,
       "n_for_catches": 134,
@@ -570,6 +2074,38 @@
       "flagged_LA-LL": 0.03731343283582089
     },
     "heart axis ARAD": {
+      "naming_LA-RA": {
+        "right": 0.0,
+        "ambiguous": 0.0,
+        "wrong": 0.0,
+        "missed": 1.0,
+        "n": 9,
+        "counts": {
+          "right": 0,
+          "ambiguous": 0,
+          "wrong": 0,
+          "missed": 9
+        },
+        "wrong_upper95": 0.2991527535509594,
+        "tie_break_right": null,
+        "tie_break_n": 0
+      },
+      "naming_RA-LL": {
+        "right": 0.2222222222222222,
+        "ambiguous": 0.3333333333333333,
+        "wrong": 0.1111111111111111,
+        "missed": 0.3333333333333333,
+        "n": 9,
+        "counts": {
+          "right": 2,
+          "ambiguous": 3,
+          "wrong": 1,
+          "missed": 3
+        },
+        "wrong_upper95": 0.4350062147680602,
+        "tie_break_right": 1.0,
+        "tie_break_n": 3
+      },
       "n": 9,
       "n_measured": 9,
       "n_for_catches": 9,
@@ -580,6 +2116,38 @@
       "flagged_LA-LL": 0.1111111111111111
     },
     "heart axis AXL": {
+      "naming_LA-RA": {
+        "right": 0.5,
+        "ambiguous": 0.25,
+        "wrong": 0.0,
+        "missed": 0.25,
+        "n": 12,
+        "counts": {
+          "right": 6,
+          "ambiguous": 3,
+          "wrong": 0,
+          "missed": 3
+        },
+        "wrong_upper95": 0.2425007574992425,
+        "tie_break_right": 1.0,
+        "tie_break_n": 3
+      },
+      "naming_RA-LL": {
+        "right": 0.4166666666666667,
+        "ambiguous": 0.0,
+        "wrong": 0.0,
+        "missed": 0.5833333333333334,
+        "n": 12,
+        "counts": {
+          "right": 5,
+          "ambiguous": 0,
+          "wrong": 0,
+          "missed": 7
+        },
+        "wrong_upper95": 0.2425007574992425,
+        "tie_break_right": null,
+        "tie_break_n": 0
+      },
       "n": 12,
       "n_measured": 12,
       "n_for_catches": 12,
@@ -590,6 +2158,38 @@
       "flagged_LA-LL": 0.0
     },
     "heart axis AXR": {
+      "naming_LA-RA": {
+        "right": 0.8571428571428571,
+        "ambiguous": 0.0,
+        "wrong": 0.0,
+        "missed": 0.14285714285714285,
+        "n": 7,
+        "counts": {
+          "right": 6,
+          "ambiguous": 0,
+          "wrong": 0,
+          "missed": 1
+        },
+        "wrong_upper95": 0.35433884297520657,
+        "tie_break_right": null,
+        "tie_break_n": 0
+      },
+      "naming_RA-LL": {
+        "right": 0.0,
+        "ambiguous": 1.0,
+        "wrong": 0.0,
+        "missed": 0.0,
+        "n": 7,
+        "counts": {
+          "right": 0,
+          "ambiguous": 7,
+          "wrong": 0,
+          "missed": 0
+        },
+        "wrong_upper95": 0.35433884297520657,
+        "tie_break_right": 1.0,
+        "tie_break_n": 7
+      },
       "n": 7,
       "n_measured": 7,
       "n_for_catches": 7,
@@ -600,6 +2200,38 @@
       "flagged_LA-LL": 0.0
     },
     "heart axis LAD": {
+      "naming_LA-RA": {
+        "right": 0.6142131979695431,
+        "ambiguous": 0.22081218274111675,
+        "wrong": 0.017766497461928935,
+        "missed": 0.14720812182741116,
+        "n": 394,
+        "counts": {
+          "right": 242,
+          "ambiguous": 87,
+          "wrong": 7,
+          "missed": 58
+        },
+        "wrong_upper95": 0.03621394018541825,
+        "tie_break_right": 0.8045977011494253,
+        "tie_break_n": 87
+      },
+      "naming_RA-LL": {
+        "right": 0.6446700507614214,
+        "ambiguous": 0.012690355329949238,
+        "wrong": 0.0025380710659898475,
+        "missed": 0.3401015228426396,
+        "n": 394,
+        "counts": {
+          "right": 254,
+          "ambiguous": 5,
+          "wrong": 1,
+          "missed": 134
+        },
+        "wrong_upper95": 0.014235069791281193,
+        "tie_break_right": 1.0,
+        "tie_break_n": 5
+      },
       "n": 394,
       "n_measured": 394,
       "n_for_catches": 394,
@@ -610,6 +2242,38 @@
       "flagged_LA-LL": 0.007614213197969543
     },
     "heart axis MID": {
+      "naming_LA-RA": {
+        "right": 0.7913561847988078,
+        "ambiguous": 0.05216095380029806,
+        "wrong": 0.0029806259314456036,
+        "missed": 0.15350223546944858,
+        "n": 671,
+        "counts": {
+          "right": 531,
+          "ambiguous": 35,
+          "wrong": 2,
+          "missed": 103
+        },
+        "wrong_upper95": 0.010802153055819044,
+        "tie_break_right": 0.8285714285714286,
+        "tie_break_n": 35
+      },
+      "naming_RA-LL": {
+        "right": 0.45752608047690013,
+        "ambiguous": 0.4456035767511177,
+        "wrong": 0.0029806259314456036,
+        "missed": 0.09388971684053651,
+        "n": 671,
+        "counts": {
+          "right": 307,
+          "ambiguous": 299,
+          "wrong": 2,
+          "missed": 63
+        },
+        "wrong_upper95": 0.010802153055819044,
+        "tie_break_right": 0.9866220735785953,
+        "tie_break_n": 299
+      },
       "n": 671,
       "n_measured": 671,
       "n_for_catches": 671,
@@ -620,6 +2284,38 @@
       "flagged_LA-LL": 0.0014903129657228018
     },
     "heart axis RAD": {
+      "naming_LA-RA": {
+        "right": 0.0,
+        "ambiguous": 0.0,
+        "wrong": 0.0,
+        "missed": 1.0,
+        "n": 17,
+        "counts": {
+          "right": 0,
+          "ambiguous": 0,
+          "wrong": 0,
+          "missed": 17
+        },
+        "wrong_upper95": 0.18432366037156456,
+        "tie_break_right": null,
+        "tie_break_n": 0
+      },
+      "naming_RA-LL": {
+        "right": 0.11764705882352941,
+        "ambiguous": 0.7647058823529411,
+        "wrong": 0.0,
+        "missed": 0.11764705882352941,
+        "n": 17,
+        "counts": {
+          "right": 2,
+          "ambiguous": 13,
+          "wrong": 0,
+          "missed": 2
+        },
+        "wrong_upper95": 0.18432366037156456,
+        "tie_break_right": 0.9230769230769231,
+        "tie_break_n": 13
+      },
       "n": 17,
       "n_measured": 17,
       "n_for_catches": 17,
@@ -630,6 +2326,38 @@
       "flagged_LA-LL": 0.058823529411764705
     },
     "heart axis not stated": {
+      "naming_LA-RA": {
+        "right": 0.7292759706190975,
+        "ambiguous": 0.0944386149003148,
+        "wrong": 0.013641133263378805,
+        "missed": 0.1626442812172088,
+        "n": 953,
+        "counts": {
+          "right": 695,
+          "ambiguous": 90,
+          "wrong": 13,
+          "missed": 155
+        },
+        "wrong_upper95": 0.023198623438635768,
+        "tie_break_right": 0.8111111111111111,
+        "tie_break_n": 90
+      },
+      "naming_RA-LL": {
+        "right": 0.5099685204616999,
+        "ambiguous": 0.30535152151101785,
+        "wrong": 0.0,
+        "missed": 0.18467995802728226,
+        "n": 953,
+        "counts": {
+          "right": 486,
+          "ambiguous": 291,
+          "wrong": 0,
+          "missed": 176
+        },
+        "wrong_upper95": 0.004014875607415061,
+        "tie_break_right": 0.993127147766323,
+        "tie_break_n": 291
+      },
       "n": 954,
       "n_measured": 953,
       "n_for_catches": 953,

@@ -180,8 +180,9 @@ def _small(low: str) -> str | None:
 
 
 def _find(text: str, k: int = 4, codes: list[str] | tuple = (), least: float = KNOWN) -> list[tuple[retrieval.Chunk, float]]:
-    if not any(t.isalpha() for t in retrieval.tokens(text)):
-        return []  # "what's 2+2" is not about 2:1 conduction
+    if not any(t.isalpha() for t in retrieval.tokens(text)) and not retrieval.alias_phrase(text):
+        return []  # "what's 2+2" is not about 2:1 conduction. A question of nothing but everyday words can still be
+        # the phrase people use for a page ("do they have what i have"), and an exact phrase is not a stray word.
     if MOVING.search(text.lower()):
         text += " exercise"
     return [h for h in retrieval.search(text, k=k, codes=codes, site=True) if h[1] >= least]

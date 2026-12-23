@@ -460,6 +460,13 @@ def test_swapped_arm_electrodes_give_caution(bundle):
     swapped = replace(e, signal=reversal.swap(e.signal.astype(float), "LA-RA").astype(np.float32))
     r = d(swapped)
     assert r["status"] == "caution" and any("left and right arm" in n for n in r["notes"]), r["notes"]
+    # the detail a body diagram is drawn from, and the same words in the notes
+    assert d(e)["electrode_swaps"] == []
+    assert [s["kind"] for s in r["electrode_swaps"]] == ["LA-RA"]
+    s = r["electrode_swaps"][0]
+    assert s["electrodes"] == ["LA", "RA"] and s["lead"] == "I" and s["certain"] is True
+    for note in reversal.words(r["electrode_swaps"]):
+        assert note in r["notes"], note
 
 
 def _routed_bundle(bundle, tmp_path, above, replaces="t", name="t-wander"):

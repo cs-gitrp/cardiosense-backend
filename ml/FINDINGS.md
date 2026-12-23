@@ -3,6 +3,46 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 22 Dec 2026: Naming the swapped electrodes is safe; telling the two swaps apart is not, and the tie-break fails its own rule
+
+The reading now names which two electrodes look swapped so the plan's body diagram can be drawn (feature 10). Measured
+once on PTB-XL fold 10, sinus rhythm, 1,896 records, at the rule already in service (P below -0.05 mV, no aVR
+condition; catches and false alarms unchanged at 89.0% / 84.1% and 0.86%, reproducing the 14 Dec run exactly):
+
+| true swap | names it alone | both fit | **names only the wrong pair** | misses it |
+| --- | --- | --- | --- | --- |
+| left/right arm | 77.2% | 11.8% | **0.53%** (10 of 1,896, <=0.97%) | 10.5% |
+| right arm/left leg | 53.4% | 30.7% | **0.00%** (0 of 1,896, <=0.20%) | 15.9% |
+
+- **A pair named with confidence is almost never the wrong pair**, which is the number a diagram depends on. But the
+  two signatures overlap far more than the textbook suggests: about one in nine arm swaps and **almost a third of right
+  arm / left leg swaps also fire the other rule**, because after that swap lead I shows lead III upside down. Those say
+  the pair cannot be told apart, and nothing is drawn.
+- **The pre-registered tie-break (name the lead with the more negative P wave) does not ship.** On the training folds it
+  was right in 84.8% of ambiguous arm swaps (112 cases) and 99.2% of right arm / left leg ones (261), against a bar of
+  90%. Pooled it would have been 94.9% and would have passed; per swap it fails for arm swaps. My own pre-registration
+  did not say which of the two readings applied - a real fault in how I wrote it. I took the stricter one, because the
+  diagram is drawn per case and a person shown an arm-swap diagram when a leg wire was wrong is misled, not because of
+  how the numbers fell. Fold 10 agrees with the training folds (83.0% and 99.0%), so the decision is not a near miss.
+- Lesson for the next pre-registration: say whether a bar applies to each class or to the pool, before the run.
+
+## 22 Dec 2026: A map neighbour can be opened beside your own beat, and 95 of the map's recordings never can
+
+Feature 19. The map already named the 15 nearest recordings; what was missing was their waveform, and it turned out to
+need no new run: `twin/build.py extract()` had already measured one median beat for every PTB-XL record (21,704 of
+21,799; the other 95 have no measurable average beat), and the normal twin's library is only the normal subset of it.
+`ml/registry/map-neighbours-v1` (54 MB) is that full set, so a neighbour and a twin are drawn from one measurement:
+every recording held by both bundles gives byte-identical samples (40 checked directly, 10 more in the tests).
+
+- **164 of the 11 demos' 165 neighbours could be opened**, and for every one of them the labels served matched the
+  labels the reading's own `map` block already carried. The single miss is one of the 95 with no beat, so a reading now
+  marks each neighbour `can_open` and the website never offers a dead link (0.44% of the map, about one dead link every
+  second reading at k = 15, had it not been marked).
+- **Nothing is compared, scored or marked**, and the card says so. A neighbour is *not* the normal twin: the twin is
+  matched on heart rate and axis and reports differences segment by segment, while "near in the map" is a statement
+  about what the model sees, not about either heart. The labels shown are what cardiologists wrote in PTB-XL, not our
+  model's reading of that recording.
+
 ## 22 Dec 2026: The generative normal twin fails its checks and does not ship; its realism test turned out to measure the wrong thing
 
 Rules fixed before training: docstring of `ml/kaggle/job_twin_diffusion.py` (19 Dec). A conditional diffusion model

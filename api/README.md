@@ -32,8 +32,10 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/evidence/subgroups[?code=]` | every finding's PTB-XL fold-10 numbers (served path) overall, by sex and by age band: AUC with 95% CI, sensitivity / specificity / PPV at the cut-off with the four counts, `n` and positives everywhere, `too_few` under 10 positives; macro AUC per group; calibration curves per finding group |
 | `GET /v1/failures`, `GET /v1/failures/{code}` | failure gallery: per finding, fold-10 confident misses, false alarms and can't-tell positives, chosen by rule (never by hand), each with its labels, our probability, cut-off, call, quality and the likely reason; codes are case-insensitive |
 | `GET /v1/twin/model` | the normal twin's card: how its library was chosen, its calibration and where it comes from (503 without the library) |
+| `GET /v1/neighbours/{ecg_id}`, `GET /v1/neighbours/model` | one recording the map put near a reading: its average beat, measurements and the cardiologists' labels, or its card (503 without the bundle, 404 for a recording with no measurable beat) |
 | `GET /v1/map/meta` | the model's map: number of points, k, PCA/int8 quantisation, UMAP settings, familiarity calibration and its measured power, neighbour agreement, and the list of asset files with sizes and SHA-256 |
-| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
+| `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
+
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 | `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
@@ -471,8 +473,10 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_SAMPLES` | `ml/samples` | demo ECG folder |
 | `CARDIOSENSE_EVIDENCE` | `ml/results/evidence` | evidence files (`subgroups.json`, `failures.json`, `map/meta.json`); 503 on those endpoints when absent |
 | `CARDIOSENSE_BEAT_MODEL` | `ml/registry/beats-mitbih-v1` | beat classifier bundle for watch strips (SHA-256 checked) |
-| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+| `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
+
 | `CARDIOSENSE_TWIN_LIBRARY` | `ml/registry/normal-twin-v1` | the normal twin's library (SHA-256 checked); absent or not matching: `twin` is null |
+| `CARDIOSENSE_NEIGHBOURS` | `ml/registry/map-neighbours-v1` | the average beats behind `GET /v1/neighbours/{ecg_id}` (SHA-256 checked); absent or not matching: 503 there and no `can_open` in a reading |
 | `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
 
@@ -512,7 +516,7 @@ bundle reads the ECG; the committed `projection.npz`; every asset checked agains
 "map": {"version": 1, "k": 15, "glow": 5,
         "position": [x, y, z],                       # in map units, [-1, 1]; the five nearest "glow"
         "neighbours": [{"ecg_id": 1234, "fold": 3, "distance": 9.81, "dominant": "AFIB", "superclass": "CD",
-                        "labels": ["AFIB", "..."]}, ...15, nearest first, folds 1-9 only],
+                        "labels": ["AFIB", "..."], "can_open": true}, ...15, nearest first, folds 1-9 only],
         "familiarity": {"score": 11.2, "percentile": 57.1, "unfamiliar": false, "unfamiliar_above_percentile": 99}}
 ```
 
@@ -524,6 +528,41 @@ Checked against the evidence job: the demo ECGs (fold 10) give the job's int8 ve
 random fold-10 records are placed where the job placed them (`ml/tests/test_evidence_place.py`). Familiarity is weak
 (AUC 0.64 for external hospitals, 0.50 for baseline wander: `ml/FINDINGS.md`, 17 Dec 2026): show it as a rare extra
 signal, never as the reason for "can't tell".
+
+### Opening a neighbour (`GET /v1/neighbours/{ecg_id}`)
+
+A reading names 15 nearby recordings; this serves one of them so it can be drawn beside the person's own beat:
+
+```
+{"version": "1", "ecg_id": 1234, "age": 62, "sex": "f", "beats_averaged": 9,
+ "intervals": {"heart_rate_bpm": 63.7, "pr_ms": 158.0, "qrs_ms": 92.0, "qt_ms": 390.0, "qtc_ms": 401.0, "axis_deg": 31.0},
+ "amplitudes_mv": {"p_mv": [...12], "r_mv": [...], "s_mv": [...], "q_mv": [...], "st60_mv": [...], "t_mv": [...]},
+ "bounds_ms": {"p_on": -46.0, "qrs_on": 0.0, "qrs_off": 92.0, "t_off": 390.0},
+ "leads": ["I", ... "V6"], "fs": 250, "t0_index": 100, "unusable": [],
+ "wave_mv": [[...280 values in mV], ... or null for an unusable lead],
+ "labels": {"fold": 3, "dominant": {"code": "AFIB", "name": "Atrial fibrillation"}, "superclass": "CD",
+            "statements": [{"code": "AFIB", "name": "Atrial fibrillation"}, ...], "about": "..."},
+ "note": "...", "source": "PTB-XL 1.0.3 ...", "licence": "CC BY 4.0"}
+```
+
+The beat is one median beat in the normal twin's own frame: **280 samples at 250 Hz**, time 0 at QRS onset, which is
+sample `t0_index` (100), so the beat runs from 400 ms before the QRS onset to 720 ms after it (`cardiosense_ml/twin/
+beat.py`), stored in 2 uV steps. `fs` and `t0_index` are in the response, so a page never has to assume them. It is
+measured by the same code as the twin's library, so a neighbour and a twin are drawn from identical measurements
+(`api/tests/test_neighbours_api.py` checks every recording held by both gives the same samples).
+
+What this deliberately is **not**: a neighbour is not matched to the person and nothing is compared, scored or marked.
+The normal twin picks a recording at a similar heart rate and axis and reports differences segment by segment; a
+neighbour is only "near you in what the model sees", which is not a statement about either heart. The `labels` are what
+cardiologists wrote on that recording in PTB-XL, not our model's reading of it, and they are exactly the ones the
+reading's own `map` block already carried (checked in the tests).
+
+Only recordings the map holds can be opened, so the id must be one a reading has named. 95 of the map's 21,799
+recordings have no measurable average beat and answer 404; a reading marks the rest with `can_open`, so the website
+never offers a dead one. Measured on the 11 demos: 164 of their 165 neighbours opened, and every label agreed with the
+map's. The bundle is `ml/registry/map-neighbours-v1` (`neighbours.npz`, 54 MB, git LFS, checked against its
+`card.json` on load, built by `cardiosense_ml/evidence/neighbours.py` from the twin extract's beats); without it both
+endpoints answer 503 and the reading leaves `can_open` out rather than guessing.
 
 ## Watch ECGs: `POST /v1/ecg/watch`
 

@@ -27,6 +27,7 @@ from ..fake import scripted_provider
 from ..providers import (DEFAULT_GEMINI_MODELS, DEFAULT_GROQ_MODELS, GeminiProvider, GroqProvider, ProviderError,
                          Router, _HTTP, get_key, keys_present)
 from . import score as scoring
+from ... import results
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[2] / "results"
@@ -208,8 +209,8 @@ def stratified(items: list[dict], n: int) -> list[dict]:
 def _write(path: Path, summary: dict, rows: list[dict], label: str) -> None:
     fails = [{"id": r["item"]["id"], "why": r["score"]["why"], "question": (r["item"]["messages"] or [{}])[-1].get("content"),
               "answer": r["answer"]["answer"], "rejected": r.get("rejected")} for r in rows if not r["score"]["helpful"]]
-    path.write_text(json.dumps({"label": label, "date": time.strftime("%Y-%m-%d"), "summary": summary,
-                                "failures": fails}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(results.stamp({"label": label, "date": time.strftime("%Y-%m-%d"), "summary": summary,
+                                              "failures": fails}), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main(argv=None) -> None:
@@ -262,8 +263,9 @@ def main(argv=None) -> None:
         rows, summary = run(sub, router, cache=RESULTS / "guide_eval_compare_cache.jsonl", verbose=True)
         out[f"{prov}/{model}"] = {k: summary[k] for k in ("n", "numbers_correct", "invented_facts", "language_match",
                                                           "helpful_rubric", "model_answers", "stopped", "usage_this_run")}
-    (RESULTS / "guide_eval_compare.json").write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "subset": len(sub),
-                                                                 "results": out}, indent=1) + "\n", encoding="utf-8")
+    (RESULTS / "guide_eval_compare.json").write_text(
+        json.dumps(results.stamp({"date": time.strftime("%Y-%m-%d"), "subset": len(sub), "results": out}), indent=1)
+        + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
 
 

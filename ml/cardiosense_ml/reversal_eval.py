@@ -7,6 +7,26 @@ permissive setting at the limit is optimistic, so the test report gives the fals
 do not quote 0.5% as a property of the rule. Reported once on test fold 10: false alarms (by rhythm), and the share
 of simulated swaps caught. The recordings themselves may hold real, unlabelled swaps, so "false alarms" is an upper
 bound on the true false-alarm rate.
+
+**Which pair is named** (added 22 Dec 2026; these rules are fixed before this part was ever run). A reading now names
+the two electrodes, so a page can draw them, and a diagram that names the wrong pair is worse than none. For each
+simulated swap of a known kind, in sinus rhythm, the naming is counted as exactly one of:
+  right      only that kind is named;
+  ambiguous  both kinds are named (the signatures are not exclusive: after a right arm/left leg swap, lead I shows
+             -III, which is also negative when lead III was upright);
+  wrong      only the other kind is named;
+  missed     neither (already counted as a miss by the catch rates above).
+`wrong` is the number that decides whether a diagram may name a pair at all, and is reported with a 95% upper bound.
+A diagram is drawn only when exactly one kind is named; `ambiguous` must say that the pair cannot be told apart.
+A candidate tie-break for the ambiguous case - name the kind whose own lead has the more negative P wave - is scored
+here too, but it is NOT used in the product unless it names the right kind in at least 90% of ambiguous training-fold
+cases and is then confirmed once on fold 10. Until then the product says it cannot tell.
+
+RESULT (22 Dec 2026): the tie-break FAILED and is not used. Training folds: 84.8% right on ambiguous arm swaps (112
+cases), 99.2% on right arm / left leg (261). The rule above did not say whether the 90% bar applied to each swap or to
+the two pooled - a fault in how it was written, since pooled (94.9%) would have passed. The stricter reading was taken,
+because a diagram is drawn per case and showing an arm-swap diagram when a leg wire was wrong misleads the person. Any
+future bar here must say "per swap" or "pooled" before the run. Fold 10 agrees (83.0%, 99.0%), so it is not a near miss.
 """
 from __future__ import annotations
 
@@ -58,12 +78,43 @@ def _rates(rows: list[dict], t: float, avr: bool, mask=None, catch_mask=None) ->
         return float(np.mean(v)) if v else None
 
     fa = [any(rules(r["orig"], t, avr)) for r in ok]
-    return {"n": len(idx), "n_measured": len(ok), "n_for_catches": len(ok_c),
+    return {**_naming(ok_c, t, avr), "n": len(idx), "n_measured": len(ok), "n_for_catches": len(ok_c),
             "false_alarms": float(np.mean(fa)) if fa else None,
             "false_alarms_upper95": _wilson_upper(int(np.sum(fa)), len(fa)),
             "caught_LA-RA": frac("LA-RA", 0), "caught_RA-LL": frac("RA-LL", 1),
             "flagged_LA-LL": float(np.mean([any(rules(r["LA-LL"], t, avr)) for r in ok_c if r["LA-LL"] is not None]))
             if ok_c else None}
+
+
+def _naming(ok_c: list[dict], t: float, avr: bool) -> dict:
+    """How a simulated swap of each known kind gets named (the pre-registered counts in this module's docstring)."""
+    out = {}
+    for which, kind in enumerate(("LA-RA", "RA-LL")):
+        counts = {"right": 0, "ambiguous": 0, "wrong": 0, "missed": 0}
+        tie_right = tie_total = 0
+        for r in ok_c:
+            if r[kind] is None:
+                continue
+            f = r[kind]
+            named = [k for k, on in zip(("LA-RA", "RA-LL"), rules(f, t, avr)) if on]
+            if named == [kind]:
+                counts["right"] += 1
+            elif len(named) == 2:
+                counts["ambiguous"] += 1
+                tie_total += 1
+                # the candidate tie-break: the kind whose own lead carries the more negative P wave
+                tie = "LA-RA" if f["I"]["p_mv"] <= f["II"]["p_mv"] else "RA-LL"
+                tie_right += tie == kind
+            elif named:
+                counts["wrong"] += 1
+            else:
+                counts["missed"] += 1
+        n = sum(counts.values())
+        out[f"naming_{kind}"] = {
+            **{k: (v / n if n else None) for k, v in counts.items()}, "n": n, "counts": counts,
+            "wrong_upper95": _wilson_upper(counts["wrong"], n),
+            "tie_break_right": (tie_right / tie_total) if tie_total else None, "tie_break_n": tie_total}
+    return out
 
 
 def run(out: str, n_train: int = 1000, workers: int = 4) -> dict:

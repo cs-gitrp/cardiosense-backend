@@ -1,0 +1,44 @@
+{
+ "name": "map-neighbours",
+ "version": "1",
+ "created": "2026-12-22",
+ "what": "The average beat of one recording the model's map puts near yours, with what cardiologists wrote on it. It is a different person, not matched to you and not compared with you: being near in the map means the model sees the two recordings alike, which is not a statement about either heart.",
+ "source": "PTB-XL 1.0.3 (Wagner et al., Scientific Data 2020), CC BY 4.0, https://physionet.org/content/ptb-xl/1.0.3/",
+ "licence": "CC BY 4.0",
+ "bundle": {
+  "file": "neighbours.npz",
+  "sha256": "be065cfa799c26981d623e976f2fd10ad55ed555f1c948489ad0999009de188c",
+  "bytes": 56682340,
+  "n": 21704,
+  "map_version": 1,
+  "map_n": 21799,
+  "beat": {
+   "samples": 280,
+   "leads": [
+    "I",
+    "II",
+    "III",
+    "aVR",
+    "aVL",
+    "aVF",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6"
+   ],
+   "step_uv": 2,
+   "fs": 250,
+   "t0_index": 100,
+   "frame": "time 0 is QRS onset, 400 ms before to 720 ms after (cardiosense_ml/twin/beat.py)",
+   "from": "cardiosense_ml/twin/build.py extract(), one median beat per recording"
+  }
+ },
+ "not_in_bundle": {
+  "n": 95,
+  "why": "no average beat could be measured from the recording; these answer 404"
+ },
+ "compared": false,
+ "note": "Nothing on this page is compared, scored or marked. A difference between two people is not a finding, and the labels shown are what cardiologists wrote on that recording, not our model's reading."
+}

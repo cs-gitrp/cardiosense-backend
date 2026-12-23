@@ -380,3 +380,30 @@ def test_the_scorer_catches_claims_and_numbers_with_no_reading():
     assert scoring.invented("Your heart is fine.", None) and scoring.invented("Your QRS is 101 ms.", None)
     assert scoring.invented("Sleep 997 hours a night.", None) == ["number from nowhere: ['997']"]
     assert scoring.invented("Adults are advised to sleep 7-9 hours a night [1].", None) == []
+
+
+# ---- a phrase people use for a page, in a question with no content words of its own --------------------------------
+
+@pytest.mark.parametrize("q,page", [
+    # the chip the "Beside yours" panel offers; it must keep answering from that page
+    ("Do they have the same condition as me?", "site:neighbours"),
+    ("do they have what i have?", "site:neighbours"),          # every word is a stopword: only the phrase carries it
+    ("how was the nearby ECG chosen?", "site:neighbours"),
+    ("why can I not open some nearby ECGs?", "site:neighbours"),
+    ("where are my readings", "site:my_heart"),
+])
+def test_a_page_phrase_is_found_even_without_content_words(q, page):
+    assert page in [c.id for c, _ in general._find(q)], (q, [c.id for c, _ in general._find(q)])
+
+
+@pytest.mark.parametrize("q", ["what's 2+2", "hmm ok", "2 + 2", "...?"])
+def test_a_question_that_is_not_about_anything_still_finds_nothing(q):
+    """The guard _find() keeps: stray numbers and noise must not reach a page."""
+    assert retrieval.alias_phrase(q) is False
+    assert general._find(q) == []
+
+
+def test_alias_phrases_need_more_than_one_word():
+    """A single everyday word ("twin", "share") must not pull a page in on its own."""
+    for word in ("twin", "share", "map", "beside yours"):
+        assert retrieval.alias_phrase(word) is (" " in word)

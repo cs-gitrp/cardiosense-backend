@@ -177,6 +177,18 @@ HABIT_TERMS = {"sleep", "salt", "food", "diet", "vegetables", "alcohol", "tobacc
                "activity", "exercise", "stress", "blood", "pressure", "diabetes", "sugar", "habit", "lifestyle", "yoga"}
 
 
+def _says_alias(query: str, c: Chunk) -> bool:
+    """Whether the question contains, word for word, a phrase people use for this chunk's page or topic."""
+    said = library.norm_text(query)
+    return any(" " in a and f" {a} " in said for a in c.aliases)
+
+
+def alias_phrase(query: str) -> bool:
+    """Whether the question is, or contains, a phrase people use for some page or topic. Such a phrase is evidence even
+    when the question has no content words of its own ("do they have what i have"), which is why _find() consults it."""
+    return any(_says_alias(query, c) for c in corpus(True))
+
+
 def search(query: str, k: int = 4, codes: list[str] | tuple = (), min_score: float = 1.0,
            site: bool = False) -> list[tuple[Chunk, float]]:
     """The k best chunks for a question; chunks of the findings it names (codes) come first. A question about an
@@ -189,8 +201,6 @@ def search(query: str, k: int = 4, codes: list[str] | tuple = (), min_score: flo
     scored = sorted(((chunks[i], idx.score(q, i) * (1.5 if habit_q and chunks[i].kind == "habit" else 1.0))
                      for i in range(len(chunks))), key=lambda r: -r[1])
     if site:  # a phrase people use for a page ("where are my readings") says more than its separate words
-        said = library.norm_text(query)
-        scored = sorted(((c, s + 6.0 * any(" " in a and f" {a} " in said for a in c.aliases)) for c, s in scored),
-                        key=lambda r: -r[1])
+        scored = sorted(((c, s + 6.0 * _says_alias(query, c)) for c, s in scored), key=lambda r: -r[1])
     rest = [(c, s) for c, s in scored if s >= min_score and c.id not in seen]
     return (pinned + rest)[:k]

@@ -74,6 +74,7 @@ from . import compare as C
 from .library import (CARD_FILE, IVS, LIBRARY_FILE, TIERS, VERSION, Library, NoMatch, axis_difference, clamp_axis,
                       rows_to_arrays)
 from .reading import NORMAL_CODES, p_comparable, reads_normal
+from .. import results
 
 ML = Path(__file__).resolve().parents[2]
 BBB = ("CRBBB", "CLBBB")
@@ -458,7 +459,8 @@ def main(argv=None):
     rep = validate(data, lib, readings, fold=9 if a.step == "check9" else 10)
     print(json.dumps(rep, indent=1))
     if a.step == "validate":
-        (ML / "results" / "normal_twin.json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8", newline="\n")
+        (ML / "results" / "normal_twin.json").write_text(json.dumps(results.stamp(rep), indent=1) + "\n",
+                                                         encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

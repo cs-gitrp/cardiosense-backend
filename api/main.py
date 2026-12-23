@@ -61,7 +61,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import council, twin
+from api import council, neighbours, twin
 from api.limits import BodyLimit, RateLimit
 from api import shares
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
@@ -272,7 +272,19 @@ def reading_map(placing, diagnosis: dict, deadline: float | None = None) -> dict
     """Where the ECG lands on the model's map, or None (no full 12-lead combined reading, no map on this server, or
     it failed). Added next to everything else; it never changes another field and never fails the reading."""
     out = _side_result(placing, diagnosis, deadline, "map placement")
-    return None if out is None else _clean({k: v for k, v in out.items() if k != "_vector"})  # the twin's, not JSON
+    if out is None:
+        return None
+    return _clean(_openable({k: v for k, v in out.items() if k != "_vector"}))  # _vector is the twin's, not JSON
+
+
+def _openable(m: dict) -> dict:
+    """Mark each neighbour the website can actually open beside this reading (GET /v1/neighbours/{id}). A few map
+    recordings have no measurable average beat; without the bundle nothing is claimed and the key is left out."""
+    held = neighbours.bundle()
+    if held is not None:
+        for n in m.get("neighbours") or ():
+            n["can_open"] = int(n["ecg_id"]) in held
+    return m
 
 
 def _side_result(future, diagnosis: dict, deadline: float | None, what: str) -> dict | None:
@@ -848,6 +860,7 @@ def create_app() -> FastAPI:
     app.include_router(create_router(_sample_analysis))
     app.include_router(council.create_router(_clean))
     app.include_router(twin.router)
+    app.include_router(neighbours.create_router())
     app.include_router(shares.create_router())
     return app
 
