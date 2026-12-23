@@ -72,3 +72,47 @@ def test_the_space_card_endpoints_work_against_what_was_sent(tmp_path, monkeypat
         assert guide.json()["checks"] and photo.json()["by_source"]
     finally:
         measured._results.cache_clear()
+
+
+def test_the_space_gets_what_the_research_desk_points_at(tmp_path, monkeypatch):
+    """Every results file the register names, plus the findings log: without them the page's cards lose their
+    numbers, and the page would be the one thing it must never be - a story without its evidence."""
+    spec = importlib.util.spec_from_file_location("assemble", REPO / "deploy" / "hf-space" / "assemble.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    monkeypatch.setattr(tool, "BUNDLES", [])
+    out = tmp_path / "space"
+    tool.assemble(out)
+
+    register = json.loads((REPO / "ml/cardiosense_ml/research/experiments.json").read_text(encoding="utf-8"))
+    pointed = {p.split(":")[0] for e in register["experiments"] for p in (e.get("numbers") or {}).values()}
+    assert pointed, "the register points at no results files"
+    for name in pointed:
+        assert (out / "ml" / "results" / name).exists(), name
+    assert (out / "ml" / "FINDINGS.md").read_text(encoding="utf-8").startswith("# Findings log")
+    assert (out / "ml" / "cardiosense_ml" / "research" / "experiments.json").exists()
+
+
+def test_the_space_serves_the_research_desk_from_what_was_sent(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from api import main, research
+
+    spec = importlib.util.spec_from_file_location("assemble", REPO / "deploy" / "hf-space" / "assemble.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    monkeypatch.setattr(tool, "BUNDLES", [])
+    out = tmp_path / "space"
+    tool.assemble(out)
+
+    monkeypatch.setattr(research, "RESULTS", out / "ml" / "results")
+    monkeypatch.setattr(research, "FINDINGS", out / "ml" / "FINDINGS.md")
+    research._results_file.cache_clear()
+    try:
+        with TestClient(main.app) as c:
+            body = c.get("/v1/research").json()
+        missing = [(e["id"], l) for e in body["experiments"] for l, v in e["numbers"].items() if v.get("missing")]
+        assert not missing, missing
+        assert body["findings"].startswith("# Findings log")
+    finally:
+        research._results_file.cache_clear()

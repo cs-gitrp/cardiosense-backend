@@ -38,6 +38,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `POST /v1/clear`, `GET /v1/clear` | "Was this clear?" on an atlas page or the guide: two counts per page. No text, no reading, no id, no cookie, and no row per answer, so nothing records when anyone read anything. `page` must be one of the site's own pages (worked out from site.json and the library), else 422; 503 when no store is set up. Every answer carries its own caveat: one answer per browser is a courtesy, not a guarantee |
+| `GET /v1/research` | the research desk: each experiment's question, the rule fixed before the answer, what happened, whether it is in the product, and every figure resolved from the results file that produced it. The register holds pointers, never numbers, so a figure exists once; one that no longer resolves comes back as `{"value": null, "missing": true}` and the test over the register fails |
 | `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
 | `GET /v1/image/model` | how well the pinned digitiser recovers the signal: SNR by source and variant, per lead, the pages it failed, what the served endpoint managed end to end, and when it refuses a picture |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
@@ -410,6 +411,23 @@ it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
   `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
   process instead, for development. With neither, sharing is off and the website says so.
 - A free Supabase project is paused after about a week without use, and links do not open while it is.
+
+### The research desk
+
+`GET /v1/research` serves `ml/cardiosense_ml/research/experiments.json` with every figure read from `ml/results`, plus
+`ml/FINDINGS.md`. Code: `api/research.py`.
+
+- **The register holds no numbers.** A figure is a pointer, `lead_reversal.json:test.caught_LA-RA`, resolved when the
+  endpoint answers. One copy of a number, so nothing can drift from the file that produced it; a pointer naming a
+  whole block rather than one figure counts as missing.
+- **What is written by hand**, and the page says so: the question, the rule and the one-line result.
+  `rule_source` names the file the rule is quoted from so a reader can check the quote.
+- **Failures stay.** `must_keep` lists the ids that may never leave the register (the generative twin, wander
+  training, the reversal tie-break, the Paper 1 pilot, the quality gate's harm test); the tests fail if one goes, and
+  also if fewer than four experiments say "failed" or "not_adopted". A finished experiment must say whether it ships,
+  and anything that did not work must say it does not.
+- `deploy/hf-space/assemble.py` sends every results file the register points at, and the findings log, so the Space
+  serves the same figures. It never overwrites a file it has already trimmed on the way.
 
 ### "Was this clear?"
 

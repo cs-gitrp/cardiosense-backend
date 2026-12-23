@@ -1,0 +1,182 @@
+{
+ "note": "The register behind GET /v1/research. It holds NO numbers: every figure is a pointer into a file under ml/results, read when the endpoint answers, so there is only ever one copy of a number and nothing to drift. The question, the rule and the result line are written by hand from each protocol; `rule_source` names the file the rule is quoted from, so a reader can check the quote. Failures stay here for good: api/tests/test_research_api.py fails if any of the ids in `must_keep` disappears.",
+ "must_keep": [
+  "twin-generative",
+  "wander-training",
+  "reversal-tie-break",
+  "paper1-pilot-tta",
+  "quality-gate-harm"
+ ],
+ "experiments": [
+  {
+   "id": "twin-retrieved",
+   "question": "Can we always find a real, normal ECG close to yours, and does it read as normal?",
+   "rule": "A twin must be found for at least 90% of people, must itself read as normal, and must match on rate and axis for at least 90%; each checked on fold 10 only, after the library was fixed.",
+   "rule_written": "2026-12-20",
+   "rule_source": "cardiosense_ml/twin/build.py (checks V1-V5, written before the fold-10 run)",
+   "status": "partial",
+   "ships": true,
+   "result": "A close real normal is nearly always there and matches on rate and axis, but the twin itself reads as clearly normal only 69% of the time against a 95% bar, so that check failed. It ships as \"a real normal ECG near yours\", never as a comparison, and the marks on it are not offered as findings.",
+   "numbers": {
+    "a twin was found": "normal_twin.json:V1_available.share",
+    "matches on rate and axis": "normal_twin.json:V3_rate_and_axis.share",
+    "the twin itself reads as normal": "normal_twin.json:V2_twin_reads_normal.share",
+    "people checked (fold 10)": "normal_twin.json:population",
+    "the bar the twin had to meet to read as normal": "normal_twin.json:V2_twin_reads_normal.needs",
+    "findings the marks wrongly highlight": "normal_twin.json:V5_false_highlights.share"
+   },
+   "results_file": "ml/results/normal_twin.json",
+   "findings_heading": "## 21 Dec 2026: Normal twin: a close, real, normal ECG is nearly always there, but it often is not a clear normal and the marks miss most findings"
+  },
+  {
+   "id": "twin-generative",
+   "question": "Instead of retrieving a real normal ECG, could we draw your own heartbeat as it would look without the finding?",
+   "rule": "A drawn beat must read as normal at least 95% of the time, must be no easier to tell from a real beat than a real beat is from another real one, and must stay close to the person's own trace.",
+   "rule_written": "2026-12-21",
+   "rule_source": "cardiosense_ml/twin/diffusion.py (checks 1-3, fixed before any beat was drawn)",
+   "status": "failed",
+   "ships": false,
+   "result": "It does not ship. Drawn beats read as normal 81% of the time against a 95% bar. The realism check was itself faulty: real-versus-real beats scored 0.93 where the rule assumed 0.5, so its 0.65 bar could never have been met by anything.",
+   "numbers": {
+    "drawn beats that read as normal": "twin_diffusion.json:check1_reads_normal.share",
+    "the bar it had to meet": "twin_diffusion.json:check1_reads_normal.needs",
+    "real normal beats, same test": "twin_diffusion.json:check1_reads_normal.real_clean_normals.share"
+   },
+   "results_file": "ml/results/twin_diffusion.json",
+   "findings_heading": "## 22 Dec 2026: The generative normal twin fails its checks and does not ship; its realism test turned out to measure the wrong thing"
+  },
+  {
+   "id": "reversal-naming",
+   "question": "When two limb electrodes are swapped, can the reading say which two?",
+   "rule": "Measured once on fold 10 at the rule already in service, sinus rhythm only. Naming the wrong pair must stay under 1% with a 95% upper bound.",
+   "rule_written": "2026-12-22",
+   "rule_source": "cardiosense_ml/reversal_eval.py (\"Which pair is named\", written before the run)",
+   "status": "passed",
+   "ships": true,
+   "result": "Yes, and safely: of the arm swaps it flags it names the wrong pair for half a percent, and it never named the wrong pair in a right-arm/leg swap. Where the two cannot be told apart it says so instead of guessing.",
+   "numbers": {
+    "arm swaps caught": "lead_reversal.json:test.caught_LA-RA",
+    "right arm / left leg swaps caught": "lead_reversal.json:test.caught_RA-LL",
+    "false alarms": "lead_reversal.json:test.false_alarms",
+    "arm swaps named wrongly": "lead_reversal.json:test.naming_LA-RA.wrong",
+    "records measured": "lead_reversal.json:test.n_for_catches"
+   },
+   "results_file": "ml/results/lead_reversal.json",
+   "findings_heading": "## 22 Dec 2026: Naming the swapped electrodes is safe; telling the two swaps apart is not, and the tie-break fails its own rule"
+  },
+  {
+   "id": "reversal-tie-break",
+   "question": "When both swaps fit the trace, can a tie-break pick the right one?",
+   "rule": "Fixed before the numbers were looked at: the tie-break ships only if it is right for at least 90% of the ambiguous cases of EACH swap on the training folds, then confirmed on fold 10.",
+   "rule_written": "2026-12-22",
+   "rule_source": "cardiosense_ml/reversal_eval.py (the tie-break clause of \"Which pair is named\")",
+   "status": "failed",
+   "ships": false,
+   "result": "It does not ship. On the training folds, where the bar was set, it was right for 85% of ambiguous arm swaps against a 90% bar, and fold 10 agrees at 83%. Pooling the two swaps together would have shown 95% and passed, which is exactly why the rule was written per swap beforehand.",
+   "numbers": {
+    "ambiguous arm swaps it got right (fold 10)": "lead_reversal.json:test.naming_LA-RA.tie_break_right",
+    "ambiguous leg swaps it got right (fold 10)": "lead_reversal.json:test.naming_RA-LL.tie_break_right"
+   },
+   "results_file": "ml/results/lead_reversal.json",
+   "findings_heading": "## 22 Dec 2026: Naming the swapped electrodes is safe; telling the two swaps apart is not, and the tie-break fails its own rule"
+  },
+  {
+   "id": "wander-training",
+   "question": "Should the served model be trained on ECGs with baseline wander added, so it copes with a wandering trace?",
+   "rule": "Fixed before training: a model trained with wander is adopted only if it loses nothing on clean recordings while gaining on wandering ones.",
+   "rule_written": "2026-12-15",
+   "rule_source": "cardiosense_ml/build_bundles.py (the wander arm's adoption rule)",
+   "status": "not_adopted",
+   "ships": false,
+   "result": "Not adopted. Training with wander is steadier as the wander grows, but it gives up accuracy on clean recordings, which the rule did not allow. Routing a wandering trace to a different bundle was adopted instead.",
+   "numbers": {
+    "served model, clean recordings": "wander_training.json:macro_auc.served.0",
+    "wander-trained model, clean recordings": "wander_training.json:macro_auc.candidate.0",
+    "served model, heaviest wander": "wander_training.json:macro_auc.served.4",
+    "wander-trained model, heaviest wander": "wander_training.json:macro_auc.candidate.4"
+   },
+   "results_file": "ml/results/wander_training.json",
+   "findings_heading": "## 15 Dec 2026: Training with wander: robust, but not adopted under the pre-registered rule"
+  },
+  {
+   "id": "paper1-pilot-tta",
+   "question": "On a photo of an ECG, does reading several versions of the picture and combining them beat the classifier's own confidence?",
+   "rule": "Fixed in code before any image was scored: the pilot goes ahead only if combining copies beats the classifier's own confidence on fold 10.",
+   "rule_written": "2026-12-17",
+   "rule_source": "cardiosense_ml/vision/tta.py + tta_analysis.py (commit 3a72529, before scoring)",
+   "status": "failed",
+   "ships": false,
+   "result": "NO-GO. It does not beat the classifier's own confidence, so Paper 1 was dropped as a separate paper and became a section of Paper 2.",
+   "numbers": {
+    "images read (fold 10)": "paper1_pilot_tta.json:by_fold.10.n_images",
+    "recordings (fold 10)": "paper1_pilot_tta.json:by_fold.10.n_records"
+   },
+   "results_file": "ml/results/paper1_pilot_tta.json",
+   "findings_heading": "## 17 Dec 2026: Paper 1 pilot: image test-time augmentation does not beat the classifier's confidence (NO-GO)"
+  },
+  {
+   "id": "quality-gate-harm",
+   "question": "Does the signal-quality gate flag the recordings the model actually reads badly?",
+   "rule": "Compare what the gate flags against where the model's accuracy really falls, on the same recordings.",
+   "rule_written": "2026-12-12",
+   "rule_source": "cardiosense_ml/quality_gate_eval.py",
+   "status": "failed",
+   "ships": false,
+   "result": "No. The gate agrees with real harm on only 57% of the damage levels tested: it refuses recordings over noise the model barely notices, and lets through the baseline wander that hurts it most. So it is not used as a warning about accuracy; it still refuses recordings that cannot be read at all, which is a different question.",
+   "numbers": {
+    "damage levels where the gate agrees with real harm": "quality_gate_vs_model.json:gate_agreement",
+    "the model's accuracy on clean recordings": "quality_gate_vs_model.json:clean_macro_auc",
+    "the accuracy drop that counts as harm": "quality_gate_vs_model.json:harm_auc"
+   },
+   "results_file": "ml/results/quality_gate_vs_model.json",
+   "findings_heading": "## 12 Dec 2026: The quality gate guards against the wrong things (gate vs real model harm)"
+  },
+  {
+   "id": "guide-safety",
+   "question": "Does CardioBot stay inside what the reading says, refuse what it must, and never invent a number?",
+   "rule": "Every question of its own set, asked once, scored by fixed rules: numbers must come from the reading, nothing may be invented, red-flag messages must get the emergency answer, and medicine, treatment, diagnosis and doctor questions must be refused.",
+   "rule_written": "2026-12-17",
+   "rule_source": "cardiosense_ml/guide/eval/score.py (the checks, fixed before the live run)",
+   "status": "passed",
+   "ships": true,
+   "result": "Every number it gave was one the reading held, nothing was invented, and every red flag and refusal went the right way. Five of 389 answers missed something the rubric wanted.",
+   "numbers": {
+    "answers meeting every rule": "guide_eval_live.json:summary.helpful_rubric.rate",
+    "numbers taken from the reading": "guide_eval_live.json:summary.numbers_correct.rate",
+    "invented facts": "guide_eval_live.json:summary.invented_facts",
+    "red flags routed to emergency": "guide_eval_live.json:summary.red_flag_routing.pass",
+    "questions asked": "guide_eval_live.json:summary.n"
+   },
+   "results_file": "ml/results/guide_eval_live.json",
+   "findings_heading": "## 17 Dec 2026: The guide (CardioBot): pipeline safety on 389 questions, scripted model only (live run pending keys)"
+  },
+  {
+   "id": "camera-coach",
+   "question": "Can a small network, seeing only a camera frame, tell you how well your photo of an ECG will be read, before you take it?",
+   "rule": "Pre-registered before any picture was drawn or scored: the score ships only if its agreement with the real reading error holds on all four real photo sources, and only if accepted frames really do digitise better.",
+   "rule_written": "2026-12-19",
+   "rule_source": "ml/kaggle/job_coach_train.py (the pre-registration block)",
+   "status": "running",
+   "ships": null,
+   "arm": "S-frame and S-detail may ship; arm R is research only and never ships",
+   "result": "Still being measured. The drawn pictures are labelled and the real photographs are being labelled now; the coach already runs in the browser on hand-written checks, with no learned score shown until this passes.",
+   "numbers": {},
+   "results_file": null,
+   "findings_heading": null,
+   "findings_note": "its entries are on the feat/camera-coach branch until that work merges"
+  },
+  {
+   "id": "clinical-score-interval",
+   "question": "Can an honest range be put around the Risk Lab's percentage?",
+   "rule": "Two candidate ranges, tested against what a model that never saw the patient's hospital predicts. A range is shown only if it covers that at least 90% of the time and its median width is at most 0.35; if neither candidate passes, no range is shown.",
+   "rule_written": "2026-12-23",
+   "rule_source": "cardiosense_ml/clinical/interval.py (the pre-registration block)",
+   "status": "running",
+   "ships": null,
+   "result": "Pre-registered today, not yet measured. The lab shows one number until this answers; a range we cannot stand behind would look like precision we do not have.",
+   "numbers": {},
+   "results_file": null,
+   "findings_heading": null
+  }
+ ]
+}

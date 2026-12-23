@@ -34,6 +34,8 @@ Endpoints so far:
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
   GET  /v1/watch/model             the beat classifier's card (AAMI test numbers) and the rules' sources
+  GET  /v1/research                the research desk: each experiment's question, the rule fixed before the answer,
+                                   what happened, and every figure read from the results file that produced it
   GET  /v1/guide/model             how well CardioBot did on its own question set, check by check, with intervals
   GET  /v1/image/model             how well the photo digitiser recovers the signal, by source and by lead, and what
                                    the served endpoint managed end to end
@@ -66,7 +68,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import clear, council, neighbours, twin
+from api import clear, council, neighbours, research, twin
 from api import measured as measured_cards
 from api.limits import BodyLimit, RateLimit
 from api import shares
@@ -871,6 +873,7 @@ def create_app() -> FastAPI:
     app.include_router(neighbours.create_router())
     app.include_router(measured_cards.create_router())
     app.include_router(clear.create_router())
+    app.include_router(research.create_router())
     app.include_router(shares.create_router())
     return app
 

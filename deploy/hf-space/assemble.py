@@ -106,6 +106,18 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
                 json.dumps({k: v for k, v in run.items() if k != "failures"}, indent=1), encoding="utf-8")
         else:
             shutil.copy(f, out / "ml" / "results" / src)
+    # GET /v1/research reads a figure out of each file its register points at, and serves the findings log itself.
+    # Whatever the register names has to travel, or the research page shows cards with their numbers missing.
+    register = json.loads((REPO / "ml/cardiosense_ml/research/experiments.json").read_text(encoding="utf-8"))
+    for name in sorted({p.split(":")[0] for e in register["experiments"] for p in (e.get("numbers") or {}).values()}):
+        f, dst = REPO / "ml" / "results" / name, out / "ml" / "results" / name
+        if not f.exists():
+            raise SystemExit(f"ml/results/{name} is in the research register but not in the repo")
+        if dst.exists():
+            continue  # already sent, and possibly trimmed on the way (guide_eval_live.json): never overwrite that
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(f, dst)
+    shutil.copy(REPO / "ml" / "FINDINGS.md", out / "ml" / "FINDINGS.md")
     for name in BUNDLES:
         src = REPO / "ml" / "registry" / name
         if not src.exists():
