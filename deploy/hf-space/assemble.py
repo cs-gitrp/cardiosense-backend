@@ -92,6 +92,20 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
         shutil.copy(REPO / "ml" / "results" / "clinical" / f, out / "ml" / "results" / "clinical" / f)
     # what the evidence endpoints, the map and the "likely or possible" wording read
     shutil.copytree(REPO / "ml" / "results" / "evidence", out / "ml" / "results" / "evidence", ignore=SKIP)
+    # what GET /v1/guide/model and GET /v1/image/model serve; without them the Space answers 503 there, and the
+    # website's evidence page would have nothing to show for CardioBot or the photo reader
+    (out / "ml" / "results" / "digitisation").mkdir(parents=True, exist_ok=True)
+    for src in ("guide_eval_live.json", "photo_e2e_kaggle.json", "digitisation/digitisation_bench.json"):
+        f = REPO / "ml" / "results" / src
+        if not f.exists():
+            raise SystemExit(f"ml/results/{src} is missing: the measured cards would be 503 on the Space")
+        if src == "guide_eval_live.json":
+            # a Space's files are public: the counts travel, the failing questions and the answers they got do not
+            run = json.loads(f.read_text(encoding="utf-8"))
+            (out / "ml" / "results" / src).write_text(
+                json.dumps({k: v for k, v in run.items() if k != "failures"}, indent=1), encoding="utf-8")
+        else:
+            shutil.copy(f, out / "ml" / "results" / src)
     for name in BUNDLES:
         src = REPO / "ml" / "registry" / name
         if not src.exists():

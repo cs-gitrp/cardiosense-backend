@@ -34,6 +34,9 @@ Endpoints so far:
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
   GET  /v1/watch/model             the beat classifier's card (AAMI test numbers) and the rules' sources
+  GET  /v1/guide/model             how well CardioBot did on its own question set, check by check, with intervals
+  GET  /v1/image/model             how well the photo digitiser recovers the signal, by source and by lead, and what
+                                   the served endpoint managed end to end
   GET  /v1/guide/status            whether the guide (CardioBot) has a model set up
   POST /v1/guide/chat              the guide: one checked answer about a reading (see api/guide.py)
   POST /v1/guide/appointment       3-5 questions for the doctor, built from a reading
@@ -62,6 +65,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import council, neighbours, twin
+from api import measured as measured_cards
 from api.limits import BodyLimit, RateLimit
 from api import shares
 from cardiosense_ml.diagnose import INTENDED_USE, Diagnoser, Registry
@@ -861,6 +865,7 @@ def create_app() -> FastAPI:
     app.include_router(council.create_router(_clean))
     app.include_router(twin.router)
     app.include_router(neighbours.create_router())
+    app.include_router(measured_cards.create_router())
     app.include_router(shares.create_router())
     return app
 

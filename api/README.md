@@ -37,6 +37,8 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/heart-age/model` | heart age's card: data, split, the conformal 90% range, test coverage overall / by sex / by age band, external checks, limits; 503 when this server has no heart-age bundle |
 
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
+| `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
+| `GET /v1/image/model` | how well the pinned digitiser recovers the signal: SNR by source and variant, per lead, the pages it failed, what the served endpoint managed end to end, and when it refuses a picture |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
 | `POST /v1/ecg/image`, `GET /v1/image/status` | a photo, scan or PDF of a paper ECG: digitised signal, overlay geometry, per-lead image quality, the printed text (statements in plain words, header, printed vs measured), then the normal reading (below) |
 
@@ -476,6 +478,7 @@ present), `ml/tests/test_vision_photo.py`, `test_vision_ocr.py`, `test_vision_st
 | `CARDIOSENSE_HEART_AGE_MODEL` | `ml/registry/heart-age-v1` | heart-age bundle (SHA-256 checked); absent or not matching: `heart_age` is `null` and `/v1/heart-age/model` answers 503 |
 
 | `CARDIOSENSE_TWIN_LIBRARY` | `ml/registry/normal-twin-v1` | the normal twin's library (SHA-256 checked); absent or not matching: `twin` is null |
+| `CARDIOSENSE_RESULTS` | `ml/results` | the measured runs behind `GET /v1/guide/model` and `GET /v1/image/model`; absent: 503 at both |
 | `CARDIOSENSE_NEIGHBOURS` | `ml/registry/map-neighbours-v1` | the average beats behind `GET /v1/neighbours/{ecg_id}` (SHA-256 checked); absent or not matching: 503 there and no `can_open` in a reading |
 | `CARDIOSENSE_CLASSICAL_MODEL` | `ml/registry/classical-ptbxl-v1` | the council's classical reader (SHA-256 checked); absent or not matching: `council` says it is not available |
 | `CARDIOSENSE_WATCH_RHYTHM_MODEL` | `ml/registry/ptbxl71-partial-v1` | the model that reads lead I of watch strips for rhythm |
