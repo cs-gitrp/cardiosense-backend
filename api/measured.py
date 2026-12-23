@@ -128,6 +128,23 @@ def guide_card() -> dict:
     }
 
 
+# The database numbers its image variants; these are what each one is (cardiosense_ml/vision/coach/dataset.py), so a
+# page can show a row called "phone photo" instead of "06".
+SOURCE_NAMES = {
+    "D0": "PTB-XL recordings, printed and then captured ten ways (the database's own set)",
+    "D1": "Emory: another hospital's printouts, another phone",
+    "D2": "Akershus: real thermal paper, six leads to a page",
+}
+VARIANT_NAMES = {
+    "D0": {"02": "clean render", "15": "clean render", "04": "colour scan", "05": "colour scan",
+           "06": "phone photo", "07": "photo of a monitor", "10": "crumpled paper", "11": "stained paper",
+           "12": "damaged scan", "13": "damaged scan"},
+    "D1": {"04": "colour scan", "05": "colour scan", "06": "phone photo", "07": "photo of a monitor"},
+    "D2": {"00": "thermal scan", "01": "thermal paper, iPhone", "02": "thermal paper, OnePlus"},
+    "_": {"all": "every variant of this source together"},
+}
+
+
 def photo_card() -> dict:
     """The pinned digitiser on the public image database, and the served endpoint end to end."""
     bench = _or_503(BENCH_FILE, "The digitiser's measured results")
@@ -145,10 +162,13 @@ def photo_card() -> dict:
         "code_commit": bench.get("code_commit"),
         "digitiser": {"name": tool, "repo": pinned.get("repo"), "commit": pinned.get("commit"),
                       "licence": "CC BY-SA 4.0", "weights_sha256": pinned.get("weights_sha256")},
-        "by_source": {src: {variant: {"n": v.get("n_scored"), "nothing_recovered": v.get("n_no_output"),
-                                      "failure_rate": v.get("failure_rate"),
-                                      "snr_db": {k: v["mean_snr"].get(k) for k in ("median", "q25", "q75")}}
-                            for variant, v in variants.items()}
+        "by_source": {src: {"what": SOURCE_NAMES.get(src),
+                            "variants": {variant: {
+                                "name": VARIANT_NAMES.get(src, {}).get(variant) or VARIANT_NAMES["_"].get(variant),
+                                "n": v.get("n_scored"), "nothing_recovered": v.get("n_no_output"),
+                                "failure_rate": v.get("failure_rate"),
+                                "snr_db": {k: v["mean_snr"].get(k) for k in ("median", "q25", "q75")}}
+                                for variant, v in variants.items()}}
                       for src, variants in by_source.items()},
         "per_lead_snr_db": (bench.get("per_lead_snr") or {}).get(tool),
         "pages_that_failed": bench.get("d2_page_failures"),

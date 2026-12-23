@@ -133,19 +133,28 @@ def test_photo_card_pins_the_tool_it_measured(photo):
 
 def test_photo_card_has_numbers_per_source_and_per_lead(photo):
     assert set(photo["by_source"]) >= {"D0", "D1", "D2"}
-    for src, variants in photo["by_source"].items():
-        for name, v in variants.items():
+    for src, block in photo["by_source"].items():
+        assert block["what"], src
+        for name, v in block["variants"].items():
             assert v["n"] >= 0 and v["snr_db"]["median"] is not None, (src, name)
             assert v["snr_db"]["q25"] <= v["snr_db"]["median"] <= v["snr_db"]["q75"], (src, name)
     assert photo["per_lead_snr_db"]
+
+
+def test_every_variant_code_is_given_a_plain_name(photo):
+    """A page should be able to say "phone photo", not "06"; an unnamed code would be served as a bare number."""
+    for src, block in photo["by_source"].items():
+        for code, v in block["variants"].items():
+            assert v["name"], f"{src} variant {code} has no name"
 
 
 def test_photo_card_matches_the_benchmark_file(photo):
     bench = json.loads((RESULTS / "digitisation" / "digitisation_bench.json").read_text(encoding="utf-8"))
     src = bench["by_tool_source_variant"]["open-ecg-digitizer"]
     for name, v in src["D0"].items():
-        assert photo["by_source"]["D0"][name]["n"] == v["n_scored"]
-        assert photo["by_source"]["D0"][name]["snr_db"]["median"] == v["mean_snr"]["median"]
+        got = photo["by_source"]["D0"]["variants"][name]
+        assert got["n"] == v["n_scored"]
+        assert got["snr_db"]["median"] == v["mean_snr"]["median"]
 
 
 def test_photo_card_owns_up_to_the_small_end_to_end_sample(photo):
