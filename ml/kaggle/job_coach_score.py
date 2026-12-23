@@ -46,7 +46,14 @@ def one(job):
 
 # %%
 out = open("/kaggle/working/labels.jsonl", "w")
-for d in sorted({os.path.dirname(p) for p in glob.glob("/kaggle/input/**/labels_*/items.jsonl", recursive=True)}):
+# items.jsonl marks a set of labels, whatever its folder is called: attached as a kernel output it sits in
+# labels_<part>/, but a Kaggle DATASET flattens the folder away, and a cancelled kernel can only be passed on
+# as a dataset (23 Dec 2026).
+found = sorted({os.path.dirname(p) for p in glob.glob("/kaggle/input/**/items.jsonl", recursive=True)})
+print("label sets found:", found, flush=True)
+if not found:
+    raise SystemExit("no items.jsonl under /kaggle/input: attach the labelling job's output or its dataset")
+for d in found:
     items = [json.loads(ln) for ln in open(f"{d}/items.jsonl")]
     info, sig = worker.load_infos(d), worker.load_signals(d)
     todo = [(it, sig.get(it["key"])) for it in items if it["key"] in info]
