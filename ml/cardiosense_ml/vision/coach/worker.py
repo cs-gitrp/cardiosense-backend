@@ -6,8 +6,10 @@ skips it.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -17,6 +19,12 @@ from pathlib import Path
 import numpy as np
 
 NAN16 = -32768
+# One picture of 11,680 never came back on 22 Dec 2026 and held its worker for eight hours, until Kaggle killed the
+# session at its 12 h limit and the job's own 9 h budget never got to stop it. The digitiser's own failures are already
+# a result (0 dB, labels.digitise), so a picture that hangs is recorded the same way and the run goes on. The cap is
+# ten times the slowest picture that ever finished (15.6 s; median 2.1 s, 99.9th 8.2 s over those 11,680).
+PICTURE_TIMEOUT_S = 180.0
+STOP_GRACE_S = 300.0      # after the budget, how long a worker gets to finish and flush before it is stopped
 PACKAGES = ["torch-tps", "yacs", "pyyaml", "networkx", "scikit-image", "opencv-python-headless"]
 
 
@@ -64,6 +72,40 @@ def _read(path: str, data: bytes | None) -> np.ndarray:
     return im[..., ::-1].copy()
 
 
+class _Flag:
+    """Truthy once the call under it ran out of time."""
+
+    def __init__(self) -> None:
+        self.hit = False
+
+    def __bool__(self) -> bool:
+        return self.hit
+
+
+@contextlib.contextmanager
+def _capped(seconds: float):
+    """Give the code inside `seconds`, then raise inside it and carry on with the flag set. Where the alarm clock is
+    missing (Windows) or the hang is deep inside C, this does nothing: `run`'s own stop is what the budget relies on."""
+    flag = _Flag()
+    alarm = getattr(signal, "SIGALRM", None)
+    if alarm is None:
+        yield flag
+        return
+
+    def ring(signum, frame):
+        raise TimeoutError("picture timed out")
+
+    old = signal.signal(alarm, ring)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield flag
+    except TimeoutError:
+        flag.hit = True
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(alarm, old)
+
+
 def _main(rank: int, gpu: int, items: list[dict], tool: str, out: str, deadline: float, chunk: int) -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu)
     os.environ["MPLBACKEND"] = "Agg"
@@ -94,7 +136,11 @@ def _main(rank: int, gpu: int, items: list[dict], tool: str, out: str, deadline:
         except Exception as e:
             print("unreadable image", it["key"], e, flush=True)
             continue
-        est, info = labels.digitise(rgb, tool, "cuda", it["family"], it["n"], tuple(it["leads"]))
+        with _capped(PICTURE_TIMEOUT_S) as timed_out:
+            est, info = labels.digitise(rgb, tool, "cuda", it["family"], it["n"], tuple(it["leads"]))
+        if timed_out:
+            est, info = None, {"error": f"Timeout: no answer in {PICTURE_TIMEOUT_S:.0f} s", "seconds": PICTURE_TIMEOUT_S}
+            print("timed out", it["key"], flush=True)
         if info.get("error", "").startswith(("OutOfMemoryError", "AcceleratorError")):  # ours, not the tool's
             torch.cuda.empty_cache()
             print("GPU memory", it["key"], info["error"], flush=True)
@@ -125,6 +171,25 @@ def load_signals(out: str | Path) -> dict[str, np.ndarray]:
     return res
 
 
+def join_or_stop(ps: list, until: float) -> int:
+    """Wait for the workers, but no later than `until`: one still inside a picture then is stopped, so the job ends on
+    its own terms with everything it has flushed, instead of being killed by Kaggle at the 12 h session limit.
+    Returns how many had to be stopped."""
+    for p in ps:
+        p.join(timeout=max(0.0, until - time.time()))
+    stopped = 0
+    for p in ps:
+        if p.is_alive():
+            stopped += 1
+            print("stopping a worker that is past the budget", flush=True)
+            p.terminate()
+            p.join(30)
+            if p.is_alive():
+                p.kill()
+                p.join(10)
+    return stopped
+
+
 def run(items: list[dict], tool: str, out: str, per_gpu: int = 2, budget_s: float = 8 * 3600, chunk: int = 20) -> dict:
     """items: [{key, path, family, n, leads}]. Returns {key: details} for everything in `out`."""
     import multiprocessing as mp
@@ -142,8 +207,7 @@ def run(items: list[dict], tool: str, out: str, per_gpu: int = 2, budget_s: floa
     ps = [ctx.Process(target=_main, args=(i, i % gpus, todo[i::n], tool, out, deadline, chunk)) for i in range(n)]
     for p in ps:
         p.start()
-    for p in ps:
-        p.join()
+    join_or_stop(ps, deadline + STOP_GRACE_S)
     bad = [p.exitcode for p in ps if p.exitcode]
     if bad:
         print("worker exit codes", bad, flush=True)

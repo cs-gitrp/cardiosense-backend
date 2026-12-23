@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import signal
+import time
 from pathlib import Path
 
 import numpy as np
@@ -185,3 +187,91 @@ def test_int16_signals_round_trip():
 def test_d0_splits_follow_ptbxl_folds():
     assert bench.ptbxl_split("D0_000121") == "test"
     assert {bench.ptbxl_split(r) for r in bench.PTBXL_FOLDS} == {"train", "val", "test"}
+
+
+# ---------------------------------------------------------------- a picture that never comes back (22 Dec 2026)
+
+def test_timeout_cap_is_well_clear_of_the_slowest_real_picture():
+    """11,680 drawn pictures digitised on 22 Dec: median 2.1 s, 99.9th 8.2 s, slowest 15.6 s. The cap must be far
+    enough above that for a slow page to still be labelled, not scored 0 dB."""
+    from cardiosense_ml.vision.coach import worker
+
+    assert worker.PICTURE_TIMEOUT_S >= 10 * 15.6
+
+
+def test_capped_passes_a_quick_call_through():
+    from cardiosense_ml.vision.coach import worker
+
+    with worker._capped(30.0) as timed_out:
+        answer = 1 + 1
+    assert answer == 2 and not timed_out
+
+
+@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="no alarm clock on this platform (Kaggle has one)")
+def test_capped_gives_up_on_a_hung_call_and_carries_on():
+    import time as _time
+
+    from cardiosense_ml.vision.coach import worker
+
+    t0 = _time.time()
+    with worker._capped(0.2) as timed_out:
+        _time.sleep(10)
+        raise AssertionError("should not get here")
+    assert timed_out and _time.time() - t0 < 5
+
+
+class _Worker:
+    """Stands in for a process: `alive` until it is joined for long enough, or stopped."""
+
+    def __init__(self, needs: float):
+        self.needs, self.waited, self.stopped, self.killed = needs, 0.0, False, False
+
+    def is_alive(self) -> bool:
+        return not self.stopped and self.waited < self.needs
+
+    def join(self, timeout=None) -> None:
+        self.waited += timeout if timeout is not None else self.needs
+
+    def terminate(self) -> None:
+        self.stopped = True
+
+    def kill(self) -> None:
+        self.killed = True
+
+
+def test_workers_are_stopped_once_the_budget_is_spent():
+    """The 22 Dec run: one worker sat inside a single picture for eight hours and Kaggle killed the session at 12 h,
+    so the job never wrote its summary. Past the budget the stuck one is stopped and the others are left alone."""
+    from cardiosense_ml.vision.coach import worker
+
+    quick, stuck = _Worker(0.0), _Worker(1e9)
+    stopped = worker.join_or_stop([quick, stuck], time.time() + 0.1)
+    assert stopped == 1
+    assert stuck.stopped and not quick.stopped
+
+
+def test_a_worker_past_the_budget_does_not_block_for_ever():
+    from cardiosense_ml.vision.coach import worker
+
+    t0 = time.time()
+    worker.join_or_stop([_Worker(1e9)], time.time() - 1)  # the budget is already gone
+    assert time.time() - t0 < 5
+
+
+def test_capped_sets_the_flag_and_restores_the_clock_where_an_alarm_exists(monkeypatch):
+    """The alarm branch itself, on a platform without one: the timeout is swallowed, the flag is set, the caller's
+    handler and timer are put back."""
+    from cardiosense_ml.vision.coach import worker
+
+    calls = {"timer": [], "handler": []}
+    monkeypatch.setattr(worker.signal, "SIGALRM", 14, raising=False)
+    monkeypatch.setattr(worker.signal, "setitimer", lambda which, s: calls["timer"].append(s), raising=False)
+    monkeypatch.setattr(worker.signal, "ITIMER_REAL", 0, raising=False)
+    monkeypatch.setattr(worker.signal, "signal", lambda sig, fn: calls["handler"].append(fn) or "previous",
+                        raising=False)
+
+    with worker._capped(7.0) as timed_out:
+        raise TimeoutError("as the alarm would")
+    assert timed_out
+    assert calls["timer"] == [7.0, 0]           # armed, then disarmed
+    assert calls["handler"][-1] == "previous"   # the caller's own handler is back
