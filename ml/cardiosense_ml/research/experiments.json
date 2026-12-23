@@ -5,7 +5,8 @@
   "wander-training",
   "reversal-tie-break",
   "paper1-pilot-tta",
-  "quality-gate-harm"
+  "quality-gate-harm",
+  "clinical-score-interval"
  ],
  "experiments": [
   {
@@ -171,12 +172,18 @@
    "rule": "Two candidate ranges, tested against what a model that never saw the patient's hospital predicts. A range is shown only if it covers that at least 90% of the time and its median width is at most 0.35; if neither candidate passes, no range is shown.",
    "rule_written": "2026-12-23",
    "rule_source": "cardiosense_ml/clinical/interval.py (the pre-registration block)",
-   "status": "running",
-   "ships": null,
-   "result": "Pre-registered today, not yet measured. The lab shows one number until this answers; a range we cannot stand behind would look like precision we do not have.",
-   "numbers": {},
-   "results_file": null,
-   "findings_heading": null
+   "status": "failed",
+   "ships": false,
+   "result": "Neither candidate range ships. Both cover far too little: a bootstrap range covers what a model that never saw the patient's hospital predicts only 76% of the time, and the range built from hospital-to-hospital spread only 46%, against a 90% bar fixed beforehand. The lab keeps showing one number rather than a range we cannot stand behind.",
+   "numbers": {
+    "bootstrap range: covers an unseen hospital": "clinical/score_interval.json:candidates.S.coverage",
+    "hospital range: covers an unseen hospital": "clinical/score_interval.json:candidates.H.coverage",
+    "the bar both had to meet": "clinical/score_interval.json:bars.coverage",
+    "bootstrap range, median width": "clinical/score_interval.json:candidates.S.median_width",
+    "patients measured": "clinical/score_interval.json:candidates.S.n"
+   },
+   "results_file": "ml/results/clinical/score_interval.json",
+   "findings_heading": "## 23 Dec 2026: No honest range fits the Risk Lab's percentage yet, so it keeps showing one number"
   }
  ]
 }

@@ -3,6 +3,29 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 23 Dec 2026: No honest range fits the Risk Lab's percentage yet, so it keeps showing one number
+
+The lab shows "your risk is 34%" with no range, while its own results say the largest uncertainty is not sampling
+noise: at a hospital the model has never seen, its accuracy drops. Two candidate ranges were pre-registered
+(`cardiosense_ml/clinical/interval.py`, committed before anything was computed) and tested once against the only
+measurable stand-in for "never seen someone like you": the prediction a model trained without that patient's hospital
+gives (`results/clinical/loho_predictions.csv`, all 918 patients).
+
+| candidate | covers an unseen hospital | median width | passes (bar 0.90) |
+| --- | --- | --- | --- |
+| S: bootstrap over the training rows, 400 refits | 0.756 | 0.137 | no |
+| H: span of the three refits that saw the patient's hospital | 0.462 | 0.080 | no |
+
+**Neither passes, so no range ships** - the rule said so in advance, and a range we cannot stand behind would look
+like precision we do not have. `results/clinical/score_interval.json`, code 7fd41d9.
+
+The instructive part is that H, the candidate designed to capture hospital uncertainty, did worse than the plain
+bootstrap. The three refits that saw a patient's own hospital share three quarters of their training data, so they
+agree with each other and their span is tiny; the movement being measured comes from *removing* the hospital, which an
+interval computed without removing it cannot see. Widening either range until it covered 90% would be picking a number
+after seeing the answer. Noted for whoever picks this up, not acted on: a candidate has to be built from models that
+have not seen a patient like this one.
+
 ## 22 Dec 2026: Naming the swapped electrodes is safe; telling the two swaps apart is not, and the tie-break fails its own rule
 
 The reading now names which two electrodes look swapped so the plan's body diagram can be drawn (feature 10). Measured

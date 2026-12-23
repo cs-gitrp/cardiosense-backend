@@ -46,7 +46,24 @@ What this cannot do
   So the range says "how much this estimate moves when the data behind it changes", never "your risk is between".
   That distinction belongs in the words on the page.
 
-RESULT (filled in by run(), 23 Dec 2026): see results/clinical/score_interval.json.
+RESULT (23 Dec 2026, measured once, results/clinical/score_interval.json, code 7fd41d9)
+  NEITHER CANDIDATE PASSES, SO NO RANGE IS SHOWN. The lab keeps serving one number.
+
+  | candidate | covers an unseen hospital | median width | passes |
+  | --- | --- | --- | --- |
+  | S, bootstrap over training rows | 0.756 | 0.137 | no (bar 0.90) |
+  | H, span of the refits that saw the hospital | 0.462 | 0.080 | no (bar 0.90) |
+
+  Both are far too narrow, and H - the one built to capture hospital uncertainty - is the worse of the two. The reason
+  is visible once stated: the three refits that saw a patient's own hospital share three quarters of their data, so
+  they agree closely and their span is tiny (0.08). The movement we were trying to measure comes from REMOVING the
+  hospital, which is exactly the thing an interval computed without removing it cannot see.
+
+  So the honest reading is not "the range needs widening" but "neither method measures the uncertainty that matters".
+  Widening either one until it covered 90% would be choosing a number after seeing the answer, which the rule above
+  exists to forbid. Not pre-registered and therefore not acted on, only noted for whoever picks this up: any future
+  candidate has to be built from models that have NOT seen a patient like this one, not from resamples of data that has.
+
 """
 from __future__ import annotations
 
