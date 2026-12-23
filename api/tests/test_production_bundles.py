@@ -245,45 +245,9 @@ def test_served_outputs_match_the_golden_readings(reg):
             assert g["quantiles"] == pytest.approx(w["quantiles"], abs=0.01), k
 
 
-# SHA-256 of the golden file as it was before the criteria were added (commit 76bece5), every case without "criteria"
-GOLDEN_BEFORE_CRITERIA = "b54c5ee3db4b06d333a46daa1ce4d65f80031d0e91183cf6698301b8e0f4b0b5"
-
-
-# ... and before the map was added (commit bb38931), every case without "map"
-GOLDEN_BEFORE_MAP = "c31751d4df768b528d4e50eb5c8d45c638aeb0d443b63cbeb1f1ff1576b1608d"
-
-
-# ... and before heart age was added (commit 2331dba), every case without "heart_age"
-GOLDEN_BEFORE_HEART_AGE = "934e3a1c7015f179d64d8c8398aee335d3f1bae6f28d88eb33b665ecb921dca1"
-
-
-# ... and before the council was added (commit e909b25), every case without "council"
-GOLDEN_BEFORE_COUNCIL = "eddcef61fb2775029b149cb05c3ba3073bdd9b5f3a5bf267b8d31b9df49d3421"
-
-
-# ... and before the normal twin was added (commit 97ef1f7), every case without "twin"
-GOLDEN_BEFORE_TWIN = "faa147695bbcb7021f64d9680f64b4e9f27b91d6a21de221a557acc8d5afc73a"
-
-
-def test_golden_file_only_gained_the_criteria_the_map_heart_age_the_council_then_the_twin():
-    """The golden file was updated only by adding "criteria", then "map", then "heart_age", then "council", then "twin":
-    every field it had before is the same."""
-    import hashlib
-    import json
-
-    want = json.loads(GOLDEN.read_text())
-
-    def sha(drop):
-        before = {k: {f: v for f, v in case.items() if f not in drop} for k, case in want.items()}
-        return hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
-
-    assert sha({"criteria", "map", "heart_age", "council", "twin"}) == GOLDEN_BEFORE_CRITERIA
-    assert sha({"map", "heart_age", "council", "twin"}) == GOLDEN_BEFORE_MAP
-    assert sha({"heart_age", "council", "twin"}) == GOLDEN_BEFORE_HEART_AGE
-    assert sha({"council", "twin"}) == GOLDEN_BEFORE_COUNCIL
-    assert sha({"twin"}) == GOLDEN_BEFORE_TWIN
-    fields = {"call", "model", "p", "routed", "status", "criteria", "map", "council", "twin"} | ({"heart_age"} if AGE_READY else set())
-    assert all(set(case) == fields for case in want.values())
+# The golden file's own integrity - that no reading it already held was edited, that every demo has one, and
+# that each case still looks like a reading - is checked in test_golden_integrity.py, which needs no bundles
+# and so runs on CI too, where this module skips.
 
 
 @needs_age
