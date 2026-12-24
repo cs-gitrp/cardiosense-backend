@@ -38,6 +38,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `POST /v1/clear`, `GET /v1/clear` | "Was this clear?" on an atlas page or the guide: two counts per page. No text, no reading, no id, no cookie, and no row per answer, so nothing records when anyone read anything. `page` must be one of the site's own pages (worked out from site.json and the library), else 422; 503 when no store is set up. Every answer carries its own caveat: one answer per browser is a courtesy, not a guarantee |
+| `GET /v1/account/status`, `GET /v1/account` | signing in, which **nothing on this site requires**. An account only adds keeping readings across devices. Tokens are issued by Supabase and checked here against the project's **public** ES256 key, so this server can verify a token but cannot mint one; 401 for a bad token, 503 when sign-in is not set up, and no token at all is the normal case, not an error |
 | `GET /v1/research` | the research desk: each experiment's question, the rule fixed before the answer, what happened, whether it is in the product, and every figure resolved from the results file that produced it. The register holds pointers, never numbers, so a figure exists once; one that no longer resolves comes back as `{"value": null, "missing": true}` and the test over the register fails |
 | `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
 | `GET /v1/image/model` | how well the pinned digitiser recovers the signal: SNR by source and variant, per lead, the pages it failed, what the served endpoint managed end to end, and when it refuses a picture |
@@ -411,6 +412,26 @@ it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
   `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
   process instead, for development. With neither, sharing is off and the website says so.
 - A free Supabase project is paused after about a week without use, and links do not open while it is.
+
+### Signing in
+
+Nothing here needs an account. Reading an ECG, the demos, photos, the guide, the atlas, the map, the twin and share
+links all work with no token, and `api/tests/test_accounts_api.py` asserts that for each of them: if one ever answers
+401, a demo has been broken. Code: `api/accounts.py`.
+
+- **Supabase issues the token; this API only verifies it**, with the public ES256 key from the project's JWKS
+  endpoint. A server that can check a token cannot forge one, so a break-in here cannot mint a session for somebody
+  else's account. The live site's older `app/` signs and verifies with one shared secret and does not have that
+  property.
+- Checked on every token by PyJWT, not by hand: the signature against the key the header's `kid` names; `alg` must be
+  ES256; `exp` and `iat` with 30 s of leeway; `aud` = `authenticated` and `iss` = this project, so a validly signed
+  token from another Supabase project is refused; and a `sub`, which is the only thing kept, and only for the request.
+- **The tests forge the attacks** rather than describing them: an `alg: none` token, and an HS256 token signed with the
+  public key's own bytes as the secret (assembled by hand, because PyJWT refuses to mint it). Both are refused.
+- **This API stores no password, e-mail address or name, and logs none.** Sign-in happens in the browser against
+  Supabase; the API only ever sees the signed token, and a refusal logs the reason, never the token.
+- `CARDIOSENSE_ACCOUNTS=off` turns sign-in off on a server; `/v1/account/status` then says so and a token gets 503
+  rather than being quietly ignored, which would lose a signed-in person's readings without telling them.
 
 ### The research desk
 

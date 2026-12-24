@@ -16,3 +16,7 @@ defusedxml==0.7.1        # hospital XML exports (PSF licence, pure Python): refu
 pydicom==3.0.2           # DICOM ECG waveforms (MIT licence, pure Python, no dependencies of its own)
 wfdb==6.3.0             # WFDB formats other than 16 (e.g. 212, common on PhysioNet)
 httpx==0.28.1            # the guide calls Groq and Gemini over plain HTTP (no provider SDKs)
+# PyJWT checks Supabase sign-in tokens against the project's PUBLIC key (api/accounts.py). The standard library
+# rather than hand-written parsing: algorithm confusion and a missing "kid" check are where hand-rolled verifiers go
+# wrong, and api/tests/test_accounts_api.py forges both attacks against this one.
+PyJWT[crypto]==2.12.1

@@ -41,6 +41,9 @@ Endpoints so far:
                                    the served endpoint managed end to end
   POST /v1/clear, GET /v1/clear     "Was this clear?" on an atlas page or the guide: two counts per page and nothing
                                    else - no text, no reading, no id, no cookie, and no row per answer
+  GET  /v1/account/status, GET /v1/account   signing in, which nothing on this site requires: an account only adds
+                                   keeping readings across devices. Tokens are Supabase's, checked here with the
+                                   project's PUBLIC key, so this server can verify a token but never mint one
   GET  /v1/guide/status            whether the guide (CardioBot) has a model set up
   POST /v1/guide/chat              the guide: one checked answer about a reading (see api/guide.py)
   POST /v1/guide/appointment       3-5 questions for the doctor, built from a reading
@@ -68,7 +71,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import clear, council, neighbours, research, twin
+from api import accounts, clear, council, neighbours, research, twin
 from api import measured as measured_cards
 from api.limits import BodyLimit, RateLimit
 from api import shares
@@ -874,6 +877,7 @@ def create_app() -> FastAPI:
     app.include_router(measured_cards.create_router())
     app.include_router(clear.create_router())
     app.include_router(research.create_router())
+    app.include_router(accounts.create_router())
     app.include_router(shares.create_router())
     return app
 
