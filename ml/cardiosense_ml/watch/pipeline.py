@@ -112,6 +112,10 @@ def analyse_files(files: dict[str, bytes], beat_model=None, rhythm_model=None) -
             errors.append({"file": s.file, "error": "This recording could not be analysed."})
     n_inc = sum(1 for s in out if s["explanation"]["applies"])
     n_reason = sum(1 for s in out if s["explanation"]["applies"] and s["explanation"]["reason"])
+    from .trends import trends
+
     return {"strips": out, "errors": errors,
             "summary": {"strips": len(out), "needing_explanation": n_inc, "explained": n_reason,
-                        "files_with_errors": len(errors)}}
+                        "files_with_errors": len(errors)},
+            # the diary across strips: None for a single strip, which is a reading rather than a trend
+            "trends": trends(out)}

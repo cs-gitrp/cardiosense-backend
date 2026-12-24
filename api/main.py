@@ -33,6 +33,9 @@ Endpoints so far:
   POST /v1/ecg/watch               watch exports (Apple Health export.zip or its CSVs, watch PDFs): every strip with its
                                    beats and their classes, rate, noise, the reason for the watch's label, the lead-I
                                    rhythm reading and a display signal; errors per file
+                                   with two or more strips the answer also carries "trends": the diary across them -
+                                   rate per strip, what the watch said against what this reading said, where the two
+                                   disagree, extra beats, and the limits that must travel with those numbers
   GET  /v1/watch/model             the beat classifier's card (AAMI test numbers) and the rules' sources
   GET  /v1/research                the research desk: each experiment's question, the rule fixed before the answer,
                                    what happened, and every figure read from the results file that produced it

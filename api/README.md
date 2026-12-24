@@ -414,6 +414,23 @@ it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
   process instead, for development. With neither, sharing is off and the website says so.
 - A free Supabase project is paused after about a week without use, and links do not open while it is.
 
+### The watch diary (`trends`)
+
+With two or more strips in one upload, `POST /v1/ecg/watch` also returns `trends`: the span and total seconds, the
+average rate of each strip in the order recorded, how often the watch gave each of its own labels, what this reading
+called instead, **where the two disagree** (with the file, so it can be opened), extra beats, and how many strips were
+too noisy to read. Code: `cardiosense_ml/watch/trends.py`.
+
+- **A single strip gets no diary**: one recording is a reading, not a trend.
+- **A watch that declined to classify is never disagreed with.** "Inconclusive", "Poor Recording" and the rest are the
+  watch choosing not to say; calling that a disagreement would put words in its mouth and make this reading look like
+  the one that was right. Only `sinus` and `af` - where the watch committed - are compared.
+- **Nothing is a rate per day, ever.** The strips are what somebody chose to record, so the gaps carry no information;
+  a test asserts no field in the diary is a frequency, and `limits` travels with the numbers so a page cannot show
+  them bare.
+- A strip whose date could not be read is still counted (`span.strips_without_a_date`), and a time with no offset is
+  read as UTC for ordering only.
+
 ### Signing in
 
 Nothing here needs an account. Reading an ECG, the demos, photos, the guide, the atlas, the map, the twin and share

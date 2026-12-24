@@ -57,7 +57,9 @@ import numpy as np  # noqa: E402
 
 from cardiosense_ml.vision import photo, tools  # noqa: E402
 
-SMOKE = bool(os.environ.get("REFUSAL_SMOKE"))
+# Set here, not in the environment: Kaggle does not carry the launching shell's environment into a kernel, so an
+# env-var smoke flag silently runs the full set (it did, on 24 Dec: a kernel named "-smoke" ran all 200).
+SMOKE = False
 if SMOKE:
     N_PHOTOS = 6
 
