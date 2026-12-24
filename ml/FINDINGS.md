@@ -3,6 +3,46 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 24 Dec 2026: The camera coach can tell a good photo from a bad one, but mostly by telling KINDS of photo apart
+
+The pre-registered study (rules in `ml/kaggle/job_coach_train.py`, fixed 19 Dec before a single picture was drawn)
+is finished and the test was read once. `results/coach/results.json`, code 4d331ab; the chosen model is **S-detail**
+(the arm that also sees six full-resolution patches, because blur is invisible at 320 px), picked on validation by the
+fixed rule: V 0.680 against S-frame's 0.622, a gain of 0.058 against the 0.02 the rule required.
+
+**The score ships.** Both acceptance tests pass on all four real sources, and all four clear the higher "useful" bar
+of 0.4 as well:
+
+| source | what it is | n | agreement with real error (Spearman, 95%) | accepted minus rejected, dB |
+| --- | --- | --- | --- | --- |
+| D0 | PTB-XL printed then captured ten ways | 1100 | 0.608 [0.572, 0.641] | +8.14 [7.71, 8.45] |
+| D1 | Emory: another hospital, another phone | 1000 | 0.679 [0.626, 0.726] | +10.40 [10.06, 10.75] |
+| D2 | real thermal paper | 780 | 0.525 [0.463, 0.585] | +5.28 [4.41, 6.45] |
+| PM | real photos of bent and crumpled pages | 658 | 0.522 [0.454, 0.586] | +5.79 [3.90, 7.22] |
+
+**But `every_capture_kind_passes` is false, so the plan's "on every source" box is NOT ticked.** The rules said in
+advance why this matters: *"Pooled over kinds a model can pass by telling kinds apart; within a kind it must tell good
+photos from bad."* Of the 18 capture kinds, 11 do not pass - some because every picture of that kind fell on one side
+of the threshold and the comparison is not testable (a render is always good, a crumpled photo always bad), others
+genuinely: a thermal scan scores 0.021 with accepted **worse** than rejected (-0.72 dB), and a damaged scan -0.04 dB.
+
+So the honest reading: the coach is good at "this kind of picture tends to read badly" and much weaker at "your
+particular photo of this kind is the blurry one". What it may say to a person has to match that.
+
+**Two things do not ship.**
+- **Layout, turn and corners fail their 90% bar**: right on 100% of D0 and 99.3% of D1, but 84.0% of D2 and 88.3% of
+  PM. So the coach must not tell anyone which layout their printout is.
+- **The int8 file fails its agreement rule badly**: Spearman 0.269 against the float model where 0.99 was required, and
+  a median difference of 11.8 dB against 0.5 dB allowed. Quantisation destroys this score. The float file ships
+  instead - 8.3 MB to every browser, which is the price.
+
+**The research arm answers its own question, and the answer is the familiar one.** Arm R (the same model plus 2,000
+real D0 pictures; never shippable, because the database is CC BY-ND and the weights go to every visitor) reaches
+Spearman 0.853 on D0 and 0.833 on D1 - far above the shipped 0.608 and 0.679 - and 0.472 and 0.471 on D2 and PM,
+which is no better than the shipped model and slightly worse. Real training pictures buy a great deal on pictures like
+the ones they came from and nothing at all on pictures unlike them. The Clinical Risk Lab found the same shape at a
+hospital it had never seen, and the Risk Lab interval failed for the same reason on 23 Dec.
+
 ## 24 Dec 2026: Every one of 200 ordinary photographs was refused, but a fifth of them got a confusing reason
 
 `/v1/image/model` had been telling visitors that the photo reader's refusal cut-offs were "provisional: not yet

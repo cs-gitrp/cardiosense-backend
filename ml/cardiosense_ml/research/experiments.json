@@ -157,14 +157,20 @@
    "rule": "Pre-registered before any picture was drawn or scored: the score ships only if its agreement with the real reading error holds on all four real photo sources, and only if accepted frames really do digitise better.",
    "rule_written": "2026-12-19",
    "rule_source": "ml/kaggle/job_coach_train.py (the pre-registration block)",
-   "status": "running",
-   "ships": null,
-   "arm": "S-frame and S-detail may ship; arm R is research only and never ships",
-   "result": "Still being measured. The drawn pictures are labelled and the real photographs are being labelled now; the coach already runs in the browser on hand-written checks, with no learned score shown until this passes.",
-   "numbers": {},
-   "results_file": null,
-   "findings_heading": null,
-   "findings_note": "its entries are on the feat/camera-coach branch until that work merges"
+   "status": "partial",
+   "ships": true,
+   "arm": "S-detail ships; S-frame was the alternative; arm R is research only and can never ship (the picture database is CC BY-ND and the weights go to every visitor)",
+   "result": "The score ships: it agrees with the real reading error on all four real photo sources, and accepted frames really do digitise better. But it does not pass within every capture kind, so it is good at \"this kind of picture tends to read badly\" and weak at \"your particular photo is the blurry one\". Layout and turn fail their 90% bar and do not ship, and the int8 file fails its agreement rule so the larger float model ships.",
+   "numbers": {
+    "agreement with real error, real phone photos (PM)": "coach/results.json:arms.shipped.test.sources.PM.tracking.spearman",
+    "agreement, another hospital's photos (D1)": "coach/results.json:arms.shipped.test.sources.D1.tracking.spearman",
+    "accepted minus rejected, real phone photos (dB)": "coach/results.json:arms.shipped.test.sources.PM.acceptance.difference",
+    "layout right, real thermal paper (bar 0.90)": "coach/results.json:arms.shipped.test.sources.D2.layout_accuracy",
+    "research arm on pictures like its own (D0)": "coach/results.json:arms.R.test.sources.D0.tracking.spearman",
+    "research arm on pictures unlike its own (PM)": "coach/results.json:arms.R.test.sources.PM.tracking.spearman"
+   },
+   "results_file": "ml/results/coach/results.json",
+   "findings_heading": "## 24 Dec 2026: The camera coach can tell a good photo from a bad one, but mostly by telling KINDS of photo apart"
   },
   {
    "id": "clinical-score-interval",
