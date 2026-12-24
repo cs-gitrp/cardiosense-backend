@@ -78,7 +78,7 @@ Reported, not targets: lead-level Spearman, over leads and within pictures; mean
   fold 10, by damage; arm R and the unchosen variant on the same test pictures; the Pakistani set's layouts.
 
 Outputs (/kaggle/working/coach): coach.onnx (+ float file), bundle.json, results.json, predictions.npz,
-  fixtures/, and run_<arm>.json + <arm>.pt per arm as each finishes. COACH_ARMS picks the arms a launch trains
+  fixtures/, and run_<arm>.json + <arm>.pt per arm as each finishes. ARMS_THIS_LAUNCH picks the arms a launch trains
   (default all three); attach an earlier launch's output to carry its arms forward. The rules above are
   unchanged by how many launches it takes.
 """
@@ -105,6 +105,10 @@ from cardiosense_ml.vision.coach import frames, net, study, train  # noqa: E402
 OUT = Path("/kaggle/working/coach")
 OUT.mkdir(parents=True, exist_ok=True)
 EPOCHS = int(os.environ.get("COACH_EPOCHS", "40"))
+# Which arms THIS launch trains. Set here, not in the environment: Kaggle does not carry the launching shell's
+# environment into the kernel, so COACH_ARMS only works when running this file by hand. Same pattern as PART in
+# job_coach_label.py. Attach an earlier launch's output to carry its arms forward.
+ARMS_THIS_LAUNCH = "S-frame"
 BUILD = open(os.path.join(CODE, "cardiosense_ml", "BUILD")).read().strip()
 print("code", BUILD, "|", torch.cuda.device_count(), "GPU(s)", "| torch", torch.__version__)
 
@@ -118,7 +122,7 @@ print(json.dumps(D.summary(), indent=1))
 # each arm writes its own run_<arm>.json the moment it finishes, and COACH_ARMS picks which arms this launch trains;
 # an earlier launch's outputs, attached as kernel sources, are read back here. Nothing about the method changes: same
 # data, same seed, same rule for choosing.
-ARMS = [a for a in os.environ.get("COACH_ARMS", "S-frame,S-detail,R").split(",") if a]
+ARMS = [a for a in os.environ.get("COACH_ARMS", ARMS_THIS_LAUNCH).split(",") if a]
 runs = {}
 for prior in sorted(glob.glob("/kaggle/input/**/coach/run_*.json", recursive=True)):
     r = json.load(open(prior))
@@ -141,7 +145,7 @@ for name, detail in (("S-frame", False), ("S-detail", True)):
         _keep(name, train.fit(D, detail=detail, real=False, epochs=EPOCHS, out=OUT / f"{name}.pt", seed=0))
 
 if not {"S-frame", "S-detail"} <= set(runs):
-    raise SystemExit(f"trained {sorted(runs)}; attach this output and launch the rest with COACH_ARMS before testing")
+    raise SystemExit(f"trained {sorted(runs)}; attach this output and launch the rest (ARMS_THIS_LAUNCH) before testing")
 gain = runs["S-detail"]["best"]["V"] - runs["S-frame"]["best"]["V"]
 chosen = "S-detail" if gain >= 0.02 else "S-frame"
 print("chosen", chosen, "V gain of detail", round(gain, 4))
@@ -151,7 +155,7 @@ detail = chosen == "S-detail"
 if "R" in ARMS and "R" not in runs:
     _keep("R", train.fit(D, detail=detail, real=True, epochs=EPOCHS, out=OUT / "R.pt", seed=0))
 if "R" not in runs:
-    raise SystemExit("the two S arms are done; launch R with COACH_ARMS=R and this output attached, then test")
+    raise SystemExit("the two S arms are done; launch R (ARMS_THIS_LAUNCH=R) with this output attached, then test")
 
 # %% Export the chosen model, int8 by the rule
 exp = train.export(D, OUT / f"{chosen}.pt", detail, OUT)
