@@ -391,7 +391,10 @@ Refusals (`{"error", "code", ...}`): `415 unsupported` (not PNG/JPG/HEIC/WebP/PD
 `422 layout_unknown` with `"layouts": ["3x4", "6x2", "12x1"]` (at most 2 lead labels found or matching cost > 1.0;
 resend with `layout`), `422 unreadable` with per-lead `leads` (fewer than 3 leads recovered at >= 50%),
 `422 digitiser_failed`, `503 digitiser_unavailable`. The refusal rules are provisional: not yet checked on a set of
-ordinary non-ECG photos (plan A6.1 asks for 99% on 200). OCR or overlay problems never fail the reading:
+ordinary non-ECG photos - **measured 24 Dec 2026: 200 of 200 refused, none accepted as an ECG** (the plan's A6.1 bar
+was 99%; `results/photo_refusal.json`). The rate passes, but 39 of the 200 were refused with a reason that implies
+their picture holds an ECG whose layout needs picking, which is wrong for a photo of somebody's lunch: the wording
+needs work, not the cut-offs. OCR or overlay problems never fail the reading:
 `printout.available` is false with a reason, or the boxes are empty with a note.
 
 ### Share links

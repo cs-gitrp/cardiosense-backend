@@ -145,6 +145,26 @@ VARIANT_NAMES = {
 }
 
 
+REFUSAL_FILE = "photo_refusal.json"
+
+
+def _refusal() -> dict:
+    """What the cut-offs did on ordinary photographs, read from the run rather than described."""
+    try:
+        run = _results(REFUSAL_FILE)
+    except KeyError:
+        run = None
+    if not run:
+        return {"measured": False,
+                "note": "Not checked yet against a set of ordinary non-ECG photographs on this server, so how often "
+                        "an everyday picture is wrongly accepted is not known here."}
+    return {"measured": True, "n": run.get("n"), "refused": run.get("refused"),
+            "share_refused": run.get("share_refused"), "bar": run.get("bar"), "passes": run.get("passes"),
+            "by_code": run.get("by_code"), "wrongly_accepted": len(run.get("accepted") or []),
+            "source": run.get("source"), "run_on": run.get("created_at"), "code_commit": run.get("code_commit"),
+            "not_claimed": run.get("not_claimed")}
+
+
 def photo_card() -> dict:
     """The pinned digitiser on the public image database, and the served endpoint end to end."""
     bench = _or_503(BENCH_FILE, "The digitiser's measured results")
@@ -200,8 +220,7 @@ def photo_card() -> dict:
                                  "picked the layout themselves)",
         "unreadable": f"fewer than {photo.MIN_LEADS_READ} leads with at least half their printed window recovered",
         "too_large": f"over {photo.MAX_PIXELS:,} pixels once decoded",
-        "provisional": "These cut-offs are fixed but have not been checked against a set of ordinary non-ECG "
-                       "photographs, so how often an everyday picture is wrongly accepted is not known.",
+        "measured_on_ordinary_photos": _refusal(),
     }
     card["limits"] = [
         f"Pictures are scaled so the longer side is at most {photo.MAX_SIDE} px before digitising, and the tool works "

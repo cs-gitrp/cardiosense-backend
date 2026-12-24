@@ -3,6 +3,40 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 24 Dec 2026: Every one of 200 ordinary photographs was refused, but a fifth of them got a confusing reason
+
+`/v1/image/model` had been telling visitors that the photo reader's refusal cut-offs were "provisional: not yet
+checked against a set of ordinary non-ECG photographs, so how often an everyday picture is wrongly accepted is not
+known". It is known now. The bar was fixed in the plan (A6.1) long before: non-ECG images refused at least 99% of the
+time on 200 ordinary photos.
+
+200 photographs drawn with seed 42 from COCO 2017 val - people, animals, food, streets, rooms - each through the same
+pinned digitiser the site serves and then the site's own refusal rules, with no layout hint.
+`results/photo_refusal.json`, code_commit 5d9cd2c, median 13.1 s a picture (max 25.8 s).
+
+| | |
+| --- | --- |
+| refused | **200 of 200 (100%)**, bar 99% - passes |
+| wrongly accepted as an ECG | **0** |
+
+The cut-offs were not touched, before or after.
+
+**The finding worth acting on is the reason, not the rate.** Of the 200:
+
+| refusal | n | what the person reads |
+| --- | --- | --- |
+| `not_ecg` | 161 | "This doesn't look like an ECG printout" - right |
+| `layout_unknown` | 34 | "We found ECG traces but could not tell how the leads are arranged. Pick the layout that matches your printout." |
+| `unreadable` | 5 | fewer than three leads could be read |
+
+So 39 pictures in 200 (19.5%) are told, in effect, that their photograph contains an ECG whose layout needs choosing.
+For a photo of somebody's lunch that is wrong and confusing, and it invites a pointless second attempt. The rate is
+fine; the wording is not. Changing which message fires does not change whether these pictures are refused - all 200
+were - so it can be fixed without touching a cut-off, and re-measured on a fresh draw.
+
+Not claimed: everyday photographs are not an adversary. This says nothing about a picture chosen to look like an ECG -
+lined paper, a barcode, a seismograph.
+
 ## 23 Dec 2026: No honest range fits the Risk Lab's percentage yet, so it keeps showing one number
 
 The lab shows "your risk is 34%" with no range, while its own results say the largest uncertainty is not sampling

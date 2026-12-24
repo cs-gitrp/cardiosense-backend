@@ -184,6 +184,26 @@
    },
    "results_file": "ml/results/clinical/score_interval.json",
    "findings_heading": "## 23 Dec 2026: No honest range fits the Risk Lab's percentage yet, so it keeps showing one number"
+  },
+  {
+   "id": "photo-refusal",
+   "question": "Does the photo reader refuse an ordinary photograph that is not an ECG?",
+   "rule": "Fixed in the plan (A6.1) long before it was measured: non-ECG images are refused at least 99% of the time on a set of 200 ordinary photos. The cut-offs are not tuned to the result.",
+   "rule_written": "2026-12-14",
+   "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
+   "status": "passed",
+   "ships": true,
+   "result": "All 200 were refused and none was accepted as an ECG. But 39 of them got a reason implying their picture contains an ECG whose layout needs picking, which is wrong for a photo of somebody's lunch; the rate passes, the wording needs work.",
+   "numbers": {
+    "ordinary photographs refused": "photo_refusal.json:share_refused",
+    "the bar it had to meet": "photo_refusal.json:bar",
+    "photographs tried": "photo_refusal.json:n",
+    "how many were refused": "photo_refusal.json:refused",
+    "told plainly it is not an ECG printout": "photo_refusal.json:by_code.not_ecg",
+    "told instead to pick a layout": "photo_refusal.json:by_code.layout_unknown"
+   },
+   "results_file": "ml/results/photo_refusal.json",
+   "findings_heading": "## 24 Dec 2026: Every one of 200 ordinary photographs was refused, but a fifth of them got a confusing reason"
   }
  ]
 }

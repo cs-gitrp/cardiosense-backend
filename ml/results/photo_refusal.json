@@ -1,0 +1,1248 @@
+{
+ "created_at": "2026-12-24T08:40:33+00:00",
+ "code_commit": "5d9cd2c",
+ "python": "3.13.18",
+ "name": "photo_refusal",
+ "what": "How often the photo reader refuses an ordinary photograph that is not an ECG. Bar fixed in the plan (A6.1) before this was measured: at least 99% of 200.",
+ "source": "COCO 2017 val images (Kaggle xthink/coco-2017-val-images), drawn with seed 42",
+ "digitiser": {
+  "name": "open-ecg-digitizer",
+  "info": {
+   "tool": "open-ecg-digitizer",
+   "repo": "https://github.com/Ahus-AIM/Open-ECG-Digitizer",
+   "commit": "345f44e3f94769be6c7eef43d30ec71a887d5fca",
+   "python": "3.12.3",
+   "torch": "2.16.0+cpu",
+   "numpy": "2.5.5",
+   "weights_sha256": {
+    "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
+    "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
+   },
+   "setup_seconds": 19.5
+  }
+ },
+ "cut_offs": {
+  "MIN_ROWS": 2,
+  "MIN_ROW_WIDTH": 0.3,
+  "MAX_LAYOUT_COST": 1.0,
+  "MIN_LEADS_READ": 3
+ },
+ "n": 200,
+ "refused": 200,
+ "share_refused": 1.0,
+ "bar": 0.99,
+ "passes": true,
+ "by_code": {
+  "not_ecg": 161,
+  "layout_unknown": 34,
+  "unreadable": 5
+ },
+ "accepted": [],
+ "seconds": {
+  "median": 13.1,
+  "max": 25.8
+ },
+ "not_claimed": "Everyday photographs are not an adversary: this says nothing about a picture chosen to look like an ECG (lined paper, a barcode, a seismograph).",
+ "rows": [
+  {
+   "name": "000000003255.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 25.8
+  },
+  {
+   "name": "000000011511.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000015517.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000017207.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000018519.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000022371.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "seconds": 0.1
+  },
+  {
+   "name": "000000031248.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000032941.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000035279.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000041633.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000043816.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000046872.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000048564.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000050006.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000050679.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000050811.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000050828.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000051309.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.7
+  },
+  {
+   "name": "000000053626.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000060347.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000064495.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.2
+  },
+  {
+   "name": "000000067180.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.2
+  },
+  {
+   "name": "000000070774.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000072795.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000073946.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000080273.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.3
+  },
+  {
+   "name": "000000080413.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000087875.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000088485.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000091615.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000093353.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000093965.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000097337.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000097585.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000104198.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000109313.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000111179.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000115245.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000116589.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000126110.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "seconds": 0.0
+  },
+  {
+   "name": "000000129812.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.3
+  },
+  {
+   "name": "000000130613.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000136033.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000138241.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000140286.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000142324.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000157213.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 15.3
+  },
+  {
+   "name": "000000159684.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000160728.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000163057.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000164883.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000168619.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000173091.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000173383.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000176799.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000182417.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000183437.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000184978.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000189775.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000193162.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000194832.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000195754.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000195842.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000202228.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000204871.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000205333.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "seconds": 0.1
+  },
+  {
+   "name": "000000206838.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000207538.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000217957.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000218424.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000223955.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000229659.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000231339.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000231527.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000232538.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.0
+  },
+  {
+   "name": "000000237316.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000238013.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000242411.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 14.3
+  },
+  {
+   "name": "000000244496.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "seconds": 0.0
+  },
+  {
+   "name": "000000245173.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000245764.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.2
+  },
+  {
+   "name": "000000247917.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000248334.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000248631.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000248980.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000249786.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000250758.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000256916.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.1
+  },
+  {
+   "name": "000000261036.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000261796.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000263796.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.0
+  },
+  {
+   "name": "000000266082.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000267940.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000268729.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000279927.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.5
+  },
+  {
+   "name": "000000280891.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000286907.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000286994.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.0
+  },
+  {
+   "name": "000000287667.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000288430.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000289393.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.4
+  },
+  {
+   "name": "000000289938.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000292330.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000304180.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000306893.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000309495.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000314294.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000314541.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.6
+  },
+  {
+   "name": "000000319369.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000319721.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000320232.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000322829.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000322895.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000323496.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000327780.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000344909.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000350679.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000354547.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.3
+  },
+  {
+   "name": "000000356427.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000359781.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.4
+  },
+  {
+   "name": "000000360960.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000361586.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000363840.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000364126.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000371677.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000376625.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000377239.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000377946.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000378454.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000378605.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000379533.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000383384.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 15.1
+  },
+  {
+   "name": "000000385190.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000386134.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000386912.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.6
+  },
+  {
+   "name": "000000393014.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.1
+  },
+  {
+   "name": "000000395388.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000396338.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.0
+  },
+  {
+   "name": "000000400161.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000401250.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 16.1
+  },
+  {
+   "name": "000000402096.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000402433.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000410428.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000413404.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000416256.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000417876.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000419201.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000425221.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000425906.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000427160.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.6
+  },
+  {
+   "name": "000000430973.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.4
+  },
+  {
+   "name": "000000435880.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000438269.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000438774.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000438955.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000439854.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.7
+  },
+  {
+   "name": "000000445792.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000446117.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000446207.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.0
+  },
+  {
+   "name": "000000449190.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000450439.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "seconds": 0.1
+  },
+  {
+   "name": "000000451571.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000453841.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000455352.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000456496.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000458054.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000460160.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000463527.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.6
+  },
+  {
+   "name": "000000466602.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000467315.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000469828.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000470773.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000471991.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000475572.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000476415.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000479155.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000486046.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.9
+  },
+  {
+   "name": "000000488251.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.9
+  },
+  {
+   "name": "000000489924.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000496571.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000500716.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.7
+  },
+  {
+   "name": "000000509131.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000510329.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000518326.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.9
+  },
+  {
+   "name": "000000520301.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.3
+  },
+  {
+   "name": "000000527528.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000532481.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000544306.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 14.4
+  },
+  {
+   "name": "000000546717.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.5
+  },
+  {
+   "name": "000000547519.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.9
+  },
+  {
+   "name": "000000547816.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000558854.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 11.9
+  },
+  {
+   "name": "000000560371.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000565469.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.5
+  },
+  {
+   "name": "000000570782.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 13.7
+  },
+  {
+   "name": "000000571598.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 13.1
+  },
+  {
+   "name": "000000572517.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.1
+  },
+  {
+   "name": "000000574823.jpg",
+   "refused": true,
+   "code": "layout_unknown",
+   "seconds": 12.3
+  },
+  {
+   "name": "000000575500.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 14.5
+  },
+  {
+   "name": "000000579307.jpg",
+   "refused": true,
+   "code": "not_ecg",
+   "seconds": 12.3
+  }
+ ]
+}

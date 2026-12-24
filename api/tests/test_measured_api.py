@@ -168,8 +168,43 @@ def test_photo_card_owns_up_to_the_small_end_to_end_sample(photo):
 def test_photo_card_says_when_it_refuses_a_picture(photo):
     r = photo["refuses"]
     assert {"not_an_ecg_printout", "layout_not_recognised", "unreadable"} <= set(r)
-    assert "not been checked" in r["provisional"]
     assert any("3000" in lim for lim in photo["limits"])
+
+
+def test_the_card_serves_the_measured_refusal_rate_not_a_promise(photo):
+    """It used to say this was "not known". It is known now, and the card must carry the run's own numbers."""
+    m = photo["refuses"]["measured_on_ordinary_photos"]
+    if not m["measured"]:
+        pytest.skip("this checkout has no refusal run")
+    assert m["n"] >= 200 and m["refused"] <= m["n"]
+    assert 0.0 <= m["share_refused"] <= 1.0
+    assert m["passes"] == (m["share_refused"] >= m["bar"])
+    assert m["code_commit"] and m["run_on"] and "COCO" in m["source"]
+    assert "not an adversary" in m["not_claimed"]
+
+
+def test_the_refusal_rate_is_read_from_the_file_not_typed_in():
+    import json
+
+    run = json.loads((RESULTS / "photo_refusal.json").read_text(encoding="utf-8"))
+    m = measured.photo_card()["refuses"]["measured_on_ordinary_photos"]
+    assert (m["refused"], m["n"], m["share_refused"]) == (run["refused"], run["n"], run["share_refused"])
+    assert m["by_code"] == run["by_code"]
+
+
+def test_a_server_without_the_run_says_it_is_not_known_rather_than_claiming_a_rate(tmp_path, monkeypatch):
+    (tmp_path / "digitisation").mkdir()
+    for name in ("guide_eval_live.json", "photo_e2e_kaggle.json"):
+        (tmp_path / name).write_text((RESULTS / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "digitisation" / "digitisation_bench.json").write_text(
+        (RESULTS / "digitisation" / "digitisation_bench.json").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(measured, "RESULTS_DIR", tmp_path)
+    measured._results.cache_clear()
+    try:
+        m = measured.photo_card()["refuses"]["measured_on_ordinary_photos"]
+        assert m["measured"] is False and "not known" in m["note"]
+    finally:
+        measured._results.cache_clear()
 
 
 # ------------------------------------------------------------------------------------- a server without the files
