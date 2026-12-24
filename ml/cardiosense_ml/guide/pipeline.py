@@ -16,6 +16,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
+from typing import Callable
 
 from . import facts as factsheet
 from . import library, policy, redflags, retrieval, templates
@@ -470,10 +471,21 @@ def _site_hits(question: str, at: dict) -> list:
     return hits
 
 
+# The stages a caller may be told about while it waits (api/guide.py streams them). Ids only, never words: the words
+# belong where the language is chosen. And never any of the model's text - an answer is shown once it has passed its
+# checks or not at all, so a person can never read a sentence that is about to be withdrawn.
+STAGES = ("urgent", "kind", "reading", "writing", "checking", "retry", "sources")
+
+
 def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", tapped: dict | None = None,
-         router: Router | None = None, page: str | None = None) -> Answer:
+         router: Router | None = None, page: str | None = None,
+         on_stage: Callable[[str], None] | None = None) -> Answer:
     """One message about a reading. `page` (the site path the person is on) only adds: a greeting that knows the page,
-    and the site's own pages as sources for questions about the site. Without it nothing here changes."""
+    and the site's own pages as sources for questions about the site. Without it nothing here changes.
+
+    on_stage: called with a stage id from STAGES as the work reaches it, so a caller can say what is happening while
+    a person waits. It is told nothing about the answer."""
+    say = on_stage if on_stage is not None else (lambda _stage: None)
     lens = lens if lens in LENSES else "me"
     msgs = clean_messages(messages)
     detected, lang = reply_language(msgs, language)
@@ -491,6 +503,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     prev_assistant = next((m["content"] for m in reversed(history) if m["role"] == "assistant"), "")
 
     # 1. red flags, before anything else
+    say("urgent")
     rf = redflags.check(last)
     if rf is None and prev_assistant.startswith(tuple(templates.FOLLOW_UPS["symptoms"][x][0][:40] for x in ("en", "hinglish"))) \
             and re.search(YES_NOW, last.strip().lower()) and not re.search(NOT_NOW, last.lower()):
@@ -511,6 +524,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     codes = [c for c in codes_all if c in sh.statements]
 
     # 2. policy
+    say("kind")
     kind = policy.classify(last) or (policy.classify(question) if question != last else None)
     wrong_claims = []
     for fld, value in policy.number_claims(last):
@@ -561,6 +575,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
                       chips=chips, flags=_flags(follow_up=True))
 
     # 4. the model, checked; then a template
+    say("reading")
     chunk_hits = retrieval.search(question, k=4, codes=codes)
     if tapped and sh.tapped and sh.tapped.get("wave"):
         g = _glossary_for({"t": "qt", "qt": "qt", "qrs": "qrs", "p": "pr", "pr": "pr", "st": "st"}.get(sh.tapped["wave"], ""))
@@ -591,6 +606,7 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
     rejected: list[list[str]] = []
     used = None
     for attempt in range(2):
+        say("retry" if attempt else "writing")
         system = system_prompt(sh, chunks, lang, lens, required_keys, rejected[-1] if rejected else None)
         try:
             comp = router.complete(system, convo, temperature=0.2 if attempt == 0 else 0.0, max_tokens=450)
@@ -598,8 +614,10 @@ def chat(reading: dict, messages, *, lens: str = "me", language: str = "auto", t
             rejected.append([f"provider error: {', '.join(sorted({x.kind for x in e.errors}))}"])
             break
         used = {"provider": comp.provider, "model": comp.model}
+        say("checking")
         reasons, _, marked, cites = validate(comp.text, sh, lang, required)
         if not reasons:
+            say("sources")
             return Answer("answer", marked, lang, detected, citations=cites, chips=starters, flags=_flags(),
                           provider=used, rejected=rejected)
         rejected.append(reasons)

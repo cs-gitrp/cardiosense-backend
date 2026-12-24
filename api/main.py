@@ -51,6 +51,8 @@ Endpoints so far:
                                    across devices, encrypted in the browser so this server cannot read them
   GET  /v1/guide/status            whether the guide (CardioBot) has a model set up
   POST /v1/guide/chat              the guide: one checked answer about a reading (see api/guide.py)
+  POST /v1/guide/chat/stream       the same answer, with "stage" events while it works; the model's draft is
+                                   never streamed, so nothing unchecked is ever shown
   POST /v1/guide/appointment       3-5 questions for the doctor, built from a reading
 
 Nothing uploaded is stored or logged. Errors a person can fix come back as 422 with a plain message.

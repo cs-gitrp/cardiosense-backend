@@ -41,6 +41,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 | `GET /v1/readings/status`, `GET /v1/readings`, `PUT`/`GET`/`DELETE /v1/readings/{id}` | the one thing an account adds: readings kept across devices, encrypted in the browser so this server cannot read them. Scoped by the user id out of the token, never by anything the caller sends; at most 50 a person (`cs-key-check`, the browser's key proof, is outside the count), 2 MB each; 503 when sync is off, saying the reading is still in the browser |
 | `GET /v1/account/status`, `GET /v1/account` | signing in, which **nothing on this site requires**. An account only adds keeping readings across devices. Tokens are issued by Supabase and checked here against the project's **public** ES256 key, so this server can verify a token but cannot mint one; 401 for a bad token, 503 when sign-in is not set up, and no token at all is the normal case, not an error |
 | `GET /v1/research` | the research desk: each experiment's question, the rule fixed before the answer, what happened, whether it is in the product, and every figure resolved from the results file that produced it. The register holds pointers, never numbers, so a figure exists once; one that no longer resolves comes back as `{"value": null, "missing": true}` and the test over the register fails |
+| `POST /v1/guide/chat/stream` | the same checked answer as `/chat`, with `stage` events while it works (server-sent events: stage..., answer, done; a failure becomes `error` and still closes). The model's draft is never streamed: an answer is shown once it has passed its checks, or not at all |
 | `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
 | `GET /v1/image/model` | how well the pinned digitiser recovers the signal: SNR by source and variant, per lead, the pages it failed, what the served endpoint managed end to end, and when it refuses a picture |
 | `GET /v1/guide/status`, `POST /v1/guide/chat`, `POST /v1/guide/appointment` | the guide (CardioBot): one checked answer about a reading, or 3-5 questions for the doctor (below) |
@@ -413,6 +414,22 @@ it. Code: `api/shares.py`; table: `db/cs_shares.sql`.
   `SUPABASE_SECRET_KEY` (the project's secret key; a public key is refused). `CARDIOSENSE_SHARES=memory` keeps links in the
   process instead, for development. With neither, sharing is off and the website says so.
 - A free Supabase project is paused after about a week without use, and links do not open while it is.
+
+### The guide, while you wait (`POST /v1/guide/chat/stream`)
+
+The same answer as `/chat`, with `stage` events while it works, because a free model can take several seconds and a
+frozen spinner tells a person nothing. Server-sent events: `stage` (repeatedly), then `answer` (once), then `done`; a
+failure arrives as `error` and the stream still closes, so no spinner turns for ever.
+
+- **The model's text is never streamed.** The guide checks every number, finding name and call, and replaces a
+  sentence that fails; streaming the draft would show somebody words that are about to be withdrawn, about their own
+  heart. `api/tests/test_guide_stream.py` fails if any word of the answer appears in a stage event, and asserts the
+  streamed answer is identical to the plain one.
+- Stages are **ids, not words** (`cardiosense_ml.guide.pipeline.STAGES`: urgent, kind, reading, writing, checking,
+  retry, sources), because the words belong where the language is chosen - the guide answers in English or Hinglish.
+- They only ever move forwards, and `urgent` is always first: a red-flag message streams that one stage and nothing
+  else, because nothing else runs.
+- The error says the reading is unchanged and to try again; the reason is logged, never shown.
 
 ### The watch diary (`trends`)
 
