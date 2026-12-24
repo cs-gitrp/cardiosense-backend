@@ -431,6 +431,12 @@ links all work with no token, and `api/tests/test_accounts_api.py` asserts that 
   public key's own bytes as the secret (assembled by hand, because PyJWT refuses to mint it). Both are refused.
 - **This API stores no password, e-mail address or name, and logs none.** Sign-in happens in the browser against
   Supabase; the API only ever sees the signed token, and a refusal logs the reason, never the token.
+- **Local work without the real project:** `CARDIOSENSE_ACCOUNTS=dev` makes the API sign its own tokens, and
+  `POST /v1/account/dev-token` `{"id", "minutes"}` mints one, so the browser can be tested with no Supabase at all.
+  Three things keep that from being a way in: it exists only in that mode, the keypair is generated fresh in memory so
+  no private key sits in this repository, and it issues under `http://localhost/auth/v1`, so a development token is
+  refused by a real server and a real token is refused by a development one. `/v1/account/status` reports
+  `"mode": "development"`, and the minting endpoint answers 404 everywhere else - not 403, so there is nothing to find.
 - `CARDIOSENSE_ACCOUNTS=off` turns sign-in off on a server; `/v1/account/status` then says so and a token gets 503
   rather than being quietly ignored, which would lose a signed-in person's readings without telling them.
 
@@ -448,6 +454,9 @@ The only thing an account adds. Code: `api/readings.py`; table: `db/cs_readings.
   by putting a user id in the body and in the query, and must get nothing.
 - **Limits:** 50 readings a person, 2 MB each, so one person cannot fill the free 500 MB database; replacing one you
   already keep always works. A person at the limit is told what to do, not just refused.
+- **A token can outlive the account it names** by up to an hour. The table's foreign key refuses the write, and the
+  person is told their account is gone and to export from this browser - not "the store is not answering", which would
+  be untrue. Verified against the real project: a row for a non-existent account is refused, table left empty.
 - Deleting the account deletes the readings (`on delete cascade`), so no extra step is needed and no orphans are left.
 - **Setting it up:** run `db/cs_readings.sql` once in the Supabase SQL editor; it uses the same `SUPABASE_URL` and
   `SUPABASE_SECRET_KEY` as share links. `CARDIOSENSE_SHARES=memory` keeps readings in the process instead, for

@@ -187,3 +187,80 @@ def test_with_accounts_off_a_token_is_not_silently_ignored(monkeypatch):
         r = c.get("/v1/account", headers={"Authorization": "Bearer whatever"})
         assert r.status_code == 503 and "not set up" in r.json()["error"]
         assert c.get("/v1/samples").status_code == 200      # and the site still works
+
+
+# ------------------------------------------------------------ the development signer, and its blast radius
+
+@pytest.fixture
+def dev(monkeypatch):
+    monkeypatch.setenv("CARDIOSENSE_ACCOUNTS", "dev")
+    accounts.dev_key.cache_clear()
+    try:
+        with TestClient(main.app) as c:
+            yield c
+    finally:
+        accounts.dev_key.cache_clear()
+
+
+def test_a_development_server_can_mint_its_own_token(dev):
+    """So the browser can be tested locally without the real project."""
+    t = dev.post("/v1/account/dev-token", json={"id": "alice"}).json()
+    r = dev.get("/v1/account", headers={"Authorization": "Bearer " + t["token"]})
+    assert r.status_code == 200 and r.json()["id"] == "alice"
+
+
+def test_a_development_server_says_so_in_plain_words(dev):
+    body = dev.get("/v1/account/status").json()
+    assert body["mode"] == "development"
+    assert "local work only" in body["checked_with"] and "real server refuses" in body["checked_with"]
+
+
+def test_the_minting_endpoint_does_not_exist_on_a_normal_server(monkeypatch):
+    """Not 403 but 404: there is nothing there to find."""
+    monkeypatch.delenv("CARDIOSENSE_ACCOUNTS", raising=False)
+    monkeypatch.setattr(accounts, "project_url", lambda: URL)
+    with TestClient(main.app) as c:
+        assert c.post("/v1/account/dev-token", json={"id": "alice"}).status_code == 404
+
+
+def test_a_development_token_is_refused_by_a_normal_server(monkeypatch, key):
+    """The blast radius: even if a dev token leaked, its issuer is not a Supabase one, so a real server says no."""
+    now = int(time.time())
+    dev_token = jwt.encode({"sub": "alice", "aud": "authenticated", "iss": accounts.DEV_ISS,
+                            "iat": now, "exp": now + 3600}, key, algorithm="ES256")
+
+    class _Key:
+        def __init__(self, k):
+            self.key = k
+
+    class _Client:
+        def get_signing_key_from_jwt(self, token):
+            return _Key(key.public_key())
+
+    monkeypatch.delenv("CARDIOSENSE_ACCOUNTS", raising=False)
+    monkeypatch.setattr(accounts, "project_url", lambda: URL)
+    monkeypatch.setattr(accounts._keys, "client_for", lambda url: _Client())
+    with TestClient(main.app) as c:
+        assert c.get("/v1/account", headers={"Authorization": f"Bearer {dev_token}"}).status_code == 401
+
+
+def test_a_real_project_token_is_refused_by_a_development_server(dev, key):
+    """And the other way, so the two can never be confused for one another."""
+    assert dev.get("/v1/account", headers=dict(Authorization=f"Bearer {token(key)}")).status_code == 401
+
+
+def test_the_development_token_expires(dev):
+    t = dev.post("/v1/account/dev-token", json={"id": "alice", "minutes": 100000}).json()
+    assert t["expires_in_minutes"] == 24 * 60      # a day at most, even if more is asked for
+
+
+@pytest.mark.parametrize("bad", ["has space", "x" * 65, "slash/here", "with.dot"])
+def test_the_development_token_checks_the_id_it_is_asked_for(dev, bad):
+    assert dev.post("/v1/account/dev-token", json={"id": bad}).status_code == 422
+
+
+def test_asking_for_no_id_gives_a_default_one(dev):
+    """So a browser test can get a token with an empty body."""
+    for body in ({}, {"id": ""}, None):
+        r = dev.post("/v1/account/dev-token", json=body)
+        assert r.status_code == 200 and r.json()["id"]

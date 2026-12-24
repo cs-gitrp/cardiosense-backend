@@ -45,6 +45,8 @@ OFF = "Keeping readings across devices is not set up on this server. Readings st
 SLOW = "The store is not answering right now. Your reading is still in this browser. Try again in a minute."
 FULL = (f"That would be more than {MAX_PER_PERSON} kept readings. Remove one you no longer need, or keep the rest in "
         "this browser only.")
+GONE = ("That account no longer exists, so there is nothing to sync to. Your readings are still in this browser - "
+        "export them before signing in again.")
 
 
 class Reading(BaseModel):
@@ -88,6 +90,10 @@ class Full(Exception):
     """Too many kept readings for one person."""
 
 
+class NoSuchAccount(Exception):
+    """The token names an account the database does not have - it was deleted while the token was still alive."""
+
+
 class SupabaseStore:
     def __init__(self, url: str, key: str, client: httpx.Client | None = None):
         headers = {"apikey": key}
@@ -111,8 +117,14 @@ class SupabaseStore:
             raise Full()
         row = {"user_id": person, "id": rid, "data": data, "bytes": len(data),
                "updated_at": _now().isoformat()}
-        self._call("POST", {"on_conflict": "user_id,id"}, json=row,
-                   headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+        try:
+            self._call("POST", {"on_conflict": "user_id,id"}, json=row,
+                       headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
+        except Unavailable as e:
+            # the table's foreign key to auth.users: a token can outlive the account it names by up to an hour
+            if str(e) == "HTTP 409":
+                raise NoSuchAccount() from None
+            raise
 
     def get(self, person: str, rid: str) -> dict | None:
         rows = self._call("GET", {"user_id": f"eq.{person}", "id": f"eq.{rid}",
@@ -156,6 +168,8 @@ def _try(what: str, f, *a):
         return f(*a)
     except Full:
         raise HTTPException(409, FULL) from None
+    except NoSuchAccount:
+        raise HTTPException(401, GONE) from None
     except Unavailable as e:
         log.warning("readings store: %s failed (%s)", what, e)
         raise HTTPException(503, SLOW) from None

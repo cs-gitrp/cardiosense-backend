@@ -31,8 +31,10 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import threading
 import time
+from functools import lru_cache
 from dataclasses import dataclass
 
 from fastapi import APIRouter, HTTPException, Request
@@ -43,6 +45,7 @@ ALGS = ["ES256"]          # the only algorithm this API will accept
 AUDIENCE = "authenticated"
 LEEWAY = 30               # seconds of clock drift allowed on exp/iat
 JWKS_TTL = 600            # how long a fetched key set is reused before being fetched again
+DEV_ISS = "http://localhost/auth/v1"   # deliberately not a Supabase issuer: see dev_key()
 OFF = "Signing in is not set up on this server. Everything else works without it."
 BAD = "That sign-in has expired or is not valid here. Nothing on the site needs one."
 
@@ -91,6 +94,44 @@ def project_url() -> str | None:
     return url.rstrip("/")
 
 
+def mode() -> str:
+    """"supabase" (the real thing), "dev" (a key this process made, for local work), or "off"."""
+    chosen = os.environ.get("CARDIOSENSE_ACCOUNTS", "")
+    if chosen == "dev":
+        return "dev"
+    if chosen == "off":
+        return "off"
+    return "supabase" if project_url() else "off"
+
+
+@lru_cache(maxsize=1)
+def dev_key():
+    """A keypair this process makes at startup, for local work and browser tests without the real project.
+
+    Three things keep it from becoming a way in on a real server: it exists only when CARDIOSENSE_ACCOUNTS=dev, it is
+    generated fresh in memory so there is no private key in this repository for anyone to find, and it issues under
+    DEV_ISS rather than a Supabase issuer - so a token it mints is refused by a real server, and a real Supabase token
+    is refused here. /v1/account/status says "development" outright, so nobody can mistake one for the other.
+    """
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    log.warning("CARDIOSENSE_ACCOUNTS=dev: sign-in accepts tokens this process signs. Never set this on a real server.")
+    return ec.generate_private_key(ec.SECP256R1())
+
+
+def verify_dev(token: str) -> Person:
+    import jwt
+
+    try:
+        claims = jwt.decode(token, dev_key().public_key(), algorithms=ALGS, audience=AUDIENCE, issuer=DEV_ISS,
+                            leeway=LEEWAY, options={"require": ["exp", "iat", "sub", "aud", "iss"]})
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"{type(e).__name__}: {e}"[:200]) from None
+    if not isinstance(claims.get("sub"), str) or not claims["sub"]:
+        raise ValueError("the token names nobody")
+    return Person(id=claims["sub"], issued_at=claims.get("iat"))
+
+
 def verify(token: str, url: str) -> Person:
     """The person a token names, or ValueError. Never raises anything else for a bad token."""
     import jwt
@@ -116,11 +157,11 @@ def who(request: Request) -> Person | None:
     token = header[7:].strip()
     if not token:
         return None
-    url = project_url()
-    if url is None:
+    m = mode()
+    if m == "off":
         raise HTTPException(503, OFF)
     try:
-        return verify(token, url)
+        return verify_dev(token) if m == "dev" else verify(token, project_url())
     except ValueError as e:
         log.info("sign-in refused: %s", e)       # the reason, never the token
         raise HTTPException(401, BAD) from None
@@ -137,15 +178,37 @@ def required(request: Request) -> Person:
 def create_router() -> APIRouter:
     router = APIRouter()
 
+    @router.post("/v1/account/dev-token")
+    def dev_token(body: dict | None = None):
+        """Local work only: a token for the id you ask for. 404 unless CARDIOSENSE_ACCOUNTS=dev, so a real server has
+        no such endpoint to find."""
+        if mode() != "dev":
+            raise HTTPException(404, "Not found.")
+        import jwt
+
+        who_for = (body or {}).get("id") or "00000000-0000-4000-8000-000000000001"
+        if not isinstance(who_for, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", who_for):
+            raise HTTPException(422, "id must be up to 64 letters, digits, dashes or underscores.")
+        now = int(time.time())
+        minutes = int((body or {}).get("minutes") or 60)
+        claims = {"sub": who_for, "aud": AUDIENCE, "iss": DEV_ISS, "iat": now,
+                  "exp": now + max(1, min(minutes, 24 * 60)) * 60, "role": "authenticated"}
+        return {"token": jwt.encode(claims, dev_key(), algorithm="ES256"), "id": who_for,
+                "expires_in_minutes": max(1, min(minutes, 24 * 60)),
+                "warning": "a development token: this server signed it itself, and a real server refuses it"}
+
     @router.get("/v1/account/status")
     def status():
-        url = project_url()
+        how = mode()
         return {
-            "sign_in_available": url is not None,
+            "sign_in_available": how != "off",
+            "mode": "development" if how == "dev" else ("supabase" if how == "supabase" else "off"),
             "needed_for": ["keeping readings across devices"],
             "never_needed_for": ["reading an ECG", "the demos", "photos", "the guide", "the atlas", "the map",
                                  "the normal twin", "share links", "everything else"],
-            "checked_with": "the project's public ES256 key (JWKS); this server cannot sign a token, only check one",
+            "checked_with": ("a key this process made at startup, for local work only - a real server refuses these "
+                             "tokens" if how == "dev" else
+                             "the project's public ES256 key (JWKS); this server cannot sign a token, only check one"),
             "algorithms": ALGS,
             "stored_by_this_api": "nothing: no password, no e-mail address, no name. Sign-in happens in the browser "
                                   "against Supabase, and this API only ever sees the signed token.",
