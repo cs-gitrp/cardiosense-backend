@@ -110,7 +110,7 @@ EPOCHS = int(os.environ.get("COACH_EPOCHS", "40"))
 # job_coach_label.py. Attach an earlier launch's output to carry its arms forward.
 # 24 Dec: S-frame took 22.8 min for its 40 epochs, so all three arms fit in one kernel with room to spare; the
 # per-arm structure stays because it costs nothing and a stopped run keeps what it finished.
-ARMS_THIS_LAUNCH = "S-detail,R"
+ARMS_THIS_LAUNCH = "S-frame,S-detail,R"   # all three; an arm already in an attached output is skipped, not redone
 BUILD = open(os.path.join(CODE, "cardiosense_ml", "BUILD")).read().strip()
 print("code", BUILD, "|", torch.cuda.device_count(), "GPU(s)", "| torch", torch.__version__)
 
