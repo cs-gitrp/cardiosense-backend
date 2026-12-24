@@ -1,12 +1,13 @@
 {
  "note": "The register behind GET /v1/research. It holds NO numbers: every figure is a pointer into a file under ml/results, read when the endpoint answers, so there is only ever one copy of a number and nothing to drift. The question, the rule and the result line are written by hand from each protocol; `rule_source` names the file the rule is quoted from, so a reader can check the quote. Failures stay here for good: api/tests/test_research_api.py fails if any of the ids in `must_keep` disappears.",
  "must_keep": [
-  "twin-generative",
-  "wander-training",
-  "reversal-tie-break",
+  "clinical-score-interval",
+  "ocr-statements",
   "paper1-pilot-tta",
   "quality-gate-harm",
-  "clinical-score-interval"
+  "reversal-tie-break",
+  "twin-generative",
+  "wander-training"
  ],
  "experiments": [
   {
@@ -221,6 +222,28 @@
    "ships": null,
    "result": "Measuring now (24 Dec 2026). The instrument was calibrated first, against a page whose printed geometry is known exactly: an overlay put 0.5, 1.0 and 2.0 mm off the ink reads back 0.4, 0.9 and 1.9 mm, so it reads about 0.1 mm low (printed ink is a quarter of a millimetre thick and its near edge is met first) and nothing here will be claimed to better than 0.2 mm. The measure is also one-sided: a line drawn on the wrong lead's trace would also land on ink and read 0 mm, so it says where the line is drawn, not whether the right lead was read - that is the digitisation benchmark's per-lead SNR. This line will be replaced by the number, whatever it turns out to be.",
    "numbers": {}
+  },
+  {
+   "id": "ocr-statements",
+   "question": "Can the site read the printed words on a real hospital ECG printout?",
+   "rule": "Fixed in the plan (A11) on 14 Dec 2026, before anything was built for it: OCR reads at least 95% of statement lines correctly on every real printout set with printed text, against an answer key we type from the images. The key for this set was typed by eye from the scans before the measurement was written, and the engine is not swapped or tuned to the set to make it pass.",
+   "rule_written": "2026-12-14",
+   "rule_source": "plans/cardiosense-plan-v2.html, section A11 (\"Finished when\")",
+   "status": "failed",
+   "ships": false,
+   "result": "35 of 213 statement lines read correctly - 16.4% against a bar of 95%. It is not the OCR engine: 92 of the 178 failures contain the whole statement, correctly recognised, with text from another column glued to the front ('685ms sinusrytme' for 'Sinusrytme'), and only 28 lines were not found at all. Our own `group_lines` treats a gap as a column break only when it is wider than three text heights, and this printout's measurement column sits closer. Worse for a person: 84% of what the site would offer them as machine statements is not a statement - the printer's part number, the page number. The printed numbers fail the same way (heart rate 0 of 33). The fix is the column rule, and it will be measured on D2 records this key has never touched, with 16.4% kept as the before-figure.",
+   "numbers": {
+    "statement lines read correctly": "ocr_statements.json:served.share",
+    "the bar it had to meet": "ocr_statements.json:bar",
+    "lines tried": "ocr_statements.json:served.lines",
+    "lines read correctly": "ocr_statements.json:served.read",
+    "read correctly if spaces are ignored": "ocr_statements.json:served.by_capture.00.share_ignoring_spaces",
+    "lines not found at all, of 213": "ocr_statements.json:served.by_capture.00.missed_entirely",
+    "shown as a statement but not one": "ocr_statements.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
+    "printed heart rate read exactly": "ocr_statements.json:printed_numbers_no_bar.heart_rate_bpm.share"
+   },
+   "results_file": "ml/results/ocr_statements.json",
+   "findings_heading": "## 24 Dec 2026: We cannot read a real hospital printout's text - and the fault is our own line assembly, not the OCR"
   }
  ]
 }

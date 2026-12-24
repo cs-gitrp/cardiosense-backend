@@ -3,6 +3,55 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 24 Dec 2026: We cannot read a real hospital printout's text - and the fault is our own line assembly, not the OCR
+
+The plan's bar (A11, written 14 Dec 2026) is **"OCR reads at least 95% of statement lines correctly on every real
+printout set with printed text, against an answer key we type from the images"**. Measured for the first time on
+ECG-Image-Database D2 - real Schiller AT-102 G2 printouts from Akershus University Hospital, scanned once and
+photographed by two phones. The answer key is 71 statement lines across 12 records, typed by eye from the scans
+before the measurement was written (`ml/cardiosense_ml/vision/d2_text_key.json`); 213 line-readings in all.
+
+**35 of 213 read correctly: 16.4% against a bar of 95%.** It fails, and not narrowly.
+
+| capture | read correctly | ignoring spaces | shown to the person that is not a statement |
+| --- | --- | --- | --- |
+| flatbed scanner | 10 / 71 (14.1%) | 33.8% | 84.4% |
+| iPhone 16 Pro Max | 10 / 71 (14.1%) | 23.9% | 85.9% |
+| OnePlus Nord CE 2 | 15 / 71 (21.1%) | 28.2% | 84.9% |
+
+**The cause is in our code, not in the engine.** Of the 178 failed lines, **92 (52%) contain the whole statement,
+correctly recognised, with text from another column glued to the front of it**: `Sinusrytme` came back as
+`685ms sinusrytme`, `Elektrisk akse mot høyre` as `98ms elektrisk aksemot hoyre`. Only 28 lines of 213 were not
+found at all. `ocr.group_lines` joins pieces across a printed line and only treats a gap as a column break when it
+is wider than three text heights; on this layout the measurement column sits closer than that, so the numbers
+become part of the sentence. Reading the pages at full resolution instead of the served 2400 px barely moves it
+(21.6%), so our downscaling is not the problem either.
+
+**What a visitor would have seen is worse than the headline.** `ocr.statement_lines` decides which read lines are
+offered as machine statements, and **84% of what it offered is not a statement at all** - `SCHILLERSWITZERLAND
+Art.No.2.157050`, `Side1av2`, `HF 88spm RR`. A person photographing their printout would be shown the printer's
+part number as something their ECG said. Recall alone would never have caught this; it was measured in both
+directions on purpose.
+
+**The printed numbers go the same way**, from the same cause: heart rate 0 of 33 read exactly, QT 0 of 30, PR 9 of
+27, QRS 19 of 30. The site shows the printed value beside its own and flags a disagreement, so a glued number is
+not a cosmetic fault.
+
+The Nordic letters are a real but minor part: 21% of failures contain æ, ø or å, and folding them to ae/o/a lifts
+the scanner only from 33.8% to 36.6%.
+
+**Not claimed, and not yet known.** Reading a line is not understanding it: the statement dictionary covers
+machines sold in India and is written in English, so these Norwegian lines test the reading only. The plan's bar
+also names the South Asian set (Mendeley gwbz3fsgp8, apparently CC BY 4.0 - not yet confirmed from its own page);
+that set is unmeasured, and an English printout may well do better on the characters while failing the same way on
+the columns, because column merging is not a language problem.
+
+**What happens next is fixed in advance.** The pre-registration says the engine is not swapped or tuned to this set
+to make it pass. The column-break rule is the thing to fix, and the fix is measured on D2 records 13-24, which this
+key has never touched, with this 16.4% kept as the before-figure. Measurement: `ml/results/ocr_statements.json`
+(code c973bed), run on the build machine because `rapidocr_onnxruntime` needs Python below 3.13 and Kaggle's
+kernels are on 3.13 - the same trap is waiting in `ml/kaggle/job_photo_e2e.py`.
+
 ## 24 Dec 2026: The camera coach can tell a good photo from a bad one, but mostly by telling KINDS of photo apart
 
 The pre-registered study (rules in `ml/kaggle/job_coach_train.py`, fixed 19 Dec before a single picture was drawn)
