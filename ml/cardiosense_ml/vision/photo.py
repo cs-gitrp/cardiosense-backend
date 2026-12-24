@@ -60,11 +60,13 @@ PDF_DPI = 200
 MIN_SEGMENT = 0.02               # a lead's stretch of a traced row is at least this share of the page width
 POLYLINE_POINTS = 400            # per lead and region, for the overlay
 LAYOUTS_OFFERED = ("3x4", "6x2", "12x1")
-# refusal rules (fixed, provisional: not yet checked on a set of ordinary non-ECG photos, plan A6.1)
+# refusal rules (fixed in plan A6.1, and measured there: 200 of 200 ordinary photographs refused,
+# ml/results/photo_refusal.json. They are not tuned to a test set; a change to any of them is measured afresh.)
 MIN_ROWS = 2                     # traced rows that span at least MIN_ROW_WIDTH of the page
 MIN_ROW_WIDTH = 0.3
 MAX_LAYOUT_COST = 1.0            # the tool's layout-matching cost above which the layout is "not recognised"
 MIN_LEADS_READ = 3               # leads with recovered >= 0.5, else "unreadable"
+LABELS_SEEN = 2                  # more lead labels than this is the evidence the page really is an ECG printout
 TRACED = {"full": 0.9, "partial": 0.5}
 # median Challenge SNR (dB) of the served signal against the true one, by kind of image (ml/results/
 # photo_e2e_kaggle.json, 4 records each, resample 3000, 18 Dec 2026): what the page-level wording can lean on
@@ -133,7 +135,7 @@ def load_page(data: bytes) -> Page:
     arr = np.asarray(rgb, dtype=np.uint8)
     if min(arr.shape[:2]) < 300:
         raise PhotoError("unreadable", "The image is too small to read the traces (it needs at least 300 pixels on "
-                                       "its shorter side).")
+                                       "its shorter side).", ecg_found=False)
     return Page(rgb=arr, width=w, height=h, kind=kind, notes=notes, pdf_text=pdf_text)
 
 
@@ -480,6 +482,14 @@ def page_seconds(out: dict) -> tuple[float, float]:
     return float(min(max(measured, 2.5), MAX_SECONDS)), measured
 
 
+def labels_found(out: dict) -> bool:
+    """Did the digitiser read lead labels (I, aVR, V3...) off the page? This is the same evidence the `not_ecg`
+    rule already tests, reused here for one purpose only: a page with no lead labels is never told that its
+    picture holds an ECG. It decides wording, never whether a page is refused - every refusal below fires on
+    exactly the cut-offs it fired on before."""
+    return int(out.get("n_detected") or 0) > LABELS_SEEN
+
+
 def check_page(out: dict, layout_hint: str | None = None) -> None:
     """The refusals, in order: not an ECG printout, layout not recognised (not raised when the person picked the
     layout: the tool then uses the first layout of that family). Raises PhotoError."""
@@ -487,16 +497,21 @@ def check_page(out: dict, layout_hint: str | None = None) -> None:
     W = rows.shape[1] if rows.ndim == 2 and rows.size else 0
     wide = int(sum(np.isfinite(rows[r]).sum() >= MIN_ROW_WIDTH * W for r in range(rows.shape[0]))) if W else 0
     n_det = int(out.get("n_detected") or 0)
-    if wide < MIN_ROWS and n_det <= 2:
+    if wide < MIN_ROWS and n_det <= LABELS_SEEN:
         raise PhotoError("not_ecg", "This doesn't look like an ECG printout: we found no ECG traces or lead labels. "
-                                    "Send a photo of the whole printout, flat and in good light.")
+                                    "Send a photo of the whole printout, flat and in good light.", ecg_found=False)
     cost = float(out.get("layout_cost") if out.get("layout_cost") is not None else math.inf)
     if layout_hint:
         return
-    if n_det <= 2 or not math.isfinite(cost) or cost > MAX_LAYOUT_COST:
-        raise PhotoError("layout_unknown", "We found ECG traces but could not tell how the leads are arranged on "
-                                           "the page. Pick the layout that matches your printout.",
-                         layouts=list(LAYOUTS_OFFERED))
+    if n_det <= LABELS_SEEN or not math.isfinite(cost) or cost > MAX_LAYOUT_COST:
+        ecg = labels_found(out)
+        raise PhotoError("layout_unknown",
+                         "We found ECG traces but could not tell how the leads are arranged on the page. "
+                         "Pick the layout that matches your printout." if ecg else
+                         "We could not read this as an ECG printout: we found lines across the page, but no lead "
+                         "labels. If it is a printout, pick its layout. If it is not, send a photo of the whole "
+                         "printout, flat and in good light.",
+                         layouts=list(LAYOUTS_OFFERED), ecg_found=ecg)
 
 
 @dataclass
@@ -526,9 +541,14 @@ def read_page(page: Page, out: dict, layout_hint: str | None = None) -> PageRead
         read = [l for j, l in enumerate(LEADS) if np.isfinite(sig[:, j]).sum() >= 0.5 * FS]
         notes.append("The overlay could not be drawn for this image; the signal was still read.")
     if len(read) < MIN_LEADS_READ or not np.isfinite(sig).any():
-        raise PhotoError("unreadable", "We could not read enough of the traces from this photo "
-                                       f"({len(read)} of 12 leads). Retake it flat, in even light, filling the frame.",
-                         leads={l: v["quality"] for l, v in leads.items()})
+        ecg = labels_found(out)
+        raise PhotoError("unreadable",
+                         f"We could not read enough of the traces from this photo ({len(read)} of 12 leads). "
+                         "Retake it flat, in even light, filling the frame." if ecg else
+                         f"We could not read this as an ECG printout: only {len(read)} of 12 leads came out, and we "
+                         "found no lead labels. If it is a printout, retake it flat, in even light, filling the "
+                         "frame.",
+                         leads={l: v["quality"] for l, v in leads.items()}, ecg_found=ecg)
     family = layout_family(str(out.get("layout_name", "")))
     if layout_hint:
         notes.append(f"Layout set to {layout_hint} as you chose.")

@@ -158,11 +158,22 @@ def _refusal() -> dict:
         return {"measured": False,
                 "note": "Not checked yet against a set of ordinary non-ECG photographs on this server, so how often "
                         "an everyday picture is wrongly accepted is not known here."}
-    return {"measured": True, "n": run.get("n"), "refused": run.get("refused"),
+    card = {"measured": True, "n": run.get("n"), "refused": run.get("refused"),
             "share_refused": run.get("share_refused"), "bar": run.get("bar"), "passes": run.get("passes"),
             "by_code": run.get("by_code"), "wrongly_accepted": len(run.get("accepted") or []),
             "source": run.get("source"), "run_on": run.get("created_at"), "code_commit": run.get("code_commit"),
             "not_claimed": run.get("not_claimed")}
+    if run.get("wording"):  # the words a refused photograph reads, measured since 24 Dec 2026
+        card["wording"] = run["wording"]
+        card["refusals_pass"], card["wording_pass"] = run.get("refusals_pass"), run.get("wording_pass")
+    earlier = run.get("earlier_draw") or {}
+    if earlier:  # the same pictures as the first run, to show the wording change moved no refusal
+        card["earlier_draw"] = {"seed": earlier.get("seed"), "refused": earlier.get("refused"),
+                                "by_code": earlier.get("by_code"),
+                                "same_code_as_before": earlier.get("same_code_as_before"),
+                                "told_it_holds_an_ecg": (earlier.get("wording") or {}).get("told_it_holds_an_ecg"),
+                                "compared_with": earlier.get("compared_with")}
+    return card
 
 
 def photo_card() -> dict:

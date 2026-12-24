@@ -190,6 +190,13 @@ def test_the_refusal_rate_is_read_from_the_file_not_typed_in():
     m = measured.photo_card()["refuses"]["measured_on_ordinary_photos"]
     assert (m["refused"], m["n"], m["share_refused"]) == (run["refused"], run["n"], run["share_refused"])
     assert m["by_code"] == run["by_code"]
+    # the words a refused photograph reads, measured from 24 Dec 2026 on: echoed, never described
+    if run.get("wording"):
+        assert m["wording"] == run["wording"] and m["wording"]["bar"] == 0.01
+        assert m["wording"]["told_it_holds_an_ecg"] <= run["n"] * m["wording"]["bar"] or not m["wording"]["passes"]
+        assert m["earlier_draw"]["same_code_as_before"] is run["earlier_draw"]["same_code_as_before"]
+    else:
+        assert "wording" not in m and "earlier_draw" not in m
 
 
 def test_a_server_without_the_run_says_it_is_not_known_rather_than_claiming_a_rate(tmp_path, monkeypatch):

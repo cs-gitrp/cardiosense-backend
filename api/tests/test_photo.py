@@ -178,15 +178,24 @@ def test_refusals(served):
     main.set_digitiser(Fake({**base, "rows_px": np.full((0, 10), np.nan), "n_detected": 0}))
     r = _post(data)
     assert r.status_code == 422 and r.json()["code"] == "not_ecg" and "doesn't look like an ECG" in r.json()["error"]
+    assert r.json()["ecg_found"] is False
 
     fake = Fake(lambda hint: base if hint else {**base, "n_detected": 1, "layout_cost": float("inf")})
     main.set_digitiser(fake)
     r = _post(data)
     assert r.status_code == 422 and r.json()["code"] == "layout_unknown"
     assert r.json()["layouts"] == ["3x4", "6x2", "12x1"]
+    # no lead labels were read, so the person is not told their picture holds an ECG (ml/results/photo_refusal.json)
+    assert r.json()["ecg_found"] is False and "ECG traces" not in r.json()["error"]
+    assert "If it is a printout, pick its layout." in r.json()["error"]
     r = _post(data, layout="3x4")  # the person picks the layout: read
     assert r.status_code == 200 and fake.calls[-1][1] == "3x4"
     assert r.json()["image"]["layout_detail"]["picked_by_person"] == "3x4"
+
+    main.set_digitiser(Fake(lambda hint: base if hint else {**base, "n_detected": 11,
+                                                            "layout_cost": float("inf")}))
+    r = _post(data)   # labels read off the page: saying so is honest, and the wording stays as it was
+    assert r.json()["ecg_found"] is True and "We found ECG traces" in r.json()["error"]
 
     main.set_digitiser(Fake({**base, "canonical_uv": np.full_like(base["canonical_uv"], np.nan)}))
     r = _post(data)

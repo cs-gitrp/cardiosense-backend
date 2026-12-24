@@ -223,3 +223,61 @@ def test_recorded_real_digitiser_output():
     assert abs(np.median(tr[:, 1]) - 105 * 8) < 5 * 8
     assert 145 * 8 - 40 < tr[:, 0].min() and tr[:, 0].max() < 207.5 * 8 + 40
     assert json.dumps(r.image)  # JSON-safe
+
+
+def _claims_an_ecg(message: str) -> bool:
+    """Does this refusal tell the person their picture holds an ECG? The wording measured in
+    ml/results/photo_refusal.json: 39 of 200 everyday photographs were told, in effect, that theirs did."""
+    m = message.lower()
+    return "ecg traces" in m or "the traces from this photo" in m
+
+
+def test_no_lead_labels_is_never_told_its_picture_holds_an_ecg(printout):
+    """A photo of somebody's lunch must not be told to "pick the layout that matches your printout". The evidence
+    used is the one the not_ecg rule already tests - lead labels read off the page - so no cut-off moves: every
+    refusal below fires on exactly the rule it fired on before, only the words change."""
+    e, im = printout
+    page = photo.load_page(_png(im))
+    base = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+    blank = np.full_like(base["canonical_uv"], np.nan)
+    for n_det in range(0, photo.LABELS_SEEN + 1):            # no lead labels worth the name
+        lost = {**base, "n_detected": n_det, "layout_cost": float("inf")}
+        with pytest.raises(photo.PhotoError) as x:
+            photo.read_page(page, lost)
+        assert x.value.code == "layout_unknown" and x.value.extra["ecg_found"] is False
+        assert not _claims_an_ecg(str(x.value)), str(x.value)
+        assert "If it is a printout, pick its layout." in str(x.value)   # a real printout keeps its way through
+        assert x.value.extra["layouts"] == ["3x4", "6x2", "12x1"]
+        with pytest.raises(photo.PhotoError) as y:
+            photo.read_page(page, {**lost, "canonical_uv": blank, "layout_cost": 0.0}, layout_hint="3x4")
+        assert y.value.code == "unreadable" and y.value.extra["ecg_found"] is False
+        assert not _claims_an_ecg(str(y.value)), str(y.value)
+    for n_det in (photo.LABELS_SEEN + 1, 12):                # labels read: saying "we found ECG traces" is honest
+        found = {**base, "n_detected": n_det, "layout_cost": float("inf")}
+        with pytest.raises(photo.PhotoError) as x:
+            photo.read_page(page, found)
+        assert x.value.code == "layout_unknown" and x.value.extra["ecg_found"] is True
+        assert "We found ECG traces" in str(x.value)
+        with pytest.raises(photo.PhotoError) as y:
+            photo.read_page(page, {**found, "canonical_uv": blank, "layout_cost": 0.0}, layout_hint="3x4")
+        assert y.value.code == "unreadable" and y.value.extra["ecg_found"] is True
+        assert "of 12 leads" in str(y.value)
+
+
+def test_which_refusal_fires_did_not_change(printout):
+    """The wording change must not move a single refusal. LABELS_SEEN replaced an inline 2 in the not_ecg rule:
+    these are the four corners of that rule, as they were before."""
+    e, im = printout
+    page = photo.load_page(_png(im))
+    base = photo.synthetic_output(e.signal, e.fs, width=im.width, height=im.height)
+    empty = np.full((0, 100), np.nan)
+    assert photo.LABELS_SEEN == 2
+    for rows_px, n_det, code in [(empty, photo.LABELS_SEEN, "not_ecg"),        # no traces, no labels
+                                 (empty, photo.LABELS_SEEN + 1, "layout_unknown"),  # no traces, labels read
+                                 (base["rows_px"], photo.LABELS_SEEN, "layout_unknown"),   # traces, no labels
+                                 (base["rows_px"], photo.LABELS_SEEN + 1, "layout_unknown")]:
+        with pytest.raises(photo.PhotoError) as x:
+            photo.check_page({**base, "rows_px": rows_px, "n_detected": n_det, "layout_cost": float("inf")})
+        assert x.value.code == code, (n_det, code)
+    photo.check_page({**base, "n_detected": 0, "layout_cost": float("inf")}, layout_hint="3x4")  # they chose: read it
+    assert photo.labels_found({"n_detected": None}) is False and photo.labels_found({}) is False
