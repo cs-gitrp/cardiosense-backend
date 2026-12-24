@@ -1,0 +1,80 @@
+{
+ "name": "camera-coach-v1",
+ "created": "2026-12-24",
+ "code": "4d331ab",
+ "model": {
+  "file": "coach.onnx",
+  "sha256": "7fcccfce4fe7274483bbad282763a0c237a08ae02252b5324f76a041725fdfbc",
+  "bytes": 8340203,
+  "int8": false
+ },
+ "inputs": [
+  "frame",
+  "detail"
+ ],
+ "layouts": [
+  "3x4",
+  "6x2",
+  "12x1",
+  "6x1_limb",
+  "6x1_chest",
+  "none"
+ ],
+ "turns": [
+  0,
+  90,
+  180,
+  270
+ ],
+ "threshold_db": 7.1,
+ "usable_db": 6.0,
+ "score_ships": true,
+ "layout_ships": false,
+ "evidence": {
+  "D0": {
+   "n": 1100,
+   "spearman": 0.6080365500650968,
+   "ci95": [
+    0.5718341305470721,
+    0.6408616234592014
+   ],
+   "median_accepted": 8.177187157797302,
+   "median_rejected": 0.03715315669007983,
+   "layout_accuracy": 1.0
+  },
+  "D1": {
+   "n": 1000,
+   "spearman": 0.6794165801981782,
+   "ci95": [
+    0.6261874625264575,
+    0.7257557284598839
+   ],
+   "median_accepted": 7.178590987499641,
+   "median_rejected": -3.2184081081084344,
+   "layout_accuracy": 0.993
+  },
+  "D2": {
+   "n": 780,
+   "spearman": 0.5249819570519372,
+   "ci95": [
+    0.4626636221840547,
+    0.5854655495212765
+   ],
+   "median_accepted": 14.113354266562148,
+   "median_rejected": 8.833233541719103,
+   "layout_accuracy": 0.8397435897435898
+  },
+  "PM": {
+   "n": 658,
+   "spearman": 0.5220344283230225,
+   "ci95": [
+    0.45415462541170804,
+    0.5860039342860484
+   ],
+   "median_accepted": 7.325819194338345,
+   "median_rejected": 1.5363103372590825,
+   "layout_accuracy": 0.8829787234042553
+  }
+ },
+ "source": "ml/results/coach/results.json (pre-registration: ml/kaggle/job_coach_train.py)"
+}

@@ -26,6 +26,7 @@ for the papers are in `FINDINGS.md` (newest first).
 | `registry/` | Served model bundles and the legacy model's calibration |
 | `samples/` | Demo ECGs from PTB-XL fold 10 (CC BY 4.0) |
 | `results/` | Result JSONs and figures; `results/clinical/` holds the clinical model |
+| `registry/camera-coach-v1/` | the camera coach the BROWSER downloads: `coach.onnx` (float, 8.3 MB - the int8 file failed its agreement rule), `bundle.json` with the thresholds and `layout_ships: false`, and `fixtures/` so a browser can check its own answer. Served by the website as a static file, never by the API; `tests/test_coach_bundle.py` checks the hash and that the card does not claim what the study refused |
 | `kaggle/` | Job scripts for Kaggle's free machines; `tools/kaggle_run.sh` bundles the code and starts one (CPU, GPU or TPU) |
 | `tests/` | Fast tests with synthetic data and the demo ECGs (no downloads) |
 
