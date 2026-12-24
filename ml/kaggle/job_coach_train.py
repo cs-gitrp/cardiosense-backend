@@ -108,7 +108,9 @@ EPOCHS = int(os.environ.get("COACH_EPOCHS", "40"))
 # Which arms THIS launch trains. Set here, not in the environment: Kaggle does not carry the launching shell's
 # environment into the kernel, so COACH_ARMS only works when running this file by hand. Same pattern as PART in
 # job_coach_label.py. Attach an earlier launch's output to carry its arms forward.
-ARMS_THIS_LAUNCH = "S-frame"
+# 24 Dec: S-frame took 22.8 min for its 40 epochs, so all three arms fit in one kernel with room to spare; the
+# per-arm structure stays because it costs nothing and a stopped run keeps what it finished.
+ARMS_THIS_LAUNCH = "S-detail,R"
 BUILD = open(os.path.join(CODE, "cardiosense_ml", "BUILD")).read().strip()
 print("code", BUILD, "|", torch.cuda.device_count(), "GPU(s)", "| torch", torch.__version__)
 
@@ -144,53 +146,66 @@ for name, detail in (("S-frame", False), ("S-detail", True)):
     if name in ARMS and name not in runs:
         _keep(name, train.fit(D, detail=detail, real=False, epochs=EPOCHS, out=OUT / f"{name}.pt", seed=0))
 
-if not {"S-frame", "S-detail"} <= set(runs):
-    raise SystemExit(f"trained {sorted(runs)}; attach this output and launch the rest (ARMS_THIS_LAUNCH) before testing")
-gain = runs["S-detail"]["best"]["V"] - runs["S-frame"]["best"]["V"]
-chosen = "S-detail" if gain >= 0.02 else "S-frame"
-print("chosen", chosen, "V gain of detail", round(gain, 4))
+# A launch that trains only some of the arms is a finished run, not a failure, so it must not raise: Kaggle marks a
+# raised SystemExit as ERROR, and a real failure would then look exactly the same (it did, on 24 Dec, when S-frame had
+# trained perfectly well). It writes the arms it trained and stops.
+READY = {"S-frame", "S-detail"} <= set(runs)
+chosen = detail = None
+if READY:
+    gain = runs["S-detail"]["best"]["V"] - runs["S-frame"]["best"]["V"]
+    chosen = "S-detail" if gain >= 0.02 else "S-frame"
+    print("chosen", chosen, "V gain of detail", round(gain, 4))
+else:
+    print("trained", sorted(runs), "and stopping here: attach this output and launch the rest before testing")
 
 # %% The research arm (adds D0 folds 1-8; never shipped)
-detail = chosen == "S-detail"
-if "R" in ARMS and "R" not in runs:
-    _keep("R", train.fit(D, detail=detail, real=True, epochs=EPOCHS, out=OUT / "R.pt", seed=0))
-if "R" not in runs:
-    raise SystemExit("the two S arms are done; launch R (ARMS_THIS_LAUNCH=R) with this output attached, then test")
+if READY:
+    detail = chosen == "S-detail"
+    if "R" in ARMS and "R" not in runs:
+        _keep("R", train.fit(D, detail=detail, real=True, epochs=EPOCHS, out=OUT / "R.pt", seed=0))
+    READY = "R" in runs
+    if not READY:
+        print("the two S arms are done; launch R with this output attached and the test runs then")
 
+# Everything from here needs all three arms, so a partial launch simply ends above.
 # %% Export the chosen model, int8 by the rule
-exp = train.export(D, OUT / f"{chosen}.pt", detail, OUT)
-print(json.dumps(exp, indent=1))
-ship = OUT / exp["file"]
+if READY:
+    exp = train.export(D, OUT / f"{chosen}.pt", detail, OUT)
+    print(json.dumps(exp, indent=1))
+    ship = OUT / exp["file"]
 
 # %% Threshold on validation, then the test pictures, once
-res = {"created": time.strftime("%Y-%m-%d"), "code": BUILD, "data": D.summary(), "runs": runs, "chosen": chosen,
-       "export": exp, "arms": {}}
-preds = {}
-for arm in ("shipped", "S-frame", "S-detail", "R"):
-    if arm == "shipped":
-        f = train.onnx_predictor(ship, detail)
-    else:
-        f = train.torch_predictor(OUT / f"{arm}.pt", detail=(detail if arm == "R" else arm == "S-detail"))
-    res["arms"][arm], preds[arm] = train.evaluate(D, f)
-    r = res["arms"][arm]
-    print(arm, "threshold", r["threshold"], {s: (round(v["tracking"]["spearman"], 3), v["tracking"]["ci95"],
-                                              v["acceptance"]["difference"], v["acceptance"]["ci95"],
-                                              round(v["layout_accuracy"], 3)) for s, v in r["test"]["sources"].items()})
-print("SCORE SHIPS:", res["arms"]["shipped"]["test"]["score_ships"], "| LAYOUT SHIPS:",
-      res["arms"]["shipped"]["test"]["layout_ships"])
+if READY:
+    res = {"created": time.strftime("%Y-%m-%d"), "code": BUILD, "data": D.summary(), "runs": runs, "chosen": chosen,
+           "export": exp, "arms": {}}
+    preds = {}
+    for arm in ("shipped", "S-frame", "S-detail", "R"):
+        if arm == "shipped":
+            f = train.onnx_predictor(ship, detail)
+        else:
+            f = train.torch_predictor(OUT / f"{arm}.pt", detail=(detail if arm == "R" else arm == "S-detail"))
+        res["arms"][arm], preds[arm] = train.evaluate(D, f)
+        r = res["arms"][arm]
+        print(arm, "threshold", r["threshold"], {s: (round(v["tracking"]["spearman"], 3), v["tracking"]["ci95"],
+                                                  v["acceptance"]["difference"], v["acceptance"]["ci95"],
+                                                  round(v["layout_accuracy"], 3)) for s, v in r["test"]["sources"].items()})
+    print("SCORE SHIPS:", res["arms"]["shipped"]["test"]["score_ships"], "| LAYOUT SHIPS:",
+          res["arms"]["shipped"]["test"]["layout_ships"])
 
 # %% The Pakistani printouts: described only (no signals)
-pk = train.describe_unlabelled("/kaggle/input", train.onnx_predictor(ship, detail), OUT, n=100)
-res["pakistan"] = pk
-print(pk)
+if READY:
+    pk = train.describe_unlabelled("/kaggle/input", train.onnx_predictor(ship, detail), OUT, n=100)
+    res["pakistan"] = pk
+    print(pk)
 
 # %% Files
-np.savez_compressed(OUT / "predictions.npz", keys=np.array(D.keys), **{f"{a}_{k}": v for a, p in preds.items()
-                                                                     for k, v in p.items()})
-json.dump(res, open(OUT / "results.json", "w"), indent=1)
-train.fixtures(D, ship, detail, OUT / "fixtures")
-train.bundle(res, ship, detail, OUT / "bundle.json")
-for p in sorted(OUT.iterdir()):
-    if p.is_file():
-        print(p.name, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()[:16])
-print("total", round((time.time() - T0) / 60), "min")
+if READY:
+    np.savez_compressed(OUT / "predictions.npz", keys=np.array(D.keys), **{f"{a}_{k}": v for a, p in preds.items()
+                                                                         for k, v in p.items()})
+    json.dump(res, open(OUT / "results.json", "w"), indent=1)
+    train.fixtures(D, ship, detail, OUT / "fixtures")
+    train.bundle(res, ship, detail, OUT / "bundle.json")
+    for p in sorted(OUT.iterdir()):
+        if p.is_file():
+            print(p.name, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()[:16])
+    print("total", round((time.time() - T0) / 60), "min")
