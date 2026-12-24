@@ -18,7 +18,11 @@ git -C "$REPO" rev-parse --short HEAD > "$SRC/ml/cardiosense_ml/BUILD"
 find "$SRC" -name __pycache__ -prune -exec rm -rf {} +
 cp "$REPO/ml_artifacts/cardiosense_pipeline/ecg_model.keras" "$SRC/ml_artifacts/cardiosense_pipeline/"
 printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"other"}]}' "$BUNDLE" "$OWNER" "$BUNDLE" > "$SRC/dataset-metadata.json"
-if "$K" datasets status "$OWNER/$BUNDLE" >/dev/null 2>&1; then
+# CS_SKIP_BUNDLE=1: a second job from the SAME commit reuses the bundle already uploaded instead of sending
+# ~200 MB again. Safe: the BUILD check below still refuses to run if what Kaggle serves is not this commit.
+if [ "${CS_SKIP_BUNDLE:-}" = "1" ]; then
+  echo "reusing the bundle already on Kaggle (CS_SKIP_BUNDLE=1); the BUILD check below verifies the commit"
+elif "$K" datasets status "$OWNER/$BUNDLE" >/dev/null 2>&1; then
   "$K" datasets version -p "$SRC" -m "$(git -C "$REPO" rev-parse --short HEAD)" -r zip -q
 else
   "$K" datasets create -p "$SRC" -r zip -q

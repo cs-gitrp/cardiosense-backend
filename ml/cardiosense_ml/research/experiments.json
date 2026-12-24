@@ -210,6 +210,17 @@
    },
    "results_file": "ml/results/photo_refusal.json",
    "findings_heading": "## 24 Dec 2026: Every one of 200 ordinary photographs was refused, but a fifth of them got a confusing reason"
+  },
+  {
+   "id": "overlay-alignment",
+   "question": "Does the overlay the site draws over your photograph actually lie on the printed trace?",
+   "rule": "Fixed in the plan (A6.1) on 14 Dec 2026, long before anything measured it: the overlay is aligned within 1 mm on the D0 test images. The statistic was fixed before the job was launched: the median over images of each image's own median distance from a drawn point to the nearest ink, in millimetres of paper, measured on PTB-XL fold 10 renders in all 10 image variants. Nothing in the overlay is tuned to these images.",
+   "rule_written": "2026-12-14",
+   "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
+   "status": "running",
+   "ships": null,
+   "result": "Measuring now (24 Dec 2026). The instrument was calibrated first, against a page whose printed geometry is known exactly: an overlay put 0.5, 1.0 and 2.0 mm off the ink reads back 0.4, 0.9 and 1.9 mm, so it reads about 0.1 mm low (printed ink is a quarter of a millimetre thick and its near edge is met first) and nothing here will be claimed to better than 0.2 mm. The measure is also one-sided: a line drawn on the wrong lead's trace would also land on ink and read 0 mm, so it says where the line is drawn, not whether the right lead was read - that is the digitisation benchmark's per-lead SNR. This line will be replaced by the number, whatever it turns out to be.",
+   "numbers": {}
   }
  ]
 }
