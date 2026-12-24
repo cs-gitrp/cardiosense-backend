@@ -153,3 +153,31 @@ def test_ocr_on_a_page_without_text():
     e = _demo()
     p = ocr.read_printout(np.asarray(render_printout(e.signal, e.fs).convert("RGB")), None, TODAY)
     assert p["available"] and p["statements"] == [] and p["header"]["date"] is None
+
+
+# ---------------------------------------------------------------- the hand-typed answer key for real printouts
+
+def test_the_typed_answer_key_is_what_was_typed():
+    """`d2_text_key.json` is the answer key for the OCR measurement on real hospital printouts (plan A11): 71
+    statement lines typed by eye from twelve ECG-Image-Database D2 scans on 24 Dec 2026, before any OCR was run on
+    them. A key that drifts afterwards is no key at all, so its shape is pinned here. Changing a line means
+    re-reading that image and saying so in the file - never quietly matching what some engine happened to output."""
+    import json
+    from pathlib import Path
+
+    from cardiosense_ml.vision import ocr as _ocr
+
+    key = json.loads(Path(_ocr.__file__).with_name("d2_text_key.json").read_text(encoding="utf-8"))
+    assert key["_typed_before_any_ocr_was_run"] is True and key["_typed_on"] == "2026-12-24"
+    recs = key["records"]
+    assert len(recs) == 12 and sum(len(v["statements"]) for v in recs.values()) == 71
+    for rid, v in recs.items():
+        assert rid.startswith("D2_") and v["statements"], rid
+        assert all(isinstance(s, str) and s.strip() == s and s for s in v["statements"]), rid
+        assert set(v["measurements"]) == {"heart_rate_bpm", "p_axis_deg", "qrs_axis_deg", "t_axis_deg", "rr_ms",
+                                          "p_ms", "pr_ms", "qrs_ms", "qt_ms", "qtcb_ms"}, rid
+    # the images themselves are CC BY-ND and must not be copied into this repository
+    assert "NOT copied into this repository" in key["_licence"]
+    here = Path(_ocr.__file__).parent
+    strays = [f for e in ("*.jpg", "*.jpeg", "*.png") for f in here.glob(e)]
+    assert not strays, f"a printout image must not be committed here: {strays}"
