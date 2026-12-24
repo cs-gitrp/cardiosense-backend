@@ -38,7 +38,7 @@ holds about 245 MB after analysing three ECGs and a clinical estimate.
 
 | `GET /v1/council/model` | the classical reader finding by finding, and what the three readers' agreement was worth; 503 when this server has no classical bundle |
 | `POST /v1/clear`, `GET /v1/clear` | "Was this clear?" on an atlas page or the guide: two counts per page. No text, no reading, no id, no cookie, and no row per answer, so nothing records when anyone read anything. `page` must be one of the site's own pages (worked out from site.json and the library), else 422; 503 when no store is set up. Every answer carries its own caveat: one answer per browser is a courtesy, not a guarantee |
-| `GET /v1/readings/status`, `GET /v1/readings`, `PUT`/`GET`/`DELETE /v1/readings/{id}` | the one thing an account adds: readings kept across devices, encrypted in the browser so this server cannot read them. Scoped by the user id out of the token, never by anything the caller sends; at most 50 a person, 2 MB each; 503 when sync is off, saying the reading is still in the browser |
+| `GET /v1/readings/status`, `GET /v1/readings`, `PUT`/`GET`/`DELETE /v1/readings/{id}` | the one thing an account adds: readings kept across devices, encrypted in the browser so this server cannot read them. Scoped by the user id out of the token, never by anything the caller sends; at most 50 a person (`cs-key-check`, the browser's key proof, is outside the count), 2 MB each; 503 when sync is off, saying the reading is still in the browser |
 | `GET /v1/account/status`, `GET /v1/account` | signing in, which **nothing on this site requires**. An account only adds keeping readings across devices. Tokens are issued by Supabase and checked here against the project's **public** ES256 key, so this server can verify a token but cannot mint one; 401 for a bad token, 503 when sign-in is not set up, and no token at all is the normal case, not an error |
 | `GET /v1/research` | the research desk: each experiment's question, the rule fixed before the answer, what happened, whether it is in the product, and every figure resolved from the results file that produced it. The register holds pointers, never numbers, so a figure exists once; one that no longer resolves comes back as `{"value": null, "missing": true}` and the test over the register fails |
 | `GET /v1/guide/model` | how CardioBot did on its own question set: every check with its count and a 95% Wilson interval, by language and by category, and how many answers a model wrote (503 without the run's file) |
@@ -452,6 +452,11 @@ The only thing an account adds. Code: `api/readings.py`; table: `db/cs_readings.
   the secret key and so bypasses RLS by design, verifies the token itself and scopes every query by the user id out of
   that token. `api/tests/test_readings_api.py` tries to reach another person's reading through every verb, including
   by putting a user id in the body and in the query, and must get nothing.
+- **The browser's key-check item does not use up a slot.** `cs-key-check` is one tiny sealed item written at setup and
+  read back to prove the recovery key still opens things. It is housekeeping, so it is outside the count and the
+  limit - otherwise somebody with 48 readings would be shown "49 of 50" and reasonably think something was wrong. It
+  is not hidden: `GET /v1/readings` returns `kept` (the number a person is shown), `max_readings`, `uncounted_ids`,
+  and `counted` on each item, so the server's number and the person's number agree everywhere.
 - **Limits:** 50 readings a person, 2 MB each, so one person cannot fill the free 500 MB database; replacing one you
   already keep always works. A person at the limit is told what to do, not just refused.
 - **A token can outlive the account it names** by up to an hour. The table's foreign key refuses the write, and the

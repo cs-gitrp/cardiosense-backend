@@ -40,6 +40,11 @@ log = logging.getLogger("cardiosense.api")
 TABLE = "cs_readings"
 MAX_CHARS = 2_800_000          # about 2 MB encrypted; a 10 s 12-lead reading is well under 0.5 MB
 MAX_PER_PERSON = 50            # the free database is 500 MB in all; 50 x 2 MB is a fair share of it
+# The browser writes one tiny sealed item at setup and reads it back to check the recovery key still opens things.
+# It is housekeeping, not one of the person's readings, so it does not use up a slot: otherwise somebody with 48 saved
+# readings would be shown "49 of 50" and reasonably think something had gone wrong. Kept out of the count and the
+# limit, but NOT hidden - the server does hold it, and `counted: false` says which items are in the number.
+UNCOUNTED = frozenset({"cs-key-check"})
 ID = r"^[A-Za-z0-9_-]{8,64}$"
 OFF = "Keeping readings across devices is not set up on this server. Readings still work in your browser."
 SLOW = "The store is not answering right now. Your reading is still in this browser. Try again in a minute."
@@ -66,7 +71,8 @@ class MemoryStore:
 
     def put(self, person: str, rid: str, data: str) -> None:
         with self.lock:
-            if (person, rid) not in self.rows and sum(1 for p, _ in self.rows if p == person) >= MAX_PER_PERSON:
+            kept = sum(1 for (p, r) in self.rows if p == person and r not in UNCOUNTED)
+            if (person, rid) not in self.rows and rid not in UNCOUNTED and kept >= MAX_PER_PERSON:
                 raise Full()
             was = self.rows.get((person, rid))
             self.rows[(person, rid)] = {"id": rid, "data": data, "bytes": len(data),
@@ -113,7 +119,7 @@ class SupabaseStore:
         return r
 
     def put(self, person: str, rid: str, data: str) -> None:
-        if self.get(person, rid) is None and len(self.list(person)) >= MAX_PER_PERSON:
+        if rid not in UNCOUNTED and self.get(person, rid) is None and counted(self.list(person)) >= MAX_PER_PERSON:
             raise Full()
         row = {"user_id": person, "id": rid, "data": data, "bytes": len(data),
                "updated_at": _now().isoformat()}
@@ -175,10 +181,15 @@ def _try(what: str, f, *a):
         raise HTTPException(503, SLOW) from None
 
 
+def counted(rows: list[dict]) -> int:
+    """How many of a person's items are their readings: what the website shows as "n of 50"."""
+    return sum(1 for r in rows if r["id"] not in UNCOUNTED)
+
+
 def _seen(row: dict) -> dict:
     """What the website is told about a reading it has not asked to open: never the contents."""
     return {"id": row["id"], "bytes": row["bytes"], "created_at": str(row["created_at"]),
-            "updated_at": str(row["updated_at"])}
+            "updated_at": str(row["updated_at"]), "counted": row["id"] not in UNCOUNTED}
 
 
 def create_router() -> APIRouter:
@@ -187,6 +198,7 @@ def create_router() -> APIRouter:
     @router.get("/v1/readings/status")
     def status():
         return {"available": store() is not None, "max_bytes": MAX_CHARS, "max_readings": MAX_PER_PERSON,
+                "uncounted_ids": sorted(UNCOUNTED),
                 "needs_an_account": True,
                 "note": "Readings are kept in your browser whether or not you sign in. This copy is encrypted before "
                         "it leaves the browser, with a key this server never receives.",
@@ -195,8 +207,9 @@ def create_router() -> APIRouter:
     @router.get("/v1/readings")
     def index(request: Request):
         person = required(request)
-        return {"readings": [_seen(r) for r in _try("list", _on().list, person.id)],
-                "max_readings": MAX_PER_PERSON}
+        rows = _try("list", _on().list, person.id)
+        return {"readings": [_seen(r) for r in rows], "kept": counted(rows), "max_readings": MAX_PER_PERSON,
+                "uncounted_ids": sorted(UNCOUNTED)}
 
     @router.put("/v1/readings/{rid}", status_code=204)
     def put(request: Request, body: Reading, rid: str = Path(pattern=ID)):

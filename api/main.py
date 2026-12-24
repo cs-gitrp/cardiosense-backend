@@ -640,7 +640,11 @@ def create_app() -> FastAPI:
     app.add_middleware(RateLimit, per_minute=int(os.environ.get("CARDIOSENSE_RATE_PER_MINUTE", "30")),
                        prefixes=("/v1/ecg/", "/v1/clinical/predict", "/v1/guide/"),
                        trusted_hops=int(os.environ.get("CARDIOSENSE_PROXY_HOPS", "0")))
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+    # PUT and DELETE are here for /v1/readings: without them a browser's preflight fails and sync cannot work at
+    # all from a page, which the TestClient cannot show because it never sends a preflight (found in a real
+    # browser, 24 Dec 2026). test_cors_preflight_* send real OPTIONS requests.
+    app.add_middleware(CORSMiddleware, allow_origins=origins,
+                       allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"], allow_headers=["*"])
 
     # one error shape everywhere: {"error": message, "problems": [...] when there are several}
     @app.exception_handler(ECGInputError)

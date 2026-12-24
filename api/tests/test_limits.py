@@ -5,6 +5,7 @@ import pytest
 from fastapi import FastAPI, File, UploadFile
 from fastapi.testclient import TestClient
 
+from api import main
 from api.limits import BodyLimit, RateLimit
 
 
@@ -99,3 +100,29 @@ def test_real_api_answers_limits_with_cors_headers():
     big = b"x" * (27 * 1024 * 1024)
     r = c.post("/v1/ecg/inspect", files=[("files", ("a.csv", big))], headers={"origin": "http://localhost:3000"})
     assert r.status_code == 413 and r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+# ---------------------------------------------------- a browser's preflight (found missing in a real browser, 24 Dec)
+
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "DELETE"])
+def test_cors_preflight_allows_every_method_the_api_offers(monkeypatch, method):
+    """A TestClient never sends a preflight, so unit tests cannot see this: with PUT and DELETE missing from
+    allow_methods, /v1/readings was unusable from a page even though every test passed."""
+    monkeypatch.setenv("CARDIOSENSE_ORIGINS", "http://localhost:3000")
+    with TestClient(main.create_app()) as c:
+        r = c.options("/v1/readings/some-reading", headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": method,
+            "Access-Control-Request-Headers": "authorization,content-type"})
+    assert r.status_code == 200, f"{method} preflight refused: {r.text}"
+    allowed = r.headers.get("access-control-allow-methods", "")
+    assert method in allowed, f"{method} missing from {allowed!r}"
+
+
+def test_cors_preflight_refuses_an_origin_we_do_not_serve(monkeypatch):
+    monkeypatch.setenv("CARDIOSENSE_ORIGINS", "http://localhost:3000")
+    with TestClient(main.create_app()) as c:
+        r = c.options("/v1/readings/some-reading", headers={
+            "Origin": "https://somewhere-else.example",
+            "Access-Control-Request-Method": "PUT"})
+    assert "access-control-allow-origin" not in {k.lower() for k in r.headers}

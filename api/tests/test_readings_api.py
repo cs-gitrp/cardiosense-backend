@@ -204,3 +204,55 @@ def test_the_sql_matches_what_this_module_expects():
     assert "auth.uid() = user_id" in sql                         # the second layer, for a browser talking direct
     assert "on delete cascade" in sql                            # deleting the account deletes the readings
     assert f"length(data) <= {readings.MAX_CHARS}" in sql
+
+
+# ------------------------------------------------- the key-check item is housekeeping, not one of your readings
+
+def test_the_key_check_item_does_not_use_up_a_slot(served, key):
+    """The browser writes one sealed item to prove the recovery key still opens things. If it counted, somebody with
+    48 readings would be shown "49 of 50" and reasonably think something was wrong."""
+    assert served.put("/v1/readings/cs-key-check", json={"data": BLOB},
+                      headers=bearer(key, ALICE)).status_code == 204
+    for i in range(readings.MAX_PER_PERSON):
+        assert served.put(f"/v1/readings/kept-{i:04d}", json={"data": BLOB},
+                          headers=bearer(key, ALICE)).status_code == 204, i
+
+    body = served.get("/v1/readings", headers=bearer(key, ALICE)).json()
+    assert body["kept"] == readings.MAX_PER_PERSON          # the number a person is shown
+    assert len(body["readings"]) == readings.MAX_PER_PERSON + 1   # what the server actually holds
+    assert "cs-key-check" in body["uncounted_ids"]
+
+
+def test_the_key_check_item_can_still_be_written_when_the_rest_is_full(served, key):
+    """Setting up sync on a second device must not fail because the first device filled the 50."""
+    for i in range(readings.MAX_PER_PERSON):
+        served.put(f"/v1/readings/kept-{i:04d}", json={"data": BLOB}, headers=bearer(key, ALICE))
+    assert served.put("/v1/readings/one-too-many", json={"data": BLOB},
+                      headers=bearer(key, ALICE)).status_code == 409
+    assert served.put("/v1/readings/cs-key-check", json={"data": BLOB},
+                      headers=bearer(key, ALICE)).status_code == 204
+
+
+def test_the_list_says_which_items_are_in_the_number(served, key):
+    served.put("/v1/readings/cs-key-check", json={"data": BLOB}, headers=bearer(key, ALICE))
+    served.put("/v1/readings/a-real-one", json={"data": BLOB}, headers=bearer(key, ALICE))
+    body = served.get("/v1/readings", headers=bearer(key, ALICE)).json()
+    by = {r["id"]: r["counted"] for r in body["readings"]}
+    assert by == {"cs-key-check": False, "a-real-one": True}
+    assert body["kept"] == 1
+
+
+def test_the_key_check_item_is_removable_like_anything_else(served, key):
+    """"Remove every synced copy" has to take it with the rest."""
+    served.put("/v1/readings/cs-key-check", json={"data": BLOB}, headers=bearer(key, ALICE))
+    assert served.delete("/v1/readings/cs-key-check", headers=bearer(key, ALICE)).status_code == 200
+    assert served.get("/v1/readings/cs-key-check", headers=bearer(key, ALICE)).status_code == 404
+
+
+def test_one_person_s_key_check_is_not_another_s(served, key):
+    served.put("/v1/readings/cs-key-check", json={"data": BLOB}, headers=bearer(key, ALICE))
+    assert served.get("/v1/readings/cs-key-check", headers=bearer(key, BOB)).status_code == 404
+
+
+def test_the_status_endpoint_names_the_uncounted_ids(served):
+    assert served.get("/v1/readings/status").json()["uncounted_ids"] == ["cs-key-check"]
