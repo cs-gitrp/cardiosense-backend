@@ -77,7 +77,17 @@ PHOTO_ACCURACY = {"source": "ml/results/photo_e2e_kaggle.json", "n_records_per_k
 
 class PhotoError(Exception):
     """A reason the page cannot be read. code: not_image | unsupported | too_large | not_ecg | layout_unknown |
-    unreadable | digitiser_failed | digitiser_unavailable."""
+    unreadable | digitiser_failed | digitiser_unavailable.
+
+    Two fields travel to the browser with some of those codes, and both are honest about not knowing:
+      ecg_found  Did the digitiser read lead labels off the page? Sent with not_ecg, layout_unknown and the
+                 `too_little_traced` unreadable. **Absent** wherever the page was never examined for them - a file
+                 that is not an image, one too large, one too small, or the digitiser failing - because "no labels
+                 were found" would then be a finding nobody made.
+      reason     Which `unreadable` this is: too_small (the picture itself is tiny) or too_little_traced (a real
+                 attempt was made and too few leads came out). The code alone cannot tell those apart, and they need
+                 opposite advice: a bigger picture, or a better photograph of the printout.
+    """
 
     def __init__(self, code: str, message: str, status: int = 422, **extra):
         super().__init__(message)
@@ -135,7 +145,7 @@ def load_page(data: bytes) -> Page:
     arr = np.asarray(rgb, dtype=np.uint8)
     if min(arr.shape[:2]) < 300:
         raise PhotoError("unreadable", "The image is too small to read the traces (it needs at least 300 pixels on "
-                                       "its shorter side).", ecg_found=False)
+                                       "its shorter side).", reason="too_small")
     return Page(rgb=arr, width=w, height=h, kind=kind, notes=notes, pdf_text=pdf_text)
 
 
@@ -548,7 +558,8 @@ def read_page(page: Page, out: dict, layout_hint: str | None = None) -> PageRead
                          f"We could not read this as an ECG printout: only {len(read)} of 12 leads came out, and we "
                          "found no lead labels. If it is a printout, retake it flat, in even light, filling the "
                          "frame.",
-                         leads={l: v["quality"] for l, v in leads.items()}, ecg_found=ecg)
+                         reason="too_little_traced", leads={l: v["quality"] for l, v in leads.items()},
+                         ecg_found=ecg)
     family = layout_family(str(out.get("layout_name", "")))
     if layout_hint:
         notes.append(f"Layout set to {layout_hint} as you chose.")

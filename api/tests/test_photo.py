@@ -59,6 +59,15 @@ def _page(ecg=None, header=HEADER, statements=STATEMENTS, fmt="PNG") -> tuple[by
     return b.getvalue(), im
 
 
+def _tiny_png() -> bytes:
+    """A thumbnail: a real PNG, under the 300-pixel short side the reader needs."""
+    from PIL import Image
+
+    b = io.BytesIO()
+    Image.new("RGB", (200, 140), (255, 255, 255)).save(b, "PNG")
+    return b.getvalue()
+
+
 class Fake:
     """A digitiser that returns a prepared output (the runner's format) and records what it was asked."""
     name = "fake"
@@ -200,6 +209,11 @@ def test_refusals(served):
     main.set_digitiser(Fake({**base, "canonical_uv": np.full_like(base["canonical_uv"], np.nan)}))
     r = _post(data)
     assert r.status_code == 422 and r.json()["code"] == "unreadable" and "leads" in r.json()
+    # the two fields are independent: this page's lead labels were read, it is the traces that did not come out
+    assert r.json()["reason"] == "too_little_traced" and r.json()["ecg_found"] is True
+    tiny = _post(_tiny_png(), "tiny.png")   # a thumbnail: never examined for labels, so no ecg_found at all
+    assert tiny.status_code == 422 and tiny.json()["code"] == "unreadable"
+    assert tiny.json()["reason"] == "too_small" and "ecg_found" not in tiny.json()
 
     assert _post(b"hello, not an image", "notes.txt").status_code == 415
     assert _post(b"", "empty.png").status_code == 422

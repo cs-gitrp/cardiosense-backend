@@ -80,7 +80,10 @@ def test_load_page_refusals(printout):
     assert e.value.code == "unsupported" and e.value.status == 415
     with pytest.raises(photo.PhotoError) as e:
         photo.load_page(_png(im.resize((200, 140))))
-    assert e.value.code == "unreadable"
+    assert e.value.code == "unreadable" and e.value.extra["reason"] == "too_small"
+    # nothing was ever looked at here, so "no lead labels were found" would be a finding nobody made: the field is
+    # absent, not false. A thumbnail needs a bigger picture, not a better photograph of a printout.
+    assert "ecg_found" not in e.value.extra and "leads" not in e.value.extra
     with pytest.raises(photo.PhotoError) as e:
         photo.load_page(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
     assert e.value.code == "not_image"
@@ -251,6 +254,7 @@ def test_no_lead_labels_is_never_told_its_picture_holds_an_ecg(printout):
         with pytest.raises(photo.PhotoError) as y:
             photo.read_page(page, {**lost, "canonical_uv": blank, "layout_cost": 0.0}, layout_hint="3x4")
         assert y.value.code == "unreadable" and y.value.extra["ecg_found"] is False
+        assert y.value.extra["reason"] == "too_little_traced" and y.value.extra["leads"]
         assert not _claims_an_ecg(str(y.value)), str(y.value)
     for n_det in (photo.LABELS_SEEN + 1, 12):                # labels read: saying "we found ECG traces" is honest
         found = {**base, "n_detected": n_det, "layout_cost": float("inf")}
