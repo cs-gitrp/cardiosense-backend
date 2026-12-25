@@ -165,3 +165,36 @@ def test_the_interval_is_wide_enough_to_be_real(card):
         for what in ("there", "at_home_same_findings", "difference"):
             lo, hi = ci[what]
             assert hi - lo > 0.001, (name, what)
+
+
+# --------------------------------------------------------- no measurement may be typed into a card's own prose
+
+def test_no_served_card_types_a_measurement_into_its_prose():
+    """Every number on the site is read from the file that produced it; a figure typed into a sentence cannot be.
+    It is right the day it is written and silently wrong after the next run, and nothing fails when it rots.
+
+    Both of this card's own lapses were of exactly that kind (25 Dec 2026): a bundle-versus-readings agreement
+    the server cannot compute, and a drop restated in prose while sitting in the data beside it.
+    """
+    import re
+
+    bad = []
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{where}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{where}[{i}]")
+        elif isinstance(o, str):
+            for m in re.finditer(r"(?<![\w.])0\.\d{2,}", o):   # 0.95, 0.0004: a measurement, not a count
+                bad.append(f"{where}: {m.group(0)} in {o[max(0, m.start() - 40):m.start() + 20]!r}")
+
+    for name, build in (("image_card", measured.photo_card), ("guide_card", measured.guide_card),
+                        ("external_card", measured.external_card)):
+        try:
+            walk(build(), name)
+        except Exception:        # a card this checkout cannot build is not this test's business
+            continue
+    assert not bad, "a measurement is typed into a card's prose:\n  " + "\n  ".join(bad)

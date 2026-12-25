@@ -252,9 +252,10 @@ def external_card() -> dict:
                  "bundles": sorted(homes),
                  "macro_auc_all_findings": {b: round(sum(h.values()) / len(h), 4) for b, h in homes.items()},
                  "findings": {b: len(h) for b, h in homes.items()},
-                 "why_not_to_compare_with_it": "A hospital scored on 6 of our findings cannot be judged against a "
-                                               "macro over 71. Use `like_for_like` instead: on SPH Shandong the "
-                                               "all-71 comparison turns a drop of 0.027 into an apparent gain."},
+                 "why_not_to_compare_with_it": "A hospital scored on a handful of our findings cannot be judged "
+                                               "against a macro over all of them. Use each dataset's "
+                                               "`like_for_like` instead, where one of these hospitals scores above "
+                                               "this figure and is still below home on its own findings."},
         "datasets": datasets,
         "not_claimed": "Like-for-like controls for WHICH findings, not for which patients. Each hospital is a "
                        "different population with its own prevalence, recording equipment and labelling, so a "
@@ -270,8 +271,10 @@ def external_card() -> dict:
             "per-record scores for that are not on this server."),
         "interval_source": {"file": f"ml/results/{MACRO_CI_FILE}", "run_on": ci.get("created_at"),
                             "home_point_estimates_from": "the served bundle's own test AUCs",
-                            "home_ranges_from": "the saved fold-10 readings, which match the bundle to within "
-                                                "0.0004 on every hospital's subset average"} if ci else None,
+                            "home_ranges_from": "the saved fold-10 readings, which are not on this server; how "
+                                                "closely they agree with the bundle on each hospital's subset was "
+                                                "checked when the run was committed and is recorded in "
+                                                "ml/FINDINGS.md, not asserted here"} if ci else None,
         "sources": sources,
     }
 
