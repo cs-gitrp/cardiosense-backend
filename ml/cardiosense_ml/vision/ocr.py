@@ -76,9 +76,38 @@ def read_lines(rgb: np.ndarray) -> list[dict]:
     return group_lines(pieces)
 
 
+COLUMN_GAP = 3.0        # a gap wider than this many text heights is a column break wherever it happens
+COLUMN_SUPPORT = 4      # ...and so is an x where this many printed lines all begin, however narrow the gap
+
+
+def _column_starts(rows: list[list[dict]], tol: float) -> list[float]:
+    """Where the page's columns begin. A printed form aligns its columns, so an x at which many different lines
+    start is a column edge even when the gap before it is narrow - which is exactly the case this was written for:
+    on a Schiller printout the measurement column sits less than three text heights from the statement column, so
+    `685 ms` was being read as part of `Sinusrytme` (ml/FINDINGS.md, 24 Dec 2026)."""
+    xs = sorted(q["box"][0] for row in rows for q in row)
+    starts, i = [], 0
+    while i < len(xs):
+        j = i
+        while j < len(xs) and xs[j] - xs[i] <= tol:
+            j += 1
+        if j - i >= COLUMN_SUPPORT:
+            starts.append(float(np.median(xs[i:j])))
+        i = j
+    return starts
+
+
+def _column_of(x: float, starts: list[float], tol: float) -> int | None:
+    for k, c in enumerate(starts):
+        if abs(x - c) <= tol:
+            return k
+    return None
+
+
 def group_lines(pieces: list[dict]) -> list[dict]:
     """Join pieces that sit on the same printed line (vertical overlap > half the smaller height), left to right.
-    Pieces far apart on one line (a gap of more than 3 text heights) stay separate: printouts set fields in columns."""
+    A line is broken at a wide gap, and at a column the page itself shows (see _column_starts): printouts set
+    fields in columns, and a statement glued to a number from the next column is not what the paper says."""
     pieces = sorted(pieces, key=lambda p: (p["box"][1] + p["box"][3]) / 2)
     rows: list[list[dict]] = []
     for p in pieces:
@@ -91,25 +120,35 @@ def group_lines(pieces: list[dict]) -> list[dict]:
                 break
         else:
             rows.append([p])
+    heights = [q["box"][3] - q["box"][1] for row in rows for q in row]
+    tol = 0.75 * float(np.median(heights)) if heights else 1.0
+    starts = _column_starts(rows, tol)
     lines = []
-    for row in rows:
+    for ri, row in enumerate(rows):
         row.sort(key=lambda q: q["box"][0])
         cur = [row[0]]
+        here = _column_of(row[0]["box"][0], starts, tol)
         for q in row[1:]:
             hgt = cur[-1]["box"][3] - cur[-1]["box"][1]
-            if q["box"][0] - cur[-1]["box"][2] > 3 * max(hgt, 1):
-                lines.append(cur)
+            col = _column_of(q["box"][0], starts, tol)
+            wide = q["box"][0] - cur[-1]["box"][2] > COLUMN_GAP * max(hgt, 1)
+            if wide or (col is not None and col != here):
+                lines.append((ri, cur))
                 cur = [q]
+                here = col
             else:
                 cur.append(q)
-        lines.append(cur)
+        lines.append((ri, cur))
     out = []
-    for ln in lines:
-        out.append({"text": " ".join(q["text"] for q in ln),
+    for ri, ln in lines:
+        out.append({"row": ri, "text": " ".join(q["text"] for q in ln),
                     "box": [round(min(q["box"][0] for q in ln), 1), round(min(q["box"][1] for q in ln), 1),
                             round(max(q["box"][2] for q in ln), 1), round(max(q["box"][3] for q in ln), 1)],
                     "score": round(float(np.mean([q["score"] for q in ln])), 3)})
-    out.sort(key=lambda l: (round(l["box"][1] / 10), l["box"][0]))
+    # by the printed row it came from, then left to right. Sorting on the raw y instead puts a value above its own
+    # label when the two columns sit a few pixels apart, and then no amount of regex can pair "QRS" with "173 ms"
+    # (25 Dec 2026: that is what splitting the columns broke, and this is the other half of the fix).
+    out.sort(key=lambda l: (l["row"], l["box"][0]))
     return out
 
 

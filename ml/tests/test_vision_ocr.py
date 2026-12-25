@@ -167,10 +167,20 @@ def test_the_typed_answer_key_is_what_was_typed():
 
     from cardiosense_ml.vision import ocr as _ocr
 
+    keys = {"d2_text_key.json": (12, 71), "d2_text_key_holdout.json": (12, 64), "d2_text_key_fresh.json": (12, 57)}
+    seen: set[str] = set()
+    for name, (n_rec, n_lines) in keys.items():
+        k = json.loads(Path(_ocr.__file__).with_name(name).read_text(encoding="utf-8"))
+        assert any(f.startswith("_typed_before") and k[f] is True for f in k), name
+        assert len(k["records"]) == n_rec, name
+        assert sum(len(v["statements"]) for v in k["records"].values()) == n_lines, name
+        # the three sets must not overlap, or a "held-out" test is testing on pages already spent
+        assert not (seen & set(k["records"])), f"{name} repeats a record from an earlier key"
+        seen |= set(k["records"])
+    assert len(seen) == 36
     key = json.loads(Path(_ocr.__file__).with_name("d2_text_key.json").read_text(encoding="utf-8"))
     assert key["_typed_before_any_ocr_was_run"] is True and key["_typed_on"] == "2026-12-24"
     recs = key["records"]
-    assert len(recs) == 12 and sum(len(v["statements"]) for v in recs.values()) == 71
     for rid, v in recs.items():
         assert rid.startswith("D2_") and v["statements"], rid
         assert all(isinstance(s, str) and s.strip() == s and s for s in v["statements"]), rid

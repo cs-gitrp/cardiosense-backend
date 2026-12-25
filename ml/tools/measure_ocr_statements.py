@@ -83,9 +83,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--key", default="d2_text_key.json",
+                    help="d2_text_key.json (records 1-12, spent) or d2_text_key_holdout.json (13-24, used once)")
+    ap.add_argument("--columns", choices=("on", "off"), default="on",
+                    help="off reproduces the line grouping as it was before 24 Dec 2026, for a before-and-after on "
+                         "identical pages: no column starts are found, so only the wide-gap rule splits a line")
     a = ap.parse_args()
 
-    key = json.loads((Path(ocr.__file__).with_name("d2_text_key.json")).read_text(encoding="utf-8"))
+    if a.columns == "off":
+        ocr.COLUMN_SUPPORT = 10 ** 9
+    key = json.loads((Path(ocr.__file__).with_name(a.key)).read_text(encoding="utf-8"))
     records = key["records"]
     if ocr.engine() is None:
         print("the OCR engine did not load: nothing can be measured", file=sys.stderr)
@@ -158,10 +165,13 @@ def main() -> int:
                 "against an answer key typed from the images by eye before the measurement was written. Bar from "
                 "the plan (A11), fixed 14 Dec 2026: at least 95% of statement lines on every real set.",
         "source": "ECG-Image-Database D2 (Akershus): 12 records, limb page, scanned once and photographed twice",
+        "answer_key_file": a.key,
+        "column_breaks": a.columns,
         "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
         "answer_key": {"file": "ml/cardiosense_ml/vision/d2_text_key.json", "typed_on": key["_typed_on"],
                        "typed_by": key["_typed_by"], "rule": key["_statement_rule"],
-                       "typed_before_any_ocr_was_run": key["_typed_before_any_ocr_was_run"]},
+                       "typed_before": {k: v for k, v in key.items() if k.startswith("_typed_before")},
+                       "why_this_key": key.get("_why_a_second_key")},
         "engine": {"name": "rapidocr_onnxruntime", "version": "1.4.4",
                    "models": "PP-OCRv4 detection + recognition, ONNX Runtime, CPU",
                    "max_side_served": ocr.MAX_SIDE, "min_score": ocr.MIN_SCORE},

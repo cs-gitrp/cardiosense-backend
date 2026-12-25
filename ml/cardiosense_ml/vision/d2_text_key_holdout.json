@@ -1,0 +1,268 @@
+{
+ "_what": "The HELD-OUT answer key: twelve more real printouts, typed by eye on 24 Dec 2026 before the column fix was measured on any of them. Its only purpose is to say whether a fix to the line grouping really works, rather than whether it was shaped to the pages that exposed the fault.",
+ "_why_a_second_key": "The first measurement (ml/results/ocr_statements.json, 16.4% against a bar of 95%) used records 1-12. Those are spent: anything tuned while looking at them cannot also be tested on them. Records 13-24 were never looked at until this key was typed, and the fix is measured on them exactly once.",
+ "_typed_by": "Claude (the build session), reading the scanner images one by one at 1500 px wide.",
+ "_typed_on": "2026-12-24",
+ "_typed_before_the_fix_was_measured": true,
+ "_source": "ECG-Image-Database D2 (Akershus University Hospital), limb page, scanner variant '00'.",
+ "_licence": "The images are CC BY-ND 4.0 and are NOT copied into this repository. Only the printed text, typed by eye, is kept here. Every patient identifier was already blacked out by the database.",
+ "_statement_rule": "The same rule as d2_text_key.json: any printed line of the right-hand diagnosis column, verbatim, top to bottom, including the verdict and the report status; a statement the machine wrapped over two lines is kept as the two lines it is printed as.",
+ "records": {
+  "D2_000013": {
+   "statements": [
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "Uspesifikk ST-abnormalitet (hevning)",
+    "Ellers normal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 82,
+    "p_axis_deg": 74,
+    "qrs_axis_deg": 73,
+    "t_axis_deg": 67,
+    "rr_ms": 735,
+    "p_ms": 102,
+    "pr_ms": 127,
+    "qrs_ms": 70,
+    "qt_ms": 350,
+    "qtcb_ms": 408
+   }
+  },
+  "D2_000014": {
+   "statements": [
+    "Sinusrytme",
+    "Unormalt venstre akseavvik",
+    "Venstre grenblokk",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 57,
+    "p_axis_deg": 0,
+    "qrs_axis_deg": -38,
+    "t_axis_deg": 228,
+    "rr_ms": 1051,
+    "p_ms": 106,
+    "pr_ms": 171,
+    "qrs_ms": 173,
+    "qt_ms": 478,
+    "qtcb_ms": 466
+   }
+  },
+  "D2_000015": {
+   "statements": [
+    "Tolkningen er for lang til å passe inn, se egen side",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 71,
+    "p_axis_deg": 59,
+    "qrs_axis_deg": -46,
+    "t_axis_deg": -14,
+    "rr_ms": 851,
+    "p_ms": 125,
+    "pr_ms": 163,
+    "qrs_ms": 133,
+    "qt_ms": 437,
+    "qtcb_ms": 474
+   }
+  },
+  "D2_000016": {
+   "statements": [
+    "Sinusrytme",
+    "Elektrisk akse mot venstre",
+    "QRS(T) kontur abnormitet",
+    "som samsvarer med inferiort myokardinfarkt",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 54,
+    "p_axis_deg": -44,
+    "qrs_axis_deg": -15,
+    "t_axis_deg": -25,
+    "rr_ms": 1121,
+    "p_ms": 133,
+    "pr_ms": 163,
+    "qrs_ms": 98,
+    "qt_ms": 403,
+    "qtcb_ms": 381
+   }
+  },
+  "D2_000017": {
+   "statements": [
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "Lav spenning i ekstremitetsavledning",
+    "T-abnormitet (inversjon)",
+    "T-abnormalitet i septale avledninger",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 61,
+    "p_axis_deg": 72,
+    "qrs_axis_deg": 74,
+    "t_axis_deg": 76,
+    "rr_ms": 985,
+    "p_ms": 102,
+    "pr_ms": 164,
+    "qrs_ms": 71,
+    "qt_ms": 447,
+    "qtcb_ms": 450
+   }
+  },
+  "D2_000018": {
+   "statements": [
+    "Kompleks(er) med avvikende intraventrikulær ledning",
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 88,
+    "p_axis_deg": 49,
+    "qrs_axis_deg": 11,
+    "t_axis_deg": 59,
+    "rr_ms": 683,
+    "p_ms": 108,
+    "pr_ms": 161,
+    "qrs_ms": 75,
+    "qt_ms": 351,
+    "qtcb_ms": 425
+   }
+  },
+  "D2_000019": {
+   "statements": [
+    "Sinusrytme",
+    "Unormalt venstre akseavvik",
+    "Uspesifikk grenblokk",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 60,
+    "p_axis_deg": 90,
+    "qrs_axis_deg": -55,
+    "t_axis_deg": -13,
+    "rr_ms": 1000,
+    "p_ms": 90,
+    "pr_ms": 147,
+    "qrs_ms": 138,
+    "qt_ms": 438,
+    "qtcb_ms": 438
+   }
+  },
+  "D2_000020": {
+   "statements": [
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "T-abnormitet (inversjon)",
+    "T-abnormalitet i øvre laterale avledninger",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 79,
+    "p_axis_deg": 58,
+    "qrs_axis_deg": 10,
+    "t_axis_deg": 78,
+    "rr_ms": 763,
+    "p_ms": 125,
+    "pr_ms": 151,
+    "qrs_ms": 109,
+    "qt_ms": 407,
+    "qtcb_ms": 466
+   }
+  },
+  "D2_000021": {
+   "statements": [
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "Normal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 50,
+    "p_axis_deg": 53,
+    "qrs_axis_deg": 41,
+    "t_axis_deg": 20,
+    "rr_ms": 1193,
+    "p_ms": 129,
+    "pr_ms": 199,
+    "qrs_ms": 93,
+    "qt_ms": 472,
+    "qtcb_ms": 432
+   }
+  },
+  "D2_000022": {
+   "statements": [
+    "Sinusrytme",
+    "Normal elektrisk akse",
+    "Normal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 94,
+    "p_axis_deg": 51,
+    "qrs_axis_deg": 48,
+    "t_axis_deg": 49,
+    "rr_ms": 637,
+    "p_ms": 101,
+    "pr_ms": 139,
+    "qrs_ms": 73,
+    "qt_ms": 357,
+    "qtcb_ms": 447
+   }
+  },
+  "D2_000023": {
+   "statements": [
+    "Atriefibrillering",
+    "Normal elektrisk akse",
+    "Ufullstendig høyre grenblokk",
+    "ST-T-abnormitet, vurder",
+    "inferior iskemi eller venstre ventrikulær belastning",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 80,
+    "p_axis_deg": 234,
+    "qrs_axis_deg": 79,
+    "t_axis_deg": -27,
+    "rr_ms": 746,
+    "p_ms": 86,
+    "pr_ms": 109,
+    "qrs_ms": 118,
+    "qt_ms": 384,
+    "qtcb_ms": 445
+   }
+  },
+  "D2_000024": {
+   "statements": [
+    "Atrieflimmer",
+    "Forlenget P",
+    "Unormalt venstre akseavvik",
+    "Høyre ventrikulær hypertrofi med unormal repolarisasjon",
+    "QRS(T) kontur abnormitet",
+    "vurder inferior myokardskade",
+    "Unormal EKG",
+    "Ubekreftet rapport"
+   ],
+   "measurements": {
+    "heart_rate_bpm": 59,
+    "p_axis_deg": 80,
+    "qrs_axis_deg": -44,
+    "t_axis_deg": -5,
+    "rr_ms": 1025,
+    "p_ms": 149,
+    "pr_ms": 191,
+    "qrs_ms": 84,
+    "qt_ms": 385,
+    "qtcb_ms": 380
+   }
+  }
+ }
+}
