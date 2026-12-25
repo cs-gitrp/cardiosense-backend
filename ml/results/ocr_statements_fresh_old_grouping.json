@@ -1,0 +1,7711 @@
+{
+ "created_at": "2026-12-25T10:53:11+00:00",
+ "code_commit": "003692f",
+ "python": "3.11.9",
+ "name": "ocr_statements",
+ "what": "Can the OCR the site serves read the printed statement lines of a real hospital printout? Measured against an answer key typed from the images by eye before the measurement was written. Bar from the plan (A11), fixed 14 Dec 2026: at least 95% of statement lines on every real set.",
+ "source": "ECG-Image-Database D2 (Akershus): 12 records, limb page, scanned once and photographed twice",
+ "answer_key_file": "d2_text_key_fresh.json",
+ "column_breaks": "off",
+ "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
+ "answer_key": {
+  "file": "ml/cardiosense_ml/vision/d2_text_key.json",
+  "typed_on": "2026-12-25",
+  "typed_by": "Claude (the build session), reading the scanner images one by one at 1500 px wide.",
+  "rule": "The same rule as the other two keys: any printed line of the right-hand diagnosis column, verbatim, top to bottom, including the verdict and the report status; a statement the machine wrapped over two lines is kept as the two lines it is printed as.",
+  "typed_before": {
+   "_typed_before_the_fix_was_measured": true
+  },
+  "why_this_key": null
+ },
+ "engine": {
+  "name": "rapidocr_onnxruntime",
+  "version": "1.4.4",
+  "models": "PP-OCRv4 detection + recognition, ONNX Runtime, CPU",
+  "max_side_served": 2400,
+  "min_score": 0.5
+ },
+ "bar": 0.95,
+ "passes": false,
+ "served": {
+  "by_capture": {
+   "00": {
+    "pages": 12,
+    "lines": 57,
+    "read": 6,
+    "share": 0.1053,
+    "passes": false,
+    "share_ignoring_spaces": 0.1754,
+    "share_ignoring_letters": 0.1754,
+    "missed_entirely": 7,
+    "failures": 51,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1176,
+    "what": "flatbed scanner"
+   },
+   "01": {
+    "pages": 12,
+    "lines": 57,
+    "read": 3,
+    "share": 0.0526,
+    "passes": false,
+    "share_ignoring_spaces": 0.0702,
+    "share_ignoring_letters": 0.0702,
+    "missed_entirely": 18,
+    "failures": 54,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1111,
+    "what": "iPhone 16 Pro Max photo"
+   },
+   "02": {
+    "pages": 12,
+    "lines": 57,
+    "read": 4,
+    "share": 0.0702,
+    "passes": false,
+    "share_ignoring_spaces": 0.0877,
+    "share_ignoring_letters": 0.0877,
+    "missed_entirely": 8,
+    "failures": 53,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1132,
+    "what": "OnePlus Nord CE 2 photo"
+   }
+  },
+  "lines": 171,
+  "read": 13,
+  "share": 0.076,
+  "every_capture_passes": false
+ },
+ "survived_to_the_person_no_bar": {
+  "by_capture": {
+   "00": {
+    "pages": 12,
+    "lines": 57,
+    "read": 6,
+    "share": 0.1053,
+    "passes": false,
+    "share_ignoring_spaces": 0.1228,
+    "share_ignoring_letters": 0.1228,
+    "missed_entirely": 48,
+    "failures": 51,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1176,
+    "offered": 80,
+    "offered_not_a_statement": 73,
+    "share_of_what_is_shown_that_is_not_a_statement": 0.9125,
+    "what": "flatbed scanner"
+   },
+   "01": {
+    "pages": 12,
+    "lines": 57,
+    "read": 3,
+    "share": 0.0526,
+    "passes": false,
+    "share_ignoring_spaces": 0.0526,
+    "share_ignoring_letters": 0.0526,
+    "missed_entirely": 51,
+    "failures": 54,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1111,
+    "offered": 78,
+    "offered_not_a_statement": 75,
+    "share_of_what_is_shown_that_is_not_a_statement": 0.9615,
+    "what": "iPhone 16 Pro Max photo"
+   },
+   "02": {
+    "pages": 12,
+    "lines": 57,
+    "read": 4,
+    "share": 0.0702,
+    "passes": false,
+    "share_ignoring_spaces": 0.0702,
+    "share_ignoring_letters": 0.0702,
+    "missed_entirely": 50,
+    "failures": 53,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1132,
+    "offered": 81,
+    "offered_not_a_statement": 77,
+    "share_of_what_is_shown_that_is_not_a_statement": 0.9506,
+    "what": "OnePlus Nord CE 2 photo"
+   }
+  },
+  "lines": 171,
+  "read": 13,
+  "share": 0.076,
+  "every_capture_passes": false
+ },
+ "full_resolution_no_bar": {
+  "by_capture": {
+   "00": {
+    "pages": 12,
+    "lines": 57,
+    "read": 9,
+    "share": 0.1579,
+    "passes": false,
+    "share_ignoring_spaces": 0.193,
+    "share_ignoring_letters": 0.193,
+    "missed_entirely": 2,
+    "failures": 48,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.125,
+    "what": "flatbed scanner"
+   },
+   "01": {
+    "pages": 12,
+    "lines": 57,
+    "read": 3,
+    "share": 0.0526,
+    "passes": false,
+    "share_ignoring_spaces": 0.0702,
+    "share_ignoring_letters": 0.0702,
+    "missed_entirely": 21,
+    "failures": 54,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1111,
+    "what": "iPhone 16 Pro Max photo"
+   },
+   "02": {
+    "pages": 12,
+    "lines": 57,
+    "read": 6,
+    "share": 0.1053,
+    "passes": false,
+    "share_ignoring_spaces": 0.1053,
+    "share_ignoring_letters": 0.1053,
+    "missed_entirely": 9,
+    "failures": 51,
+    "failures_with_a_nordic_letter": 6,
+    "share_of_failures_with_a_nordic_letter": 0.1176,
+    "what": "OnePlus Nord CE 2 photo"
+   }
+  },
+  "lines": 171,
+  "read": 18,
+  "share": 0.1053,
+  "every_capture_passes": false
+ },
+ "printed_numbers_no_bar": {
+  "heart_rate_bpm": {
+   "printed_and_known": 36,
+   "read_exactly": 0,
+   "share": 0.0
+  },
+  "pr_ms": {
+   "printed_and_known": 30,
+   "read_exactly": 21,
+   "share": 0.7
+  },
+  "qrs_ms": {
+   "printed_and_known": 36,
+   "read_exactly": 34,
+   "share": 0.9444
+  },
+  "qt_ms": {
+   "printed_and_known": 36,
+   "read_exactly": 0,
+   "share": 0.0
+  }
+ },
+ "worst_lines": [
+  {
+   "record": "D2_000025",
+   "variant": "01",
+   "want": "Forlenget P",
+   "read": false,
+   "closest": "p",
+   "cer": 0.909,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000025",
+   "variant": "01",
+   "want": "Borderline EKG",
+   "read": false,
+   "closest": "grenseomrade",
+   "cer": 0.857,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000029",
+   "variant": "01",
+   "want": "Unormal EKG",
+   "read": false,
+   "closest": "navn",
+   "cer": 0.818,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000025",
+   "variant": "02",
+   "want": "Sinusbradykardi",
+   "read": false,
+   "closest": "qrs-akse",
+   "cer": 0.8,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000026",
+   "variant": "01",
+   "want": "Sinusrytme",
+   "read": false,
+   "closest": "is",
+   "cer": 0.8,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000026",
+   "variant": "01",
+   "want": "Normal EKG",
+   "read": false,
+   "closest": "p-akse",
+   "cer": 0.8,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000028",
+   "variant": "02",
+   "want": "Sinusrytme",
+   "read": false,
+   "closest": "heyde",
+   "cer": 0.8,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000029",
+   "variant": "01",
+   "want": "Sinusrytme",
+   "read": false,
+   "closest": "p-akse",
+   "cer": 0.8,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000036",
+   "variant": "02",
+   "want": "Ubekreftet rapport",
+   "read": false,
+   "closest": "fedselsdato",
+   "cer": 0.778,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000031",
+   "variant": "01",
+   "want": "Atrialt prematurt kompleks(er)",
+   "read": false,
+   "closest": "pacemaker",
+   "cer": 0.767,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000025",
+   "variant": "01",
+   "want": "Normal elektrisk akse",
+   "read": false,
+   "closest": "grenseomrade",
+   "cer": 0.762,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000031",
+   "variant": "01",
+   "want": "Normal elektrisk akse",
+   "read": false,
+   "closest": "anormal",
+   "cer": 0.762,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000030",
+   "variant": "00",
+   "want": "QRS(T) kontur abnormitet",
+   "read": false,
+   "closest": "etnisitet",
+   "cer": 0.75,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000030",
+   "variant": "02",
+   "want": "QRS(T) kontur abnormitet",
+   "read": false,
+   "closest": "etnisitet",
+   "cer": 0.75,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000031",
+   "variant": "00",
+   "want": "ST-T-abnormitet, vurder",
+   "read": false,
+   "closest": "etnisitet",
+   "cer": 0.739,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000031",
+   "variant": "01",
+   "want": "ST-T-abnormitet, vurder",
+   "read": false,
+   "closest": "etnisitet",
+   "cer": 0.739,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000025",
+   "variant": "00",
+   "want": "Sinusbradykardi",
+   "read": false,
+   "closest": "side1av2",
+   "cer": 0.733,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000028",
+   "variant": "02",
+   "want": "Elektrisk akse mot venstre",
+   "read": false,
+   "closest": "vekt etnisitet",
+   "cer": 0.731,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000025",
+   "variant": "01",
+   "want": "Ubekreftet rapport",
+   "read": false,
+   "closest": "grenseomrade",
+   "cer": 0.722,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000028",
+   "variant": "02",
+   "want": "Ubekreftet rapport",
+   "read": false,
+   "closest": "vekt etnisitet",
+   "cer": 0.722,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000029",
+   "variant": "01",
+   "want": "Normal elektrisk akse",
+   "read": false,
+   "closest": "qrs-akse",
+   "cer": 0.714,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000030",
+   "variant": "00",
+   "want": "vurder inferior myokardskade",
+   "read": false,
+   "closest": "112ms normalelektriskakse",
+   "cer": 0.714,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000030",
+   "variant": "01",
+   "want": "Sinusrytme",
+   "read": false,
+   "closest": "etnisitet",
+   "cer": 0.7,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000026",
+   "variant": "01",
+   "want": "Normal elektrisk akse",
+   "read": false,
+   "closest": "qrs-akse t-akse",
+   "cer": 0.667,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  },
+  {
+   "record": "D2_000030",
+   "variant": "00",
+   "want": "vurder anterolateral myokardskade",
+   "read": false,
+   "closest": "112ms normalelektriskakse",
+   "cer": 0.667,
+   "ignoring_spaces": false,
+   "ignoring_letters": false,
+   "missed_entirely": true,
+   "has_nordic": false
+  }
+ ],
+ "not_claimed": "Reading a line is not understanding it: the statement dictionary covers machines sold in India and is written in English, so these Norwegian lines test the reading only.",
+ "seconds": {
+  "median_per_page": 3.0,
+  "total_min": 3.7
+ },
+ "rows": [
+  {
+   "record": "D2_000025",
+   "variant": "00",
+   "served": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.733,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "180ms forlenget p",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "229ms normalelektrisk akse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "p-akse 68 qrs 102ms uspesifikk st-abnormalitet(hevning)",
+      "cer": 0.583,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "10 446ms borderline ekg",
+      "cer": 0.643,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.733,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "QRS-akse",
+     "Ahus,B403-Hjertepol-A-Skrevet ut pa",
+     "Side1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 102.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 4.4,
+   "full_resolution": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "1364ms sinusbradykardi",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "180ms forlenget p",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "229ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "102ms uspesifikk st-abnormalitet(hevning)",
+      "cer": 0.194,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "p-akse 68",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000025",
+   "variant": "01",
+   "served": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "1364ms sinusbradykardi",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "p",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "grenseomrade",
+      "cer": 0.762,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "229ms uspesifikk st abnormalitet (hevning)",
+      "cer": 0.194,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "grenseomrade",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "grenseomrade",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 6,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "hf 44spm rr",
+      "cer": 0.933,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "hf 44spm rr",
+      "cer": 1.0,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse 53 qt",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "hf 44spm rr",
+      "cer": 0.929,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 44spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 44spm RR",
+     "QRS-akse 53 QT",
+     "Ahus,B403-Hjertepol-A-Skrevet ut pa",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 229.0,
+    "qrs_ms": 102.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.9,
+   "full_resolution": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "1364ms sinusbradykardi",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "180ms forlenget p",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "grenseomrade",
+      "cer": 0.762,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "bipnwes",
+      "cer": 0.786,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "grenseomrade",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000025",
+   "variant": "02",
+   "served": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "180ms forlenget p",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "229ms normalelektrisk akse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "p-akse 68 qrs 102ms uspesifikk st-abnorm alitet(hevning)",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "446ms borderline ekg",
+      "cer": 0.429,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 6,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.889,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 4,
+    "offered_not_a_statement": 4,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "QRS-akse",
+     "Ahus,B403-Hjertepol-A Skrevetut pal",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 229.0,
+    "qrs_ms": 102.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Sinusbradykardi",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Forlenget P",
+      "read": false,
+      "closest": "180ms forlenget p",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "229ms normal elektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Uspesifikk ST-abnormalitet (hevning)",
+      "read": false,
+      "closest": "p-akse 68 qrs 102ms uspesifikk st-abnorm alitet(hevning)",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Borderline EKG",
+      "read": false,
+      "closest": "446ms borderline ekg",
+      "cer": 0.429,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000026",
+   "variant": "00",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "674ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "pr 115ms normal elektrisk akse",
+      "cer": 0.429,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qt 366ms ubekreftet rapport",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 89spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 89spm RR",
+     "QRS-akse",
+     "AHUS,Akuttmottak B402 og B502-Skrevet ut pa",
+     "Side1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 115.0,
+    "qrs_ms": 79.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "kvinne",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "115ms normal elektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qt 366ms ubekreftet rapport",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000026",
+   "variant": "01",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "is",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse t-akse",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "p-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "366ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1 av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse t-akse",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "side1 av2",
+      "cer": 0.9,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf wds 68 rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF wds 68 RR",
+     "QRS-akse T-akse",
+     "Side1 av2",
+     "AHUS,AkuttmottakB402og B502-Skrevet ut pa",
+     "SCHILLERSWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 115.0,
+    "qrs_ms": 79.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.9,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs 79ms",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse t-akse",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "p-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "366ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000026",
+   "variant": "02",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "674ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "115ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "366ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "kjenn fedselsdato",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "tandard 12-avledning",
+     "Kjenn Fedselsdato",
+     "HF 89spm RR",
+     "QRS-akse",
+     "Sidel av2",
+     "AHUS.AkuttmottakB402og B502-Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 147.0,
+    "qrs_ms": 79.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.3,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "674ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "115ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "366ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000027",
+   "variant": "00",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "700ms tolkningen er forlang til a passe inn,se egen side",
+      "cer": 0.173,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "228ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "standarafrz-avledning",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 86spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "Standarafrz-avledning",
+     "HF 86spm RR",
+     "Ahus,B403-Hjertepol-A- Skrevetut",
+     "Side2av3",
+     "SCHILLERSWITZERLANDArt.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 228.0,
+    "qrs_ms": 175.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.9,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "700ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "228ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000027",
+   "variant": "01",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "tolkningen er for lang til a passe inn,se egen side s3",
+      "cer": 0.096,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "210ms ubekreftetrappon",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "tolkningen er for lang til a passe inn,se egen side s3",
+      "cer": 0.096,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 86spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Tolkningen er for lang til a passe inn,se egen side S3",
+     "HF 86spm RR",
+     "QRS-akse",
+     "Side2av3",
+     "Ahus,B403-Hjertepol-A-Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 228.0,
+    "qrs_ms": 175.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.7,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "700ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "210ms ubekreftet rappont",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000027",
+   "variant": "02",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "700ms tolkningen erforlang tilapasse inn,seegen side s3",
+      "cer": 0.308,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "228ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "kjenn kvinne",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "kjenn kvinne",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Kjenn Kvinne",
+     "HF 86 spm Mdning RR",
+     "QRS-akse 94 QT",
+     "Side2av3",
+     "Ahus,B403-Hjertepol-A-Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 228.0,
+    "qrs_ms": 175.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 4.7,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "700ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "pr 228ms ubekreftetrapport",
+      "cer": 0.556,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000028",
+   "variant": "00",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "619ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "121ms elektrisk akse mot venstre",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "357ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side 1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "qrs-akse 17 qt",
+      "cer": 0.654,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "HF 97spm RR",
+     "QRS-akse 17 QT",
+     "Best.prot.",
+     "Ellers normal",
+     "AHUS,B403 Hjertepol-Skrevet ut pa",
+     "Side 1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157 050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 73.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.5,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "619ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "121ms elektrisk akse mot venstre",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qt 357ms ubekreftet rapport",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000028",
+   "variant": "01",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "619ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "121ms elektrisk akse mot venstre",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "357ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.769,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 9,
+    "offered_not_a_statement": 9,
+    "junk_shown": [
+     "Lz-avleaning",
+     "HF wds6 RR",
+     "Rom Medisinering",
+     "QRS-akse",
+     "Best.prot.",
+     "Ellers normal",
+     "Side lav2",
+     "AHUS,B403Hjertol Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 204.0,
+    "qrs_ms": 73.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.7,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "619ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "121ms elektrisk akse mot venstre",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "357ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000028",
+   "variant": "02",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "heyde",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "vekt etnisitet",
+      "cer": 0.731,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "vekt etnisitet",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "hf 97spm rr",
+      "cer": 1.0,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "vekt etnisitet",
+      "cer": 0.731,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "vekt etnisitet",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "Fedselsdato Kjonn",
+     "HF 97spm RR",
+     "Vekt Etnisitet",
+     "Best.prot. Bestiller",
+     "Ellers normal",
+     "AHUS,B403 Hjertepol Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 204.0,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.7,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "619ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Elektrisk akse mot venstre",
+      "read": false,
+      "closest": "121ms elektrisk aksemotvenstre",
+      "cer": 0.308,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ellers normal EKG",
+      "read": false,
+      "closest": "ellers normal",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "357ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000029",
+   "variant": "00",
+   "served": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "716ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "pr 109ms normal elektrisk akse",
+      "cer": 0.429,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "181ms qrs(t)kontur abnormitet",
+      "cer": 0.292,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "98ms som samsvarermed gammelinferiortmyokardinfarkt",
+      "cer": 0.163,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.796,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 8,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 84spm RR",
+     "P-akse 49 QRS",
+     "QRS-akse",
+     "AHUS,HjertePOL403-Skrevet ut pa",
+     "Side1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 109.0,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "716ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "109ms normal elektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "181ms qrs（t)kontur abnormitet",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "p-akse 49 qrs 98ms som samsvarer med gammelinferiort myokardinfarkt",
+      "cer": 0.408,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000029",
+   "variant": "01",
+   "served": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "p-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "109ms ors(t)kontur abnormitet",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "pr 181ms som samsvarermed gammel inferiormyokardinfarkt",
+      "cer": 0.245,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "navn",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qtcb 412ms ubekreftet rapport",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 6,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "standaru2-avedhing",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "ahus,hjertepol403skrevet ut pa",
+      "cer": 0.816,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 84spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standaru2-avedhing",
+     "HF 84spm RR",
+     "QRS-akse",
+     "Side1av2",
+     "AHUS,HjertePOL403Skrevet ut pa",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 181.0,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "p-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "109ms ors（m)kontur abnormitet",
+      "cer": 0.417,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "pr 181ms som samsvarermed gammel inferiormyokardinfarkt",
+      "cer": 0.245,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "navn",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000029",
+   "variant": "02",
+   "served": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "716ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "109ms normalelektriskakse",
+      "cer": 0.381,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "181ms qrs(t) kontur abnormitet",
+      "cer": 0.25,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "98ms som samsvarer med gammel inferiort myokardinfarkt",
+      "cer": 0.102,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappont",
+      "cer": 0.056,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "standaroy2-aviedning",
+      "cer": 0.816,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappont",
+      "cer": 0.056,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "StandaroY2-aviedning",
+     "HF 84spm RR",
+     "QRS-akse",
+     "Ubekreftet rappont",
+     "AHUS,HjertePOL403-S Skrevet ut pa",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 181.0,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.8,
+   "full_resolution": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "716ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "109ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "181ms qrs(t)kontur abnormitet",
+      "cer": 0.292,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel inferiort myokardinfarkt",
+      "read": false,
+      "closest": "qrs 98ms som samsvarer med gammel inferiort myokardinfarkt",
+      "cer": 0.184,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappont",
+      "cer": 0.056,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000030",
+   "variant": "00",
+   "served": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "959ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "112ms normalelektriskakse",
+      "cer": 0.381,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "165ms hoyre grenblokk",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "112ms normalelektriskakse",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "112ms normalelektriskakse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 7,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1 av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.788,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standard1z-avledning",
+     "HF 63 spm",
+     "Best.prot.",
+     "AHUS,B403hjertepol-Skrevet utpa",
+     "Side1 av2",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 147.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.4,
+   "full_resolution": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "959ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "112ms normal elektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "165ms hoyre grenblokk",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "147ms qrs(t)kontur abnormitet",
+      "cer": 0.292,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.182,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.536,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000030",
+   "variant": "01",
+   "served": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.7,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "112ms hoyre grenblokk",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "165ms ors(t)konturabnormitet",
+      "cer": 0.375,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "425ms vurder inferiormyokardskade",
+      "cer": 0.485,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "425ms vurder inferiormyokardskade",
+      "cer": 0.25,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 7,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse 64 qt",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.788,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 9,
+    "offered_not_a_statement": 8,
+    "junk_shown": [
+     "StandardI2-avledning",
+     "HF 63spm RR",
+     "QRS-akse 64 QT",
+     "T-akse 70 QTcB",
+     "Best.prot.",
+     "Side1av2",
+     "AHUS,B403hjertepol-Skrevet utpa",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 165.0,
+    "qrs_ms": 147.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.5,
+   "full_resolution": {
+    "lines": 8,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.7,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "pasient-id",
+      "cer": 0.81,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "heyde",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse 64 qt",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "416ms vurder inferiormyokardskade",
+      "cer": 0.485,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "416ms vurder inferiormyokardskade",
+      "cer": 0.25,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "pacemaker",
+      "cer": 0.727,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000030",
+   "variant": "02",
+   "served": {
+    "lines": 8,
+    "read": 2,
+    "share": 0.25,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "959ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "112ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "165ms hoyre grenblokk",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.182,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.536,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 2,
+    "share": 0.25,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 6,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse 64 qt",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.727,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 10,
+    "offered_not_a_statement": 8,
+    "junk_shown": [
+     "Standaranrz-avedning",
+     "Kjonn Fedselsdato Mann",
+     "HF 63spm RR",
+     "Best.prot.",
+     "QRS-akse 64 QT",
+     "Side1av2",
+     "AHUS,B403hjertepol Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 165.0,
+    "qrs_ms": 147.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.5,
+   "full_resolution": {
+    "lines": 8,
+    "read": 2,
+    "share": 0.25,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "959ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "112ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Høyre grenblokk",
+      "read": false,
+      "closest": "165ms hoyre grenblokk",
+      "cer": 0.467,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder anterolateral myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.182,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "vurder inferior myokardskade",
+      "read": false,
+      "closest": "416ms vurder anterolateral myokardskade",
+      "cer": 0.536,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000031",
+   "variant": "00",
+   "served": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "707ms atrialt prematurtkompleks(er)",
+      "cer": 0.233,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "95ms normal elektrisk akse",
+      "cer": 0.238,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "156ms qrs(t)kontur abnormitet",
+      "cer": 0.292,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "qrs 67ms som samsvarermed gammel anteroseptaltmyokardinfarkt",
+      "cer": 0.208,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.739,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "t-akse 118 qtcb 404ms hoy-lateral iskemi eller venstreventrikulaer belastning",
+      "cer": 0.473,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 7,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "stahdard lz-avledning",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "stahdard lz-avledning",
+      "cer": 0.811,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.783,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "stahdard lz-avledning",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Stahdard lz-avledning",
+     "HF 85spm RR",
+     "Best.prot.",
+     "AHUS,B403hjertepol",
+     "Side1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157 050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 67.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.2,
+   "full_resolution": {
+    "lines": 8,
+    "read": 3,
+    "share": 0.375,
+    "read_ignoring_spaces": 3,
+    "read_ignoring_letters": 3,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "707ms atrialt prematurt kompleks(er)",
+      "cer": 0.2,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "95ms normal elektrisk akse",
+      "cer": 0.238,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "67ms som samsvarermed gammel anteroseptalt myokardinfarkt",
+      "cer": 0.113,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "340ms st-t-abnormitet,vurder",
+      "cer": 0.304,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "t-akse 118 qtcb 404ms hoy-lateral iskemi eller venstre ventrikulaer belastning",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000031",
+   "variant": "01",
+   "served": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "pacemaker",
+      "cer": 0.767,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.762,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "95ms qrs(t) kontur abnormitet",
+      "cer": 0.208,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "156ms som samsvarermed gammel anteroseptalt myokardinfarkt",
+      "cer": 0.132,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.739,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "340ms hoy-lateral iskemi eller venstre ventrikulaerbelastning",
+      "cer": 0.182,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 7,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.767,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse 27 qt",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse 27 qt",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "standard iz-avledning",
+      "cer": 0.811,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.739,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "standard iz-avledning",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "85spm rr",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 8,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "standard Iz-avledning",
+     "85spm RR",
+     "QRS-akse 27 QT",
+     "Best.prot.",
+     "Side1av2",
+     "AHUS,B403hjertepol",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 156.0,
+    "qrs_ms": 67.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.4,
+   "full_resolution": {
+    "lines": 8,
+    "read": 1,
+    "share": 0.125,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "qtcb 404ms unormal ekg",
+      "cer": 0.767,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "95ms qrs(t)kontur abnormitet",
+      "cer": 0.25,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "156ms som samsvarermed gammel anteroseptaltmyokardinfarkt",
+      "cer": 0.151,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "etnisitet",
+      "cer": 0.739,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "340ms hay-lateral iskemi eller venstre ventrikulaer belastning",
+      "cer": 0.164,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "pacemaker",
+      "cer": 0.727,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000031",
+   "variant": "02",
+   "served": {
+    "lines": 8,
+    "read": 2,
+    "share": 0.25,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "707ms atrialt prematurtkompleks(er)",
+      "cer": 0.233,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "95ms normalelektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "156ms qrs(t)konturabnormitet",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "67ms som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "cer": 0.094,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "340ms st-t-abnormitet,vurder",
+      "cer": 0.304,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "118 qtcb 404ms hpy-lateral iskemieller venstreventrikulaerbelastning",
+      "cer": 0.382,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 8,
+    "read": 2,
+    "share": 0.25,
+    "read_ignoring_spaces": 2,
+    "read_ignoring_letters": 2,
+    "missed_entirely": 6,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.767,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse t-akse",
+      "cer": 0.75,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "kjonn fedselsdato",
+      "cer": 0.83,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "ubekreftet rapport",
+      "cer": 0.739,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "schiller switzerland art.no.2.157050 ce0044",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 9,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "Kjonn Fedselsdato",
+     "HF 85spm RR",
+     "Best.prot.",
+     "QRS-akse T-akse",
+     "Side1 av2",
+     "AHUS.B403 hjertepol",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 156.0,
+    "qrs_ms": 67.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.7,
+   "full_resolution": {
+    "lines": 8,
+    "read": 3,
+    "share": 0.375,
+    "read_ignoring_spaces": 3,
+    "read_ignoring_letters": 3,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atrialt prematurt kompleks(er)",
+      "read": false,
+      "closest": "707ms atrialt prematurtkompleks(er)",
+      "cer": 0.233,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "156ms 95ms normal elektriskakse",
+      "cer": 0.571,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "som samsvarer med gammel anteroseptalt myokardinfarkt",
+      "read": false,
+      "closest": "67ms som samsvarer med gammel anteroseptaltmyokardinfarkt",
+      "cer": 0.113,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "ST-T-abnormitet, vurder",
+      "read": false,
+      "closest": "340ms st-t-abnormitet,vurder",
+      "cer": 0.304,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "høy-lateral iskemi eller venstre ventrikulær belastning",
+      "read": false,
+      "closest": "118 qtcb 404ms hoy-lateral iskemi eller venstreventrikulaerbelastning",
+      "cer": 0.364,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000032",
+   "variant": "00",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen erfor lang til apasse inn,se egen side",
+      "cer": 0.192,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftetrapport",
+      "cer": 0.056,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "schillerswitzerland art.no.2.157050",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "Standard 12-aviedning",
+     "HF 65spm RR",
+     "QRS-akse 156 QT",
+     "Best.prot.",
+     "AHUS,B403Hjertepol-S Skrevetutpa",
+     "Side2av3",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 184.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 2,
+    "read": 1,
+    "share": 0.5,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen er forlang til apasse inn,seegenside",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000032",
+   "variant": "01",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ms ubekreftet rapport",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "standardil2-aviedning",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 8,
+    "offered_not_a_statement": 8,
+    "junk_shown": [
+     "Standardil2-aviedning",
+     "HF 65spm RR",
+     "Heyde Kjenn",
+     "QRS-akse 156 QT",
+     "Best.prot.",
+     "Side2av3",
+     "AHUS,B403jertepol Skrevetutpa",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 184.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.1,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "-ms ubekreftet rapport",
+      "cer": 0.222,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000032",
+   "variant": "02",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ms ubekreftet rapport",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "schiller switzerland art.no.2.157 050 ce0044",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "best.prot.",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 8,
+    "offered_not_a_statement": 8,
+    "junk_shown": [
+     "Standaraz-avreaning",
+     "Fedselsdato Kjonn",
+     "HF 65spm RR",
+     "Best.prot.",
+     "QRS-akse 156 QT",
+     "AHUS,B403Hjertepol-S Skrevet ut pa",
+     "Side 2av3",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 184.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.9,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "922ms tolkningen er for lang til a passe inn,se egen side",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ms ubekreftet rapport",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000033",
+   "variant": "00",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningener for lang til apasse inn,se egen side bs",
+      "cer": 0.25,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "162ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "ahus,b403 hjertepol-a-s skrevetutp",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 66spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standara 1z-avledning",
+     "HF 66spm RR",
+     "QRS-akse 112 QT",
+     "Ahus,B403 Hjertepol-A-S Skrevetutp",
+     "Side2av3",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 75.0,
+    "qrs_ms": 145.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningen er for ang til a passe inn,se egen side 6s",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "162ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000033",
+   "variant": "01",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningen er for ang til a passe inn,se egen side",
+      "cer": 0.173,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "162ms ubekreftet rappont",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "ahus,b403hjertepol-a skrevet ut",
+      "cer": 0.827,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "66spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "66spm RR",
+     "QRS-akse",
+     "Side2av3",
+     "Ahus,B403Hjertepol-A Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 162.0,
+    "qrs_ms": 145.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningen er for ang til a passe inn,se egen side ds",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "pr 162ms ubekreftet rapport",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000033",
+   "variant": "02",
+   "served": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningen er for ang til a passe inn.se egen side",
+      "cer": 0.192,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "162ms 145ms ubekreftet rapport",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 2,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "ahus,b403 hjertepol a skrevet ut",
+      "cer": 0.808,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "p-akse 73 qrs pr",
+      "cer": 0.722,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "HF 66spm RR",
+     "P-akse 73 QRS PR",
+     "QRS-akse 112 QT",
+     "Side 2av3",
+     "Ahus,B403 Hjertepol A Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 162.0,
+    "qrs_ms": null,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.0,
+   "full_resolution": {
+    "lines": 2,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Tolkningen er for lang til å passe inn, se egen side",
+      "read": false,
+      "closest": "910ms tolkningen er for lang til a passe inn.se egen side 2s",
+      "cer": 0.231,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "fedselsdato",
+      "cer": 0.778,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000034",
+   "variant": "00",
+   "served": {
+    "lines": 6,
+    "read": 2,
+    "share": 0.3333,
+    "read_ignoring_spaces": 3,
+    "read_ignoring_letters": 3,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs(t)kontur abnormitet",
+      "cer": 0.042,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "qrs 84ms kan ikkeutelukke inferiormyokardskade",
+      "cer": 0.282,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 2,
+    "share": 0.3333,
+    "read_ignoring_spaces": 3,
+    "read_ignoring_letters": 3,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "standard 12-avledning",
+      "cer": 0.882,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs(t)kontur abnormitet",
+      "cer": 0.042,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "normal elektrisk akse",
+      "cer": 0.718,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 9,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 75spm RR",
+     "QRS-akse",
+     "Ahus,B403 Hjerte Skrevetutpal",
+     "Side 1 av2 AT",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 84.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.2,
+   "full_resolution": {
+    "lines": 6,
+    "read": 2,
+    "share": 0.3333,
+    "read_ignoring_spaces": 3,
+    "read_ignoring_letters": 3,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs(t)kontur abnormitet",
+      "cer": 0.042,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "qrs 84ms kan ikke utelukkeinferior myokardskade",
+      "cer": 0.256,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000034",
+   "variant": "01",
+   "served": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "ms normal elektrisk akse",
+      "cer": 0.143,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "ms qrs(t)kontur abnormitet",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "84ms kan ikke utelukke inferiormyokardskade",
+      "cer": 0.154,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappont",
+      "cer": 0.056,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.824,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.619,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "unormal ekg",
+      "cer": 0.821,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappont",
+      "cer": 0.056,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "HF 75spm RR",
+     "QRS-akse",
+     "Ubekreftet rappont",
+     "Side1av2 AT",
+     "Ahus,B403 Hjerte Skrevet utpal",
+     "SCHILLER SWITZERLAND Art.No.2.157 050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 84.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.9,
+   "full_resolution": {
+    "lines": 6,
+    "read": 1,
+    "share": 0.1667,
+    "read_ignoring_spaces": 1,
+    "read_ignoring_letters": 1,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "ms normal elektrisk akse",
+      "cer": 0.143,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "ms qrs(t)kontur abnormitet",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "qrs 84ms kan ikke utelukke inferiormyokardskade",
+      "cer": 0.256,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "392ms unormal ekg",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": true,
+      "closest": null,
+      "cer": 0.0,
+      "ignoring_spaces": true,
+      "ignoring_letters": true,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000034",
+   "variant": "02",
+   "served": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "ms normalelektrisk akse",
+      "cer": 0.19,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "ms qrs(t)kontur abnormitet",
+      "cer": 0.167,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "qrs 84ms kan ikke utelukke inferiormyokardskade",
+      "cer": 0.256,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "392ms unormal ekg",
+      "cer": 0.545,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappon",
+      "cer": 0.111,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "hf 75spm rr",
+      "cer": 0.882,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.714,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.792,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "ubekreftet rappon",
+      "cer": 0.821,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "qrs-akse",
+      "cer": 0.818,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappon",
+      "cer": 0.111,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "HF 75spm RR",
+     "QRS-akse",
+     "Ubekreftet rappon",
+     "Side1 av2",
+     "Ahus.B403 Hjerte- Skrevet ut pal"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 84.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.7,
+   "full_resolution": {
+    "lines": 6,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Atriefibrillering",
+      "read": false,
+      "closest": "796ms atriefibrillering",
+      "cer": 0.353,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "ms normalelektriskakse",
+      "cer": 0.238,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "QRS(T) kontur abnormitet",
+      "read": false,
+      "closest": "ms qrs(t)konturabnormitet",
+      "cer": 0.208,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "kan ikke utelukke inferior myokardskade",
+      "read": false,
+      "closest": "qrs 84ms kan ikkeutelukke inferiormyokardskade",
+      "cer": 0.282,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anor",
+      "cer": 0.727,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "ubekreftet rappon",
+      "cer": 0.111,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000035",
+   "variant": "00",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "sw66 normal elektriskakse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "413ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 3,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "sw66 normal elektriskakse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "side1av",
+      "cer": 1.0,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 71spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 71spm RR",
+     "sw66 Normal elektriskakse",
+     "QRS-akse 82 QT",
+     "Ahus,B403 Hjertepol A Skrevetutpa",
+     "Side1av",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 206.0,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.6,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "sw66 normal elektrisk akse",
+      "cer": 0.238,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "413ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000035",
+   "variant": "01",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "99ms normal elektrisk akse",
+      "cer": 0.238,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "206ms normal ekg",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "6 qrs 98ms ubekreftet rapport",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "hf 71spm rr",
+      "cer": 1.0,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse 82 qt",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "hf 71spm rr",
+      "cer": 1.1,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 71spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 71spm RR",
+     "QRS-akse 82 QT",
+     "Ahus,B403 HjertepolA Skrevet ut pal",
+     "SCHILLER SWITZERLAND Art.No.2.157 050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": null,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.9,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "pp 99ms normalelektrisk akse",
+      "cer": 0.429,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "206ms normal ekg",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "6 qrs 98ms ubekreftet rapport",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000035",
+   "variant": "02",
+   "served": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "99ms normal elektriskakse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "normal",
+      "cer": 0.4,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "413ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1 av",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse 82 qt",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "side1 av",
+      "cer": 0.9,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 71spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 6,
+    "offered_not_a_statement": 6,
+    "junk_shown": [
+     "Standard 12-avledning",
+     "HF 71spm RR",
+     "QRS-akse 82 QT",
+     "Side1 av",
+     "Ahus,B403 Hjertepol A-Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 206.0,
+    "qrs_ms": 98.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.4,
+   "full_resolution": {
+    "lines": 4,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "845ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "99ms normalelektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal EKG",
+      "read": false,
+      "closest": "norma",
+      "cer": 0.5,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "413ms ubekreftet rapport",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000036",
+   "variant": "00",
+   "served": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "1007ms kompleks(er) med awikendeintraventrikulaer ledning",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "115ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "161ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "anormal",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qtcb 399ms ubekreftetrapport",
+      "cer": 0.667,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "standarotz-avledning",
+      "cer": 0.745,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "hf 60spm rr",
+      "cer": 0.905,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "hf 60spm rr",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 5,
+    "offered_not_a_statement": 5,
+    "junk_shown": [
+     "StandaroTz-avledning",
+     "HF 60spm RR",
+     "AHUS,B403Hjrtepol A-Skrevetutpa",
+     "Side1av2",
+     "SCHILLERSWITZERLAND Art.No.2.157050"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 161.0,
+    "qrs_ms": 96.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.4,
+   "full_resolution": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 0,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "hf 60 spm rr 1007ms kompleks(er) med awikende intraventrikulaer ledning",
+      "cer": 0.471,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "115ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "161ms normal elektriskakse",
+      "cer": 0.333,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "96ms unormal ekg",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "399ms ubekreftetrapport",
+      "cer": 0.389,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000036",
+   "variant": "01",
+   "served": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "hf 60spm rr 1007ms kom pleks(er) med awikende intraventrikulaer ledning",
+      "cer": 0.471,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "115ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "161ms normal elektrisk akse",
+      "cer": 0.286,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "96ms unormal ekg",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qtcb 399ms ubekreftet rapport",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "schillerswitzerland art.no.2.157050 ce0044",
+      "cer": 0.804,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "qrs-akse 53 qt",
+      "cer": 0.857,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qrs-akse 53 qt",
+      "cer": 0.833,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 4,
+    "offered_not_a_statement": 4,
+    "junk_shown": [
+     "QRS-akse 53 QT",
+     "Side1av2",
+     "AHUS,B403Hjrtepol A-Skrevet ut",
+     "SCHILLERSWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 161.0,
+    "qrs_ms": 96.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 2.8,
+   "full_resolution": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "hf 60spm rr 1007ms kom pleks(er) med awikende intraventrikulaer ledning",
+      "cer": 0.471,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "115ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "161ms normalelektriskakse",
+      "cer": 0.381,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "96ms unormal ekg",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "qtcb 399ms ubekreftet rapport",
+      "cer": 0.611,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   }
+  },
+  {
+   "record": "D2_000036",
+   "variant": "02",
+   "served": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 1,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "1007ms kom pleks(er)med awikende intraventrikuler ledning",
+      "cer": 0.235,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "115ms sinusrytme",
+      "cer": 0.6,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "161ms normalelektriskakse",
+      "cer": 0.381,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "96ms unormal ekg",
+      "cer": 0.455,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "fedselsdato",
+      "cer": 0.778,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   },
+   "shown": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 5,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "schiller switzerland art.no.2.157050 ce0044",
+      "cer": 0.804,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "tanaav citing",
+      "cer": 0.81,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "side1av2",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "p-akse 62 qrs",
+      "cer": 0.778,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ],
+    "offered": 7,
+    "offered_not_a_statement": 7,
+    "junk_shown": [
+     "tanaav Citing",
+     "HF 60spm RR",
+     "P-akse 62 QRS",
+     "QRS-akse 53 QT",
+     "Side1av2",
+     "AHUS,B403 Hjrtepol A-Skrevet ut",
+     "SCHILLER SWITZERLAND Art.No.2.157050 CE0044"
+    ]
+   },
+   "printed_header": {
+    "date": null,
+    "time": null,
+    "age_years": null,
+    "sex": null,
+    "heart_rate_bpm": null,
+    "pr_ms": 161.0,
+    "qrs_ms": 96.0,
+    "qt_ms": null,
+    "qtc_ms": null,
+    "axes_deg": null
+   },
+   "seconds": 3.1,
+   "full_resolution": {
+    "lines": 5,
+    "read": 0,
+    "share": 0.0,
+    "read_ignoring_spaces": 0,
+    "read_ignoring_letters": 0,
+    "missed_entirely": 4,
+    "rows": [
+     {
+      "want": "Kompleks(er) med avvikende intraventrikulær ledning",
+      "read": false,
+      "closest": "1007ms kom pleks(er)med awikende intraventrikulaer ledning",
+      "cer": 0.255,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": false,
+      "has_nordic": true
+     },
+     {
+      "want": "Sinusrytme",
+      "read": false,
+      "closest": "bipnues",
+      "cer": 0.8,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Normal elektrisk akse",
+      "read": false,
+      "closest": "pasient-id",
+      "cer": 0.81,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Unormal EKG",
+      "read": false,
+      "closest": "kjonn",
+      "cer": 0.909,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     },
+     {
+      "want": "Ubekreftet rapport",
+      "read": false,
+      "closest": "fedselsdato",
+      "cer": 0.778,
+      "ignoring_spaces": false,
+      "ignoring_letters": false,
+      "missed_entirely": true,
+      "has_nordic": false
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -242,19 +242,20 @@
    "rule_source": "plans/cardiosense-plan-v2.html, section A11 (\"Finished when\")",
    "status": "failed",
    "ships": false,
-   "result": "35 of 213 statement lines read correctly - 16.4% against a bar of 95%. It is not the OCR engine: 92 of the 178 failures contain the whole statement, correctly recognised, with text from another column glued to the front ('685ms sinusrytme' for 'Sinusrytme'), and only 28 lines were not found at all. Our own `group_lines` treats a gap as a column break only when it is wider than three text heights, and this printout's measurement column sits closer. Worse for a person: 84% of what the site would offer them as machine statements is not a statement - the printer's part number, the page number. The printed numbers fail the same way (heart rate 0 of 33). The fix is the column rule, and it will be measured on D2 records this key has never touched, with 16.4% kept as the before-figure.",
+   "result": "First measured at 35 of 213 statement lines read correctly - 16.4% against a bar of 95% - and the cause was ours, not the engine's: our line grouping glued a measurement column onto the statement beside it ('685ms sinusrytme'). Two fixes followed: break a line where the page's own alignment shows a column, and keep each line in its printed row. Measured once on twelve printouts the fix had never seen, reading went from 7.6% to 45.0%, and on an earlier held-out set from 4.7% to 49.0%. It still fails the bar. With spaces ignored the scanner reaches 84.2%, so the characters are largely right and what remains is the engine running words together inside one recognised box and transliterating the Nordic letters - which regrouping cannot fix, and the rule forbids swapping the engine to rescue this set. The bigger problem for a person is now the filtering, not the reading: 71% of what we offer as a machine statement is not one.",
    "numbers": {
-    "statement lines read correctly": "ocr_statements.json:served.share",
+    "statement lines read correctly, as first measured": "ocr_statements.json:served.share",
     "the bar it had to meet": "ocr_statements.json:bar",
-    "lines tried": "ocr_statements.json:served.lines",
-    "lines read correctly": "ocr_statements.json:served.read",
-    "read correctly if spaces are ignored": "ocr_statements.json:served.by_capture.00.share_ignoring_spaces",
-    "lines not found at all, of 213": "ocr_statements.json:served.by_capture.00.missed_entirely",
-    "shown as a statement but not one": "ocr_statements.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
-    "printed heart rate read exactly": "ocr_statements.json:printed_numbers_no_bar.heart_rate_bpm.share"
+    "after the fix, on printouts it had never seen": "ocr_statements_fresh.json:served.share",
+    "the same pages before the fix": "ocr_statements_fresh_old_grouping.json:served.share",
+    "characters right if spaces are ignored": "ocr_statements_fresh.json:served.by_capture.00.share_ignoring_spaces",
+    "lines tried on the unseen set": "ocr_statements_fresh.json:served.lines",
+    "shown as a statement but not one": "ocr_statements_fresh.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
+    "the same, before the fix": "ocr_statements_fresh_old_grouping.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
+    "printed heart rate read exactly": "ocr_statements_fresh.json:printed_numbers_no_bar.heart_rate_bpm.share"
    },
    "results_file": "ml/results/ocr_statements.json",
-   "findings_heading": "## 24 Dec 2026: We cannot read a real hospital printout's text - and the fault is our own line assembly, not the OCR"
+   "findings_heading": "## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit"
   }
  ]
 }

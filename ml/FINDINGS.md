@@ -3,6 +3,53 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit
+
+Yesterday's measurement found 16.4% of printed statement lines read against a bar of 95%, and found the cause in our
+own code rather than the OCR: `group_lines` broke a printed line into columns only where the gap was wider than
+three text heights, and a Schiller printout sets its measurement column closer than that, so `685ms` became part of
+`Sinusrytme`. Two changes followed.
+
+**Break a line where the page itself shows a column.** An x at which many printed lines begin is a column edge
+however narrow the gap before it, so the columns are found from the page's own alignment instead of guessed from a
+width.
+
+**Keep each line in its printed row.** Splitting the columns created a second fault of my own making: lines were
+sorted by raw y, so a value a few pixels higher than its label sorted above it, and no regex can pair `QRS` with
+`173 ms` across that. Sorting by the row a line came from, then left to right, fixes it.
+
+**Measured once on twelve printouts the fix had never seen** (D2 records 25-36, drawn from outside the digitisation
+benchmark's own sample; the answer key, 57 lines, was typed by eye before the measurement ran):
+
+| | old grouping | fixed |
+| --- | --- | --- |
+| statement lines read exactly | 13 / 171 (7.6%) | **77 / 171 (45.0%)** |
+| characters right, ignoring spaces (scanner) | 17.5% | **84.2%** |
+| offered to the person but not a statement | 91.2% | **71.1%** |
+
+The earlier held-out set (records 13-24) agrees: 4.7% to 49.0%. Two sets neither tuned on, both saying the same
+thing, is worth more than either alone.
+
+**The row-order half, isolated on identical pages** (records 13-24, column breaks on in both): printed QRS 16 of 36
+to 28 of 36, PR 18 to 25, and statement lines **unchanged at 94 of 192**. A repair that touches only what it broke.
+
+**It still fails the 95% bar, and the engine is now the limit.** With spaces ignored the scanner reaches 84.2%, so
+the characters are largely right; what is left is PP-OCRv4 running words together inside a single recognised box
+("elektrisk aksemot hoyre") and transliterating the Nordic letters. Neither can be fixed by regrouping lines. The
+pre-registration forbids swapping the engine to make this set pass, so that decision belongs to a fresh set and its
+own rule.
+
+**The bigger product problem is now the filtering, not the reading.** 71% of what `ocr.statement_lines` offers a
+person as a machine statement is not one - the printer's part number, the page number - and fixing the reading did
+not fix that. It is the next thing to fix, and it needs its own measurement.
+
+**Two gaps that predate all of this**: the printed heart rate reads 0 of 36 because the parser knows no Norwegian
+labels ("HF 57 spm"), and QT reads 0 of 36 because the label itself was never detected.
+
+Measurements: `ml/results/ocr_statements_fresh.json` and `ocr_statements_fresh_old_grouping.json` (code 003692f),
+`ocr_statements_holdout.json` and `ocr_statements_holdout_old_grouping.json`, all run on the build machine because
+`rapidocr_onnxruntime` needs Python below 3.13 and Kaggle's kernels are on 3.13.
+
 ## 25 Dec 2026: The overlay we draw on your photograph sits on the printed trace, within a millimetre
 
 The plan's bar (A6.1, written 14 Dec 2026) is **"Overlay aligned within 1 mm on the D0 test images"**, and until
