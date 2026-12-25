@@ -211,7 +211,7 @@
     "told instead to pick a layout": "photo_refusal.json:by_code.layout_unknown",
     "told their picture holds an ECG": "photo_refusal.json:wording.share",
     "the bar for that": "photo_refusal.json:wording.bar",
-    "codes that moved in the regression check": "photo_refusal.json:earlier_draw.same_code_as_before"
+    "every photograph got the code it got before": "photo_refusal.json:earlier_draw.same_code_as_before"
    },
    "results_file": "ml/results/photo_refusal.json",
    "findings_heading": "## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved"

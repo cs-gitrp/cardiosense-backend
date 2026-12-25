@@ -223,6 +223,9 @@ earlier = measure("earlier")
 now = {r["name"]: r["code"] for r in earlier["rows"]}
 moved = sorted(n for n, c in BEFORE.items() if now.get(n) != c)
 earlier["same_code_as_before"] = not moved
+# a count as well as the flag: a research register points at one figure, and a boolean cannot say "0 of 200" to
+# someone reading the page. The flag alone also invites a label that means its opposite, which it got on 25 Dec.
+earlier["codes_that_moved"] = len(moved)
 earlier["moved"] = [{"name": n, "was": BEFORE[n], "now": now.get(n)} for n in moved]
 earlier["compared_with"] = {"code_commit": "5d9cd2c", "when": "2026-12-24", "refused": 200,
                             "by_code": {"not_ecg": 161, "layout_unknown": 34, "unreadable": 5},
