@@ -141,7 +141,8 @@ def group_lines(pieces: list[dict]) -> list[dict]:
         lines.append((ri, cur))
     out = []
     for ri, ln in lines:
-        out.append({"row": ri, "text": " ".join(q["text"] for q in ln),
+        out.append({"row": ri, "col": _column_of(ln[0]["box"][0], starts, tol),
+                    "text": " ".join(q["text"] for q in ln),
                     "box": [round(min(q["box"][0] for q in ln), 1), round(min(q["box"][1] for q in ln), 1),
                             round(max(q["box"][2] for q in ln), 1), round(max(q["box"][3] for q in ln), 1)],
                     "score": round(float(np.mean([q["score"] for q in ln])), 3)})
@@ -278,24 +279,67 @@ _NOT_STATEMENT = re.compile(
     r"doctor|dr|date|time|page|speed|gain|filter|hz|mm/s|mm/mv|vent\.?\s*rate|pr\s*int|qrs\s*dur|qt/qtc|axes|"
     r"rate|bpm|ms|model|version|device|serial|order|acct|account|location|patient|race|med|medications?|"
     r"indication|history|comments?)\b", re.I)
-_SETTINGS = re.compile(r"\d\s*(mm|hz|ms|bpm|sec|kg|cm|lbs?)\b|~|\bmm/(s|mv)\b|\d\s*mm\s*/", re.I)
+_SETTINGS = re.compile(r"\d\s*(mm|hz|ms|bpm|spm|sec|kg|cm|lbs?)\b|~|\bmm/(s|mv)\b|\d\s*mm\s*/", re.I)
+# what a printer puts on the paper about itself: a catalogue number, a CE mark, "page 1 of 2" in any language we
+# have seen. These were being offered to people as things their own heart had said (ml/FINDINGS.md, 24 Dec 2026).
+_CATALOGUE = re.compile(r"\b(art|cat)\.?\s*no\b|\bce\s*\d{4}\b|\blot\b|"
+                        r"\bside\s*\d+\s*av\s*\d+|\bpage\s*\d+\s*of\s*\d+", re.I)
 # header labels at the start of a word even when OCR glued or misspelt the rest ("Sexn Male", "Weiohta72 Kg")
 _HEADER_PREFIX = re.compile(r"\b(sex|age|name|gender|h[ae]i?ght|we[il1][a-z]?h?t|dob|id[:.#]|pat)", re.I)
 _LEADS = {"i", "ii", "iii", "avr", "avl", "avf", "v1", "v2", "v3", "v4", "v5", "v6"}
 
 
 def statement_lines(lines: list[dict]) -> list[str]:
-    out = []
+    """The printed lines to offer a person as the machine's own statements.
+
+    A printout sets its statements in one column, and the words alone cannot tell them from the rest: "Sinusrytme"
+    is a statement in one word and "Best.prot." is a form label in one word. So where geometry is available the
+    block is found by structure - the column carrying the most lines of prose - and only that column is offered.
+    Measured 24 Dec 2026: 84% of what this function offered on a real hospital printout was not a statement at all,
+    including the printer's catalogue number and the page number.
+
+    Lines without a `col` (a caller that has no boxes, or a page whose columns were never found) fall back to the
+    older behaviour, so nothing that worked before depends on the geometry being there."""
+    kept: list[tuple[dict, str, bool]] = []
     for ln in lines:
         t = ln["text"].strip()
         words = re.findall(r"[A-Za-z0-9]+", t)
         if not words or all(w.lower() in _LEADS for w in words):
             continue
-        if (_NOT_STATEMENT.search(t) or _SETTINGS.search(t) or _HEADER_PREFIX.search(t)) and not match(t)["matched"]:
+        known = bool(match(t)["matched"])
+        if not known and (_NOT_STATEMENT.search(t) or _SETTINGS.search(t) or _HEADER_PREFIX.search(t)
+                          or _CATALOGUE.search(t)):
             continue
-        if looks_like_statement(t) or match(t)["matched"]:
-            out.append(t)
-    return out
+        kept.append((ln, t, known))
+    # Which block carries the writing? Grouped by where the surviving lines themselves begin, NOT by the column
+    # starts used to split a line: those need several lines at the same x before they count one, so a page whose
+    # interpretation is two lines long has no statement column at all, and then a column of axis labels wins by
+    # default - that is how "T-akse 209" came to be offered as a finding about a heart (measured 25 Dec 2026).
+    # Weighed in letters, not words: this engine runs words together on a dense header ("Normalelektriskakse"),
+    # and counting words made the labels look wordier than the diagnosis beside them. Letters survive the joining.
+    boxed = [(ln, t) for ln, t, _ in kept if ln.get("box")]
+    if not boxed:          # a caller with no geometry: judge each line on its own words, as before
+        return [t for _, t, known in kept if looks_like_statement(t) or known]
+    heights = [ln["box"][3] - ln["box"][1] for ln, _ in boxed]
+    tol = 0.75 * float(np.median(heights)) if heights else 1.0
+    blocks: list[dict] = []
+    for ln, t in sorted(boxed, key=lambda b: b[0]["box"][0]):
+        x = ln["box"][0]
+        n_letters = sum(ch.isalpha() for ch in t)
+        if n_letters < 2 or n_letters < 0.5 * max(1, sum(ch.isalnum() for ch in t)):
+            continue       # a line of numbers says nothing about where the writing is
+        if blocks and x - blocks[-1]["x"] <= tol:
+            blocks[-1]["letters"] += n_letters
+        else:
+            blocks.append({"x": x, "letters": n_letters})
+    if not blocks:
+        return [t for _, t, known in kept if looks_like_statement(t) or known]
+    best_x = max(blocks, key=lambda b: b["letters"])["x"]
+    # Everything in that column counts, however short. "Sinusrytme" is a whole statement in one word, and the
+    # word-count test that keeps "Best.prot." out was throwing it away (measured 25 Dec 2026). Being in the block
+    # is the evidence; the words are not. Plus anything the dictionary recognises, wherever it sits.
+    return [t for ln, t, known in kept
+            if known or (ln.get("box") and abs(ln["box"][0] - best_x) <= tol)]
 
 
 def measured_vs_printed(header: dict, measurements: dict | None) -> list[dict]:

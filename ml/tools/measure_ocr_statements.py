@@ -37,6 +37,23 @@ DISCLOSED: a one-page smoke test was run before any of this was written
   each with no bar, to show which fault costs what. Adding a diagnostic after a peek is honest; moving a bar would
   not be.
 
+PRE-REGISTRATION FOR THE FILTERING (fixed 25 Dec 2026, before set D was measured)
+  The plan sets a bar for reading a line, none for deciding which read lines to show a person as the machine's
+  statements. On 24 Dec that decision was measured for the first time and 84% of what it offered was not a
+  statement at all - the printer's catalogue number, the page number - so a bar is set here:
+
+    PASS: at least 90% of what is offered on each capture is a statement, AND the filter loses no more than 5
+    points of what was read (shown-recall >= read-recall - 0.05), so precision is not bought by throwing the
+    machine's words away.
+
+  "Is a statement" is judged tolerantly, and deliberately: an offered line counts if some key line is within a
+  character error rate of 0.3 (cardiosense_ml/vision/ocr_check.JUNK_CER). A statement the engine joined up or
+  transliterated is the machine's words imperfectly read, not junk; the printer's part number is junk however it
+  is spelt. That rule was fixed before the filtering was measured on any unseen page.
+
+  Measured once on set D (records 37-48), whose key was typed by eye before the filter existed. Sets A, B and C
+  are spent and may be tuned on; D may not.
+
 ALSO MEASURED, NO BAR
   - What the person is actually shown: `ocr.statement_lines` decides which read lines are offered as machine
     statements, and it can fail both ways - dropping a real statement, or offering the printer's part number as one.

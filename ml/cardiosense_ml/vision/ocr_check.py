@@ -22,6 +22,11 @@ import re
 NORDIC = frozenset("æøåÆØÅ")
 FOLD = str.maketrans({"æ": "ae", "ø": "o", "å": "a", "Æ": "ae", "Ø": "o", "Å": "a"})
 MISSED_ENTIRELY = 0.6   # a closest line worse than this is counted as "not found" rather than "misread"
+# An offered line counts as a statement if some key line is within this character error rate of it. A misread
+# statement is still a statement: "Hoyre grenblokk" for "Hoyre grenblokk" with an o-slash is the machine's words
+# imperfectly read, not the printer's part number. Fixed at 0.3 before the filtering was measured: joined words
+# (0.10) and folded Nordic letters (0.13) stay inside it, while "SCHILLERSWITZERLAND Art.No.2.157050" does not.
+JUNK_CER = 0.3
 
 
 def norm(s: str) -> str:
@@ -75,9 +80,19 @@ def score_page(lines: list[str], want: list[str], count_offered: bool = False) -
         "rows": rows,
     }
     if count_offered:
-        keyed = {nospace(x) for x in want}
-        junk = [x for x in lines if nospace(x) not in keyed]
-        out |= {"offered": len(lines), "offered_not_a_statement": len(junk), "junk_shown": junk}
+        # A line carrying a whole key line inside it is the machine's words, not the printer's: the engine
+        # sometimes runs two statements into one line ("Sinusrytme Normal elektrisk akse"). That is a reading
+        # fault, already counted against recall, and counting it as junk too would charge it twice. Refined on the
+        # tune set (records 1-12) on 25 Dec 2026, before the filtering was measured on any unseen page.
+        def carries(x: str) -> bool:
+            fx = folded(x)
+            return any(folded(w) and folded(w) in fx for w in want)
+
+        junk = [x for x in lines
+                if not want or (min(cer(w, x) for w in want) > JUNK_CER and not carries(x))]
+        out |= {"offered": len(lines), "offered_not_a_statement": len(junk), "junk_shown": junk,
+                "offered_is_a_statement": len(lines) - len(junk),
+                "precision": round((len(lines) - len(junk)) / len(lines), 4) if lines else None}
     return out
 
 
@@ -104,5 +119,7 @@ def pooled(pages: list[dict], bar: float) -> dict:
         n = sum(p["offered"] for p in offered)
         junk = sum(p["offered_not_a_statement"] for p in offered)
         out |= {"offered": n, "offered_not_a_statement": junk,
-                "share_of_what_is_shown_that_is_not_a_statement": round(junk / n, 4) if n else None}
+                "precision": round((n - junk) / n, 4) if n else None,
+                "share_of_what_is_shown_that_is_not_a_statement": round(junk / n, 4) if n else None,
+                "junk_shown": sorted({x for p in offered for x in p.get("junk_shown", [])})}
     return out

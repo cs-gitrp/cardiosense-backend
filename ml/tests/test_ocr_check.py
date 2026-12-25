@@ -71,3 +71,31 @@ def test_cer_is_a_rate_not_a_count():
     assert oc.cer("abcd", "abce") == pytest.approx(0.25)
     assert oc.cer("abcd", "") == pytest.approx(1.0)
     assert oc.cer("", "") == 0.0 and oc.cer("", "x") == 1.0
+
+
+def test_a_misread_statement_is_still_a_statement_not_junk():
+    """The filtering measure asks "is this the machine's words", not "is this spelt right". A statement the engine
+    joined up or transliterated is the machine's words imperfectly read; the printer's catalogue number is not."""
+    want = ["Høyre grenblokk", "Normal elektrisk akse", "Uspesifikk intraventrikulær forsinkelse"]
+    offered = ["Hoyre grenblokk",                        # o-slash folded by the engine
+               "Normalelektriskakse",                    # words run together
+               "Uspesifikkintraventrikulaerforsinkelse",  # both at once
+               "SCHILLERSWITZERLAND Art.No.2.157050",    # the printer talking about itself
+               "Side1av2"]
+    s = oc.score_page(offered, want, count_offered=True)
+    assert s["offered"] == 5 and s["offered_is_a_statement"] == 3
+    assert s["junk_shown"] == ["SCHILLERSWITZERLAND Art.No.2.157050", "Side1av2"]
+    assert s["precision"] == 0.6
+    # and the bar's own figure is unmoved by this: only one of the three is exactly right
+    assert s["read"] == 0  # none exactly: Høyre/Hoyre, and the other two are joined
+    p = oc.pooled([s], bar=0.95)
+    assert p["precision"] == 0.6 and p["offered_not_a_statement"] == 2
+
+
+def test_two_statements_run_into_one_line_are_not_junk():
+    """The engine sometimes joins two statements. That is a reading fault and recall already charges for it;
+    calling it junk as well would charge twice and make the filtering look worse than it is."""
+    want = ["Sinusrytme", "Normal elektrisk akse"]
+    s = oc.score_page(["Sinusrytme Normal elektrisk akse", "Side1av2"], want, count_offered=True)
+    assert s["offered_is_a_statement"] == 1 and s["junk_shown"] == ["Side1av2"]
+    assert s["read"] == 0            # neither was read as its own line: recall still charges for it
