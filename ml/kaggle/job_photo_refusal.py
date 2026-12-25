@@ -96,9 +96,17 @@ assert len(BEFORE) == 200, len(BEFORE)
 
 
 def claims_an_ecg(message: str) -> bool:
-    """Does this refusal tell the person their picture holds an ECG? Same test as ml/tests/test_vision_photo.py."""
+    """Does the WORDING tell the person their picture holds an ECG?
+
+    CORRECTED 25 Dec 2026. The first version asked whether the message contained "ecg traces" - and the honest
+    `not_ecg` message says "we found **no** ECG traces or lead labels", so a test that denied an ECG was scored as
+    claiming one. It marked 184 of 200 photographs as wrongly told, when the truth was the opposite. The bar did
+    not move; a broken instrument was repaired, and this run says so in `scorer_corrected`.
+
+    The phrases below are the two that actually claim an ECG, and the claim is now read from the API field the
+    browser itself branches on (`ecg_found`), with this text test kept only to catch the two disagreeing."""
     m = message.lower()
-    return "ecg traces" in m or "the traces from this photo" in m
+    return "we found ecg traces" in m or "the traces from this photo" in m
 
 
 # %% The pictures
@@ -157,8 +165,11 @@ def one(path: str) -> dict:
         photo.read_page(page, out, None)                  # not_ecg, layout_unknown, unreadable
         row |= {"refused": False, "code": None, "message": None, "claims_ecg": False}
     except photo.PhotoError as e:
-        row |= {"refused": True, "code": e.code, "message": str(e), "claims_ecg": claims_an_ecg(str(e)),
-                "ecg_found": e.extra.get("ecg_found")}
+        # the claim is the API field the website branches on, not a guess from prose; the text test is a check
+        said = e.extra.get("ecg_found") is True
+        row |= {"refused": True, "code": e.code, "message": str(e), "claims_ecg": said,
+                "ecg_found": e.extra.get("ecg_found"), "message_claims": claims_an_ecg(str(e)),
+                "scorer_disagrees": said != claims_an_ecg(str(e))}
     except _Timeout:
         row |= {"refused": True, "code": "timed_out", "message": None, "claims_ecg": False}
     except Exception as e:  # the digitiser failing on a photo of a cat is still a refusal to the person
@@ -196,6 +207,9 @@ def measure(which: str) -> dict:
             "passes": bool(len(told) / len(rows) <= WORDING_BAR),
             "named": [{"name": r["name"], "code": r["code"], "n_detected": r.get("n_detected"),
                        "message": r["message"]} for r in told],
+            "rows_where_wording_and_field_disagree": [
+                {"name": r["name"], "code": r["code"], "ecg_found": r.get("ecg_found"),
+                 "message": r["message"]} for r in refused if r.get("scorer_disagrees")],
             "lead_labels_read": sorted({r.get("n_detected") for r in told}),
         },
         "seconds": {"median": float(np.median([r["seconds"] for r in rows])),
@@ -224,6 +238,11 @@ from cardiosense_ml import results  # noqa: E402
 
 payload = results.stamp({
     "name": "photo_refusal",
+    "scorer_corrected": "25 Dec 2026: the first run of this job scored a refusal as claiming an ECG whenever its "
+                        "text held the words 'ecg traces' - which the honest 'we found no ECG traces' message does. "
+                        "It reported 184 of 200 wrongly told, the opposite of the truth. The claim is now taken "
+                        "from the `ecg_found` field the browser branches on, and `scorer_disagrees` counts any row "
+                        "where the wording and the field do not agree. The 1% bar was not changed.",
     "what": "How often the photo reader refuses an ordinary photograph that is not an ECG, and how often a refused "
             "photograph is wrongly told its picture holds an ECG. Bars fixed before measuring: at least 99% refused "
             "(plan A6.1), at most 1% told their picture holds an ECG.",

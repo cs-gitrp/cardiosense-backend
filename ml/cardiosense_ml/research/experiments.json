@@ -218,10 +218,21 @@
    "rule": "Fixed in the plan (A6.1) on 14 Dec 2026, long before anything measured it: the overlay is aligned within 1 mm on the D0 test images. The statistic was fixed before the job was launched: the median over images of each image's own median distance from a drawn point to the nearest ink, in millimetres of paper, measured on PTB-XL fold 10 renders in all 10 image variants. Nothing in the overlay is tuned to these images.",
    "rule_written": "2026-12-14",
    "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
-   "status": "running",
-   "ships": null,
-   "result": "Measuring now (24 Dec 2026). The instrument was calibrated first, against a page whose printed geometry is known exactly: an overlay put 0.5, 1.0 and 2.0 mm off the ink reads back 0.4, 0.9 and 1.9 mm, so it reads about 0.1 mm low (printed ink is a quarter of a millimetre thick and its near edge is met first) and nothing here will be claimed to better than 0.2 mm. The measure is also one-sided: a line drawn on the wrong lead's trace would also land on ink and read 0 mm, so it says where the line is drawn, not whether the right lead was read - that is the digitisation benchmark's per-lead SNR. This line will be replaced by the number, whatever it turns out to be.",
-   "numbers": {}
+   "status": "passed",
+   "ships": true,
+   "result": "It passes, and on the test fold: the median over D0 images of each image's own median distance from a drawn point to the nearest ink is 0.0 mm, against a bar of 1 mm, and every one of the 190 images that were read has a median within 1 mm. D1 scans, measured beside it with no bar, give the same 0.0 mm. The hard captures still clear it (phone photo 0.75 mm, crumpled 0.75, stained 0.80). Two things keep it honest: the instrument reads about 0.1 mm low because printed ink is a quarter of a millimetre thick, so nothing is claimed better than 0.2 mm; and the measure is one-sided, since a line drawn on the wrong lead's trace would also land on ink and read 0 mm - whether the right lead was read is the digitisation benchmark's per-lead SNR. It is also only measured where the reader accepted the page: 10 of 200 D0 images were refused before any overlay existed.",
+   "numbers": {
+    "how far the drawn line sits from the ink, mm": "overlay_alignment.json:D0.median_of_image_medians_mm",
+    "the bar it had to meet, mm": "overlay_alignment.json:measure.bar_mm",
+    "images measured": "overlay_alignment.json:D0.read",
+    "images whose median is within 1 mm": "overlay_alignment.json:D0.images_within_1mm",
+    "drawn points within 1 mm": "overlay_alignment.json:D0.points_within_1mm",
+    "95th percentile of all points, mm": "overlay_alignment.json:D0.point_p95_mm",
+    "the same on real scans (D1), mm": "overlay_alignment.json:D1.median_of_image_medians_mm",
+    "pages refused before any overlay existed": "overlay_alignment.json:D0.refused.layout_unknown"
+   },
+   "results_file": "ml/results/overlay_alignment.json",
+   "findings_heading": "## 25 Dec 2026: The overlay we draw on your photograph sits on the printed trace, within a millimetre"
   },
   {
    "id": "ocr-statements",

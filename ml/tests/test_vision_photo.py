@@ -230,9 +230,26 @@ def test_recorded_real_digitiser_output():
 
 def _claims_an_ecg(message: str) -> bool:
     """Does this refusal tell the person their picture holds an ECG? The wording measured in
-    ml/results/photo_refusal.json: 39 of 200 everyday photographs were told, in effect, that theirs did."""
+    ml/results/photo_refusal.json: 39 of 200 everyday photographs were told, in effect, that theirs did.
+
+    The first version of this test asked for "ecg traces" anywhere in the message, which the honest `not_ecg`
+    wording contains as "we found **no** ECG traces or lead labels". It scored a denial as a claim, and the
+    measurement built on it reported 184 of 200 photographs wrongly told when the truth was the reverse
+    (25 Dec 2026). A phrase test has to carry its negation."""
     m = message.lower()
-    return "ecg traces" in m or "the traces from this photo" in m
+    return "we found ecg traces" in m or "the traces from this photo" in m
+
+
+def test_the_claim_test_does_not_mistake_a_denial_for_a_claim():
+    """The bug this file shipped on 24 Dec, pinned so it cannot come back."""
+    assert not _claims_an_ecg("This doesn't look like an ECG printout: we found no ECG traces or lead labels. "
+                              "Send a photo of the whole printout, flat and in good light.")
+    assert _claims_an_ecg("We found ECG traces but could not tell how the leads are arranged on the page.")
+    assert _claims_an_ecg("We could not read enough of the traces from this photo (2 of 12 leads).")
+    assert not _claims_an_ecg("We could not read this as an ECG printout: we found lines across the page, but no "
+                              "lead labels.")
+    assert not _claims_an_ecg("We could not read this as an ECG printout: only 2 of 12 leads came out, and we "
+                              "found no lead labels.")
 
 
 def test_no_lead_labels_is_never_told_its_picture_holds_an_ecg(printout):

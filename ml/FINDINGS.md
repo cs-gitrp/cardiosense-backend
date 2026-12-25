@@ -3,6 +3,39 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 25 Dec 2026: The overlay we draw on your photograph sits on the printed trace, within a millimetre
+
+The plan's bar (A6.1, written 14 Dec 2026) is **"Overlay aligned within 1 mm on the D0 test images"**, and until
+now nothing had measured it. It passes.
+
+The measure walks every point of every polyline the site would draw up and down the *printed page* - not the
+photograph, so a rotated or keystoned picture is handled by the same geometry the overlay was drawn with - until it
+meets ink, and reports the distance in millimetres of paper from the digitiser's own px_per_mm. The statistic was
+fixed before the run: the median over images of each image's own median distance.
+
+| set | images | read | median of image medians | every image within 1 mm | points within 1 mm |
+| --- | --- | --- | --- | --- | --- |
+| D0 (PTB-XL renders, fold 10, 10 variants) | 200 | 190 | **0.0 mm** | yes | 89.2% |
+| D1 (Emory scans, no bar) | 80 | 57 | 0.0 mm | yes | 96.7% |
+
+**What "0.0 mm" is worth.** The instrument was calibrated first, against a page whose printed geometry is known
+exactly: an overlay put 0.5, 1.0 and 2.0 mm off the ink reads back 0.4, 0.9 and 1.9 mm. It reads about 0.1 mm low
+because printed ink is a quarter of a millimetre thick and its near edge is met first, so nothing here is claimed
+better than +-0.2 mm. On the real tool's recorded output for our own 1AVB printout it also rediscovered the page's
+8 px/mm as 7.98, which checks the millimetre conversion independently of anything we wrote.
+
+**The hard captures still clear it**: a phone photo 0.75 mm, crumpled paper 0.75 mm, stained paper 0.80 mm, against
+0.0 mm for every clean render and scan. The worst single image's median was exactly 1.0 mm. The per-point 95th
+percentile on D0 is 1.375 mm, so the tail does cross a millimetre - the bar was fixed on the median, and both
+figures are reported rather than the flattering one.
+
+**What this does not say.** The measure is one-sided: a line drawn on the WRONG lead's trace also lands on ink and
+reads 0 mm. Whether the right lead was read is the digitisation benchmark's per-lead SNR, not this. And it is
+measured only on pages the reader accepted - 10 of 200 D0 images and 23 of 80 D1 images were refused before any
+overlay existed, so this is "when we draw, we draw in the right place", not "we draw on every page".
+
+Measurement: `ml/results/overlay_alignment.json` (code 56faa8d, Kaggle CPU, 7.5 h, 73 s a page).
+
 ## 24 Dec 2026: We cannot read a real hospital printout's text - and the fault is our own line assembly, not the OCR
 
 The plan's bar (A11, written 14 Dec 2026) is **"OCR reads at least 95% of statement lines correctly on every real
