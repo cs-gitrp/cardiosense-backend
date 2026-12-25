@@ -101,7 +101,9 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
                 # evidence page has to compare a 6-finding hospital with a 71-finding macro, which on SPH
                 # Shandong turns a drop into an apparent gain (ml/FINDINGS.md, 25 Dec 2026).
                 "external/external_served.json", "external/external_served_ningbo.json",
-                "external/external_served_sph.json"):
+                "external/external_served_sph.json",
+                # the one interval per hospital: resampled over whole ECGs, so the card can show a range
+                "external/external_macro.json"):
         f = REPO / "ml" / "results" / src
         if not f.exists():
             raise SystemExit(f"ml/results/{src} is missing: the measured cards would be 503 on the Space")

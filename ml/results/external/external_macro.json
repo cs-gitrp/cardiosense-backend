@@ -1,0 +1,243 @@
+{
+ "what": "Each hospital's average AUC with one interval, beside home (PTB-XL fold 10) averaged over the same findings, and the drop between them.",
+ "method": {
+  "resampled": "whole ECGs",
+  "n_boot": 2000,
+  "seed": 0,
+  "interval": "percentile 95%",
+  "drop": "home minus there, resampled independently"
+ },
+ "home": {
+  "dataset": "PTB-XL fold 10",
+  "n": 2198,
+  "macro_over_all_71": 0.93825
+ },
+ "sites": {
+  "georgia_us": {
+   "n_answered": 2961,
+   "findings": [
+    "AFIB",
+    "AFLT",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "IRBBB",
+    "LAFB",
+    "IVCD",
+    "SR",
+    "SBRAD",
+    "STACH",
+    "SARRH",
+    "PAC",
+    "PVC",
+    "LVOLT",
+    "LNGQT",
+    "INVT"
+   ],
+   "there": {
+    "auc": 0.87512,
+    "ci95": [
+     0.86742,
+     0.88288
+    ]
+   },
+   "home": {
+    "auc": 0.96146,
+    "ci95": [
+     0.95367,
+     0.96757
+    ]
+   },
+   "drop": {
+    "auc": 0.08634,
+    "ci95": [
+     0.07555,
+     0.09622
+    ]
+   },
+   "repeats_published": {
+    "macro_published": 0.87512,
+    "answered_published": 0.987,
+    "answered": 0.987,
+    "findings_that_moved": {}
+   }
+  },
+  "cpsc2018_china": {
+   "n_answered": 2980,
+   "findings": [
+    "AFIB",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "SR",
+    "PAC"
+   ],
+   "there": {
+    "auc": 0.93434,
+    "ci95": [
+     0.92773,
+     0.94087
+    ]
+   },
+   "home": {
+    "auc": 0.97861,
+    "ci95": [
+     0.97416,
+     0.98224
+    ]
+   },
+   "drop": {
+    "auc": 0.04427,
+    "ci95": [
+     0.03665,
+     0.05172
+    ]
+   },
+   "repeats_published": {
+    "macro_published": 0.93434,
+    "answered_published": 0.99333,
+    "answered": 0.99333,
+    "findings_that_moved": {}
+   }
+  },
+  "chapman_shaoxing_china": {
+   "n_answered": 2894,
+   "findings": [
+    "AFIB",
+    "AFLT",
+    "1AVB",
+    "CRBBB",
+    "CLBBB",
+    "LAFB",
+    "IVCD",
+    "SR",
+    "SBRAD",
+    "STACH",
+    "SARRH",
+    "PAC",
+    "PVC",
+    "PACE",
+    "LVOLT",
+    "LNGQT",
+    "INVT"
+   ],
+   "there": {
+    "auc": 0.90966,
+    "ci95": [
+     0.90094,
+     0.91822
+    ]
+   },
+   "home": {
+    "auc": 0.96066,
+    "ci95": [
+     0.95297,
+     0.96696
+    ]
+   },
+   "drop": {
+    "auc": 0.051,
+    "ci95": [
+     0.03957,
+     0.06165
+    ]
+   },
+   "repeats_published": {
+    "macro_published": 0.90966,
+    "answered_published": 0.96467,
+    "answered": 0.96467,
+    "findings_that_moved": {}
+   }
+  },
+  "ningbo_china": {
+   "n_answered": 2864,
+   "findings": [
+    "AFLT",
+    "1AVB",
+    "CRBBB",
+    "LAFB",
+    "IVCD",
+    "SR",
+    "SBRAD",
+    "STACH",
+    "SARRH",
+    "PAC",
+    "PVC",
+    "PACE",
+    "LVOLT",
+    "INVT"
+   ],
+   "there": {
+    "auc": 0.91279,
+    "ci95": [
+     0.9039,
+     0.92078
+    ]
+   },
+   "home": {
+    "auc": 0.95903,
+    "ci95": [
+     0.95299,
+     0.96519
+    ]
+   },
+   "drop": {
+    "auc": 0.04624,
+    "ci95": [
+     0.03657,
+     0.05754
+    ]
+   },
+   "repeats_published": {
+    "macro_published": 0.91279,
+    "answered_published": 0.95467,
+    "answered": 0.95467,
+    "findings_that_moved": {}
+   }
+  },
+  "sph_shandong_china": {
+   "n_answered": 2982,
+   "findings": [
+    "1AVB",
+    "AFIB",
+    "CRBBB",
+    "IRBBB",
+    "LVH",
+    "LVOLT",
+    "NORM",
+    "PAC",
+    "PVC",
+    "SARRH",
+    "SBRAD",
+    "STACH"
+   ],
+   "there": {
+    "auc": 0.94971,
+    "ci95": [
+     0.94336,
+     0.95489
+    ]
+   },
+   "home": {
+    "auc": 0.97621,
+    "ci95": [
+     0.97313,
+     0.97959
+    ]
+   },
+   "drop": {
+    "auc": 0.0265,
+    "ci95": [
+     0.02052,
+     0.03391
+    ]
+   },
+   "repeats_published": {
+    "macro_published": 0.94971,
+    "answered_published": 0.99433,
+    "answered": 0.99433,
+    "findings_that_moved": {}
+   }
+  }
+ }
+}

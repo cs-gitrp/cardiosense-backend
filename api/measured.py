@@ -147,6 +147,7 @@ VARIANT_NAMES = {
 
 EXTERNAL_FILES = ("external/external_served.json", "external/external_served_ningbo.json",
                   "external/external_served_sph.json")
+MACRO_CI_FILE = "external/external_macro.json"
 REGISTRY_DIR = Path(os.environ.get("CARDIOSENSE_REGISTRY",
                                    Path(__file__).resolve().parents[1] / "ml" / "registry"))
 
@@ -230,6 +231,17 @@ def external_card() -> dict:
                 "median_seconds": v.get("median_seconds"),
                 "like_for_like": _like_for_like(v.get("statements") or {}, home, bundle),
             }
+    try:   # one interval per hospital, from resampling whole ECGs (ml/tools/external_macro_ci.py)
+        ci = _results(MACRO_CI_FILE)
+    except KeyError:
+        ci = None
+    for key, site in ((k, (ci or {}).get("sites", {}).get(k)) for k in list(datasets)):
+        if not site:
+            continue
+        lfl = datasets[key]["like_for_like"]
+        lfl["ci95"] = {"there": site["there"]["ci95"], "at_home_same_findings": site["home"]["ci95"],
+                       "difference": [-site["drop"]["ci95"][1], -site["drop"]["ci95"][0]]}
+        lfl["repeats_the_published_run"] = not (site.get("repeats_published") or {}).get("findings_that_moved")
     if not datasets:
         raise HTTPException(503, "External validation results are not loaded on this server.")
     return {
@@ -247,9 +259,19 @@ def external_card() -> dict:
         "not_claimed": "Like-for-like controls for WHICH findings, not for which patients. Each hospital is a "
                        "different population with its own prevalence, recording equipment and labelling, so a "
                        "difference here is this model meeting a new hospital, not a clean measure of either one.",
-        "interval_note": "No interval is given on these macros. A macro over correlated findings on the same "
-                         "patients cannot take an interval built from the per-finding intervals; it needs "
-                         "resampling whole ECGs, which the published runs did not keep the per-record scores for.",
+        "interval_note": ((
+            "Each interval resamples whole ECGs, not findings: findings on the same patient move together, so an "
+            f"interval built from the per-finding ones would be wrong. {ci['method']['n_boot']} resamples, "
+            f"{ci['method']['interval']}, home and hospital resampled independently "
+            f"({ci['method']['drop']}). Method and script: ml/tools/external_macro_ci.py.")
+            if ci else
+            "No interval is given on these macros. A macro over correlated findings on the same patients cannot "
+            "take an interval built from the per-finding intervals; it needs resampling whole ECGs, and the "
+            "per-record scores for that are not on this server."),
+        "interval_source": {"file": f"ml/results/{MACRO_CI_FILE}", "run_on": ci.get("created_at"),
+                            "home_point_estimates_from": "the served bundle's own test AUCs",
+                            "home_ranges_from": "the saved fold-10 readings, which match the bundle to within "
+                                                "0.0004 on every hospital's subset average"} if ci else None,
         "sources": sources,
     }
 

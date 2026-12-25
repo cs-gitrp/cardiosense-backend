@@ -120,3 +120,48 @@ def test_a_finding_this_model_does_not_report_is_named_not_dropped_silently():
     assert lfl["findings"] == 1 and lfl["findings_not_in_this_model"] == ["MADEUP"]
     assert lfl["macro_auc_there"] == 0.7 and lfl["macro_auc_at_home_same_findings"] == 0.9
     assert measured._like_for_like({"NOPE": {"auc_answered": 1.0}}, home)["comparable"] is False
+
+
+# ------------------------------------------------------------------ the interval, when the resampling run is here
+
+def test_every_drop_interval_excludes_zero(card):
+    """The point of an interval here. Each hospital scores below home on its own findings; if an interval ever
+    crossed zero that hospital's drop would be noise and the card must not read as if it were a result."""
+    for name, d in card["datasets"].items():
+        ci = d["like_for_like"].get("ci95")
+        if ci is None:
+            pytest.skip("the resampling run is not on this server")
+        lo, hi = ci["difference"]
+        assert lo <= d["like_for_like"]["difference"] <= hi, name
+        assert hi < 0, f"{name}: the drop's interval includes zero"
+
+
+def test_the_interval_is_not_built_from_the_per_finding_ones(card):
+    """Findings on one patient move together, so pooling their intervals would understate the spread. The card has
+    to say which it did, because the two are indistinguishable from the numbers alone."""
+    if card.get("interval_source") is None:
+        pytest.skip("the resampling run is not on this server")
+    assert "whole ECGs" in card["interval_note"]
+    assert card["interval_source"]["file"].endswith("external_macro.json")
+    assert "bundle" in card["interval_source"]["home_point_estimates_from"]
+
+
+def test_the_interval_run_repeated_the_published_one(card):
+    """These intervals come from a later run of the same code. If it had not reproduced the published AUCs the
+    intervals would belong to different numbers than the ones beside them."""
+    for name, d in card["datasets"].items():
+        if "ci95" not in d["like_for_like"]:
+            pytest.skip("the resampling run is not on this server")
+        assert d["like_for_like"]["repeats_the_published_run"] is True, name
+
+
+def test_the_interval_is_wide_enough_to_be_real(card):
+    """A sanity bound: an interval narrower than a thousandth on 3000 records would mean the resampling did not
+    resample. Catches a seed or an indexing mistake that silently returns the point estimate."""
+    for name, d in card["datasets"].items():
+        ci = d["like_for_like"].get("ci95")
+        if ci is None:
+            pytest.skip("the resampling run is not on this server")
+        for what in ("there", "at_home_same_findings", "difference"):
+            lo, hi = ci[what]
+            assert hi - lo > 0.001, (name, what)

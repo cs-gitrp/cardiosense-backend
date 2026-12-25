@@ -5,6 +5,7 @@ was measured, where the numbers and figures live. Newest first. Numbers come fro
 
 ## 25 Dec 2026: Comparing a hospital with the wrong home number turned a drop into a gain
 
+
 Each outside hospital labels only some of the 71 findings this model reports - 6 to 17 of them - and the evidence
 page was setting each hospital's macro AUC against the all-71 home macro of 0.938. Those 6 to 17 are not a random
 sample of the 71, so the comparison flatters or damns a hospital by which findings it happens to carry. The design
@@ -34,8 +35,22 @@ bundle is absent rather than reaching for another.
 
 **What this does not control for.** The same findings are not the same patients. Each hospital is its own
 population, equipment and labelling, so the gap is this model meeting a new hospital, not a clean measure of
-either. And no interval is given: a macro over correlated findings on the same patients cannot take one built from
-the per-finding intervals, and the published runs did not keep per-record scores to resample whole ECGs.
+either.
+
+**Intervals, added the same day.** Every drop now carries a 95% range from resampling **whole ECGs** 2000 times -
+findings on one patient move together, so a range built from the per-finding ranges would be wrong. Georgia 0.086
+(0.076-0.096), Shaoxing 0.051 (0.040-0.062), Ningbo 0.046 (0.037-0.058), CPSC 0.044 (0.037-0.052), SPH Shandong
+0.027 (0.021-0.034). **Not one interval touches zero**, so every drop is a result rather than noise.
+
+The run that produced them repeated the published AUCs exactly - all five macros, all five answered shares, and no
+finding moved by more than 0.0005 - which also shows the served path has not drifted since 14 Dec. Home's point
+estimates stay the bundle's own test AUCs; the ranges come from the saved fold-10 readings, and those two agree to
+within **0.0004 on every hospital's subset**, checked independently here. One finding differs by 0.015 between
+them (STE_, an AUC of 0.54 either way) and it appears in no hospital's set.
+
+Per-record answers for all five hospitals are committed (`ml/results/external/records`, 1.2 MB) so the interval can
+be recomputed without a Kaggle run: `ml/tools/external_macro_ci.py`. Their absence is precisely why the published
+runs could not have intervals.
 
 ## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved
 
