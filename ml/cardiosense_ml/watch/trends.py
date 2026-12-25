@@ -19,7 +19,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 MIN_STRIPS = 2            # one strip is a reading, not a trend
-NOISY = 0.5               # a strip with this share of its segments flagged is "hard to read"
+NOISY = 0.5                      # a strip with this share of its segments flagged is "hard to read"
+WARNS_ONLY = "baseline wander"   # explain.segment_noise does not count this as noise either
 
 LIMITS = [
     "These are the recordings you took, not a sample of your heart: people record when they feel something, when the "
@@ -67,11 +68,28 @@ def _rhythm_call(strip: dict) -> str | None:
     return ", ".join(sorted(likely)) if likely else "no finding called likely"
 
 
+def _afib_call(strip: dict) -> str | None:
+    """What this reading said about AFIB: "likely", "unlikely", "possible", or None when it said nothing.
+
+    None and "possible" are abstentions. A reading that could not tell has not contradicted the watch, and saying
+    it did would put a disagreement on the page that neither reader made."""
+    r = strip.get("rhythm") or {}
+    if r.get("status") in (None, "refused", "unavailable", "withheld"):
+        return None
+    for st in r.get("statements") or []:
+        if st.get("code") == "AFIB":
+            return st.get("call")
+    return None
+
+
 def _hard_to_read(strip: dict) -> bool:
+    """Noisy on at least NOISY of its segments, counted the way `explain.segment_noise` counts it: baseline
+    wander alone does not make a segment noisy there ("warns only"), and the site shows that verdict, so counting
+    it here would have the diary call a strip hard to read that the strip's own page calls clean."""
     segments = ((strip.get("noise") or {}).get("segments")) or []
     if not segments:
         return False
-    bad = sum(1 for s in segments if s.get("issues"))
+    bad = sum(1 for s in segments if [i for i in (s.get("issues") or []) if i != WARNS_ONLY])
     return bad / len(segments) >= NOISY
 
 
@@ -103,10 +121,12 @@ def trends(strips: list[dict]) -> dict | None:
             hard += 1
         kind = (s.get("watch") or {}).get("kind")
         if call and kind in ("sinus", "af"):
-            # the watch committed to a classification: compare it with what this reading called
-            watch_says_af = kind == "af"
-            we_say_af = "AFIB" in call
-            if watch_says_af != we_say_af:
+            # Both readers have to have committed. The watch has (sinus or af); this reading has only if it called
+            # AFIB likely or unlikely. "Could not tell" is an abstention, and listing it as a disagreement would
+            # tell someone their watch and this reading contradict each other when one of them never spoke.
+            afib = _afib_call(s)
+            contradicts = afib == "unlikely" if kind == "af" else afib == "likely"
+            if contradicts:
                 disagreements.append({"recorded": s.get("recorded"), "file": s.get("file"),
                                       "watch_said": label, "this_reading_said": call})
 
