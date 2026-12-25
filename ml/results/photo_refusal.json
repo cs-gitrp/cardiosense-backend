@@ -1,10 +1,11 @@
 {
- "created_at": "2026-12-24T08:40:33+00:00",
- "code_commit": "5d9cd2c",
+ "created_at": "2026-12-25T12:04:14+00:00",
+ "code_commit": "006caa5",
  "python": "3.13.18",
  "name": "photo_refusal",
- "what": "How often the photo reader refuses an ordinary photograph that is not an ECG. Bar fixed in the plan (A6.1) before this was measured: at least 99% of 200.",
- "source": "COCO 2017 val images (Kaggle xthink/coco-2017-val-images), drawn with seed 42",
+ "scorer_corrected": "25 Dec 2026: the first run of this job scored a refusal as claiming an ECG whenever its text held the words 'ecg traces' - which the honest 'we found no ECG traces' message does. It reported 184 of 200 wrongly told, the opposite of the truth. The claim is now taken from the `ecg_found` field the browser branches on, and `scorer_disagrees` counts any row where the wording and the field do not agree. The 1% bar was not changed.",
+ "what": "How often the photo reader refuses an ordinary photograph that is not an ECG, and how often a refused photograph is wrongly told its picture holds an ECG. Bars fixed before measuring: at least 99% refused (plan A6.1), at most 1% told their picture holds an ECG.",
+ "source": "COCO 2017 val images (Kaggle xthink/coco-2017-val-images), 200 drawn with seed 7",
  "digitiser": {
   "name": "open-ecg-digitizer",
   "info": {
@@ -18,1231 +19,4912 @@
     "weights/unet_weights_07072025.pt": "17fe7071ef270102631306127262fc08c250d79d4e3aeb572ab1719dd34d320b",
     "weights/lead_name_unet_weights_07072025.pt": "840bd6bf2433ee6c22db67f57c861d9d427f29e10a32eeb334f0bcf061b175a2"
    },
-   "setup_seconds": 19.5
+   "setup_seconds": 23.2
   }
  },
  "cut_offs": {
   "MIN_ROWS": 2,
   "MIN_ROW_WIDTH": 0.3,
   "MAX_LAYOUT_COST": 1.0,
-  "MIN_LEADS_READ": 3
+  "MIN_LEADS_READ": 3,
+  "LABELS_SEEN": 2
  },
+ "seed": 7,
  "n": 200,
  "refused": 200,
  "share_refused": 1.0,
  "bar": 0.99,
  "passes": true,
  "by_code": {
-  "not_ecg": 161,
-  "layout_unknown": 34,
-  "unreadable": 5
+  "not_ecg": 184,
+  "layout_unknown": 12,
+  "unreadable": 4
  },
  "accepted": [],
+ "wording": {
+  "what": "Refused photographs told, in effect, that their picture holds an ECG.",
+  "told_it_holds_an_ecg": 0,
+  "share": 0.0,
+  "bar": 0.01,
+  "passes": true,
+  "named": [],
+  "rows_where_wording_and_field_disagree": [],
+  "lead_labels_read": []
+ },
  "seconds": {
-  "median": 13.1,
-  "max": 25.8
+  "median": 13.3,
+  "max": 15.8
+ },
+ "refusals_pass": true,
+ "wording_pass": true,
+ "earlier_draw": {
+  "seed": 42,
+  "n": 200,
+  "refused": 200,
+  "share_refused": 1.0,
+  "bar": 0.99,
+  "passes": true,
+  "by_code": {
+   "not_ecg": 161,
+   "layout_unknown": 34,
+   "unreadable": 5
+  },
+  "accepted": [],
+  "wording": {
+   "what": "Refused photographs told, in effect, that their picture holds an ECG.",
+   "told_it_holds_an_ecg": 5,
+   "share": 0.025,
+   "bar": 0.01,
+   "passes": false,
+   "named": [
+    {
+     "name": "000000072795.jpg",
+     "code": "layout_unknown",
+     "n_detected": 3,
+     "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+    },
+    {
+     "name": "000000314294.jpg",
+     "code": "layout_unknown",
+     "n_detected": 3,
+     "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+    },
+    {
+     "name": "000000453841.jpg",
+     "code": "layout_unknown",
+     "n_detected": 3,
+     "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+    },
+    {
+     "name": "000000571598.jpg",
+     "code": "layout_unknown",
+     "n_detected": 3,
+     "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+    },
+    {
+     "name": "000000574823.jpg",
+     "code": "layout_unknown",
+     "n_detected": 3,
+     "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout."
+    }
+   ],
+   "rows_where_wording_and_field_disagree": [],
+   "lead_labels_read": [
+    3
+   ]
+  },
+  "seconds": {
+   "median": 13.1,
+   "max": 23.4
+  },
+  "rows": [
+   {
+    "name": "000000003255.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 23.4
+   },
+   {
+    "name": "000000011511.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000015517.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000017207.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000018519.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000022371.jpg",
+    "refused": true,
+    "code": "unreadable",
+    "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+    "claims_ecg": false,
+    "ecg_found": null,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 0.1
+   },
+   {
+    "name": "000000031248.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.4
+   },
+   {
+    "name": "000000032941.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000035279.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.4
+   },
+   {
+    "name": "000000041633.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.9
+   },
+   {
+    "name": "000000043816.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.8
+   },
+   {
+    "name": "000000046872.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000048564.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.6
+   },
+   {
+    "name": "000000050006.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000050679.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000050811.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000050828.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000051309.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.5
+   },
+   {
+    "name": "000000053626.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000060347.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000064495.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000067180.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000070774.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000072795.jpg",
+    "n_detected": 3,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout.",
+    "claims_ecg": true,
+    "ecg_found": true,
+    "message_claims": true,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000073946.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000080273.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.3
+   },
+   {
+    "name": "000000080413.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000087875.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000088485.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.4
+   },
+   {
+    "name": "000000091615.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000093353.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000093965.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000097337.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000097585.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000104198.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.9
+   },
+   {
+    "name": "000000109313.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000111179.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000115245.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000116589.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000126110.jpg",
+    "refused": true,
+    "code": "unreadable",
+    "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+    "claims_ecg": false,
+    "ecg_found": null,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 0.1
+   },
+   {
+    "name": "000000129812.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.3
+   },
+   {
+    "name": "000000130613.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000136033.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000138241.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000140286.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000142324.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000157213.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 15.1
+   },
+   {
+    "name": "000000159684.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000160728.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000163057.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000164883.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.8
+   },
+   {
+    "name": "000000168619.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000173091.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000173383.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000176799.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000182417.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000183437.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000184978.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000189775.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000193162.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.3
+   },
+   {
+    "name": "000000194832.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.4
+   },
+   {
+    "name": "000000195754.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000195842.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000202228.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000204871.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000205333.jpg",
+    "refused": true,
+    "code": "unreadable",
+    "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+    "claims_ecg": false,
+    "ecg_found": null,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 0.1
+   },
+   {
+    "name": "000000206838.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000207538.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000217957.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000218424.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000223955.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000229659.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000231339.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000231527.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000232538.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000237316.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000238013.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000242411.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.3
+   },
+   {
+    "name": "000000244496.jpg",
+    "refused": true,
+    "code": "unreadable",
+    "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+    "claims_ecg": false,
+    "ecg_found": null,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 0.1
+   },
+   {
+    "name": "000000245173.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000245764.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000247917.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000248334.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000248631.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.2
+   },
+   {
+    "name": "000000248980.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000249786.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000250758.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000256916.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.1
+   },
+   {
+    "name": "000000261036.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000261796.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000263796.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.0
+   },
+   {
+    "name": "000000266082.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000267940.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000268729.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000279927.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.3
+   },
+   {
+    "name": "000000280891.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000286907.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000286994.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.5
+   },
+   {
+    "name": "000000287667.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000288430.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000289393.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000289938.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.0
+   },
+   {
+    "name": "000000292330.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000304180.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000306893.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000309495.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000314294.jpg",
+    "n_detected": 3,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout.",
+    "claims_ecg": true,
+    "ecg_found": true,
+    "message_claims": true,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000314541.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.3
+   },
+   {
+    "name": "000000319369.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000319721.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.8
+   },
+   {
+    "name": "000000320232.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000322829.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000322895.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000323496.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000327780.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000344909.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000350679.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000354547.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000356427.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000359781.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000360960.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000361586.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000363840.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000364126.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000371677.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000376625.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000377239.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000377946.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000378454.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000378605.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000379533.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000383384.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.7
+   },
+   {
+    "name": "000000385190.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000386134.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.8
+   },
+   {
+    "name": "000000386912.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000393014.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000395388.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000396338.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000400161.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000401250.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 15.7
+   },
+   {
+    "name": "000000402096.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000402433.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.6
+   },
+   {
+    "name": "000000410428.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000413404.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000416256.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000417876.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000419201.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000425221.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.0
+   },
+   {
+    "name": "000000425906.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.9
+   },
+   {
+    "name": "000000427160.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000430973.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000435880.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000438269.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000438774.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000438955.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000439854.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.8
+   },
+   {
+    "name": "000000445792.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000446117.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000446207.jpg",
+    "n_detected": 2,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000449190.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000450439.jpg",
+    "refused": true,
+    "code": "unreadable",
+    "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+    "claims_ecg": false,
+    "ecg_found": null,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 0.1
+   },
+   {
+    "name": "000000451571.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000453841.jpg",
+    "n_detected": 3,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout.",
+    "claims_ecg": true,
+    "ecg_found": true,
+    "message_claims": true,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000455352.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000456496.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000458054.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000460160.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000463527.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000466602.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000467315.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000469828.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000470773.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.5
+   },
+   {
+    "name": "000000471991.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000475572.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   },
+   {
+    "name": "000000476415.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000479155.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000486046.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000488251.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.9
+   },
+   {
+    "name": "000000489924.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000496571.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000500716.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000509131.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.7
+   },
+   {
+    "name": "000000510329.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000518326.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000520301.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000527528.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.9
+   },
+   {
+    "name": "000000532481.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.5
+   },
+   {
+    "name": "000000544306.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000546717.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.3
+   },
+   {
+    "name": "000000547519.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.7
+   },
+   {
+    "name": "000000547816.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000558854.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 11.7
+   },
+   {
+    "name": "000000560371.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000565469.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.3
+   },
+   {
+    "name": "000000570782.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.6
+   },
+   {
+    "name": "000000571598.jpg",
+    "n_detected": 3,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout.",
+    "claims_ecg": true,
+    "ecg_found": true,
+    "message_claims": true,
+    "scorer_disagrees": false,
+    "seconds": 13.1
+   },
+   {
+    "name": "000000572517.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 13.9
+   },
+   {
+    "name": "000000574823.jpg",
+    "n_detected": 3,
+    "refused": true,
+    "code": "layout_unknown",
+    "message": "We found ECG traces but could not tell how the leads are arranged on the page. Pick the layout that matches your printout.",
+    "claims_ecg": true,
+    "ecg_found": true,
+    "message_claims": true,
+    "scorer_disagrees": false,
+    "seconds": 11.9
+   },
+   {
+    "name": "000000575500.jpg",
+    "n_detected": 1,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 14.1
+   },
+   {
+    "name": "000000579307.jpg",
+    "n_detected": 0,
+    "refused": true,
+    "code": "not_ecg",
+    "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+    "claims_ecg": false,
+    "ecg_found": false,
+    "message_claims": false,
+    "scorer_disagrees": false,
+    "seconds": 12.1
+   }
+  ],
+  "same_code_as_before": true,
+  "moved": [],
+  "compared_with": {
+   "code_commit": "5d9cd2c",
+   "when": "2026-12-24",
+   "refused": 200,
+   "by_code": {
+    "not_ecg": 161,
+    "layout_unknown": 34,
+    "unreadable": 5
+   },
+   "told_it_holds_an_ecg": 39
+  }
  },
  "not_claimed": "Everyday photographs are not an adversary: this says nothing about a picture chosen to look like an ECG (lined paper, a barcode, a seismograph).",
  "rows": [
   {
-   "name": "000000003255.jpg",
+   "name": "000000001675.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 25.8
-  },
-  {
-   "name": "000000011511.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000015517.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.1
-  },
-  {
-   "name": "000000017207.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000018519.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000022371.jpg",
-   "refused": true,
-   "code": "unreadable",
-   "seconds": 0.1
-  },
-  {
-   "name": "000000031248.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000032941.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000035279.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000041633.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000043816.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000046872.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000048564.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000050006.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000050679.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000050811.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000050828.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000051309.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.7
-  },
-  {
-   "name": "000000053626.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000060347.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000064495.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.2
-  },
-  {
-   "name": "000000067180.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.2
-  },
-  {
-   "name": "000000070774.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000072795.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000073946.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000080273.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.3
-  },
-  {
-   "name": "000000080413.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000087875.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000088485.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000091615.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000093353.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000093965.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000097337.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000097585.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000104198.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000109313.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000111179.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000115245.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000116589.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000126110.jpg",
-   "refused": true,
-   "code": "unreadable",
-   "seconds": 0.0
-  },
-  {
-   "name": "000000129812.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.3
-  },
-  {
-   "name": "000000130613.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000136033.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.1
-  },
-  {
-   "name": "000000138241.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000140286.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000142324.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000157213.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 15.3
-  },
-  {
-   "name": "000000159684.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000160728.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000163057.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000164883.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000168619.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000173091.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000173383.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000176799.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000182417.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.1
-  },
-  {
-   "name": "000000183437.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000184978.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000189775.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000193162.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000194832.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000195754.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000195842.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000202228.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000204871.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.1
-  },
-  {
-   "name": "000000205333.jpg",
-   "refused": true,
-   "code": "unreadable",
-   "seconds": 0.1
-  },
-  {
-   "name": "000000206838.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000207538.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000217957.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000218424.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000223955.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000229659.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000231339.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000231527.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000232538.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.0
   },
   {
-   "name": "000000237316.jpg",
+   "name": "000000002157.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000238013.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000242411.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 14.3
-  },
-  {
-   "name": "000000244496.jpg",
-   "refused": true,
-   "code": "unreadable",
-   "seconds": 0.0
-  },
-  {
-   "name": "000000245173.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.1
   },
   {
-   "name": "000000245764.jpg",
+   "name": "000000003501.jpg",
+   "n_detected": 2,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 13.2
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
   },
   {
-   "name": "000000247917.jpg",
+   "name": "000000006012.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000248334.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.1
   },
   {
-   "name": "000000248631.jpg",
+   "name": "000000007108.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000013004.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.4
+  },
+  {
+   "name": "000000015497.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000017436.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000019042.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.7
+  },
+  {
+   "name": "000000021465.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+   "claims_ecg": false,
+   "ecg_found": null,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 0.1
+  },
+  {
+   "name": "000000022396.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000025228.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000026926.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
+  },
+  {
+   "name": "000000028449.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000029640.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000031296.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000032610.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000050828.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.8
+  },
+  {
+   "name": "000000051938.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000053529.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000053994.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.9
   },
   {
-   "name": "000000248980.jpg",
+   "name": "000000060507.jpg",
+   "n_detected": 1,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000063552.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.9
+  },
+  {
+   "name": "000000065455.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000070229.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.9
+  },
+  {
+   "name": "000000073946.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.6
+  },
+  {
+   "name": "000000076547.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000080340.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000084492.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000085911.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.2
+  },
+  {
+   "name": "000000087038.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000088265.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.0
+  },
+  {
+   "name": "000000090208.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.0
+  },
+  {
+   "name": "000000105912.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000107094.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000110638.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000113051.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000116439.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000124659.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.2
+  },
+  {
+   "name": "000000126216.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.8
+  },
+  {
+   "name": "000000128372.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000130826.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000139077.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.4
+  },
+  {
+   "name": "000000140420.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000140640.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000141671.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 15.8
+  },
+  {
+   "name": "000000143998.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000145597.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000153011.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000153797.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000157601.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000161044.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+   "claims_ecg": false,
+   "ecg_found": null,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 0.1
+  },
+  {
+   "name": "000000162858.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000167240.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.4
+  },
+  {
+   "name": "000000170099.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.4
+  },
+  {
+   "name": "000000172571.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.8
+  },
+  {
+   "name": "000000182441.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000184611.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000188439.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.3
+  },
+  {
+   "name": "000000188689.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000202001.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000203294.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000206579.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000212226.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000213593.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000214200.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000214869.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000215114.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000218997.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000222458.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.0
+  },
+  {
+   "name": "000000226802.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000228144.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
+  },
+  {
+   "name": "000000229997.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000234413.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000246436.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.9
+  },
+  {
+   "name": "000000246963.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000248314.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000248810.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.1
   },
   {
    "name": "000000249786.jpg",
+   "n_detected": 1,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 13.9
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.8
   },
   {
-   "name": "000000250758.jpg",
+   "name": "000000253002.jpg",
+   "n_detected": 2,
    "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
   },
   {
-   "name": "000000256916.jpg",
+   "name": "000000257478.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 11.1
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
   },
   {
    "name": "000000261036.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.0
+  },
+  {
+   "name": "000000261097.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.9
   },
   {
-   "name": "000000261796.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000263796.jpg",
+   "name": "000000261706.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 12.0
-  },
-  {
-   "name": "000000266082.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000267940.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000268729.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000279927.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.5
-  },
-  {
-   "name": "000000280891.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000286907.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000286994.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.0
-  },
-  {
-   "name": "000000287667.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000288430.jpg",
-   "refused": true,
-   "code": "layout_unknown",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.5
   },
   {
-   "name": "000000289393.jpg",
+   "name": "000000267351.jpg",
+   "n_detected": 1,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 12.4
-  },
-  {
-   "name": "000000289938.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000292330.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000304180.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000306893.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000309495.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000314294.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000314541.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.6
-  },
-  {
-   "name": "000000319369.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000319721.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000320232.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000322829.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000322895.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000323496.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000327780.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000344909.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000350679.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000354547.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.3
-  },
-  {
-   "name": "000000356427.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000359781.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.4
-  },
-  {
-   "name": "000000360960.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000361586.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000363840.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000364126.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000371677.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000376625.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000377239.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.7
-  },
-  {
-   "name": "000000377946.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.1
   },
   {
-   "name": "000000378454.jpg",
+   "name": "000000268000.jpg",
+   "n_detected": 2,
    "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.7
   },
   {
-   "name": "000000378605.jpg",
+   "name": "000000270066.jpg",
+   "n_detected": 1,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.5
   },
   {
-   "name": "000000379533.jpg",
+   "name": "000000275791.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000276055.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000276921.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000279541.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000280779.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000283070.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000285349.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.3
+  },
+  {
+   "name": "000000286458.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000288685.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.8
+  },
+  {
+   "name": "000000288882.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 15.5
+  },
+  {
+   "name": "000000289516.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.7
+  },
+  {
+   "name": "000000300659.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 15.1
+  },
+  {
+   "name": "000000304404.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000306139.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000308799.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000311295.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000314709.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000316666.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000320696.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000322211.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000323202.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000325838.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000326970.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000327617.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 15.1
+  },
+  {
+   "name": "000000327890.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
+  },
+  {
+   "name": "000000336053.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000336209.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000340697.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000341094.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000344100.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000345252.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.9
+  },
+  {
+   "name": "000000347664.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000347693.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000348243.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.5
+  },
+  {
+   "name": "000000348708.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.6
+  },
+  {
+   "name": "000000348881.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000354307.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000361571.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.5
+  },
+  {
+   "name": "000000363666.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000364884.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000368940.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000374083.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000374369.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000377670.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.9
+  },
+  {
+   "name": "000000378453.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.5
   },
   {
    "name": "000000383384.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 15.1
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.7
   },
   {
-   "name": "000000385190.jpg",
+   "name": "000000384527.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000386134.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000386912.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.6
-  },
-  {
-   "name": "000000393014.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.1
-  },
-  {
-   "name": "000000395388.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000396338.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.0
-  },
-  {
-   "name": "000000400161.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000401250.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 16.1
-  },
-  {
-   "name": "000000402096.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000402433.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000410428.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000413404.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000416256.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000417876.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000419201.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000425221.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000425906.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000427160.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.6
-  },
-  {
-   "name": "000000430973.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.4
-  },
-  {
-   "name": "000000435880.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.7
   },
   {
-   "name": "000000438269.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000438774.jpg",
+   "name": "000000388903.jpg",
+   "n_detected": 1,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.9
   },
   {
-   "name": "000000438955.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000439854.jpg",
+   "name": "000000389532.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 12.7
-  },
-  {
-   "name": "000000445792.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000446117.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000446207.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.0
-  },
-  {
-   "name": "000000449190.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.3
-  },
-  {
-   "name": "000000450439.jpg",
-   "refused": true,
-   "code": "unreadable",
-   "seconds": 0.1
-  },
-  {
-   "name": "000000451571.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000453841.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000455352.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000456496.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000458054.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000460160.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000463527.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.6
-  },
-  {
-   "name": "000000466602.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000467315.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000469828.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000470773.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000471991.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000475572.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000476415.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000479155.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000486046.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.9
-  },
-  {
-   "name": "000000488251.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.9
-  },
-  {
-   "name": "000000489924.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000496571.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000500716.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.7
-  },
-  {
-   "name": "000000509131.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000510329.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000518326.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.9
-  },
-  {
-   "name": "000000520301.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.3
-  },
-  {
-   "name": "000000527528.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000532481.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000544306.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 14.4
-  },
-  {
-   "name": "000000546717.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.5
-  },
-  {
-   "name": "000000547519.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 13.9
-  },
-  {
-   "name": "000000547816.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000558854.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 11.9
-  },
-  {
-   "name": "000000560371.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 14.1
-  },
-  {
-   "name": "000000565469.jpg",
-   "refused": true,
-   "code": "not_ecg",
-   "seconds": 12.5
-  },
-  {
-   "name": "000000570782.jpg",
-   "refused": true,
-   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 13.7
   },
   {
-   "name": "000000571598.jpg",
-   "refused": true,
-   "code": "layout_unknown",
-   "seconds": 13.1
-  },
-  {
-   "name": "000000572517.jpg",
+   "name": "000000392228.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000401244.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 14.1
   },
   {
-   "name": "000000574823.jpg",
+   "name": "000000402473.jpg",
+   "n_detected": 0,
    "refused": true,
-   "code": "layout_unknown",
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.1
+  },
+  {
+   "name": "000000407083.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000411530.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000411953.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.3
+  },
+  {
+   "name": "000000416534.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.3
+  },
+  {
+   "name": "000000419974.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
+  },
+  {
+   "name": "000000431876.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000432553.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000435206.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.5
+  },
+  {
+   "name": "000000441468.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
    "seconds": 12.3
   },
   {
-   "name": "000000575500.jpg",
+   "name": "000000446005.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 14.5
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000446703.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000453634.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000455597.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000456496.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.8
+  },
+  {
+   "name": "000000458768.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000463037.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.9
+  },
+  {
+   "name": "000000463647.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000463842.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000464251.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
+  },
+  {
+   "name": "000000467776.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000471756.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.2
+  },
+  {
+   "name": "000000473237.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000477955.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.5
+  },
+  {
+   "name": "000000479596.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000482800.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000482970.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 15.3
+  },
+  {
+   "name": "000000485237.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+   "claims_ecg": false,
+   "ecg_found": null,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 0.1
+  },
+  {
+   "name": "000000493019.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000496854.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.2
+  },
+  {
+   "name": "000000497599.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000499031.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.7
+  },
+  {
+   "name": "000000500464.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.9
+  },
+  {
+   "name": "000000506279.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000508730.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000508917.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000516038.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000519688.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000526197.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000526256.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000532575.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000534394.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000545219.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000546976.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000548246.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000548506.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000548555.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.3
+  },
+  {
+   "name": "000000549220.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000554266.jpg",
+   "refused": true,
+   "code": "unreadable",
+   "message": "The image is too small to read the traces (it needs at least 300 pixels on its shorter side).",
+   "claims_ecg": false,
+   "ecg_found": null,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 0.1
+  },
+  {
+   "name": "000000556498.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000556765.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 14.1
+  },
+  {
+   "name": "000000557884.jpg",
+   "n_detected": 2,
+   "refused": true,
+   "code": "layout_unknown",
+   "message": "We could not read this as an ECG printout: we found lines across the page, but no lead labels. If it is a printout, pick its layout. If it is not, send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000560911.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.3
+  },
+  {
+   "name": "000000561009.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
+  },
+  {
+   "name": "000000561679.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.3
+  },
+  {
+   "name": "000000562561.jpg",
+   "n_detected": 1,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.5
+  },
+  {
+   "name": "000000562818.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.5
+  },
+  {
+   "name": "000000565624.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.1
+  },
+  {
+   "name": "000000569700.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 13.7
+  },
+  {
+   "name": "000000578489.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 11.7
   },
   {
    "name": "000000579307.jpg",
+   "n_detected": 0,
    "refused": true,
    "code": "not_ecg",
-   "seconds": 12.3
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.2
+  },
+  {
+   "name": "000000579900.jpg",
+   "n_detected": 0,
+   "refused": true,
+   "code": "not_ecg",
+   "message": "This doesn't look like an ECG printout: we found no ECG traces or lead labels. Send a photo of the whole printout, flat and in good light.",
+   "claims_ecg": false,
+   "ecg_found": false,
+   "message_claims": false,
+   "scorer_disagrees": false,
+   "seconds": 12.1
   }
  ]
 }

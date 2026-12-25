@@ -2,6 +2,7 @@
  "note": "The register behind GET /v1/research. It holds NO numbers: every figure is a pointer into a file under ml/results, read when the endpoint answers, so there is only ever one copy of a number and nothing to drift. The question, the rule and the result line are written by hand from each protocol; `rule_source` names the file the rule is quoted from, so a reader can check the quote. Failures stay here for good: api/tests/test_research_api.py fails if any of the ids in `must_keep` disappears.",
  "must_keep": [
   "clinical-score-interval",
+  "ocr-statement-filtering",
   "ocr-statements",
   "paper1-pilot-tta",
   "quality-gate-harm",
@@ -200,17 +201,20 @@
    "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
    "status": "passed",
    "ships": true,
-   "result": "All 200 were refused and none was accepted as an ECG. But 39 of them got a reason implying their picture contains an ECG whose layout needs picking, which is wrong for a photo of somebody's lunch; the rate passes, the wording needs work.",
+   "result": "All 200 ordinary photographs were refused and none accepted as an ECG, on the first draw and again on a fresh one. The wording failed at first and has been fixed: 39 of the original 200 were told, in effect, that their picture held an ECG whose layout needed choosing - wrong for a photo of somebody's lunch. A refusal now claims an ECG only where the digitiser actually read lead labels off the page, and on the fresh draw **none of the 200** is told so. Re-run on the original 200 as a regression check, **every single photograph came back with the exact code it had before**, so the change moved words and nothing else. Five of those 200 are still told plainly that ECG traces were found; all five had lead labels read off them, which is the evidence the rule uses, and the cut-off was not raised afterwards to make them disappear.",
    "numbers": {
     "ordinary photographs refused": "photo_refusal.json:share_refused",
     "the bar it had to meet": "photo_refusal.json:bar",
     "photographs tried": "photo_refusal.json:n",
     "how many were refused": "photo_refusal.json:refused",
     "told plainly it is not an ECG printout": "photo_refusal.json:by_code.not_ecg",
-    "told instead to pick a layout": "photo_refusal.json:by_code.layout_unknown"
+    "told instead to pick a layout": "photo_refusal.json:by_code.layout_unknown",
+    "told their picture holds an ECG": "photo_refusal.json:wording.share",
+    "the bar for that": "photo_refusal.json:wording.bar",
+    "codes that moved in the regression check": "photo_refusal.json:earlier_draw.same_code_as_before"
    },
    "results_file": "ml/results/photo_refusal.json",
-   "findings_heading": "## 24 Dec 2026: Every one of 200 ordinary photographs was refused, but a fifth of them got a confusing reason"
+   "findings_heading": "## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved"
   },
   {
    "id": "overlay-alignment",
@@ -256,6 +260,26 @@
    },
    "results_file": "ml/results/ocr_statements.json",
    "findings_heading": "## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit"
+  },
+  {
+   "id": "ocr-statement-filtering",
+   "question": "Of the printed lines we show a person as their machine's own statements, how many really are?",
+   "rule": "Fixed in writing on 25 Dec 2026 before any unseen page was measured: at least 90% of what is offered on each capture is a statement, and the filter may lose no more than 5 points of what was read, so precision cannot be bought by discarding the machine's words. A line counts as a statement if some typed key line is within a character error rate of 0.3 of it, or is carried whole inside it - a statement the engine joined up or transliterated is the machine's words imperfectly read, not junk.",
+   "rule_written": "2026-12-25",
+   "rule_source": "ml/tools/measure_ocr_statements.py, section \"PRE-REGISTRATION FOR THE FILTERING\"",
+   "status": "partial",
+   "ships": true,
+   "result": "It fails its bar and is a large improvement. Measured once on twelve printouts whose answer key was typed before the filter existed: precision 0.861, 0.871 and 0.859 across the three captures, against 0.90. On identical readings of the same pages the old filter scored 0.375, offering 70 junk lines of 112; the new one offers 10 of 72, and reads 27 statements exactly where the old one read 18 - less junk and more of the machine's words at once, because the word-count test it replaced was throwing away one-word statements like 'Sinusrytme' while letting the printer's catalogue number through. The miss is explained, not guessed: on this set the junk is the patient header column (Navn, Fodselsdato, Kjonn, Vekt), whose Norwegian labels are not in the English list of header words the reader ignores. The tune set never showed it, because those pages had those fields blacked out. Teaching the header list other languages needs its own unseen set.",
+   "numbers": {
+    "of what we show a person, how much is a statement": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.precision",
+    "the bar it had to meet": "ocr_statements_setd.json:bar",
+    "junk lines still offered": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered_not_a_statement",
+    "lines offered in all": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered",
+    "statements that survive to the person": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.share",
+    "statements read from the page at all": "ocr_statements_setd.json:served.by_capture.00.share"
+   },
+   "results_file": "ml/results/ocr_statements_setd.json",
+   "findings_heading": "## 25 Dec 2026: What we show a person as \"their machine's words\" is now mostly their machine's words - 86%, not 90%"
   }
  ]
 }

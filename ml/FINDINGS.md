@@ -3,6 +3,78 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved
+
+The open item from 24 Dec is closed. Of 200 everyday photographs, 39 had been told in effect that their picture
+held an ECG whose layout needed choosing. A refusal now says so only where the digitiser actually read lead labels
+off the page (`ecg_found`), and the words follow that field rather than a guess.
+
+| | 24 Dec | 25 Dec |
+| --- | --- | --- |
+| ordinary photographs refused (fresh draw of 200) | 200 / 200 | 200 / 200 |
+| told their picture holds an ECG (fresh draw) | - | **0 / 200**, against a bar of at most 1% |
+| the same 200 again: codes that moved | - | **none, of 200** |
+| the same 200 again: told it holds an ECG | 39 | 5 |
+
+**The regression check is the part that matters.** A words-only change must move no refusal, and it moved none: all
+200 photographs came back with the exact code each had before, compared against the stored per-picture record.
+
+**The five that remain are honest and were left alone.** Every one had lead labels read off it - exactly 3, the
+fewest that count as evidence - so the rule tells them plainly that ECG traces were found, which is what someone
+holding a real printout deserves. Raising that cut-off from 3 to 4 would zero them and would be the one move the
+pre-registration forbids: changing a threshold after seeing which pictures sit on it. The fresh draw reads 0 of 200
+without touching it.
+
+**A broken instrument was repaired along the way, and the first number it gave was void.** The scorer asked whether
+a message contained "ecg traces" - and the honest refusal says "we found **no** ECG traces or lead labels", so it
+counted a denial as a claim and reported 184 of 200 wrongly told, the reverse of the truth. The claim is now read
+from the `ecg_found` field the browser itself branches on, with the text test kept only to catch the two
+disagreeing; across 400 photographs they disagreed on none. A phrase test has to carry its negation.
+
+Measurement: `ml/results/photo_refusal.json` (code 006caa5, Kaggle CPU, 13.3 s a photograph).
+
+## 25 Dec 2026: What we show a person as "their machine's words" is now mostly their machine's words - 86%, not 90%
+
+Reading a printed line and deciding to show it to someone are different jobs, and the second was never measured
+until 24 Dec, when it turned out that **84% of what `ocr.statement_lines` offered a person as machine statements
+was not a statement at all** - the printer's catalogue number, the page number, an axis label. Someone
+photographing their ECG was being shown "SCHILLERSWITZERLAND Art.No.2.157050" as something their heart had said.
+
+**The bar, fixed in writing before any unseen page was touched** (`ml/tools/measure_ocr_statements.py`): at least
+90% of what is offered on each capture is a statement, and the filter loses no more than 5 points of what was read,
+so precision cannot be bought by throwing the machine's words away. "Is a statement" is judged tolerantly and
+deliberately - a line counts if some key line is within a character error rate of 0.3, or is carried whole inside
+it, because a statement the engine joined up or transliterated is the machine's words imperfectly read.
+
+**The fix is structural, not a blacklist.** A printout sets its statements in one block, and words alone cannot
+find it: "Sinusrytme" is a whole statement in one word and "Best.prot." is a form label in one word. The block is
+now found from where the surviving lines themselves begin, weighed in **letters** rather than words - because this
+engine runs words together on a dense header, and counting words made a column of axis labels look wordier than the
+diagnosis beside it, which is precisely how "P-akse 47" came to be offered as a finding about a heart.
+
+**Measured once on set D (records 37-48), whose key was typed before the filter existed.** On identical readings,
+so that only the filter differs:
+
+| scanner pages | offered | junk | precision | read exactly |
+| --- | --- | --- | --- | --- |
+| old filter | 112 | 70 | 0.375 | 18 |
+| **new filter** | **72** | **10** | **0.861** | **27** |
+
+Both directions improved at once: less junk **and** more real statements, because the old word-count test was
+throwing away one-word statements while letting the printer's footer through.
+
+**It fails its bar.** 0.861, 0.871 and 0.859 across the three captures against 0.90. The recall condition passes
+(the filter loses 1.5 to 3.1 points of what was read, inside the 5 allowed). The cause is identified and not
+guessed: on set D the junk is the **patient header column** - "Navn", "Fødselsdato", "Kjønn", "Vekt", "Etnisitet" -
+which outweighs the diagnosis column on some pages and whose Norwegian labels are not in the English list of header
+words the reader knows to ignore. The tune set never showed this, because its pages blacked those fields out.
+
+**Not tuned away.** Set D is spent; the rule fixed in advance says the fix is not reshaped until it passes on the
+pages that caught it. Teaching the header list other languages is the obvious next move and it needs its own unseen
+set - a fifth key - and its own honest before-and-after.
+
+Measurement: `ml/results/ocr_statements_setd.json` (code 43a8846).
+
 ## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit
 
 Yesterday's measurement found 16.4% of printed statement lines read against a bar of 95%, and found the cause in our
