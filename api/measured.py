@@ -145,6 +145,115 @@ VARIANT_NAMES = {
 }
 
 
+EXTERNAL_FILES = ("external/external_served.json", "external/external_served_ningbo.json",
+                  "external/external_served_sph.json")
+REGISTRY_DIR = Path(os.environ.get("CARDIOSENSE_REGISTRY",
+                                   Path(__file__).resolve().parents[1] / "ml" / "registry"))
+
+
+@lru_cache(maxsize=8)
+def _home_statement_aucs(bundle: str) -> dict:
+    """Each statement's AUC on PTB-XL fold 10, read from **the bundle that produced the external run** - named in
+    the results file, not whatever model this server happens to serve.
+
+    Those are not always the same thing: the test suite serves a small pilot bundle, and a Space can be told to
+    serve another. Comparing a hospital's scores against a different model's home scores would be a mismatch
+    nobody could see in the output, so when the named bundle is absent this says so instead of comparing.
+    """
+    f = REGISTRY_DIR / bundle / "bundle.json"
+    if not f.exists():
+        return {}
+    b = json.loads(f.read_text(encoding="utf-8"))
+    return {s["code"]: s["test"]["auc"] for s in b.get("statements") or []}
+
+
+def _like_for_like(stats: dict, home: dict, bundle: str | None = None) -> dict:
+    """A hospital's macro AUC beside home's macro **over the same findings**.
+
+    A hospital is scored on the few findings it labels - 6 to 17 of our 71 - and those are not a random 6 to 17.
+    Setting that against the all-71 home macro of 0.938 flatters or damns a hospital by which findings it happens
+    to carry, and on SPH Shandong it reversed the sign: 0.950 looks like a gain against 0.938 and is a drop of
+    0.027 against the 0.976 home scores on those same twelve findings (25 Dec 2026).
+    """
+    if not home:
+        return {"comparable": False,
+                "why": f"the bundle this run used ({bundle}) is not on this server, so there is no home score to "
+                       f"compare with. Comparing against a different model would be a mismatch nobody could see."}
+    codes = [c for c in stats if c in home]
+    missing = sorted(c for c in stats if c not in home)
+    if not codes:
+        return {"comparable": False, "why": "none of this dataset's findings is one this model reports"}
+    hosp = [stats[c]["auc_answered"] for c in codes if stats[c].get("auc_answered") is not None]
+    mine = [home[c] for c in codes]
+    if not hosp:
+        return {"comparable": False, "why": "this dataset reports no AUC for any shared finding"}
+    # rounded first, then subtracted: a reader who takes the two numbers off the card and subtracts them must
+    # get the difference the card shows, not one that is 0.0001 away from it
+    there = round(sum(hosp) / len(hosp), 4)
+    at_home = round(sum(mine) / len(mine), 4)
+    return {
+        "comparable": True,
+        "findings": len(codes),
+        "bundle": bundle,
+        "macro_auc_there": there,
+        "macro_auc_at_home_same_findings": at_home,
+        "difference": round(there - at_home, 4),
+        "findings_not_in_this_model": missing,
+        "per_finding": {c: {"there": round(stats[c]["auc_answered"], 4), "at_home": round(home[c], 4),
+                            "difference": round(round(stats[c]["auc_answered"], 4) - round(home[c], 4), 4),
+                            "positives_there": stats[c].get("n_pos")}
+                        for c in codes if stats[c].get("auc_answered") is not None},
+    }
+
+
+def external_card() -> dict:
+    """How the served path scores on hospitals it never trained on, against home on the same findings."""
+    datasets, sources, homes = {}, [], {}
+    for name in EXTERNAL_FILES:
+        try:
+            run = _results(name)
+        except KeyError:
+            continue
+        bundle = next(iter(run.get("bundles") or []), None)
+        home = _home_statement_aucs(bundle) if bundle else {}
+        if home:
+            homes[bundle] = home
+        sources.append({"file": f"ml/results/{name}", "run_on": run.get("created_at"),
+                        "code_commit": run.get("code_commit"), "bundles": run.get("bundles"),
+                        "home_scores_from": bundle if home else None})
+        for key, v in (run.get("datasets") or {}).items():
+            datasets[key] = {
+                "records_read": v.get("n_read"),
+                "answered": v.get("answered"),
+                "macro_auc_answered": v.get("macro_auc_answered"),
+                "macro_auc_all_records": v.get("macro_auc_all_records"),
+                "median_seconds": v.get("median_seconds"),
+                "like_for_like": _like_for_like(v.get("statements") or {}, home, bundle),
+            }
+    if not datasets:
+        raise HTTPException(503, "External validation results are not loaded on this server.")
+    return {
+        "what": "The same served path, run on hospitals whose data never trained or tuned anything here. Each "
+                "hospital labels only some of the 71 findings this model reports, so every hospital's macro AUC "
+                "is shown beside this model's own macro over exactly those findings.",
+        "home": {"dataset": "PTB-XL fold 10, the held-out test fold",
+                 "bundles": sorted(homes),
+                 "macro_auc_all_findings": {b: round(sum(h.values()) / len(h), 4) for b, h in homes.items()},
+                 "findings": {b: len(h) for b, h in homes.items()},
+                 "why_not_to_compare_with_it": "A hospital scored on 6 of our findings cannot be judged against a "
+                                               "macro over 71. Use `like_for_like` instead: on SPH Shandong the "
+                                               "all-71 comparison turns a drop of 0.027 into an apparent gain."},
+        "datasets": datasets,
+        "not_claimed": "Like-for-like controls for WHICH findings, not for which patients. Each hospital is a "
+                       "different population with its own prevalence, recording equipment and labelling, so a "
+                       "difference here is this model meeting a new hospital, not a clean measure of either one.",
+        "interval_note": "No interval is given on these macros. A macro over correlated findings on the same "
+                         "patients cannot take an interval built from the per-finding intervals; it needs "
+                         "resampling whole ECGs, which the published runs did not keep the per-record scores for.",
+        "sources": sources,
+    }
+
+
 REFUSAL_FILE = "photo_refusal.json"
 
 
@@ -265,5 +374,9 @@ def create_router() -> APIRouter:
     @router.get("/v1/image/model")
     def image_model():
         return _card(photo_card, "The digitiser's measured results")
+
+    @router.get("/v1/external/model")
+    def external_model():
+        return _card(external_card, "The external hospitals' measured results")
 
     return router

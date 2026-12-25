@@ -37,6 +37,8 @@ Endpoints so far:
                                    rate per strip, what the watch said against what this reading said, where the two
                                    disagree, extra beats, and the limits that must travel with those numbers
   GET  /v1/watch/model             the beat classifier's card (AAMI test numbers) and the rules' sources
+  GET  /v1/external/model          how the served path scores on hospitals it never trained on, each beside this
+                                   model's own macro over exactly the findings that hospital labels
   GET  /v1/research                the research desk: each experiment's question, the rule fixed before the answer,
                                    what happened, and every figure read from the results file that produced it
   GET  /v1/guide/model             how well CardioBot did on its own question set, check by check, with intervals

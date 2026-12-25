@@ -3,6 +3,40 @@
 Things worth keeping for the papers and the product's "How good is this?" page. Each entry: date, what was found, how it
 was measured, where the numbers and figures live. Newest first. Numbers come from `results/`, never from memory.
 
+## 25 Dec 2026: Comparing a hospital with the wrong home number turned a drop into a gain
+
+Each outside hospital labels only some of the 71 findings this model reports - 6 to 17 of them - and the evidence
+page was setting each hospital's macro AUC against the all-71 home macro of 0.938. Those 6 to 17 are not a random
+sample of the 71, so the comparison flatters or damns a hospital by which findings it happens to carry. The design
+session caught it; on SPH Shandong it had reversed the sign.
+
+| hospital | findings | its macro | home on the SAME findings | difference | against all-71 (0.938) |
+| --- | --- | --- | --- | --- | --- |
+| Georgia (US) | 17 | 0.8751 | 0.9615 | -0.086 | looks like -0.063 |
+| CPSC 2018 (China) | 6 | 0.9343 | 0.9786 | -0.044 | looks like -0.004 |
+| Chapman-Shaoxing (China) | 17 | 0.9097 | 0.9607 | -0.051 | looks like -0.029 |
+| Ningbo (China) | 14 | 0.9128 | 0.9590 | -0.046 | looks like -0.026 |
+| **SPH Shandong (China)** | 12 | 0.9497 | 0.9762 | **-0.027** | **looks like +0.011** |
+
+**Every hospital is a drop.** Under the old comparison SPH Shandong read as the one place the model did better
+than at home. On its own twelve findings it is worse there, like everywhere else.
+
+**Served, not computed in the page.** `GET /v1/external/model` now carries each hospital beside home on exactly its
+own findings, per finding as well as pooled. The home numbers are read from the bundle the run names
+(`ptbxl71-combined-v1`), which is the same `test_auc` every reading already shows - so the comparison cannot drift
+from the model in use, and a hand-typed figure cannot creep onto the page.
+
+**A mismatch this surfaced.** The first version read home scores from whatever bundle the server serves, which is
+not always the one that produced the run - the test suite serves a small pilot bundle, and a Space can be told to
+serve another. That would have set a hospital's scores against a different model's home scores with nothing in the
+output to show it. The card now uses the bundle each run names, and says plainly that it cannot compare when that
+bundle is absent rather than reaching for another.
+
+**What this does not control for.** The same findings are not the same patients. Each hospital is its own
+population, equipment and labelling, so the gap is this model meeting a new hospital, not a clean measure of
+either. And no interval is given: a macro over correlated findings on the same patients cannot take one built from
+the per-finding intervals, and the published runs did not keep per-record scores to resample whole ECGs.
+
 ## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved
 
 The open item from 24 Dec is closed. Of 200 everyday photographs, 39 had been told in effect that their picture

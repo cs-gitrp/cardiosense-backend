@@ -95,7 +95,13 @@ def assemble(out: Path, digitiser: Path | None = None) -> None:
     # what GET /v1/guide/model and GET /v1/image/model serve; without them the Space answers 503 there, and the
     # website's evidence page would have nothing to show for CardioBot or the photo reader
     (out / "ml" / "results" / "digitisation").mkdir(parents=True, exist_ok=True)
-    for src in ("guide_eval_live.json", "photo_e2e_kaggle.json", "digitisation/digitisation_bench.json"):
+    (out / "ml" / "results" / "external").mkdir(parents=True, exist_ok=True)
+    for src in ("guide_eval_live.json", "photo_e2e_kaggle.json", "digitisation/digitisation_bench.json",
+                # GET /v1/external/model: every hospital beside home on the same findings. Without these the
+                # evidence page has to compare a 6-finding hospital with a 71-finding macro, which on SPH
+                # Shandong turns a drop into an apparent gain (ml/FINDINGS.md, 25 Dec 2026).
+                "external/external_served.json", "external/external_served_ningbo.json",
+                "external/external_served_sph.json"):
         f = REPO / "ml" / "results" / src
         if not f.exists():
             raise SystemExit(f"ml/results/{src} is missing: the measured cards would be 503 on the Space")
