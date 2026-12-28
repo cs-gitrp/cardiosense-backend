@@ -153,7 +153,7 @@ benchmark's own sample; the answer key, 57 lines, was typed by eye before the me
 | | old grouping | fixed |
 | --- | --- | --- |
 | statement lines read exactly | 13 / 171 (7.6%) | **77 / 171 (45.0%)** |
-| characters right, ignoring spaces (scanner) | 17.5% | **84.2%** |
+| lines right if spaces are ignored (scanner) | 17.5% | **84.2%** |
 | offered to the person but not a statement | 91.2% | **71.1%** |
 
 "Old grouping" here was the new code with its column breaks switched off, which leaves the new line order in place.

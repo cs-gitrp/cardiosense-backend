@@ -55,6 +55,17 @@ def _results_file(name: str) -> dict | None:
 # has to guess whether 0.9908 means 99% of the time or the number 0.9908. Three of this register's figures have
 # carried a label that said the opposite of the number it pointed at, and each was found by a person re-reading
 # rather than by a test (ml/FINDINGS.md, 25 Dec 2026).
+#
+# A number between 0 and 1 does not say which it is, so the names are listed, each checked against the code that wrote
+# it. SHARES are so many out of so many; SCORES are not a share of anything (an AUC, a correlation, a width on the
+# probability scale). A name in neither list is served as a score, and the test over the register fails until someone
+# has looked it up. Until 28 Dec 2026 the unlisted ones were quietly called scores, and fifteen shares were among them.
+SHARES = {"rate", "precision", "coverage", "layout_accuracy", "gate_agreement", "false_alarms", "caught_la-ra",
+          "caught_ra-ll", "right", "wrong", "missed", "ambiguous", "tie_break_right", "images_within_1mm",
+          "points_within_1mm"}
+SCORES = {"served", "candidate", "clean_macro_auc", "harm_auc", "spearman", "median_width"}
+
+
 def _kind(leaf: str, value) -> str:
     low = leaf.lower()
     if isinstance(value, bool):
@@ -63,10 +74,14 @@ def _kind(leaf: str, value) -> str:
         return "share"
     if isinstance(value, int):
         return "count"
+    if low in SHARES and 0.0 <= value <= 1.0:
+        return "share"
+    if low in SCORES:
+        return "score"
     if any(u in low for u in ("_mm", "_db", "_ms", "_bpm", "_seconds", "_deg")):
         return "measurement"
     if isinstance(value, float) and 0.0 <= value <= 1.0:
-        return "score"          # an AUC, a correlation, a probability: 0 to 1 but not a share of anything
+        return "score"          # not listed above: see the note there
     return "measurement"
 
 
@@ -94,6 +109,18 @@ def resolve(pointer: str) -> dict:
     return {"value": node, "kind": _kind(leaf, node), **at}
 
 
+def figures(experiment: dict) -> dict:
+    """Every figure of one experiment, resolved. A bar is the same kind of number as the figure it judges, which its own
+    name in the file ("bar", "needs") cannot say, so the register names that figure and the bar takes its kind. The
+    labels it judges travel with it as `bar_for`."""
+    out = {label: resolve(p) for label, p in (experiment.get("numbers") or {}).items()}
+    for bar, judged in (experiment.get("bars") or {}).items():
+        out[bar]["bar_for"] = judged
+        if not out[bar].get("missing") and not out[judged[0]].get("missing"):
+            out[bar]["kind"] = out[judged[0]]["kind"]
+    return out
+
+
 def _commit() -> str | None:
     build = ROOT / "ml" / "cardiosense_ml" / "BUILD"
     if build.exists():
@@ -114,8 +141,7 @@ def desk() -> dict:
 
     experiments = []
     for e in reg["experiments"]:
-        experiments.append({**{k: v for k, v in e.items() if k != "numbers"},
-                            "numbers": {label: resolve(p) for label, p in (e.get("numbers") or {}).items()}})
+        experiments.append({**{k: v for k, v in e.items() if k not in ("numbers", "bars")}, "numbers": figures(e)})
     findings = FINDINGS.read_text(encoding="utf-8") if FINDINGS.exists() else None
     return {
         "commit": _commit(),

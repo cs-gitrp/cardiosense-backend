@@ -201,3 +201,28 @@ def test_the_bar_a_card_shows_is_the_bar_its_rule_states(desk):
             assert any(re.search(rf"(?<![\d.]){re.escape(t)}", e["rule"]) for t in said), \
                 f"{e['id']}: {label!r} is {x}, which its rule never states"
     assert checked >= 6
+
+
+def test_every_number_between_0_and_1_has_been_looked_up_not_guessed(desk):
+    """0.8898 of arm swaps caught is a share; 0.8898 as an AUC is not. The value cannot say, and guessing called
+    fifteen shares scores. A new name in the register has to be added to SHARES or SCORES by someone who checked."""
+    bars = {(e["id"], label) for e in desk["experiments"] for label, v in e["numbers"].items() if "bar_for" in v}
+    unknown = []
+    for e in desk["experiments"]:
+        for label, v in e["numbers"].items():
+            leaf = next(p for p in reversed(v["at"].split(".")) if not p.lstrip("-").isdigit()).lower()
+            if v["kind"] == "score" and leaf not in research.SCORES and (e["id"], label) not in bars:
+                unknown.append(f"{e['id']}: {label!r} ({leaf}) = {v['value']}")
+    assert not unknown, "say in api/research.py whether each is a share or a score:\n  " + "\n  ".join(unknown)
+    assert not research.SHARES & research.SCORES
+
+
+def test_a_bar_is_the_same_kind_of_number_as_what_it_judges(desk):
+    """Otherwise a page writes "81%" beside "0.95"."""
+    for e in desk["experiments"]:
+        for label, v in e["numbers"].items():
+            if label.startswith("the bar"):
+                assert v.get("bar_for"), f"{e['id']}: the register does not say what {label!r} judges"
+            for judged in v.get("bar_for", []):
+                assert e["numbers"][judged]["kind"] == v["kind"], f"{e['id']}: {label!r} and {judged!r}"
+        assert "bars" not in e                              # it travels on the figure, not beside it

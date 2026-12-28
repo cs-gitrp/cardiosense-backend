@@ -28,6 +28,9 @@
     "the bar the twin had to meet to read as normal": "normal_twin.json:V2_twin_reads_normal.needs",
     "share of findings the marks wrongly highlight": "normal_twin.json:V5_false_highlights.share"
    },
+   "bars": {
+    "the bar the twin had to meet to read as normal": ["the twin itself reads as normal"]
+   },
    "results_file": "ml/results/normal_twin.json",
    "findings_heading": "## 21 Dec 2026: Normal twin: a close, real, normal ECG is nearly always there, but it often is not a clear normal and the marks miss most findings"
   },
@@ -44,6 +47,9 @@
     "share of drawn beats that read as normal": "twin_diffusion.json:check1_reads_normal.share",
     "the bar it had to meet": "twin_diffusion.json:check1_reads_normal.needs",
     "real normal beats, same test": "twin_diffusion.json:check1_reads_normal.real_clean_normals.share"
+   },
+   "bars": {
+    "the bar it had to meet": ["share of drawn beats that read as normal"]
    },
    "results_file": "ml/results/twin_diffusion.json",
    "findings_heading": "## 22 Dec 2026: The generative normal twin fails its checks and does not ship; its realism test turned out to measure the wrong thing"
@@ -128,8 +134,8 @@
    "result": "No. The gate agrees with real harm on only 57% of the damage levels tested: it refuses recordings over noise the model barely notices, and lets through the baseline wander that hurts it most. So it is not used as a warning about accuracy; it still refuses recordings that cannot be read at all, which is a different question.",
    "numbers": {
     "damage levels where the gate agrees with real harm": "quality_gate_vs_model.json:gate_agreement",
-    "the model's accuracy on clean recordings": "quality_gate_vs_model.json:clean_macro_auc",
-    "the accuracy drop that counts as harm": "quality_gate_vs_model.json:harm_auc"
+    "the model's average AUC on clean recordings": "quality_gate_vs_model.json:clean_macro_auc",
+    "the AUC drop that counts as harm": "quality_gate_vs_model.json:harm_auc"
    },
    "results_file": "ml/results/quality_gate_vs_model.json",
    "findings_heading": "## 12 Dec 2026: The quality gate guards against the wrong things (gate vs real model harm)"
@@ -167,7 +173,7 @@
     "agreement with real error, real phone photos (PM)": "coach/results.json:arms.shipped.test.sources.PM.tracking.spearman",
     "agreement, another hospital's photos (D1)": "coach/results.json:arms.shipped.test.sources.D1.tracking.spearman",
     "accepted minus rejected, real phone photos (dB)": "coach/results.json:arms.shipped.test.sources.PM.acceptance.difference",
-    "layout right, real thermal paper (bar 0.90)": "coach/results.json:arms.shipped.test.sources.D2.layout_accuracy",
+    "layout right, real thermal paper (bar 90%)": "coach/results.json:arms.shipped.test.sources.D2.layout_accuracy",
     "research arm on pictures like its own (D0)": "coach/results.json:arms.R.test.sources.D0.tracking.spearman",
     "research arm on pictures unlike its own (PM)": "coach/results.json:arms.R.test.sources.PM.tracking.spearman"
    },
@@ -189,6 +195,9 @@
     "the bar both had to meet": "clinical/score_interval.json:bars.coverage",
     "bootstrap range, median width": "clinical/score_interval.json:candidates.S.median_width",
     "patients measured": "clinical/score_interval.json:candidates.S.n"
+   },
+   "bars": {
+    "the bar both had to meet": ["bootstrap range: covers an unseen hospital", "hospital range: covers an unseen hospital"]
    },
    "results_file": "ml/results/clinical/score_interval.json",
    "findings_heading": "## 23 Dec 2026: No honest range fits the Risk Lab's percentage yet, so it keeps showing one number"
@@ -213,6 +222,10 @@
     "the bar for that": "photo_refusal.json:wording.bar",
     "every photograph got the code it got before": "photo_refusal.json:earlier_draw.same_code_as_before"
    },
+   "bars": {
+    "the bar it had to meet": ["share of ordinary photographs refused"],
+    "the bar for that": ["told their picture holds an ECG"]
+   },
    "results_file": "ml/results/photo_refusal.json",
    "findings_heading": "## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved"
   },
@@ -235,6 +248,9 @@
     "the same on real scans (D1), mm": "overlay_alignment.json:D1.median_of_image_medians_mm",
     "pages refused before any overlay existed": "overlay_alignment.json:D0.refused.layout_unknown"
    },
+   "bars": {
+    "the bar it had to meet, mm": ["how far the drawn line sits from the ink, mm"]
+   },
    "results_file": "ml/results/overlay_alignment.json",
    "findings_heading": "## 25 Dec 2026: The overlay we draw on your photograph sits on the printed trace, within a millimetre"
   },
@@ -252,11 +268,14 @@
     "the bar it had to meet": "ocr_statements.json:bar",
     "after the fix, on printouts it had never seen": "ocr_statements_fresh.json:served.share",
     "the same pages before the fix": "ocr_statements_fresh_old_grouping.json:served.share",
-    "characters right if spaces are ignored": "ocr_statements_fresh.json:served.by_capture.00.share_ignoring_spaces",
+    "share of lines right if spaces are ignored": "ocr_statements_fresh.json:served.by_capture.00.share_ignoring_spaces",
     "lines tried on the unseen set": "ocr_statements_fresh.json:served.lines",
     "shown as a statement but not one": "ocr_statements_fresh.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
     "the same, before the fix": "ocr_statements_fresh_old_grouping.json:survived_to_the_person_no_bar.by_capture.00.share_of_what_is_shown_that_is_not_a_statement",
     "printed heart rate read exactly": "ocr_statements_fresh.json:printed_numbers_no_bar.heart_rate_bpm.share"
+   },
+   "bars": {
+    "the bar it had to meet": ["share of statement lines read correctly, as first measured", "after the fix, on printouts it had never seen"]
    },
    "results_file": "ml/results/ocr_statements.json",
    "findings_heading": "## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit"
@@ -277,6 +296,9 @@
     "lines offered in all": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered",
     "share of statements surviving to the person": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.share",
     "share of statements read from the page": "ocr_statements_setd.json:served.by_capture.00.share"
+   },
+   "bars": {
+    "the bar it had to meet": ["of what we show a person, how much is a statement"]
    },
    "results_file": "ml/results/ocr_statements_setd.json",
    "findings_heading": "## 25 Dec 2026: What we show a person as \"their machine's words\" is now mostly their machine's words - 86%, not 90%"
