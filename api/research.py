@@ -51,8 +51,31 @@ def _results_file(name: str) -> dict | None:
         return None
 
 
+# What a figure IS, taken from the results file's own name for it, so a reader - or a page formatting it - never
+# has to guess whether 0.9908 means 99% of the time or the number 0.9908. Three of this register's figures have
+# carried a label that said the opposite of the number it pointed at, and each was found by a person re-reading
+# rather than by a test (ml/FINDINGS.md, 25 Dec 2026).
+def _kind(leaf: str, value) -> str:
+    low = leaf.lower()
+    if isinstance(value, bool):
+        return "flag"
+    if "share" in low or low.startswith(("pct_", "percent")) or low.endswith(("_rate", "_fraction")):
+        return "share"
+    if isinstance(value, int):
+        return "count"
+    if any(u in low for u in ("_mm", "_db", "_ms", "_bpm", "_seconds", "_deg")):
+        return "measurement"
+    if isinstance(value, float) and 0.0 <= value <= 1.0:
+        return "score"          # an AUC, a correlation, a probability: 0 to 1 but not a share of anything
+    return "measurement"
+
+
 def resolve(pointer: str) -> dict:
-    """"file.json:a.b.0.c" -> {"value", "from", "at"}, or {"value": None, "missing": True} if it is not there."""
+    """"file.json:a.b.0.c" -> {"value", "kind", "from", "at"}, or {"value": None, "missing": True} if absent.
+
+    `kind` is one of share, count, score, measurement or flag - read from the results file's own key, not guessed
+    from the label, so that a label and the figure it names can be checked against each other.
+    """
     name, _, path = pointer.partition(":")
     at = {"from": f"ml/results/{name}", "at": path}
     node = _results_file(name)
@@ -67,7 +90,8 @@ def resolve(pointer: str) -> dict:
             return {"value": None, "missing": True, **at}
     if isinstance(node, (dict, list)):
         return {"value": None, "missing": True, **at}   # a pointer must name one figure, not a branch
-    return {"value": node, **at}
+    leaf = next((p for p in reversed(path.split(".")) if p and not p.lstrip("-").isdigit()), "")
+    return {"value": node, "kind": _kind(leaf, node), **at}
 
 
 def _commit() -> str | None:

@@ -26,7 +26,7 @@
     "the twin itself reads as normal": "normal_twin.json:V2_twin_reads_normal.share",
     "people checked (fold 10)": "normal_twin.json:population",
     "the bar the twin had to meet to read as normal": "normal_twin.json:V2_twin_reads_normal.needs",
-    "findings the marks wrongly highlight": "normal_twin.json:V5_false_highlights.share"
+    "share of findings the marks wrongly highlight": "normal_twin.json:V5_false_highlights.share"
    },
    "results_file": "ml/results/normal_twin.json",
    "findings_heading": "## 21 Dec 2026: Normal twin: a close, real, normal ECG is nearly always there, but it often is not a clear normal and the marks miss most findings"
@@ -41,7 +41,7 @@
    "ships": false,
    "result": "It does not ship. Drawn beats read as normal 81% of the time against a 95% bar. The realism check was itself faulty: real-versus-real beats scored 0.93 where the rule assumed 0.5, so its 0.65 bar could never have been met by anything.",
    "numbers": {
-    "drawn beats that read as normal": "twin_diffusion.json:check1_reads_normal.share",
+    "share of drawn beats that read as normal": "twin_diffusion.json:check1_reads_normal.share",
     "the bar it had to meet": "twin_diffusion.json:check1_reads_normal.needs",
     "real normal beats, same test": "twin_diffusion.json:check1_reads_normal.real_clean_normals.share"
    },
@@ -203,7 +203,7 @@
    "ships": true,
    "result": "All 200 ordinary photographs were refused and none accepted as an ECG, on the first draw and again on a fresh one. The wording failed at first and has been fixed: 39 of the original 200 were told, in effect, that their picture held an ECG whose layout needed choosing - wrong for a photo of somebody's lunch. A refusal now claims an ECG only where the digitiser actually read lead labels off the page, and on the fresh draw **none of the 200** is told so. Re-run on the original 200 as a regression check, **every single photograph came back with the exact code it had before**, so the change moved words and nothing else. Five of those 200 are still told plainly that ECG traces were found; all five had lead labels read off them, which is the evidence the rule uses, and the cut-off was not raised afterwards to make them disappear.",
    "numbers": {
-    "ordinary photographs refused": "photo_refusal.json:share_refused",
+    "share of ordinary photographs refused": "photo_refusal.json:share_refused",
     "the bar it had to meet": "photo_refusal.json:bar",
     "photographs tried": "photo_refusal.json:n",
     "how many were refused": "photo_refusal.json:refused",
@@ -229,7 +229,7 @@
     "how far the drawn line sits from the ink, mm": "overlay_alignment.json:D0.median_of_image_medians_mm",
     "the bar it had to meet, mm": "overlay_alignment.json:measure.bar_mm",
     "images measured": "overlay_alignment.json:D0.read",
-    "images whose median is within 1 mm": "overlay_alignment.json:D0.images_within_1mm",
+    "share of images whose median is within 1 mm": "overlay_alignment.json:D0.images_within_1mm",
     "drawn points within 1 mm": "overlay_alignment.json:D0.points_within_1mm",
     "95th percentile of all points, mm": "overlay_alignment.json:D0.point_p95_mm",
     "the same on real scans (D1), mm": "overlay_alignment.json:D1.median_of_image_medians_mm",
@@ -248,7 +248,7 @@
    "ships": false,
    "result": "First measured at 35 of 213 statement lines read correctly - 16.4% against a bar of 95% - and the cause was ours, not the engine's: our line grouping glued a measurement column onto the statement beside it ('685ms sinusrytme'). Two fixes followed: break a line where the page's own alignment shows a column, and keep each line in its printed row. Measured once on twelve printouts the fix had never seen, reading went from 7.6% to 45.0%, and on an earlier held-out set from 4.7% to 49.0%. It still fails the bar. With spaces ignored the scanner reaches 84.2%, so the characters are largely right and what remains is the engine running words together inside one recognised box and transliterating the Nordic letters - which regrouping cannot fix, and the rule forbids swapping the engine to rescue this set. The bigger problem for a person is now the filtering, not the reading: 71% of what we offer as a machine statement is not one.",
    "numbers": {
-    "statement lines read correctly, as first measured": "ocr_statements.json:served.share",
+    "share of statement lines read correctly, as first measured": "ocr_statements.json:served.share",
     "the bar it had to meet": "ocr_statements.json:bar",
     "after the fix, on printouts it had never seen": "ocr_statements_fresh.json:served.share",
     "the same pages before the fix": "ocr_statements_fresh_old_grouping.json:served.share",
@@ -275,8 +275,8 @@
     "the bar it had to meet": "ocr_statements_setd.json:bar",
     "junk lines still offered": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered_not_a_statement",
     "lines offered in all": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered",
-    "statements that survive to the person": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.share",
-    "statements read from the page at all": "ocr_statements_setd.json:served.by_capture.00.share"
+    "share of statements surviving to the person": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.share",
+    "share of statements read from the page": "ocr_statements_setd.json:served.by_capture.00.share"
    },
    "results_file": "ml/results/ocr_statements_setd.json",
    "findings_heading": "## 25 Dec 2026: What we show a person as \"their machine's words\" is now mostly their machine's words - 86%, not 90%"

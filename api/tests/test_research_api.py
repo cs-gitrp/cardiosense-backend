@@ -149,3 +149,38 @@ def test_a_server_without_the_register_says_so(monkeypatch, tmp_path):
         assert r.status_code == 503 and "not on this server" in r.json()["error"]
     finally:
         research.register.cache_clear()
+
+
+# ------------------------------------------------- a label has to describe the figure it points at, not any figure
+
+def test_a_label_that_names_a_countable_thing_never_points_at_a_share(desk):
+    """`share_refused` is 1.0 because every photograph was refused, not because one was. A label reading
+    "ordinary photographs refused" beside 1.0 says the opposite of the truth, and nothing failed when it did.
+
+    Three figures on this register have carried a label that contradicted the number it named, every one caught by
+    a person re-reading rather than by a test. This is the part of that which can be tested: the results file
+    already says what kind of figure each is, so a label naming a countable thing must not name a share.
+    """
+    import re
+
+    countable = re.compile(r"^(how many|number of|\w+ )?(images?|lines?|photographs?|records?|pages?|strips?|"
+                           r"findings?|statements?|readings?|beats?|codes?|experiments?)\b", re.I)
+    ratio = re.compile(r"\b(share|proportion|percent|percentage|%|how often|rate|fraction|out of)\b", re.I)
+    bad = [f"{e['id']}: {label!r} -> {v['value']} (the file calls it a {v['kind']})"
+           for e in desk["experiments"] for label, v in e["numbers"].items()
+           if v.get("kind") == "share" and countable.match(label) and not ratio.search(label)]
+    assert not bad, "a label names a countable thing but points at a share:\n  " + "\n  ".join(bad)
+
+
+def test_a_count_label_never_points_at_a_share_and_the_reverse(desk):
+    for e in desk["experiments"]:
+        for label, v in e["numbers"].items():
+            if v.get("kind") == "count":
+                assert not __import__("re").search(r"\b(share|proportion|percent|how often)\b", label, 2), \
+                    f"{e['id']}: {label!r} says share but the figure is a count ({v['value']})"
+
+
+def test_every_figure_says_what_kind_it_is(desk):
+    """So a page never has to guess whether 0.99 is 99% of the time or the number 0.99."""
+    kinds = {v.get("kind") for e in desk["experiments"] for v in e["numbers"].values() if not v.get("missing")}
+    assert kinds and kinds <= {"share", "count", "score", "measurement", "flag"}, kinds
