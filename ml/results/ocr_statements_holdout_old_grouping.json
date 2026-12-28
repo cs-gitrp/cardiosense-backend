@@ -9,7 +9,7 @@
  "column_breaks": "off",
  "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
  "answer_key": {
-  "file": "ml/cardiosense_ml/vision/d2_text_key.json",
+  "file": "ml/cardiosense_ml/vision/d2_text_key_holdout.json",
   "typed_on": "2026-12-24",
   "typed_by": "Claude (the build session), reading the scanner images one by one at 1500 px wide.",
   "rule": "The same rule as d2_text_key.json: any printed line of the right-hand diagnosis column, verbatim, top to bottom, including the verdict and the report status; a statement the machine wrapped over two lines is kept as the two lines it is printed as.",
@@ -8328,6 +8328,15 @@
      }
     ]
    }
+  }
+ ],
+ "amended": [
+  {
+   "on": "2026-12-28",
+   "what": [
+    "answer_key named ml/cardiosense_ml/vision/d2_text_key.json; the key used was ml/cardiosense_ml/vision/d2_text_key_holdout.json (answer_key_file)"
+   ],
+   "pages_read_again": 0
   }
  ]
 }

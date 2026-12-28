@@ -9,14 +9,14 @@
  "column_breaks": "off",
  "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
  "answer_key": {
-  "file": "ml/cardiosense_ml/vision/d2_text_key.json",
+  "file": "ml/cardiosense_ml/vision/d2_text_key_fresh.json",
   "typed_on": "2026-12-25",
   "typed_by": "Claude (the build session), reading the scanner images one by one at 1500 px wide.",
   "rule": "The same rule as the other two keys: any printed line of the right-hand diagnosis column, verbatim, top to bottom, including the verdict and the report status; a statement the machine wrapped over two lines is kept as the two lines it is printed as.",
   "typed_before": {
    "_typed_before_the_fix_was_measured": true
   },
-  "why_this_key": null
+  "why_this_key": "Records 1-12 paid for the first measurement and for tuning the column fix. Records 13-24 were spent testing that fix once (4.7% -> 49.0%). Splitting the columns then broke the printed numbers, because a value came to sort above its own label, and the second half of the fix keeps each line in its printed row. A fix needs a set that has never seen it, so these twelve were drawn from outside the benchmark sample and are used exactly once."
  },
  "engine": {
   "name": "rapidocr_onnxruntime",
@@ -7706,6 +7706,15 @@
      }
     ]
    }
+  }
+ ],
+ "amended": [
+  {
+   "on": "2026-12-28",
+   "what": [
+    "answer_key named ml/cardiosense_ml/vision/d2_text_key.json; the key used was ml/cardiosense_ml/vision/d2_text_key_fresh.json (answer_key_file)"
+   ],
+   "pages_read_again": 0
   }
  ]
 }

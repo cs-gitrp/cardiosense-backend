@@ -14,7 +14,7 @@
   {
    "id": "twin-retrieved",
    "question": "Can we always find a real, normal ECG close to yours, and does it read as normal?",
-   "rule": "A twin must be found for at least 90% of people, must itself read as normal, and must match on rate and axis for at least 90%; each checked on fold 10 only, after the library was fixed.",
+   "rule": "A twin must be found for at least 90% of people, must itself read as normal at least 95% of the time, and must match on rate and axis for at least 90%; each checked on fold 10 only, after the library was fixed.",
    "rule_written": "2026-12-20",
    "rule_source": "cardiosense_ml/twin/build.py (checks V1-V5, written before the fold-10 run)",
    "status": "partial",
@@ -196,7 +196,7 @@
   {
    "id": "photo-refusal",
    "question": "Does the photo reader refuse an ordinary photograph that is not an ECG?",
-   "rule": "Fixed in the plan (A6.1) long before it was measured: non-ECG images are refused at least 99% of the time on a set of 200 ordinary photos. The cut-offs are not tuned to the result.",
+   "rule": "Fixed in the plan (A6.1) long before it was measured: non-ECG images are refused at least 99% of the time on a set of 200 ordinary photos. The cut-offs are not tuned to the result. Added on 24 Dec 2026, before the new wording was measured: at most 1% of them are told their picture holds an ECG.",
    "rule_written": "2026-12-14",
    "rule_source": "plans/cardiosense-plan-v2.html, section A6.1 (\"Finished when\")",
    "status": "passed",
@@ -269,10 +269,10 @@
    "rule_source": "ml/tools/measure_ocr_statements.py, section \"PRE-REGISTRATION FOR THE FILTERING\"",
    "status": "partial",
    "ships": true,
-   "result": "It fails its bar and is a large improvement. Measured once on twelve printouts whose answer key was typed before the filter existed: precision 0.861, 0.871 and 0.859 across the three captures, against 0.90. On identical readings of the same pages the old filter scored 0.375, offering 70 junk lines of 112; the new one offers 10 of 72, and reads 27 statements exactly where the old one read 18 - less junk and more of the machine's words at once, because the word-count test it replaced was throwing away one-word statements like 'Sinusrytme' while letting the printer's catalogue number through. The miss is explained, not guessed: on this set the junk is the patient header column (Navn, Fodselsdato, Kjonn, Vekt), whose Norwegian labels are not in the English list of header words the reader ignores. The tune set never showed it, because those pages had those fields blacked out. Teaching the header list other languages needs its own unseen set.",
+   "result": "It fails its bar and is a large improvement. Measured once on twelve printouts no version of the filter had been run on, though whoever finished it had typed their answer key and so had read them: precision 0.861, 0.871 and 0.859 across the three captures, against 0.90. On identical readings of the same pages the old filter scored 0.375, offering 70 junk lines of 112; the new one offers 10 of 72, and reads 27 statements exactly where the old one read 18 - less junk and more of the machine's words at once, because the word-count test it replaced was throwing away one-word statements like 'Sinusrytme' while letting the printer's catalogue number through. The miss is explained, not guessed: on this set the junk is the patient header column (Navn, Fodselsdato, Kjonn, Vekt), whose Norwegian labels are not in the English list of header words the reader ignores. The tune set never showed it, because those pages had those fields blacked out. Teaching the header list other languages needs its own unseen set.",
    "numbers": {
     "of what we show a person, how much is a statement": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.precision",
-    "the bar it had to meet": "ocr_statements_setd.json:bar",
+    "the bar it had to meet": "ocr_statements_setd.json:filtering.bar",
     "junk lines still offered": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered_not_a_statement",
     "lines offered in all": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.offered",
     "share of statements surviving to the person": "ocr_statements_setd.json:survived_to_the_person_no_bar.by_capture.00.share",

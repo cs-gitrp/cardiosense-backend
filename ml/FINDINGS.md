@@ -48,8 +48,9 @@ estimates stay the bundle's own test AUCs; the ranges come from the saved fold-1
 within **0.0004 on every hospital's subset**, checked independently here. One finding differs by 0.015 between
 them (STE_, an AUC of 0.54 either way) and it appears in no hospital's set.
 
-Per-record answers for all five hospitals are committed (`ml/results/external/records`, 1.2 MB) so the interval can
-be recomputed without a Kaggle run: `ml/tools/external_macro_ci.py`. Their absence is precisely why the published
+Per-record answers for all five hospitals, and since 28 Dec for home (`ptbxl_fold10.npz`), are committed
+(`ml/results/external/records`, 1.7 MB), so the intervals can be recomputed from this repository alone:
+`ml/tools/external_macro_ci.py`. Run that way on 28 Dec it gave every figure above again, to the last digit. Their absence is precisely why the published
 runs could not have intervals.
 
 ## 25 Dec 2026: Not one ordinary photograph is now told its picture holds an ECG, and not one refusal moved
@@ -101,7 +102,7 @@ now found from where the surviving lines themselves begin, weighed in **letters*
 engine runs words together on a dense header, and counting words made a column of axis labels look wordier than the
 diagnosis beside it, which is precisely how "P-akse 47" came to be offered as a finding about a heart.
 
-**Measured once on set D (records 37-48), whose key was typed before the filter existed.** On identical readings,
+**Measured once on set D (records 37-48), which no version of the filter had been run on.** On identical readings,
 so that only the filter differs:
 
 | scanner pages | offered | junk | precision | read exactly |
@@ -113,7 +114,7 @@ Both directions improved at once: less junk **and** more real statements, becaus
 throwing away one-word statements while letting the printer's footer through.
 
 **It fails its bar.** 0.861, 0.871 and 0.859 across the three captures against 0.90. The recall condition passes
-(the filter loses 1.5 to 3.1 points of what was read, inside the 5 allowed). The cause is identified and not
+(the filter loses 1.5 to 3.0 points of what was read, inside the 5 allowed). The cause is identified and not
 guessed: on set D the junk is the **patient header column** - "Navn", "Fødselsdato", "Kjønn", "Vekt", "Etnisitet" -
 which outweighs the diagnosis column on some pages and whose Norwegian labels are not in the English list of header
 words the reader knows to ignore. The tune set never showed this, because its pages blacked those fields out.
@@ -122,7 +123,14 @@ words the reader knows to ignore. The tune set never showed this, because its pa
 pages that caught it. Teaching the header list other languages is the obvious next move and it needs its own unseen
 set - a fifth key - and its own honest before-and-after.
 
-Measurement: `ml/results/ocr_statements_setd.json` (code 43a8846).
+Measurement: `ml/results/ocr_statements_setd.json` (code 43a8846); the verdict on the 90% bar is its `filtering`.
+
+**Corrected 28 Dec 2026.** This entry said set D's key was typed "before the filter existed". It was typed eight
+minutes after the first version (25 Dec, 17:04 and 17:12 IST). The filter then changed twice and the counting rule
+once, all on set A, before D was read for the first time at 17:41. So the pages were unseen by the code but not by
+its author, who had read their wording to type the key. The result is a failure either way, but the next set should
+be typed by someone who is not working on the filter. The research page also showed 95% as this experiment's bar;
+that is the reading bar, and the filtering bar has been 90% since it was written.
 
 ## 25 Dec 2026: Reading a printout six times better, and still failing the bar - the engine is now the limit
 
@@ -147,6 +155,12 @@ benchmark's own sample; the answer key, 57 lines, was typed by eye before the me
 | statement lines read exactly | 13 / 171 (7.6%) | **77 / 171 (45.0%)** |
 | characters right, ignoring spaces (scanner) | 17.5% | **84.2%** |
 | offered to the person but not a statement | 91.2% | **71.1%** |
+
+"Old grouping" here was the new code with its column breaks switched off, which leaves the new line order in place.
+Checked on 28 Dec against the real 24 Dec code (68e07cf) on the same 36 images: it also reads 13 of 171, the same
+count on every page, and offers the same junk (`ml/results/ocr_statements_fresh_24dec_code.json`). The printed
+numbers do differ, and the switch had hidden a gain: from the old code to the fixed one, PR goes from 11 to 21 of
+30 and QRS from 31 to 34 of 36 on these unseen pages.
 
 The earlier held-out set (records 13-24) agrees: 4.7% to 49.0%. Two sets neither tuned on, both saying the same
 thing, is worth more than either alone.

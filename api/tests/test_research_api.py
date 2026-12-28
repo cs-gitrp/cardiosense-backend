@@ -184,3 +184,20 @@ def test_every_figure_says_what_kind_it_is(desk):
     """So a page never has to guess whether 0.99 is 99% of the time or the number 0.99."""
     kinds = {v.get("kind") for e in desk["experiments"] for v in e["numbers"].values() if not v.get("missing")}
     assert kinds and kinds <= {"share", "count", "score", "measurement", "flag"}, kinds
+
+
+def test_the_bar_a_card_shows_is_the_bar_its_rule_states(desk):
+    """The filtering card showed 95% as "the bar it had to meet" while its own rule said 90%: the pointer led to the
+    reading bar, a real number in the right file. The rule is on the same card, so the two can be held together."""
+    import re
+
+    checked = 0
+    for e in desk["experiments"]:
+        for label, v in e["numbers"].items():
+            if not label.startswith("the bar"):
+                continue
+            x, checked = v["value"], checked + 1
+            said = (f"{x:g} mm",) if label.endswith("mm") else (f"{round(x * 100, 6):g}%", f"at most {x:g}")
+            assert any(re.search(rf"(?<![\d.]){re.escape(t)}", e["rule"]) for t in said), \
+                f"{e['id']}: {label!r} is {x}, which its rule never states"
+    assert checked >= 6

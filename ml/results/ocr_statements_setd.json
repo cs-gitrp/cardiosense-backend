@@ -9,14 +9,14 @@
  "column_breaks": "on",
  "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
  "answer_key": {
-  "file": "ml/cardiosense_ml/vision/d2_text_key.json",
+  "file": "ml/cardiosense_ml/vision/d2_text_key_setd.json",
   "typed_on": "2026-12-25",
   "typed_by": "Claude (the build session), reading the scanner images one by one at 1500 px wide.",
   "rule": "The same rule as the other three keys: any printed line of the right-hand diagnosis column, verbatim, top to bottom, including the verdict and the report status; a statement the machine wrapped over two lines is kept as the two lines it is printed as.",
   "typed_before": {
    "_typed_before_the_filtering_was_measured": true
   },
-  "why_this_key": null
+  "why_this_key": "Sets A (1-12), B (13-24) and C (25-36) are spent: A paid for the first measurement and for tuning, B tested the column fix once, C tested the finished line grouping once. The filtering - which read lines are offered to a person as the machine's statements - is a different question and needs its own unseen pages. These twelve are used exactly once."
  },
  "engine": {
   "name": "rapidocr_onnxruntime",
@@ -8395,6 +8395,44 @@
      }
     ]
    }
+  }
+ ],
+ "filtering": {
+  "bar": 0.9,
+  "may_lose": 0.05,
+  "by_capture": {
+   "00": {
+    "precision": 0.8611,
+    "lost": 0.0152,
+    "precision_passes": false,
+    "loss_passes": true,
+    "passes": false
+   },
+   "01": {
+    "precision": 0.871,
+    "lost": 0.0303,
+    "precision_passes": false,
+    "loss_passes": true,
+    "passes": false
+   },
+   "02": {
+    "precision": 0.8594,
+    "lost": 0.0303,
+    "precision_passes": false,
+    "loss_passes": true,
+    "passes": false
+   }
+  },
+  "passes": false
+ },
+ "amended": [
+  {
+   "on": "2026-12-28",
+   "what": [
+    "answer_key named ml/cardiosense_ml/vision/d2_text_key.json; the key used was ml/cardiosense_ml/vision/d2_text_key_setd.json (answer_key_file)",
+    "filtering added: the pre-registered filtering bar, judged on this file's own counts"
+   ],
+   "pages_read_again": 0
   }
  ]
 }
