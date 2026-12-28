@@ -99,3 +99,57 @@ def test_two_statements_run_into_one_line_are_not_junk():
     s = oc.score_page(["Sinusrytme Normal elektrisk akse", "Side1av2"], want, count_offered=True)
     assert s["offered_is_a_statement"] == 1 and s["junk_shown"] == ["Side1av2"]
     assert s["read"] == 0            # neither was read as its own line: recall still charges for it
+
+
+def _capture(lines, read, shown, offered, junk):
+    return {"lines": lines, "read": read}, {"lines": lines, "read": shown, "offered": offered,
+                                            "offered_not_a_statement": junk}
+
+
+@pytest.mark.parametrize("read, shown, offered, junk, precision_ok, loss_ok", [
+    (28, 27, 72, 10, False, True),      # set D's scanner pages: 86% of what is offered is a statement
+    (28, 27, 100, 10, True, True),      # exactly 90% passes: the bar is "at least"
+    (28, 27, 100, 11, False, True),
+    (40, 36, 40, 0, True, False),       # nothing but statements, bought by dropping 4 of 66 that were read
+])
+def test_the_filter_must_offer_statements_and_not_buy_that_by_dropping_them(read, shown, offered, junk,
+                                                                            precision_ok, loss_ok):
+    served, kept = _capture(66, read, shown, offered, junk)
+    v = oc.judge_filter({"00": served}, {"00": kept})
+    assert v["bar"] == 0.90 and v["may_lose"] == 0.05       # not the 95% bar that judges the reading
+    assert (v["by_capture"]["00"]["precision_passes"], v["by_capture"]["00"]["loss_passes"]) == (precision_ok, loss_ok)
+    assert v["passes"] is (precision_ok and loss_ok)
+
+
+def test_one_failing_capture_fails_the_filter_and_offering_nothing_is_not_a_pass():
+    good, bad = _capture(66, 28, 27, 100, 5), _capture(66, 28, 27, 100, 20)
+    assert not oc.judge_filter({"00": good[0], "01": bad[0]}, {"00": good[1], "01": bad[1]})["passes"]
+    none = _capture(66, 0, 0, 0, 0)
+    assert not oc.judge_filter({"00": none[0]}, {"00": none[1]})["passes"]
+
+
+def test_correcting_a_record_changes_what_it_says_about_itself_and_no_figure(tmp_path):
+    """Five results named the first answer key whichever key they used. Mending that must not touch a measurement."""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    ml = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("measure_ocr", ml / "tools" / "measure_ocr_statements.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    was = json.loads((ml / "results" / "ocr_statements_setd.json").read_text(encoding="utf-8"))
+    for k in ("filtering", "amended"):
+        was.pop(k, None)
+    was["answer_key"]["file"] = "ml/cardiosense_ml/vision/d2_text_key.json"
+    f = tmp_path / "r.json"
+    f.write_text(json.dumps(was), encoding="utf-8")
+    tool.amend(f, "2026-12-28", True)
+    now = json.loads(f.read_text(encoding="utf-8"))
+    assert now["answer_key"]["file"].endswith("d2_text_key_setd.json") and now["answer_key"]["why_this_key"]
+    assert {k: v for k, v in now.items() if k not in ("answer_key", "filtering", "amended")} \
+        == {k: v for k, v in was.items() if k != "answer_key"}
+    assert now["filtering"]["bar"] == 0.90 and now["filtering"]["passes"] is False
+    assert [c["loss_passes"] for c in now["filtering"]["by_capture"].values()] == [True, True, True]
+    tool.amend(f, "2026-12-29", True)                       # nothing left to correct: the file is left alone
+    assert json.loads(f.read_text(encoding="utf-8")) == now

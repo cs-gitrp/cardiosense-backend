@@ -27,6 +27,10 @@ MISSED_ENTIRELY = 0.6   # a closest line worse than this is counted as "not foun
 # imperfectly read, not the printer's part number. Fixed at 0.3 before the filtering was measured: joined words
 # (0.10) and folded Nordic letters (0.13) stay inside it, while "SCHILLERSWITZERLAND Art.No.2.157050" does not.
 JUNK_CER = 0.3
+# The two halves of the filtering bar, fixed 25 Dec 2026 (ml/tools/measure_ocr_statements.py). They are NOT the 95%
+# reading bar: how well a line is read and which lines are shown to a person are judged separately.
+FILTER_PRECISION = 0.90
+FILTER_MAY_LOSE = 0.05
 
 
 def norm(s: str) -> str:
@@ -94,6 +98,25 @@ def score_page(lines: list[str], want: list[str], count_offered: bool = False) -
                 "offered_is_a_statement": len(lines) - len(junk),
                 "precision": round((len(lines) - len(junk)) / len(lines), 4) if lines else None}
     return out
+
+
+def judge_filter(served: dict, shown: dict) -> dict:
+    """The filtering bar, on `by_capture` counts: what was read, and what was then offered to the person.
+
+    Both halves must hold on every capture. Worked from the counts, not the rounded shares, so a capture sitting on
+    the line is not decided by the fourth decimal."""
+    by = {}
+    for v, s in shown.items():
+        n, junk, lines = s["offered"], s["offered_not_a_statement"], s["lines"]
+        precision = (n - junk) / n if n else None
+        lost = (served[v]["read"] - s["read"]) / lines if lines else None
+        ok_p = precision is not None and precision >= FILTER_PRECISION - 1e-9
+        ok_l = lost is not None and lost <= FILTER_MAY_LOSE + 1e-9
+        by[v] = {"precision": None if precision is None else round(precision, 4),
+                 "lost": None if lost is None else round(lost, 4),
+                 "precision_passes": ok_p, "loss_passes": ok_l, "passes": ok_p and ok_l}
+    return {"bar": FILTER_PRECISION, "may_lose": FILTER_MAY_LOSE, "by_capture": by,
+            "passes": bool(by) and all(b["passes"] for b in by.values())}
 
 
 def pooled(pages: list[dict], bar: float) -> dict:

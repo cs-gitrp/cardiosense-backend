@@ -51,8 +51,13 @@ PRE-REGISTRATION FOR THE FILTERING (fixed 25 Dec 2026, before set D was measured
   transliterated is the machine's words imperfectly read, not junk; the printer's part number is junk however it
   is spelt. That rule was fixed before the filtering was measured on any unseen page.
 
-  Measured once on set D (records 37-48), whose key was typed by eye before the filter existed. Sets A, B and C
-  are spent and may be tuned on; D may not.
+  Measured once on set D (records 37-48). Sets A, B and C are spent and may be tuned on; D may not.
+
+  Corrected 28 Dec 2026: this said D's key was typed "before the filter existed". It was not. In order, on 25 Dec
+  (IST): first version of the filter 17:04, D's key typed 17:12, this bar written 17:13, the filter changed at 17:17
+  and 17:23 and the counting rule at 17:27, D read for the first time at 17:41. Every change was made on set A and no
+  OCR had been run on D, but whoever finished the filter had already read D's wording to type the key, so D was
+  unseen by the code and not by its author. A blind key needs someone else to type it.
 
 ALSO MEASURED, NO BAR
   - What the person is actually shown: `ocr.statement_lines` decides which read lines are offered as machine
@@ -84,6 +89,7 @@ from cardiosense_ml import results  # noqa: E402
 from cardiosense_ml.vision import ocr, ocr_check  # noqa: E402
 
 BAR = 0.95
+KEYS = "ml/cardiosense_ml/vision"
 VARIANTS = {"00": "flatbed scanner", "01": "iPhone 16 Pro Max photo", "02": "OnePlus Nord CE 2 photo"}
 NUMBERS = {"heart_rate_bpm": "heart_rate_bpm", "pr_ms": "pr_ms", "qrs_ms": "qrs_ms", "qt_ms": "qt_ms"}
 
@@ -96,16 +102,60 @@ def find(images: Path, record: str, variant: str) -> Path | None:
     return None
 
 
+def about_the_key(name: str, key: dict) -> dict:
+    """Which key was used and what it says about itself, read from the key, so the record cannot name another one."""
+    why = [v for k, v in key.items() if k.startswith("_why_a_")]
+    return {"file": f"{KEYS}/{name}", "typed_on": key["_typed_on"], "typed_by": key["_typed_by"],
+            "rule": key["_statement_rule"],
+            "typed_before": {k: v for k, v in key.items() if k.startswith("_typed_before")},
+            "why_this_key": why[0] if why else None}
+
+
+def amend(path: Path, on: str, judge: bool) -> None:
+    """Correct what a finished run says ABOUT itself, from its own contents. No page is read again and no measured
+    figure changes; what was altered, and when, is written into the file."""
+    d = json.loads(path.read_text(encoding="utf-8"))
+    did = []
+    key = json.loads((ROOT / KEYS / d["answer_key_file"]).read_text(encoding="utf-8"))
+    about = about_the_key(d["answer_key_file"], key)
+    if d["answer_key"] != about:
+        did.append(f"answer_key named {d['answer_key']['file']}; the key used was {about['file']} (answer_key_file)")
+        d["answer_key"] = about
+    if judge:
+        verdict = ocr_check.judge_filter(d["served"]["by_capture"], d["survived_to_the_person_no_bar"]["by_capture"])
+        if d.get("filtering") != verdict:
+            did.append("filtering added: the pre-registered filtering bar, judged on this file's own counts")
+            d["filtering"] = verdict
+    if did:
+        d.setdefault("amended", []).append({"on": on, "what": did, "pages_read_again": 0})
+        path.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{path.name}: {did or 'nothing to correct'}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--images", required=True, type=Path)
-    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--images", type=Path)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--amend", nargs="+", type=Path, metavar="RESULT",
+                    help="correct what finished runs say about themselves; reads no page (see amend())")
+    ap.add_argument("--amend-date", help="the day of the correction, YYYY-MM-DD")
+    ap.add_argument("--judge-filter", action="store_true",
+                    help="with --amend: also judge the filtering bar. Only for runs made after that bar was written")
     ap.add_argument("--key", default="d2_text_key.json",
                     help="d2_text_key.json (records 1-12, spent) or d2_text_key_holdout.json (13-24, used once)")
     ap.add_argument("--columns", choices=("on", "off"), default="on",
-                    help="off reproduces the line grouping as it was before 24 Dec 2026, for a before-and-after on "
-                         "identical pages: no column starts are found, so only the wide-gap rule splits a line")
+                    help="off finds no column starts, so only the wide-gap rule splits a line, as before 25 Dec 2026. "
+                         "It does NOT undo the other half of that fix, the order lines are kept in: for the exact old "
+                         "code, run the old commit (68e07cf)")
     a = ap.parse_args()
+    if a.amend:
+        if not a.amend_date:
+            ap.error("--amend needs --amend-date")
+        for path in a.amend:
+            amend(path, a.amend_date, a.judge_filter)
+        return 0
+    if not (a.images and a.out):
+        ap.error("--images and --out are needed to measure")
 
     if a.columns == "off":
         ocr.COLUMN_SUPPORT = 10 ** 9
@@ -185,10 +235,7 @@ def main() -> int:
         "answer_key_file": a.key,
         "column_breaks": a.columns,
         "ran_where": "the build machine, not Kaggle: rapidocr_onnxruntime needs Python < 3.13 and Kaggle is on 3.13",
-        "answer_key": {"file": "ml/cardiosense_ml/vision/d2_text_key.json", "typed_on": key["_typed_on"],
-                       "typed_by": key["_typed_by"], "rule": key["_statement_rule"],
-                       "typed_before": {k: v for k, v in key.items() if k.startswith("_typed_before")},
-                       "why_this_key": key.get("_why_a_second_key")},
+        "answer_key": about_the_key(a.key, key),
         "engine": {"name": "rapidocr_onnxruntime", "version": "1.4.4",
                    "models": "PP-OCRv4 detection + recognition, ONNX Runtime, CPU",
                    "max_side_served": ocr.MAX_SIDE, "min_score": ocr.MIN_SCORE},
@@ -196,6 +243,7 @@ def main() -> int:
         "passes": served["every_capture_passes"],
         "served": served,
         "survived_to_the_person_no_bar": shown,
+        "filtering": ocr_check.judge_filter(served["by_capture"], shown["by_capture"]),
         "full_resolution_no_bar": full,
         "printed_numbers_no_bar": printed_numbers(),
         "worst_lines": worst[:25],
